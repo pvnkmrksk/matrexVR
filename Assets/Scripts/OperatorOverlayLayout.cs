@@ -25,6 +25,10 @@ public static class OperatorOverlayLayout
         if(main==null||width<=0||height<=0)return result;
         foreach(var rig in main.SystemConfigs.Values)
         {
+            if(rig.monitorLayout!=null&&rig.monitorLayout.enabled) {
+                if(rig.monitorLayout.faces!=null&&rig.monitorLayout.faces.Any(f=>f!=null&&f.targetDisplay==display))result.Add(new Rect(0,0,width,height));
+                continue;
+            }
             if(rig.desktopPreview||rig.targetDisplay!=display)continue;
             string order=ViewportSetter.NormalizeDisplayOrder(rig.displayOrder);
             for(int slot=0;slot<order.Length;slot++)

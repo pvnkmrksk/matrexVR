@@ -18,7 +18,7 @@ namespace ConfigurationUI
         public static string Presentation(JToken root)
         {
             string saved=(string)Profile(root)?["presentation"];
-            if(saved=="led"||saved=="desktop")return saved;
+            if(saved=="led"||saved=="desktop"||saved=="monitors")return saved;
             return Rigs(root).Any()&&Rigs(root).All(r=>Flag(r["desktopPreview"]))?"desktop":"led";
         }
         public static int OutputDisplay(JToken root,JObject rig,int? fallback=null) => Integer(rig?["targetDisplay"],fallback??Integer(root?["targetDisplay"],1));
@@ -50,11 +50,12 @@ namespace ConfigurationUI
         }
         public static void Begin(JObject root,string presentation,bool fromDemo,int? fallbackDisplay=null)
         {
-            if(presentation!="led"&&presentation!="desktop")throw new ArgumentException("Choose LED panels or desktop preview.");
+            if(presentation!="led"&&presentation!="desktop"&&presentation!="monitors")throw new ArgumentException("Choose LED panels or desktop preview.");
             var marker=Marker(root);marker["version"]=1;marker["configured"]=false;marker["presentation"]=presentation;
             if(marker["monitorCount"]==null)marker["monitorCount"]=Math.Max(1,Rigs(root).Select(r=>OutputDisplay(root,r,fallbackDisplay)+1).DefaultIfEmpty(1).Max());
             if(marker["launchBundledTrackers"]==null)marker["launchBundledTrackers"]=fromDemo;
             root.Remove("desktopQuickStart");
+            if(presentation=="monitors"){SetPresentation(root,presentation);return;}
             foreach(var rig in Rigs(root))
             {
                 rig["desktopPreview"]=presentation=="desktop";
@@ -107,7 +108,9 @@ namespace ConfigurationUI
                     int edge=same.Select(r=>(Integer(r["startCol"],0)+(r["horizontal"]!=null&&!Flag(r["horizontal"])?1:Order(r).Length))*Math.Max(1,Integer(r["ledPanelWidth"],128))).DefaultIfEmpty(0).Max();
                     rig["startCol"]=(int)Math.Ceiling((double)edge/width);rig["startRow"]=0;
                 }
+                if(Presentation(root)=="monitors")rig.Remove("monitorLayout");
                 rigs.Add(rig);
+                if(Presentation(root)=="monitors")MonitorCalibrationProfile.Ensure(root,rig);
             }
         }
         private static JObject NewRig() => new JObject { ["vrId"]="VR1",["speciesName"]="",["closedLoopMode"]="Rekkefly",["desktopPreview"]=false,["displayOrder"]="DRBLFU",["ledPanelWidth"]=128,["ledPanelHeight"]=128,["startRow"]=0,["startCol"]=0,["horizontal"]=true,["zmqAddress"]="127.0.0.1",["zmqPort"]=9871,["targetDisplay"]=0,["sphereDiameter"]=2.6 };
@@ -130,8 +133,14 @@ namespace ConfigurationUI
         }
         public static void SetPresentation(JObject root,string presentation)
         {
-            if(presentation!="led"&&presentation!="desktop")throw new ArgumentException("Choose LED panels or desktop preview.");
+            if(presentation!="led"&&presentation!="desktop"&&presentation!="monitors")throw new ArgumentException("Choose LED panels or desktop preview.");
             string previous=Presentation(root);
+            if(presentation=="monitors") {
+                if(previous=="led")Marker(root)["ledFaceOrders"]=new JArray(Rigs(root).Select(r=>Order(r)));
+                foreach(var rig in Rigs(root)){MonitorCalibrationProfile.Ensure(root,rig);rig["desktopPreview"]=false;}
+                Marker(root)["presentation"]=presentation;return;
+            }
+            foreach(var rig in Rigs(root))if(MonitorCalibrationProfile.Layout(rig)!=null)MonitorCalibrationProfile.Layout(rig)["enabled"]=false;
             if(previous==presentation&&Rigs(root).All(rig=>Flag(rig["desktopPreview"])==(presentation=="desktop")&&(presentation!="desktop"||Order(rig)=="F")))return;
             var marker=Marker(root);
             var remembered=marker["ledFaceOrders"] as JArray;
@@ -146,7 +155,7 @@ namespace ConfigurationUI
                     if(previous!="desktop")remembered[i]=Order(rig);
                     rig["displayOrder"]="F";
                 }
-                else if(previous=="desktop" && remembered[i].Type==JTokenType.String)
+                else if((previous=="desktop"||previous=="monitors") && remembered[i].Type==JTokenType.String)
                     rig["displayOrder"]=remembered[i].ToString();
                 rig["desktopPreview"]=presentation=="desktop";
             }
@@ -179,6 +188,7 @@ namespace ConfigurationUI
                     if(group.Count()>1)errors.Add("Multiple bundled native trackers would bind the same tracker endpoint "+group.Key+". Use separate ports or select external/manual input to share one publisher.");
             foreach(var group in rigs.Where(r=>Flag(r["desktopPreview"])).GroupBy(r=>OutputDisplay(root,r,fallbackDisplay)))
                 if(group.Count()>1)errors.Add("Desktop preview rigs need separate output displays; multiple full-screen views cannot share display "+(group.Key+1)+".");
+            if(Presentation(root)=="monitors")errors.AddRange(MonitorCalibrationProfile.Validate(root,fallbackDisplay));
             return errors;
         }
         public static int Integer(JToken token,int fallback)

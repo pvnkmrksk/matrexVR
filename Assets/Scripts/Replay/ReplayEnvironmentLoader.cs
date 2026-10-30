@@ -285,6 +285,14 @@ public class ReplayEnvironmentLoader : MonoBehaviour
         // the copied lens with the known original aspect instead of NaNs.
         if(valid)target.projectionMatrix=projection;
         else target.ResetProjectionMatrix();
+        if(ConfigurationUI.MonitorCalibrationProfile.Enabled(saved)) {
+            var layout=saved["monitorLayout"].ToObject<MonitorLayoutConfig>();
+            var face=layout.faces.FirstOrDefault(f=>f.face=="F");
+            if(face!=null&&NativeMonitorLayout.Validate(layout).Count==0) {
+                aspect=face.width/(float)face.height;target.aspect=aspect;
+                target.fieldOfView=(float)NativeMonitorLayout.VerticalFieldOfView(layout.shape,face.width,face.height);target.ResetProjectionMatrix();
+            }
+        }
         float available=Mathf.Max(.01f,Screen.width/(Screen.height*.8f));
         target.rect=aspect<=available?new Rect((1-aspect/available)*.5f,.20f,aspect/available,.80f):new Rect(0,.20f+(.80f-.80f*available/aspect)*.5f,1,.80f*available/aspect);
         string key=ContextVersion+"|"+sample?.StimulusKey;

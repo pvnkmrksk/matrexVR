@@ -16,6 +16,16 @@ public class ViewportSetter : MonoBehaviour
     private bool configured;
     private bool desktopPreview;
     private bool applying;
+    private MonitorLayoutConfig monitorLayout;
+    private float nextMonitorCheck;
+#if UNITY_EDITOR
+    // Editor-only inventory seam: no player flag can simulate or redirect hardware.
+    public static System.Func<int, Vector2Int?> SimulatedMonitorDimensions;
+#endif
+    private readonly Dictionary<Camera, Quaternion> originalRotations = new Dictionary<Camera, Quaternion>();
+    private readonly Dictionary<Camera, float> originalFovs = new Dictionary<Camera, float>();
+    private readonly HashSet<int> priorMonitorOutputs = new HashSet<int>();
+    private readonly HashSet<string> monitorWarnings = new HashSet<string>();
 
     private void Awake() => DisableCameras();
 
@@ -60,6 +70,7 @@ public class ViewportSetter : MonoBehaviour
         displayOrder = config.displayOrder;
         targetDisplay = config.targetDisplay;
         desktopPreview = config.desktopPreview;
+        monitorLayout = config.monitorLayout;
         ApplyViewports();
     }
 
@@ -148,6 +159,11 @@ public class ViewportSetter : MonoBehaviour
             foreach (Camera camera in cameras)
                 if (Owns(camera)) camera.enabled = false;
 
+            if (configured && isActiveAndEnabled && monitorLayout != null && monitorLayout.enabled)
+            { ApplyMonitorViewports(cameras); return; }
+            foreach (var pair in originalRotations) if(pair.Key != null) { pair.Key.transform.localRotation=pair.Value; pair.Key.fieldOfView=originalFovs[pair.Key]; pair.Key.ResetAspect(); pair.Key.ResetProjectionMatrix(); }
+            ClearAbandonedMonitorOutputs(new HashSet<int>());
+
             if (!configured || !isActiveAndEnabled || targetDisplay < 0 || targetDisplay >= Display.displays.Length ||
                 ledPanelWidth <= 0 || ledPanelHeight <= 0) return;
 
@@ -195,6 +211,53 @@ public class ViewportSetter : MonoBehaviour
         finally { applying = false; }
     }
 
+    private void ClearAbandonedMonitorOutputs(HashSet<int> current)
+    {
+        foreach(int output in priorMonitorOutputs) if(!current.Contains(output) && output>=0 && output<Display.displays.Length && !ReplayExecutionContext.Active
+#if UNITY_EDITOR
+            && SimulatedMonitorDimensions==null
+#endif
+            ) DisplayFrameClear.ClearOnce(output);
+        priorMonitorOutputs.Clear(); foreach(int output in current)priorMonitorOutputs.Add(output);
+    }
+    private void ApplyMonitorViewports(Camera[] cameras)
+    {
+        var current=new HashSet<int>();
+        var errors=NativeMonitorLayout.Validate(monitorLayout);
+        if(errors.Count>0) { WarnMonitor(string.Join(" ",errors)); ClearAbandonedMonitorOutputs(current); return; }
+        cameras=EnsureRequestedCameras(cameras,NativeMonitorLayout.RequiredFaces(monitorLayout.shape));
+        Camera front=System.Array.Find(cameras,c=>Owns(c)&&c.name=="Main Camera F");
+        if(front==null)return;
+        foreach(Camera camera in cameras)if(Owns(camera)&&!originalRotations.ContainsKey(camera)){originalRotations[camera]=camera.transform.localRotation;originalFovs[camera]=camera.fieldOfView;}
+        foreach(var face in monitorLayout.faces)
+        {
+            var camera=System.Array.Find(cameras,c=>Owns(c)&&c.name=="Main Camera "+face.face);if(camera==null)continue;
+            camera.transform.localRotation=originalRotations[front]*Quaternion.Euler(0,(float)NativeMonitorLayout.YawDegrees(monitorLayout.shape,face.face),0);
+            camera.transform.localPosition=front.transform.localPosition;
+            camera.aspect=face.width/(float)face.height;
+            camera.fieldOfView=(float)NativeMonitorLayout.VerticalFieldOfView(monitorLayout.shape,face.width,face.height);
+            camera.ResetProjectionMatrix();camera.rect=new Rect(0,0,1,1);
+            // Replay may configure lenses offscreen but must never open physical outputs.
+            if(ReplayExecutionContext.Active)continue;
+            int output=face.targetDisplay;
+            Vector2Int? simulated=null;
+#if UNITY_EDITOR
+            if(SimulatedMonitorDimensions!=null)simulated=SimulatedMonitorDimensions(output);
+            bool testing=SimulatedMonitorDimensions!=null;
+#else
+            bool testing=false;
+#endif
+            if(testing&&!simulated.HasValue||!testing&&output>=Display.displays.Length){WarnMonitor("Monitor "+face.face+": saved output "+(output+1)+" is not connected.");continue;}
+            var display=testing?null:Display.displays[output];
+            int w=testing?simulated.Value.x:display.systemWidth,h=testing?simulated.Value.y:display.systemHeight;
+            if(w!=face.width||h!=face.height){WarnMonitor("Monitor "+face.face+": connected dimensions differ from saved calibration; face disabled.");continue;}
+            if(!testing&&output>0&&!display.active)display.Activate();
+            camera.targetDisplay=output;camera.gameObject.SetActive(true);camera.enabled=true;current.Add(output);
+        }
+        ClearAbandonedMonitorOutputs(current);
+    }
+    private void WarnMonitor(string warning){if(monitorWarnings.Add(warning))Debug.LogWarning("[Monitor calibration] "+warning);}
+
     private void OnTransformChildrenChanged()
     {
         if (configured) ApplyViewports();
@@ -203,6 +266,7 @@ public class ViewportSetter : MonoBehaviour
     private void Update()
     {
         if (!configured) return;
+        if(monitorLayout!=null&&monitorLayout.enabled){if(Time.unscaledTime>=nextMonitorCheck){nextMonitorCheck=Time.unscaledTime+1;ApplyViewports();}return;}
         int width = targetDisplay == 0 ? Screen.width :
             (targetDisplay >= 0 && targetDisplay < Display.displays.Length ? Display.displays[targetDisplay].renderingWidth : 0);
         int height = targetDisplay == 0 ? Screen.height :
