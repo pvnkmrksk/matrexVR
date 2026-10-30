@@ -118,14 +118,14 @@ namespace ConfigurationUI
                 {
                     var types=Row("apparatus-type-choices");intro.Add(types);
                     types.Add(StudioButton("Configure LED panels","led-panels",()=>BeginOwnedApparatus("led"),"primary"));
-                    types.Add(StudioButton("Configure monitors","monitor-array",()=>BeginOwnedApparatus("desktop"),"quiet"));
+                    types.Add(StudioButton("Configure monitors","monitor-array",()=>BeginOwnedApparatus("monitors"),"quiet"));
                 }
                 if(!string.IsNullOrEmpty(unconfiguredSystem)&&File.Exists(unconfiguredSystem))
                 {
                     var existing=StudioButton("Review existing system JSON","file",()=>ReviewExistingApparatus(unconfiguredSystem,unconfiguredSequence),"quiet");existing.name="apparatus-review-existing";
                     existing.tooltip="Review "+unconfiguredSystem+" without resetting its geometry or native calibration.";intro.Add(existing);
                 }
-                intro.Add(SessionLabel("LED setups use the existing system JSON, including D/R/B/L/F/U camera order, pixel dimensions, output display and tracker endpoints. A single-monitor preview is available; the multi-face high-resolution monitor wizard is deferred.","apparatus-copy"));
+                intro.Add(SessionLabel("LED setups use the existing system JSON, including D/R/B/L/F/U camera order, pixel dimensions, output display and tracker endpoints. Monitor calibration maps each Front/Left/Right/Back view to a full-resolution output, with a saved three- or four-face arrangement.","apparatus-copy"));
                 intro.Add(SessionLabel("Until you save a configuration, Start runs the hardware-free demo.","apparatus-note"));
                 return;
             }
@@ -140,12 +140,12 @@ namespace ConfigurationUI
             string output=DesktopApparatusProfile.Presentation(system);
             var presentation=new VisualElement {name="apparatus-presentation"};presentation.AddToClassList("apparatus-output-choices");
             presentation.Add(SessionLabel("Output","apparatus-copy"));var outputButtons=Row("apparatus-output-buttons");presentation.Add(outputButtons);
-            foreach(string mode in new[]{"led","desktop"})
+            foreach(string mode in new[]{"led","desktop","monitors"})
             {
-                string selectedMode=mode;string caption=mode=="led"?"LED panels":"Monitors";
-                var button=StudioButton(caption,mode=="led"?"led-panels":"monitor-array",()=>StudioEdit(Workspace.System,r=>DesktopApparatusProfile.SetPresentation((JObject)r,selectedMode),false),"apparatus-output-choice");
+                string selectedMode=mode;string caption=mode=="led"?"LED panels":mode=="desktop"?"Single view":"Monitors";
+                var button=StudioButton(caption,mode=="led"?"led-panels":"monitor-array",()=>{if(selectedMode=="monitors"&&DesktopDisplay.SelectedDisplay!=0)DesktopDisplay.SelectDisplay(0);StudioEdit(Workspace.System,r=>DesktopApparatusProfile.SetPresentation((JObject)r,selectedMode),false);},"apparatus-output-choice");
                 button.name="apparatus-output-"+mode;BindViewState(button,()=>button.EnableInClassList("is-on",DesktopApparatusProfile.Presentation(Workspace.System.Root)==selectedMode));
-                button.tooltip=mode=="led"?"Render the configured camera faces into exact LED pixel rectangles.":"Render one full-screen camera face per rig on its assigned monitor. The icon represents a monitor arrangement; physical routing is configured below.";
+                button.tooltip=mode=="led"?"Render the configured camera faces into exact LED pixel rectangles.":mode=="desktop"?"Render one full-screen Front view on each rig’s assigned display.":"Calibrate three monitors around a triangular prism, or four around a cuboid. Map each camera to its own native-resolution output.";
                 button.Q<WorkbenchIcon>().style.width=36;button.Q<WorkbenchIcon>().style.height=30;outputButtons.Add(button);
             }
             overview.Add(presentation);
@@ -163,6 +163,8 @@ namespace ConfigurationUI
                 var display=new DropdownField("Open MATREX on",displayNames,Mathf.Clamp(DesktopDisplay.SelectedDisplay,0,displayNames.Count-1)){name="application-display"};
                 display.tooltip="Select the application window’s monitor. It stays native fullscreen; this is separate from calibrated LED output display routing.";
                 display.RegisterValueChangedCallback(e=>DesktopDisplay.SelectDisplay(displayNames.IndexOf(e.newValue)));monitorOptions.Add(display);
+                BindViewState(display,()=>display.SetEnabled(DesktopApparatusProfile.Presentation(Workspace.System.Root)!="monitors"));
+                if(output=="monitors"){display.tooltip="Keep the operator window on the primary output while using calibrated monitor outputs. Restart after changing OS display arrangement.";}
             }
             var schema=Workspace.Schemas.Get("system");
             Section(monitorOptions,"Rendering & timing","system",system,schema,Array.Empty<string>(),new[]{"targetDisplay","targetFrameRate","vSyncCount"});
@@ -230,7 +232,8 @@ namespace ConfigurationUI
                 BindViewState(preview,()=>{preview.Clear();BuildFaceNet(preview,(JObject)Workspace.System.Root["configs"][index],index,id);});
                 var orderField=order.Q<TextField>("apparatus-order-"+id);BindViewState(orderField,()=>RefreshBoundText(orderField,DesktopApparatusProfile.Order((JObject)Workspace.System.Root["configs"][index])));
             }
-            var monitorNote=SessionLabel("Monitor output uses one full-screen Front camera. LED geometry is retained above and becomes editable again when LED panels are selected.","apparatus-note");fold.Add(monitorNote);BindViewState(monitorNote,()=>monitorNote.EnableInClassList("inactive-note",DesktopApparatusProfile.Presentation(Workspace.System.Root)!="desktop"));
+            BuildMonitorCalibration(fold,rig,index);
+            var monitorNote=SessionLabel("Single view uses one full-screen Front camera. Monitors uses the calibration below. LED geometry is retained when switching output modes.","apparatus-note");fold.Add(monitorNote);BindViewState(monitorNote,()=>monitorNote.EnableInClassList("inactive-note",DesktopApparatusProfile.Presentation(Workspace.System.Root)!="desktop"));
             var advanced=new Foldout {name="apparatus-rig-advanced-"+id,text="Calibration & advanced input",value=false};advanced.AddToClassList("apparatus-advanced");fold.Add(advanced);
             var rigSchema=(JObject)Workspace.Schemas.Get("system")["properties"]["configs"]["items"];
             foreach(string key in new[]{"sphereDiameter","manualControls","tracker"})advanced.Add(Setting(Workspace.System,RigPath(key),ConfigSchema.Child(rigSchema,key),rig,rigSchema));

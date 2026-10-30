@@ -44,6 +44,81 @@
           ],
           "additionalProperties": true,
           "properties": {
+            "monitorLayout": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "additionalProperties": true,
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "default": false
+                },
+                "shape": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "default": "cuboid"
+                },
+                "faces": {
+                  "type": [
+                    "array",
+                    "null"
+                  ],
+                  "items": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "additionalProperties": true,
+                    "properties": {
+                      "face": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "default": "F"
+                      },
+                      "targetDisplay": {
+                        "type": "integer",
+                        "minimum": -2147483648,
+                        "maximum": 2147483647,
+                        "default": 0
+                      },
+                      "width": {
+                        "type": "integer",
+                        "minimum": -2147483648,
+                        "maximum": 2147483647,
+                        "default": 1920
+                      },
+                      "height": {
+                        "type": "integer",
+                        "minimum": -2147483648,
+                        "maximum": 2147483647,
+                        "default": 1080
+                      },
+                      "orientation": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "default": "landscape"
+                      },
+                      "displayName": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "default": ""
+                      }
+                    }
+                  }
+                }
+              },
+              "default": null
+            },
             "desktopPreview": {
               "type": "boolean",
               "default": false
