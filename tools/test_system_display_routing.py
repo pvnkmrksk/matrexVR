@@ -57,10 +57,11 @@ def main():
     if not dotnet:
         raise SystemExit('A local .NET SDK is required.')
     version = max(map(int, re.findall(r'^(\d+)\.', subprocess.check_output([dotnet, '--list-sdks'], text=True), re.M)))
-    newtonsoft = next((ROOT / 'Library/PackageCache').glob('com.unity.nuget.newtonsoft-json@*/Runtime/Newtonsoft.Json.dll'))
+    newtonsoft = next(((ROOT / ('Library/PackageCache' if (ROOT / 'Library/PackageCache').is_dir() else '.local/monitor-project/Library/PackageCache'))).glob('com.unity.nuget.newtonsoft-json@*/Runtime/Newtonsoft.Json.dll'))
     source = (ROOT / 'Assets/Scripts/MainController.cs').read_text()
     parser = '\n'.join(declaration(source, signature) for signature in ('public static int DefaultTargetDisplay(', 'public static SystemConfig[] ParseSystemConfigurations('))
     contracts = source[source.index('[JsonConverter(typeof(TrackerBackendConverter))]'):]
+    contracts += '\npublic enum TrackerRecordingControlMode { Experiment, Manual }'
     contracts += '\n'+declaration((ROOT / 'Assets/Scripts/Keyboard.cs').read_text(), 'public class ManualControlConfig')
     contracts += '\n'+declaration((ROOT / 'Assets/Scripts/TrackerProcessManager.cs').read_text(), 'public sealed class TrackerLaunchConfig')
     with tempfile.TemporaryDirectory(prefix='matrex-display-routing-') as folder:
@@ -70,7 +71,7 @@ def main():
         (temporary / 'NuGet.Config').write_text('<configuration><packageSources><clear /></packageSources></configuration>')
         production = ROOT / 'Assets/Scripts/TrackerBackend.cs'
         project = temporary / 'Regression.csproj'
-        project.write_text(f'<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net{version}.0</TargetFramework></PropertyGroup><ItemGroup><Reference Include="Newtonsoft.Json"><HintPath>{escape(str(newtonsoft))}</HintPath></Reference><Compile Include="{escape(str(production))}" /></ItemGroup></Project>')
+        project.write_text(f'<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net{version}.0</TargetFramework></PropertyGroup><ItemGroup><Reference Include="Newtonsoft.Json"><HintPath>{escape(str(newtonsoft))}</HintPath></Reference><Compile Include="{escape(str(production))}" /><Compile Include="{escape(str(ROOT / "Assets/Scripts/NativeMonitorLayout.cs"))}" /><Compile Include="{escape(str(ROOT / "Assets/Scripts/ConfigurationUI/MonitorCalibrationProfile.cs"))}" /><Compile Include="{escape(str(ROOT / "Assets/Scripts/ConfigurationUI/DesktopApparatusProfile.cs"))}" /></ItemGroup></Project>')
         env = dict(os.environ, DOTNET_CLI_HOME=folder, DOTNET_CLI_TELEMETRY_OPTOUT='1', DOTNET_SKIP_FIRST_TIME_EXPERIENCE='1')
         result = subprocess.run([dotnet,'build',str(project),'--configfile',str(temporary/'NuGet.Config'),'-p:UseSharedCompilation=false','-v:q'],env=env,capture_output=True,text=True)
         if result.returncode:
