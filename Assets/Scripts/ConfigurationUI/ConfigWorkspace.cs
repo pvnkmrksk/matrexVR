@@ -151,7 +151,7 @@ namespace ConfigurationUI
             {
                 if(!(steps[index] is JObject step))continue;
                 string scene=(string)step["sceneName"],file=(string)step["parameters"]?["configFile"];
-                if(scene!="Rugosity_RS"||string.IsNullOrWhiteSpace(file))continue;
+                if((scene!="Rugosity_RS" && scene!="TerrainCueLab") || string.IsNullOrWhiteSpace(file))continue;
                 string resolved;
                 try { resolved=Path.GetFullPath(ExperimentConfigFiles.Resolve(file)); }
                 catch { continue; } // RefreshReferences already reports invalid file paths.
@@ -172,10 +172,13 @@ namespace ConfigurationUI
         {
             // Only diagnose the known stock legacy/new-family mismatch. Custom
             // scenes and custom surface IDs retain their runtime world validation.
-            if(scene!="Rugosity_RS")return null;
+            if(scene!="Rugosity_RS" && scene!="TerrainCueLab")return null;
             var effective=config!=null?(JObject)config.DeepClone():new JObject();
             if(overrides!=null)effective.Merge(overrides,new JsonMergeSettings { MergeNullValueHandling=MergeNullValueHandling.Ignore });
             if(effective["enabled"]?.Type==JTokenType.Boolean&&!(bool)effective["enabled"])return null;
+            if(effective["conditionPrefab"]?.Type==JTokenType.String && !string.IsNullOrWhiteSpace((string)effective["conditionPrefab"]))
+                return "The stock "+scene+" scene has no forest-floor condition prefabs. Choose a TerrainChoice layout for this experiment.";
+            if(scene=="TerrainCueLab")return null;
             var newSurfaces=new HashSet<string>(StringComparer.Ordinal) { "RoughSmooth","SmoothRough","SmoothSmooth","RoughRough" };
             var incompatible=new List<string>();
             string heightMode=effective["heightMode"]?.ToString(),orientationMode=effective["orientationMode"]?.ToString();

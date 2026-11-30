@@ -17,9 +17,10 @@ public sealed class RugosityRig : MonoBehaviour
         if (!ControlsPose) { hasValid = false; return false; }
         var s = world.settings;
         var p = transform.position;
-        HasSurface = world.HeightSurface.Sample(p, out float ground, out _);
-        Vector3 normal = Vector3.up;
-        if (s.orientationMode == RugosityOrientationMode.SurfaceNormal)
+        HasSurface = world.HeightSurface.Sample(p, out float ground, out Vector3 normal);
+        if (s.orientationMode == RugosityOrientationMode.WorldUp)
+            normal = Vector3.up;
+        else if (world.NormalSurface != world.HeightSurface)
             HasSurface &= world.NormalSurface.Sample(p, out _, out normal);
         if (!HasSurface)
         {
@@ -27,7 +28,15 @@ public sealed class RugosityRig : MonoBehaviour
             return false;
         }
         GroundHeight = ground;
-        p.y = s.heightMode == RugosityHeightMode.AboveGround ? ground + s.clearanceCm / s.centimetersPerUnit : s.absoluteHeight;
+        if (s.heightMode == RugosityHeightMode.AboveGround)
+        {
+            // Walking and flying share the height reference, which can differ from the collision mesh.
+            // Positive AGL is in scene units; the fallback clearance is in centimeters.
+            float clearance = TryGetComponent<MigrationMotion>(out var motion) && motion.isActiveAndEnabled && motion.AglHeight > 0
+                ? motion.AglHeight : s.clearanceCm / s.centimetersPerUnit;
+            p.y = ground + clearance;
+        }
+        else p.y = s.absoluteHeight;
         transform.position = p;
         lastValid = p; hasValid = true;
         if (s.orientationMode == RugosityOrientationMode.SurfaceNormal && s.normalRadiusCm > 0)

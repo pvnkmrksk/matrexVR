@@ -111,7 +111,9 @@ public static class ConfigurationUIValidation
         var swarm=(JObject)schema.Get("swarm"); var setting=LosslessJson.Parse("{\"dimension\":\"2D\",\"muElevation\":12}");
         Check(!ConfigSchema.Visible(setting,swarm,"muElevation"),"2D hides elevation"); setting["dimension"]="3D"; Check(ConfigSchema.Visible(setting,swarm,"muElevation"),"3D reveals saved elevation");
         Check(!ConfigSchema.Enabled(LosslessJson.Parse("{\"vSyncCount\":1}"),schema.Get("system"),"targetFrameRate"),"VSync greys software FPS cap");
-        Check(!ConfigSchema.Visible(autopilot,schema.Get("choice"),"aglHeight",new JObject{["flight"]=false}) && ConfigSchema.Visible(autopilot,schema.Get("choice"),"aglHeight",new JObject{["flight"]=true}),"System movement mode gates flight terrain settings");
+        foreach(bool flight in new[]{false,true})
+            foreach(string key in new[]{"aglHeight","groundLayerMask"})
+                Check(ConfigSchema.Visible(autopilot,schema.Get("choice"),key,new JObject{["flight"]=flight}),"Ground following is available to walking and flying: "+key);
         Check(ConfigDocument.At(LosslessJson.Parse("{\"list\":[]}"),new[]{"list","9"})==null,"External array shrink safely resets stale navigation");
         Check(ConfigSchema.Validate(LosslessJson.Parse("{\"targetFrameRate\":1e999,\"configs\":[]}"),schema.Get("system")).Count>0,"Out-of-range known numbers produce validation errors without losing the JSON");
         var huge=new JObject { ["sequences"]=new JArray(Enumerable.Range(0,10000).Select(i=>(JToken)new JObject { ["sceneName"]="Choice",["duration"]=1,["parameters"]=new JObject{["configFile"]="ui-smoke.json"},["extension"]=i })) };

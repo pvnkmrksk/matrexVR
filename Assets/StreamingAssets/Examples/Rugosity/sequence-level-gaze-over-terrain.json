@@ -1,0 +1,40 @@
+{
+  "title": "Level gaze over terrain",
+  "autoStart": false,
+  "loop": false,
+  "randomise": false,
+  "sequences": [
+    {
+      "sceneName": "TerrainChoice_BothRough",
+      "duration": 30,
+      "reloadScene": false,
+      "parameters": {
+        "configFile": "Examples/Rugosity/level-gaze-over-terrain/RR.json"
+      }
+    },
+    {
+      "sceneName": "TerrainChoice_RoughLeft_SmoothRight",
+      "duration": 30,
+      "reloadScene": false,
+      "parameters": {
+        "configFile": "Examples/Rugosity/level-gaze-over-terrain/RS.json"
+      }
+    },
+    {
+      "sceneName": "TerrainChoice_SmoothLeft_RoughRight",
+      "duration": 30,
+      "reloadScene": false,
+      "parameters": {
+        "configFile": "Examples/Rugosity/level-gaze-over-terrain/SR.json"
+      }
+    },
+    {
+      "sceneName": "TerrainChoice_BothSmooth",
+      "duration": 30,
+      "reloadScene": false,
+      "parameters": {
+        "configFile": "Examples/Rugosity/level-gaze-over-terrain/SS.json"
+      }
+    }
+  ]
+}

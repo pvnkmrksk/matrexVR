@@ -24,7 +24,7 @@ public static class Regression
         Directory.CreateDirectory(scratch);
         try
         {
-            Metadata(); Swarms(); MultiplayerSpawn(); Descriptions(); Documents(scratch); Schemas(args[0]);
+            Metadata(); Swarms(); MultiplayerSpawn(); Descriptions(); ForestFloor(args[0],scratch); Documents(scratch); Schemas(args[0]);
             Console.WriteLine(JsonConvert.SerializeObject(new { checks = checks.Count, passed = checks }, Formatting.Indented));
             return 0;
         }
@@ -39,6 +39,88 @@ public static class Regression
             Check(ExperimentBlocks.Describe(JObject.Parse("{\"stimulus\":{\""+optional+"\":null}}"))=="Scene defaults · open to inspect", "Explicit null optional phase config is safe in setup summary: "+optional);
         }
         Check(ExperimentBlocks.Describe(JObject.Parse("{\"nightSky\":{\"enabled\":true}}"))=="Live sky", "Object-valued sky summary retains behavior");
+    }
+    private static void ForestFloor(string repo,string scratch)
+    {
+        const string reference = "Examples/Worlds/forest-floor.experiment.json";
+        var preset = ExperimentBlocks.Read(reference,Path.Combine(repo,"Assets/StreamingAssets",reference));
+        var config = preset.Config;
+        var initial = config.ToString();
+        var step = ExperimentBlocks.NewBlock(preset);
+        Check(ForestFloorTreatment.LayoutIndex((string)step["sceneName"]) == 1 && ForestFloorTreatment.ModeIndex(step,config,1) == 0,
+            "Adding the forest-floor experiment from the library starts on the rough-left/smooth-right layout with both cues");
+        step["parameters"]["rugosity"] = JObject.Parse("{\"extension\":null,\"clearanceCm\":0,\"visualSurface\":null}");
+        step["_comment"] = "RoughSmooth";
+        for (int mode = 0; mode < ForestFloorTreatment.Modes.Length; mode++)
+        {
+            ForestFloorTreatment.Apply(step,config,0,mode);
+            for (int layout = 0; layout < ForestFloorTreatment.Layouts.Length; layout++)
+            {
+                var selected = ForestFloorTreatment.Layouts[layout];
+                ForestFloorTreatment.ChangeScene(step,config,selected.scene);
+
+                var roles = step["parameters"]["rugosity"];
+                Check((string)step["sceneName"] == selected.scene && (string)step["_comment"] == selected.surface && ForestFloorTreatment.ModeIndex(step,config,layout) == mode &&
+                    (string)roles["conditionPrefab"] == ForestFloorTreatment.Modes[mode].id &&
+                    (string)roles["visualSurface"] == (mode == 0 || mode == 2 ? selected.surface : "Flat") &&
+                    (string)roles["collisionSurface"] == (mode == 0 ? selected.surface : "Flat") &&
+                    (string)roles["heightSurface"] == (mode == 2 ? selected.surface : "") && (string)roles["normalSurface"] == (mode == 3 ? selected.surface : "") &&
+                    (string)roles["heightMode"] == "AboveGround" &&
+                    (string)roles["orientationMode"] == (mode == 0 || mode == 3 ? "SurfaceNormal" : "WorldUp"),
+                    "Choose "+selected.label+" with condition "+(mode+1));
+                Check((int)roles["clearanceCm"] == 0 && roles["extension"].Type == JTokenType.Null && (string)step["parameters"]["configFile"] == reference,
+                    "Changing forest-floor layout or mode retains clearance, extensions and source reference");
+            }
+        }
+        var legacy = ExperimentBlocks.NewBlock(preset);
+        legacy["parameters"]["rugosity"] = new JObject { ["conditionPrefab"] = "", ["visualSurface"] = "RoughSmooth", ["collisionSurface"] = "Flat" };
+        var legacyBefore = legacy.ToString();
+        Check(ForestFloorTreatment.ModeIndex(legacy,config,1) == -1 && legacy.ToString() == legacyBefore,
+            "Historical flat-height visual treatment is preserved as custom until explicit selection");
+        legacy["parameters"]["rugosity"] = new JObject { ["conditionPrefab"] = "", ["visualSurface"] = "Flat", ["collisionSurface"] = "RoughSmooth" };
+        Check(ForestFloorTreatment.ModeIndex(legacy,config,1) == -1,
+            "Historical hidden terrain height-and-tilt treatment is distinct from the tilt-only condition");
+        var phased = new JObject {
+            ["stimulus"] = config.DeepClone(), ["postStimulus"] = new JObject { ["enabled"] = true, ["rugosity"] = new JObject { ["enabled"] = false, ["heightMode"] = "Absolute", ["normalSurface"] = "RoughSmooth" } }
+        };
+        Check(ForestFloorTreatment.ModeIndex(step,phased,3) == -1,"Recognize a custom phased treatment without changing it");
+        ForestFloorTreatment.Apply(step,phased,1,2);
+        Check(ForestFloorTreatment.ModeIndex(step,phased,1) == 2 && (bool)phased["postStimulus"]["rugosity"]["enabled"] == false,
+            "Explicit treatment selection applies to each enabled phase without editing the shared experiment");
+        var inserted = ExperimentBlocks.NewBlock(preset,ForestFloorTreatment.Layouts[3].scene);
+        Check(ForestFloorTreatment.ModeIndex(inserted,config,3) == 0 && config.ToString() == initial,
+            "Selecting a different environment in Add block applies the matching roles and preserves the shared config");
+        foreach (var mode in ForestFloorTreatment.Modes)
+            foreach (var layout in ForestFloorTreatment.Layouts)
+            {
+                string path = $"Examples/Rugosity/{mode.id}/{layout.code}.json";
+                var row = ExperimentBlocks.Read(path,Path.Combine(repo,"Assets/StreamingAssets",path));
+                Check(row.Scene == layout.scene && (string)row.Config["rugosity"]["conditionPrefab"] == mode.id,
+                    "Selecting an individual experiment loads its own prefab and layout: "+path);
+            }
+        string nextPath = "Examples/Rugosity/flat-level-walk/SS.json";
+        var nextPreset = ExperimentBlocks.Read(nextPath,Path.Combine(repo,"Assets/StreamingAssets",nextPath));
+        ForestFloorTreatment.ReplaceExperiment(step,nextPreset,nextPreset.Scene);
+        Check((string)step["sceneName"] == nextPreset.Scene && ForestFloorTreatment.ModeIndex(step,nextPreset.Config,3)==1 &&
+            (int)step["parameters"]["rugosity"]["clearanceCm"]==0 && step["parameters"]["rugosity"]["extension"].Type==JTokenType.Null,
+            "Replacing a customized sequence block selects the new experiment while preserving independent tweaks");
+        var edited = (JObject)config.DeepClone();
+        ForestFloorTreatment.PrepareFieldEdit((JObject)edited["rugosity"],"clearanceCm");
+        Check((string)edited["rugosity"]["conditionPrefab"] == "terrain-following-walk","Editing eye height retains the prefab");
+        ForestFloorTreatment.PrepareFieldEdit((JObject)edited["rugosity"],"normalSurface");
+        Check((string)edited["rugosity"]["conditionPrefab"] == "","Manual role edit clears the active prefab");
+        ((JObject)step["parameters"]["rugosity"]).Remove("conditionPrefab");
+        ForestFloorTreatment.PrepareFieldEdit((JObject)step["parameters"]["rugosity"],"orientationMode");
+        Check((string)step["parameters"]["rugosity"]["conditionPrefab"] == "","An inline custom role overrides an inherited prefab");
+        var walkingWithAgl = (JObject)config.DeepClone();
+        walkingWithAgl["aglHeight"] = 1.7;
+        walkingWithAgl["rugosity"]["heightMode"] = "aboveground";
+        string custom = Path.Combine(scratch,"walking-with-agl.json");
+        File.WriteAllText(custom,walkingWithAgl.ToString());
+        var walking = ExperimentBlocks.Read(reference,custom);
+        Check(walking.Category == "Terrain" && walking.Scene == preset.Scene &&
+            ForestFloorTreatment.ModeIndex(ExperimentBlocks.NewBlock(walking),walkingWithAgl,1) == 0,
+            "A positive AGL preserves the working forest-floor selection on a walking experiment");
     }
     private static void Metadata()
     {
@@ -161,6 +243,14 @@ public static class Regression
     {
         var schemas = JObject.Parse(File.ReadAllText(Path.Combine(repo, "Assets/Resources/ConfigurationUI/schemas.json")));
         Check(schemas["system"]["properties"]["configs"]["items"]["properties"]["speciesName"] != null, "Shipped system schema exposes speciesName");
+        var choice = schemas["choice"]["properties"];
+        foreach (var fields in new[] {choice, choice["stimulus"]["properties"]})
+        {
+            Check(fields["aglHeight"]["x-ui"]["visibleWhen"] == null && fields["groundLayerMask"]["x-ui"]?["visibleWhen"] == null &&
+                (string)fields["aglHeight"]["x-ui"]["unit"] == "scene units", "Walking and flight expose AGL in scene units");
+            Check((string)fields["rugosity"]["properties"]["clearanceCm"]["x-ui"]["unit"] == "cm",
+                "Eye clearance is labelled in centimetres");
+        }
         foreach (string schema in new[] { "swarm", "kannadi" })
             foreach (string key in new[] { "agentCount", "agentSpeed", "agentSpeedStdDev", "locoSpeed" })
                 Check(schemas[schema]["properties"][key] != null, "Shipped schema exposes " + schema + "." + key);

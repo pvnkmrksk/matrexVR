@@ -12,6 +12,7 @@ public enum RugosityOrientationMode { WorldUp, SurfaceNormal }
 public class RugositySettings
 {
     public bool enabled = true;
+    public string conditionPrefab = "";
     public string visualSurface = "RS";
     public string collisionSurface = "RS";
     public string heightSurface = ""; // Empty inherits collisionSurface.
@@ -31,6 +32,7 @@ public class RugositySettings
 public class RugosityConfig
 {
     public bool? enabled;
+    public string conditionPrefab;
     public string visualSurface, collisionSurface, heightSurface, normalSurface;
     public RugosityHeightMode? heightMode;
     public RugosityOrientationMode? orientationMode;

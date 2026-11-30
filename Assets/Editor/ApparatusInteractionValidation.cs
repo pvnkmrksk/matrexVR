@@ -320,6 +320,7 @@ public static class ApparatusInteractionValidation
                     var shade=root.Q<VisualElement>(className:"modal-shade");
                     pickerControls=new VisualElement[]{shade.Query<Button>().ToList().Single(b=>b.text=="Close"),root.Q<DropdownField>("sequence-starter-choice"),root.Q<Button>("sequence-starter-custom"),root.Q<Button>("sequence-starter-load")};
                     Check(pickerControls.All(control=>control!=null),"sequence picker exposes all four intended keyboard controls");
+                    root.Q<DropdownField>("sequence-starter-choice").value="Forest floor · Terrain-following walk";
                     CheckPickerFocus(root,0,"opening sequence picker");pickerWalk=0;PickerTab(ui);Next(27);break;
                 case 27:
                     CheckPickerFocus(root,pickerOrder[pickerWalk],(pickerWalk>=4&&pickerWalk<=7?"Shift+Tab":"Tab")+" step "+pickerWalk);
@@ -333,7 +334,7 @@ public static class ApparatusInteractionValidation
                     using(var submit=NavigationSubmitEvent.GetPooled()){submit.target=loadFocus;loadFocus.SendEvent(submit);}
                     Next(28);break;
                 case 28:
-                    Check(root.Q<VisualElement>(className:"modal-shade")==null&&ui.Workspace.Sequence.Path.Replace('\\','/').EndsWith("Examples/Rugosity/sequence-treatment-matched-terrain.json"),"submitting the keyboard-focused Load control loads the chosen sequence and closes its picker");
+                    Check(root.Q<VisualElement>(className:"modal-shade")==null&&ui.Workspace.Sequence.Path.Replace('\\','/').EndsWith("Examples/Rugosity/sequence-terrain-following-walk.json"),"submitting the keyboard-focused Load control loads the chosen sequence and closes its picker");
                     Check(((JArray)ui.Workspace.Sequence.Root["sequences"]).Count==4,"keyboard sequence loading exposes all four terrain trials");
                     Check(ui.Workspace.System.Root.ToString(Formatting.None)==pickerSystemJson,"keyboard sequence loading retains the apparatus JSON exactly");
                     Check(pickerPreviousSequence.Root.ToString(Formatting.None)==pickerPreviousSequenceJson,"picker keyboard traversal and loading leave the previous sequence unchanged");

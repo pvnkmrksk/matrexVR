@@ -43,8 +43,8 @@ public static class TerrainTextureScaleValidation
             var world = Object.FindFirstObjectByType<RugosityWorld>();
             Check(world.settings.textureScale == 1, "Existing authored scene inherits multiplier one.");
             Check(JsonConvert.DeserializeObject<RugosityConfig>("{}").textureScale == null, "An omitted JSON multiplier retains scene tuning.");
-            var example = Newtonsoft.Json.Linq.JObject.Parse(File.ReadAllText(Path.Combine(Application.streamingAssetsPath, "Examples/Rugosity/terrain-treatment.json")));
-            Check((float)example["rugosity"]["textureScale"] == 4, "The shared example opts into four-times tiling explicitly.");
+            var example = Newtonsoft.Json.Linq.JObject.Parse(File.ReadAllText(Path.Combine(Application.streamingAssetsPath, "Examples/Rugosity/terrain-following-walk/RS.json")));
+            Check((float)example["rugosity"]["textureScale"] == 1, "The forest-floor example preserves the authored UV scale.");
             var rig = Object.FindFirstObjectByType<RugosityRig>();
             var camera = rig.GetComponentsInChildren<Camera>(true).Single(c => c.name == "Main Camera F");
             foreach (var item in Object.FindObjectsByType<Camera>(FindObjectsInactive.Include, FindObjectsSortMode.None)) item.enabled = false;
@@ -57,9 +57,9 @@ public static class TerrainTextureScaleValidation
             foreach (float multiplier in new[] { 1f, 2f, 4f, 8f, 1f })
             {
                 world.ApplyConfiguration(new RugosityConfig { textureScale = multiplier });
-                rig.transform.SetPositionAndRotation(new Vector3(-53.125f, 1, 28.125f), Quaternion.Euler(0, 55, 0));
+                rig.transform.SetPositionAndRotation(new Vector3(-100, ForestFloorBuilder.AntClearance, 210), Quaternion.Euler(0, 55, 0));
                 Check(rig.Conform(0, true), "Actual rig follows the navigation surface.");
-                Check(Mathf.Abs(rig.transform.position.y - rig.GroundHeight - 1) < .0001f, "Eye remains exactly one centimeter above the selected navigation surface.");
+                Check(Mathf.Abs(rig.transform.position.y - rig.GroundHeight - ForestFloorBuilder.AntClearance) < .0001f, "Eye remains 1.7 centimeters above the selected navigation surface.");
                 if (observations.Count == 0) { originalPosition = rig.transform.position; originalRotation = rig.transform.rotation; }
                 Check(Vector3.Distance(originalPosition, rig.transform.position) < .00001f && Quaternion.Angle(originalRotation, rig.transform.rotation) < .00001f, "Texture scale does not change animal height or orientation.");
                 var block = new MaterialPropertyBlock(); ground.GetPropertyBlock(block);
@@ -73,7 +73,7 @@ public static class TerrainTextureScaleValidation
                 else if (multiplier == 1) Check(digest == baseline, "Returning to one restores exact original camera pixels.");
                 else Check(digest != baseline, "Actual camera pixels change with the requested texture scale.");
                 Check(material == ground.sharedMaterial && material.mainTextureScale == authored, "Shared material instance and authored scale remain unchanged.");
-                observations.Add(new { multiplier, image = name, sha256 = digest, position = new[] { rig.transform.position.x, rig.transform.position.y, rig.transform.position.z }, tiltDegrees = Vector3.Angle(Vector3.up, rig.transform.up), fov = camera.fieldOfView, clearanceCm = 1 });
+                observations.Add(new { multiplier, image = name, sha256 = digest, position = new[] { rig.transform.position.x, rig.transform.position.y, rig.transform.position.z }, tiltDegrees = Vector3.Angle(Vector3.up, rig.transform.up), fov = camera.fieldOfView, clearanceCm = rig.transform.position.y - rig.GroundHeight });
             }
             world.ApplyConfiguration(new RugosityConfig { textureScale = 4 });
             world.enabled = false;
@@ -109,7 +109,7 @@ public static class TerrainTextureScaleValidation
                 Check(rejected, "Invalid scale is rejected before application.");
             }
             ConfigurationSchemaBuilder.Generate();
-            File.WriteAllText(Path.Combine(output, "results.json"), JsonConvert.SerializeObject(new { checks, failure = (string)null, observations, scope = "Actual authored front camera in Unity Editor at fixed steep probe. Only albedo tiling changes; one-centimeter clearance, geometry, material asset and original property block restoration verified. Not a physical calibration claim." }, Formatting.Indented));
+            File.WriteAllText(Path.Combine(output, "results.json"), JsonConvert.SerializeObject(new { checks, failure = (string)null, observations, scope = "Actual authored front camera in Unity Editor at fixed steep probe. Only albedo tiling changes; 1.7-centimeter clearance, geometry, material asset and original property block restoration verified. Not a physical calibration claim." }, Formatting.Indented));
             EditorApplication.Exit(0);
         }
         catch (Exception error)

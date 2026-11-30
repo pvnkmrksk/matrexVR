@@ -1,62 +1,39 @@
 {
+  "title": "Terrain-following walk",
   "autoStart": false,
-  "loop": true,
+  "loop": false,
   "randomise": false,
   "sequences": [
     {
-      "sceneName": "TerrainCueLab",
+      "sceneName": "TerrainChoice_BothRough",
       "duration": 30,
       "reloadScene": false,
       "parameters": {
-        "configFile": "Examples/Rugosity/matched-terrain.json"
+        "configFile": "Examples/Rugosity/terrain-following-walk/RR.json"
       }
     },
     {
-      "sceneName": "TerrainCueLab",
+      "sceneName": "TerrainChoice_RoughLeft_SmoothRight",
       "duration": 30,
       "reloadScene": false,
       "parameters": {
-        "configFile": "Examples/Rugosity/visual-terrain_navigation-flat.json"
+        "configFile": "Examples/Rugosity/terrain-following-walk/RS.json"
       }
     },
     {
-      "sceneName": "TerrainCueLab",
+      "sceneName": "TerrainChoice_SmoothLeft_RoughRight",
       "duration": 30,
       "reloadScene": false,
       "parameters": {
-        "configFile": "Examples/Rugosity/visual-flat_navigation-terrain.json"
+        "configFile": "Examples/Rugosity/terrain-following-walk/SR.json"
       }
     },
     {
-      "sceneName": "TerrainCueLab",
+      "sceneName": "TerrainChoice_BothSmooth",
       "duration": 30,
       "reloadScene": false,
       "parameters": {
-        "configFile": "Examples/Rugosity/matched-flat.json"
-      }
-    },
-    {
-      "sceneName": "TerrainCueLab",
-      "duration": 30,
-      "reloadScene": false,
-      "parameters": {
-        "configFile": "Examples/Rugosity/control-height-only.json"
-      }
-    },
-    {
-      "sceneName": "TerrainCueLab",
-      "duration": 30,
-      "reloadScene": false,
-      "parameters": {
-        "configFile": "Examples/Rugosity/control-tilt-only.json"
-      }
-    },
-    {
-      "sceneName": "TerrainCueLab",
-      "duration": 30,
-      "reloadScene": false,
-      "parameters": {
-        "configFile": "Examples/Rugosity/control-fixed-pose.json"
+        "configFile": "Examples/Rugosity/terrain-following-walk/SS.json"
       }
     }
   ]

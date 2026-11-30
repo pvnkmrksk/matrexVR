@@ -90,7 +90,7 @@ Rig CSVs use wall-clock timestamps. TerrainChoice/rugosity and walking scenes us
 
 ## Terrain recipes and current limits
 
-Load one of the four `Examples/Rugosity/sequence-treatment-*.json` sequences for matched terrain, visible terrain with flat navigation, flat appearance with terrain navigation, or both flat. Each sequence runs the four shared TerrainChoice layouts for 30 seconds each and uses `terrain-treatment.json` for common settings. The two placeholder trees are equally distant from the start. The recipe uses real tracked motion, 1 cm clearance and texture scale 4; open the tracker and inspect input before starting. Both-flat trials intentionally have identical surfaces. See [the four treatment files](rugosity.md#load-one-treatment-and-run-all-four-spatial-patterns).
+In the sequence library, choose a **Forest floor** experiment. Each preset runs four layouts from the same centered start, facing the two mirrored Tree01 targets. Use the layout control on a block to change the side assignment or experiment. The default eye height is 1.7 cm above the visible floor. [Forest-floor setup](rugosity.md)
 
 Choice blocks expose **Edit config → Available objects & materials**. Under **Stimulus → Objects**, Type and Material controls offer names registered in that scene, preserving exact JSON values and existing custom names.
 

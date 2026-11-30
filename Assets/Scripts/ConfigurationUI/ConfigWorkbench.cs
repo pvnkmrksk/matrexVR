@@ -300,8 +300,17 @@ namespace ConfigurationUI
             BindViewState(edit,()=>edit.SetEnabled(array || ConfigSchema.Enabled(Current,CurrentSchema,key,Context)));
             Action<JToken> replace=v=>{
                 bool structural=value==null || value is JContainer || v is JContainer || value.Type==JTokenType.Null || v.Type==JTokenType.Null;
-                if(structural)Change(node=>{ if(array) ((JArray)node)[int.Parse(key)]=v; else node[key]=v; });
-                else StudioEdit(selected,_=>{var node=Current;if(array)((JArray)node)[int.Parse(key)]=v;else node[key]=v;},false);
+                void Write(JToken node)
+                {
+                    if(array)((JArray)node)[int.Parse(key)]=v;
+                    else
+                    {
+                        if(!JToken.DeepEquals(node[key],v))ForestFloorTreatment.PrepareFieldEdit((JObject)node,key);
+                        node[key]=v;
+                    }
+                }
+                if(structural)Change(Write);
+                else StudioEdit(selected,_=>Write(Current),false);
             };
             if(TryChoiceCatalogControl(path.Concat(new[]{key}).ToArray(),value,replace,out var catalogControl))control.Add(catalogControl);
             else if(value==null) control.Add(Button("+ Set value",()=>replace(ConfigSchema.NewValue(schema)),"quiet"));
@@ -343,7 +352,7 @@ namespace ConfigurationUI
                     var up=IconButton("up","Move item up",()=>Move(position,-1)); up.SetEnabled(position>0); actions.Add(up);
                     var down=IconButton("down","Move item down",()=>Move(position,1)); down.SetEnabled(position<((JArray)Current).Count-1); actions.Add(down);
                 }
-                actions.Add(IconButton("trash","Remove value",()=>Change(node=>{ if(array) ((JArray)node).RemoveAt(int.Parse(key)); else ((JObject)node).Property(key).Remove(); })));
+                actions.Add(IconButton("trash","Remove value",()=>Change(node=>{ if(array) ((JArray)node).RemoveAt(int.Parse(key)); else {ForestFloorTreatment.PrepareFieldEdit((JObject)node,key);((JObject)node).Property(key).Remove();} })));
             }
         }
         private void Move(int position,int offset)

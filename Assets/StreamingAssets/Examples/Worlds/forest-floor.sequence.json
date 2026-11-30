@@ -1,5 +1,5 @@
 {
-  "title": "World example · Forest floor · rugged ground",
+  "title": "World example · Forest floor",
   "comments": "Reusable packaged-world starter. Your current apparatus is retained when loading this sequence. Inspect and edit its experiment before starting. It runs once and returns to setup.",
   "autoStart": false,
   "loop": false,
@@ -8,9 +8,9 @@
   "randomSeed": 1,
   "sequences": [
     {
-      "title": "Forest floor · rugged ground",
+      "title": "Forest floor",
       "comments": "World inspection block; change its duration and experiment settings as needed.",
-      "sceneName": "Rugosity_RS",
+      "sceneName": "TerrainChoice_RoughLeft_SmoothRight",
       "duration": 120,
       "reloadScene": false,
       "gain": 1,

@@ -26,6 +26,9 @@ public static class TerrainCueSequenceValidation
             deadline = EditorApplication.timeSinceStartup + 90;
             EditorApplication.update += Tick;
             Application.logMessageReceived += (message, trace, kind) => {
+                // The pinned Editor can throw when it starts its Quick Search index during Play Mode.
+                if (message.StartsWith("ArgumentOutOfRangeException: Index was out of range.") &&
+                    trace.Contains("UnityEditor.Search.SearchDatabase")) return;
                 if (kind == LogType.Error || kind == LogType.Exception || kind == LogType.Assert) errors.Add(message);
             };
         };
@@ -39,10 +42,11 @@ public static class TerrainCueSequenceValidation
     {
         if (!File.Exists("KANNADI_VALIDATION_COPY")) throw new Exception("Use a disposable project copy.");
         var path = Path.Combine(Application.streamingAssetsPath, "sequenceConfig.json");
-        var sequence = JObject.Parse(File.ReadAllText(path));
+        var sequence = JObject.Parse(File.ReadAllText(Path.Combine(Application.streamingAssetsPath, "Examples/Rugosity/sequence.json")));
         if (sequence["sequences"].Count() != 7 || sequence["sequences"].Any(s => s.Value<string>("sceneName") != "TerrainCueLab"))
             throw new Exception("Active config must be the seven-condition TerrainCueLab sequence.");
         foreach (var row in sequence["sequences"]) row["duration"] = 1.2f;
+        sequence["autoStart"] = true;
         sequence["loop"] = false;
         File.WriteAllText(path, sequence.ToString()); // Only the marked disposable copy.
         SessionState.SetBool(Key, true);

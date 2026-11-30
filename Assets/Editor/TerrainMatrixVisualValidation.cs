@@ -12,9 +12,10 @@ using Object = UnityEngine.Object;
 /// <summary>Actual textured camera renders of all terrain scene/treatment pairs, plus independently sampled geometry.</summary>
 public static class TerrainMatrixVisualValidation
 {
-    private static readonly string[] Modes = { "matched-terrain", "visual-terrain_navigation-flat", "visual-flat_navigation-terrain", "matched-flat" };
+    private static readonly string[] Modes = { "terrain-following-walk", "flat-level-walk", "level-gaze-over-terrain", "terrain-tilt-over-flat-ground" };
     private static readonly List<object> Records = new List<object>();
     private static string output;
+    private const float ProbeZ = 210f; // In the choice patches, with both mixed-mode eye paths above visible ground.
     private static int checks;
     private static void Check(bool ok, string message) { checks++; if (!ok) throw new InvalidOperationException(message); }
     private static object Vec(Vector3 value) => new { x = value.x, y = value.y, z = value.z };
@@ -29,13 +30,15 @@ public static class TerrainMatrixVisualValidation
         Directory.CreateDirectory(output);
         try
         {
-            foreach (string mode in Modes)
+            for (int condition = 1; condition <= 4; ++condition)
             {
-                var sequence = JObject.Parse(File.ReadAllText(Path.Combine(Application.streamingAssetsPath, "Examples/Rugosity/sequence-treatment-" + mode + ".json")));
+                string mode = Modes[condition - 1];
+                var sequence = JObject.Parse(File.ReadAllText(Path.Combine(Application.streamingAssetsPath, "Examples/Rugosity/sequence-" + mode + ".json")));
                 int sceneIndex = 0;
                 foreach (JObject row in sequence["sequences"])
                 {
                     string scene = (string)row["sceneName"];
+                    string pattern = TerrainChoiceBuilder.Patterns[Array.IndexOf(TerrainChoiceBuilder.Scenes, scene)];
                     EditorSceneManager.OpenScene("Assets/Scenes/" + scene + ".unity");
                     var world = Object.FindFirstObjectByType<RugosityWorld>();
                     var rig = Object.FindFirstObjectByType<RugosityRig>();
@@ -45,17 +48,18 @@ public static class TerrainMatrixVisualValidation
                     var patch = (JObject)row["parameters"]["rugosity"];
                     world.ApplyConfiguration(config, patch);
                     Check(world.IsReady, "Applied real treatment: " + mode + "/" + scene);
-                    string visual = (string)patch["visualSurface"], navigation = (string)patch["collisionSurface"];
-                    Check(world.settings.visualSurface == visual && world.settings.collisionSurface == navigation, "Applied roles equal sequence overrides");
+                    string visual = condition == 1 || condition == 3 ? pattern : "Flat";
+                    string navigation = condition == 1 ? pattern : "Flat";
+                    Check(world.settings.visualSurface == visual && world.settings.collisionSurface == navigation, "Applied roles match the preset");
                     Check(world.surfaces.All(s => s.renderers.All(r => r.enabled == (s.surfaceId == visual)) && s.colliders.All(c => c.enabled == (s.surfaceId == navigation))), "Actual renderer and collider enablement");
                     var eye = rig.GetComponentsInChildren<Camera>(true).Single(c => c.name == "Main Camera F");
                     foreach (var camera in Object.FindObjectsByType<Camera>(FindObjectsInactive.Include, FindObjectsSortMode.None)) camera.enabled = false;
-                    string name = (Array.IndexOf(Modes, mode) + 1).ToString("00") + "-" + (sceneIndex + 1).ToString("00") + "-" + mode + "-" + TerrainChoiceBuilder.Patterns[sceneIndex];
+                    string name = condition.ToString("00") + "-" + (sceneIndex + 1).ToString("00") + "-" + mode + "-" + pattern;
                     string directory = Path.Combine(output, name); Directory.CreateDirectory(directory);
                     var probes = new List<object>();
                     foreach (int side in new[] { -1, 1 })
                     {
-                        rig.transform.SetPositionAndRotation(new Vector3(side * 53.125f, 1, 28.125f), Quaternion.Euler(0, side < 0 ? 55 : -55, 0));
+                        rig.transform.SetPositionAndRotation(new Vector3(side * 100f, ForestFloorBuilder.AntClearance, ProbeZ), Quaternion.Euler(0, side < 0 ? 55 : -55, 0));
                         Check(rig.Conform(0, true), "Actual rig conforms at common probe");
                         Check(world.surfaces.Single(s => s.surfaceId == visual).Sample(rig.transform.position, out float visibleHeight, out var visibleNormal), "Visible geometry covers probe");
                         string image = side < 0 ? "animal-left.png" : "animal-right.png";
@@ -72,7 +76,7 @@ public static class TerrainMatrixVisualValidation
                     var overview = overviewObject.AddComponent<Camera>();
                     overview.enabled = false; overview.clearFlags = CameraClearFlags.SolidColor; overview.backgroundColor = eye.backgroundColor;
                     overview.nearClipPlane = .01f; overview.farClipPlane = 1000; overview.fieldOfView = 68;
-                    overview.transform.position = new Vector3(0, 42, -125); overview.transform.LookAt(new Vector3(0, 0, 20));
+                    overview.transform.position = new Vector3(0, 260, -280); overview.transform.LookAt(new Vector3(0, 0, 140));
                     Render(overview, 1280, 720, Path.Combine(directory, "visible-overview.png"));
                     // Supplemental navigation view: this changes only the diagnostic render,
                     // after the true textured stimulus frames above have been saved.
@@ -82,10 +86,11 @@ public static class TerrainMatrixVisualValidation
                     RenderClay(world, visual, navigation, overview, directory);
                     var sectionX = new List<float>(); var sectionVisual = new List<float>(); var sectionNavigation = new List<float>();
                     var visualSurface = world.surfaces.Single(surface => surface.surfaceId == visual);
-                    for (float x = -90; x <= 90; x += .5f)
+                    var collisionSurface = world.surfaces.Single(surface => surface.surfaceId == navigation);
+                    for (float x = -200; x <= 200; x += 1f)
                     {
-                        bool visibleHit = visualSurface.Sample(new Vector3(x, 0, 28.125f), out float visibleY, out _);
-                        bool navigationHit = world.HeightSurface.Sample(new Vector3(x, 0, 28.125f), out float navigationY, out _);
+                        bool visibleHit = visualSurface.Sample(new Vector3(x, 0, ProbeZ), out float visibleY, out _);
+                        bool navigationHit = collisionSurface.Sample(new Vector3(x, 0, ProbeZ), out float navigationY, out _);
                         Check(visibleHit && navigationHit, "Cross-section covers both sides");
                         sectionX.Add(x); sectionVisual.Add(visibleY); sectionNavigation.Add(navigationY);
                     }
@@ -95,12 +100,12 @@ public static class TerrainMatrixVisualValidation
                             material = r.sharedMaterial != null ? AssetDatabase.GetAssetPath(r.sharedMaterial) : null,
                             texture = r.sharedMaterial != null && r.sharedMaterial.mainTexture != null ? AssetDatabase.GetAssetPath(r.sharedMaterial.mainTexture) : null }).ToArray()
                     }).ToArray();
-                    Records.Add(new { name, mode, scene, pattern = TerrainChoiceBuilder.Patterns[sceneIndex], visual, navigation,
+                    Records.Add(new { name, condition, mode, scene, pattern, visual, navigation,
                         camera = new { source = "Actual authored VR1 / Main Camera F component, not a replacement diagnostic eye camera", sourcePrefab = PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(eye.gameObject),
                             eyeFieldOfView = eye.fieldOfView, eyeNear = eye.nearClipPlane, eyeFar = eye.farClipPlane, highResolutionPixels = new[] { 768, 768 }, ledPixels = new[] { 128, 128 },
                             projectionIdenticalAtBothResolutions = true, viewportAndRenderTargetRestored = true, overviewPosition = Vec(overview.transform.position), overviewRotation = Vec(overview.transform.eulerAngles),
                             geometryScaleChanged = false, stimulusMaterialChanged = false }, probes, surfaces,
-                        crossSection = new { z = 28.125f, x = sectionX, visual = sectionVisual, navigation = sectionNavigation }, directory });
+                        crossSection = new { z = ProbeZ, x = sectionX, visual = sectionVisual, navigation = sectionNavigation }, directory });
                     Object.DestroyImmediate(overviewObject);
                     sceneIndex++;
                 }
@@ -115,7 +120,7 @@ public static class TerrainMatrixVisualValidation
     {
         var heights = new List<float>(); float maximumTilt = 0;
         for (float x = xmin; x <= xmax + .001f; x += 2.5f)
-        for (float z = -90; z <= 90; z += 2.5f)
+        for (float z = 100; z <= 400; z += 2.5f)
             if (surface.Sample(new Vector3(x, 0, z), out float height, out var normal))
             { heights.Add(height); maximumTilt = Mathf.Max(maximumTilt, Vector3.Angle(normal, Vector3.up)); }
         Check(heights.Count > 100, "Surface region sampled independently: " + surface.surfaceId);

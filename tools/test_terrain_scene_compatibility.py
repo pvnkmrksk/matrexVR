@@ -47,6 +47,12 @@ static class Regression {
   foreach(string treatment in new[]{"matched-terrain","visual-terrain_navigation-flat","visual-flat_navigation-terrain","matched-flat"})
    foreach(JObject step in (JArray)Read(repo,"sequence-treatment-"+treatment)["sequences"])
     Check(Run(shared,(string)step["sceneName"],step["parameters"]["rugosity"] as JObject).Count==0,"Accept real sixteen-case sequence row "+treatment+"/"+step["sceneName"]);
+  foreach(string name in new[]{"terrain-following-walk","flat-level-walk","level-gaze-over-terrain","terrain-tilt-over-flat-ground"})
+   foreach(JObject step in (JArray)Read(repo,"sequence-"+name)["sequences"]){
+    var row=JObject.Parse(File.ReadAllText(Path.Combine(repo,"Assets/StreamingAssets",(string)step["parameters"]["configFile"])));
+    Check(Run(row,(string)step["sceneName"]).Count==0,"Accept named authored experiment "+name+"/"+step["sceneName"]);
+    Check(Run(row,"TerrainCueLab").Count==1,"Report named forest prefab unavailable in procedural terrain lab");
+   }
   Check(Run(Terrain("RoughSmooth","RoughSmooth"),"TerrainCueLab").Count==0,"Current terrain lab accepts its registered surface family");
   Check(Run(Terrain("RoughSmooth","RoughSmooth"),"MyCustomTerrain").Count==0,"Custom scenes retain runtime-owned surface registration");
   Check(Run(Terrain("CustomSurface","CustomSurface")).Count==0,"Do not prohibit custom extensions to a legacy scene");
@@ -97,9 +103,11 @@ def main():
     assert 'ValidateTerrainSceneCompatibility(errors);' in lifecycle
     assert 'ValidateHeadingReferences(errors);' in lifecycle
     workbench = (ROOT / 'Assets/Scripts/ConfigurationUI/ConfigWorkbench.cs').read_text()
-    start = declaration(workbench, 'public void StartExperiment()')
-    assert start.index('var errors=Workspace.Validate();') < start.index('BeginCompanionPreparation(true)')
-    assert 'start.SetEnabled(errors.Count==0 && !rawPending)' in workbench
+    start = declaration(workbench, 'private void StartExperiment(bool')
+    assert start.index('var errors=ValidateSetupForStart(Workspace);') < start.index('BeginCompanionPreparation(true)')
+    validation = declaration(workbench, 'public List<string> ValidateSetupForStart(')
+    assert 'workspace.Validate()' in validation
+    assert 'start.SetEnabled(errors.Count==0 && !rawPending && !preparing' in workbench
     production = '''using System;using System.Collections.Generic;using System.IO;using System.Linq;using Newtonsoft.Json.Linq;
 public class HeadingReferenceConfig { public bool enabled;public void Validate(){}public void WithinDuration(double seconds,out string warning){warning=null;} }
 public static class ExperimentConfigFiles {public static string Root;public static string Resolve(string value)=>Path.Combine(Root,value);}

@@ -187,9 +187,9 @@ See [night-sky configuration and audit files](docs/night-sky.md), [Selwyn cycle]
 
 ## Terrain and experimental scenes
 
-Four **TerrainChoice** layouts share one environment prefab and two equidistant placeholder trees. The [four treatment sequences](docs/rugosity.md#load-one-treatment-and-run-all-four-spatial-patterns) independently select visible and navigation surfaces across those layouts, using a shared centimeter recipe with 1 cm clearance and texture scale 4. Both-flat trials intentionally have identical geometry. **TerrainCueLab**, Rugosity_RS and historical scenes retain their identities. [The rugosity guide](docs/rugosity.md) explains the recipes, geometry and precedence.
+The four **Forest floor** experiments use the mirrored Blender terrain and a pair of Tree01 beacons. Each preset visits RR, RS, SR and SS with a default 1.7 cm eye clearance. Select the visible layout and gaze behavior in the sequence builder. [Setup and measured camera views](docs/rugosity.md)
 
-![Four measured terrain conditions](docs/terrain-cue-four-conditions.svg)
+![Eye height and gaze in the four forest-floor experiments](docs/forest-floor-evidence/eye-and-gaze.png)
 
 The 0.4.1 compact build contains thirteen scenes: **ControlScene, Choice, Choice_desync, Choice_Selwyn, Kannadi, Optomotor, TerrainCueLab, Rugosity_RS, ReplayScene, TerrainChoice_RoughLeft_SmoothRight, TerrainChoice_SmoothLeft_RoughRight, TerrainChoice_BothSmooth and TerrainChoice_BothRough**. The current desktop Forest starter uses Choice_Selwyn terrain with grounded tree objects. The legacy Swarm scene and separate forest/two-tree examples require source builds; forest/two-tree examples are marked `sourceBuildOnly`; enable their scenes and rebuild to run those examples. Add custom scenes, assets and controllers in Unity, enable them in the build scene list, and rebuild. See [experiment workflow](docs/experiment-workflow.md); this project does not provide a general level editor.
 

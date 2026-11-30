@@ -96,6 +96,14 @@ Assets/Terrain/Forest floor.glb
 
 
 *.json.meta
+!Assets/StreamingAssets/Examples/Rugosity/sequence-terrain-following-walk.json.meta
+!Assets/StreamingAssets/Examples/Rugosity/sequence-flat-level-walk.json.meta
+!Assets/StreamingAssets/Examples/Rugosity/sequence-level-gaze-over-terrain.json.meta
+!Assets/StreamingAssets/Examples/Rugosity/sequence-terrain-tilt-over-flat-ground.json.meta
+!Assets/StreamingAssets/Examples/Rugosity/terrain-following-walk/*.json.meta
+!Assets/StreamingAssets/Examples/Rugosity/flat-level-walk/*.json.meta
+!Assets/StreamingAssets/Examples/Rugosity/level-gaze-over-terrain/*.json.meta
+!Assets/StreamingAssets/Examples/Rugosity/terrain-tilt-over-flat-ground/*.json.meta
 
 #system config
 Assets/StreamingAssets/system_config.json
@@ -132,3 +140,7 @@ tools/__pycache__/
 
 # Measured hardware mesh illustrations shipped with the local review catalogue.
 !docs/site/hardware/images/*.png
+
+# Reviewed forest-floor experiment sketch and rendered figures.
+!docs/forest-floor-evidence/*.png
+!docs/site/manual/assets/reference/docs/forest-floor-evidence/*.png

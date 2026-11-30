@@ -102,7 +102,12 @@ namespace ConfigurationUI
                     parent=obj[parts[i]];
                 }
             }
-            if(parent is JObject owner) owner[parts[parts.Length-1]]=value;
+            if(parent is JObject owner)
+            {
+                string key=parts[parts.Length-1];
+                if(!JToken.DeepEquals(owner[key],value))ForestFloorTreatment.PrepareFieldEdit(owner,key);
+                owner[key]=value;
+            }
             else ((JArray)parent)[int.Parse(parts[parts.Length-1])]=value;
         }
     }

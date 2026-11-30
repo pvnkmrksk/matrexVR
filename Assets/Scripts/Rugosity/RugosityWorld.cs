@@ -15,6 +15,9 @@ public sealed class RugosityWorld : MonoBehaviour
     public ConfigurationPolicy configurationPolicy;
     public RugositySettings settings = new RugositySettings();
     public RugositySurface[] surfaces = Array.Empty<RugositySurface>();
+    [Tooltip("Optional named condition prefab instances for a forest-floor layout.")]
+    public ForestFloorCondition[] forestConditions = Array.Empty<ForestFloorCondition>();
+    public ForestFloorCondition ActiveForestCondition { get; private set; }
     [Tooltip("Empty finds ClosedLoop rigs in this scene. Assign camera transforms for a manual lab.")]
     public Transform[] rigTargets = Array.Empty<Transform>();
     public string LastError { get; private set; }
@@ -47,6 +50,7 @@ public sealed class RugosityWorld : MonoBehaviour
         if (config != null) resolved.Merge(JObject.FromObject(config), merge);
         if (overrides != null) resolved.Merge(overrides, merge);
         var next = resolved.ToObject<RugositySettings>();
+        ResolveForestCondition(next);
         Validate(next); // Invalid config must fail the trial, rather than partly applying it.
         settings = next;
         ApplyLiveSettings();
@@ -58,6 +62,28 @@ public sealed class RugosityWorld : MonoBehaviour
         if (worlds.Length == 0 && (config?.enabled == true || overrides?.Value<bool?>("enabled") == true))
             throw new InvalidOperationException("rugosity is enabled but the scene has no RugosityWorld with assigned surfaces.");
         foreach (var world in worlds.Where(w => w.isActiveAndEnabled || ReplayExecutionContext.Active)) world.ApplyConfiguration(config, overrides);
+    }
+
+    private ForestFloorCondition ResolveForestCondition(RugositySettings choice)
+    {
+        if (!choice.enabled || string.IsNullOrEmpty(choice.conditionPrefab)) return null;
+        var condition = Array.Find(forestConditions, p => p != null && p.presetId == choice.conditionPrefab);
+        if (condition == null)
+            throw new ArgumentException("Forest-floor condition prefab is unavailable: " + choice.conditionPrefab);
+        condition.ApplyRoles(choice, (string)defaults["visualSurface"]);
+        return condition;
+    }
+
+    private void ShowForestCondition(ForestFloorCondition selected, RugositySurface visible)
+    {
+        ActiveForestCondition = selected;
+        foreach (var condition in forestConditions)
+        {
+            if (condition == null) continue;
+            if (condition == selected) condition.GroundTrees(visible);
+            if (condition.gameObject.activeSelf != (condition == selected))
+                condition.gameObject.SetActive(condition == selected);
+        }
     }
 
     private RugositySurface Resolve(string id)
@@ -87,8 +113,9 @@ public sealed class RugosityWorld : MonoBehaviour
         CaptureDefaults(); dirty = false;
         try
         {
+            var condition = ResolveForestCondition(settings);
             Validate(settings);
-            if (!settings.enabled) { IsReady = false; RestoreRoles(); RecordState(); return; }
+            if (!settings.enabled) { IsReady = false; ShowForestCondition(null, null); RestoreRoles(); RecordState(); return; }
             var visual = Resolve(settings.visualSurface);
             var collision = Resolve(settings.collisionSurface);
             HeightSurface = settings.heightMode == RugosityHeightMode.AboveGround ? Resolve(string.IsNullOrEmpty(settings.heightSurface) ? settings.collisionSurface : settings.heightSurface) : collision;
@@ -101,6 +128,8 @@ public sealed class RugosityWorld : MonoBehaviour
                 surface.SetRoles(surface == visual, surface == collision);
                 foreach (var renderer in surface.renderers) ApplyTextureScale(renderer);
             }
+            // Explicit raw/custom roles bypass prefab cues. The first landmark pair supplies their scene beacons.
+            ShowForestCondition(condition ?? (forestConditions.Length > 0 ? forestConditions[0] : null), visual);
             var targets = rigTargets.Length > 0 ? rigTargets : gameObject.scene.GetRootGameObjects()
                 .SelectMany(g => g.GetComponentsInChildren<ClosedLoop>(true)).Select(r => r.transform).ToArray();
             foreach (var target in targets.Where(t => t != null))

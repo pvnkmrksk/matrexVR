@@ -226,8 +226,13 @@ public sealed class ConfigurationSchemaBuilder : IPreprocessBuildWithReport
         if(name=="loop" && owner==typeof(OptomotorConfig)) ui["help"]="Repeat the configured optomotor stimuli while this scene runs. The sequence block's duration still ends the scene.";
         if(name=="loop" && owner==typeof(SwarmPlaybackConfig)) ui["help"]="Repeat the recorded swarm timeline. Continued agents keep moving according to the continuation settings; this does not change the outer scene duration.";
         if(name=="autopilotSpeed") ui["enabledWhen"]=Rule("autopilotEnabled",true);
-        if(owner==typeof(SceneConfig) && new[]{"windSpeed","windDirection","aglHeight","groundLayerMask"}.Contains(name))
+        if(owner==typeof(SceneConfig) && new[]{"windSpeed","windDirection"}.Contains(name))
             ui["visibleWhen"]=new JObject { ["contextProperty"]="flight",["equals"]=true };
+        if(owner==typeof(SceneConfig) && name=="aglHeight")
+        {
+            ui["unit"]="scene units";
+            ui["help"]="Positive height above the selected ground for walking or flying. Zero uses the rugosity eye clearance in AboveGround mode.";
+        }
         if(name=="animationSpeedThreshold") ui["enabledWhen"]=Rule("animateOnMove",true);
         if(name=="initialPosition" && owner.GetField("resetPositionOnStart")!=null) ui["enabledWhen"]=Rule("resetPositionOnStart",true);
         if(name=="initialRotation" && owner.GetField("randomInitialRotation")!=null)
@@ -383,6 +388,8 @@ public sealed class ConfigurationSchemaBuilder : IPreprocessBuildWithReport
         if (owner == typeof(RugosityConfig))
         {
             if (name.EndsWith("Cm")) ui["unit"] = "cm";
+            if (name == "clearanceCm") ui["help"] = "Vertical eye clearance in centimeters. A positive Height above terrain value overrides this setting.";
+            if (name == "conditionPrefab") ui["help"] = "Forest-floor cue preset used by the selected layout. Leave empty when specifying individual surface roles.";
             if (name == "absoluteHeight") ui["unit"] = "world Y (scene units)";
             if (name == "centimetersPerUnit") { child["exclusiveMinimum"] = 0; ui["help"] = "1 for centimeter scenes; 100 for meter terrain scenes."; }
             if (name == "textureScale") { child["exclusiveMinimum"] = 0; ui["unit"] = "× authored tiling"; ui["help"] = "Ground albedo texture repetition multiplier. Authored terrain scenes use 1; 4 makes texture features four times smaller. Omit to retain scene tuning. This does not change terrain height, navigation or camera clearance."; }
@@ -407,7 +414,7 @@ public sealed class ConfigurationSchemaBuilder : IPreprocessBuildWithReport
         if(ui.HasValues) child["x-ui"]=ui;
         var ranges=new Dictionary<string,double[]> {
             ["duration"]=new[]{1d,3600,1},["durationSeconds"]=new[]{1d,3600,1},["gain"]=new[]{0d,50,.1},
-            ["autopilotSpeed"]=new[]{0d,30,.1},["locustSpeed"]=new[]{0d,30,.1},["agentSpeed"]=new[]{0d,30,.1},["locoSpeed"]=new[]{0d,30,.1},["windSpeed"]=new[]{0d,20,.1},["windDirection"]=new[]{0d,360,1},["aglHeight"]=new[]{0d,1000,1},
+            ["autopilotSpeed"]=new[]{0d,30,.1},["locustSpeed"]=new[]{0d,30,.1},["agentSpeed"]=new[]{0d,30,.1},["locoSpeed"]=new[]{0d,30,.1},["windSpeed"]=new[]{0d,20,.1},["windDirection"]=new[]{0d,360,1},["aglHeight"]=new[]{0d,1000,.1},
             ["locustSpeedStdDev"]=new[]{0d,10,.01},["agentSpeedStdDev"]=new[]{0d,10,.01},["volumeHalfExtentMetres"]=new[]{.1d,10,.1},
             ["closedLoopPosition"]=new[]{0d,5,.1},["closedLoopOrientation"]=new[]{0d,5,.1},
             ["numberOfLocusts"]=new[]{0d,1000,1},["agentCount"]=new[]{0d,1000,1},["numberOfRings"]=new[]{0d,10,1},["mu"]=new[]{-180d,180,1},["muElevation"]=new[]{-90d,90,1},["kappa"]=new[]{0d,1000,1},["kappaElevation"]=new[]{0d,1000,1},

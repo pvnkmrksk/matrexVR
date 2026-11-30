@@ -426,6 +426,8 @@ public static class Regression
             var identity=PlayerBuildIdentity.Capture();
             File.WriteAllText(Path.Combine(strict,"replay_contract.json"),new JObject{["schemaVersion"]=1,["player"]=identity}.ToString());
             var presentation=new JObject{["id"]="exact",["config"]=new JObject{["futureVariable"]=42}};
+            presentation["config"]["rugosity"] = new JObject { ["visualSurface"] = "RoughSmooth", ["collisionSurface"] = "RoughSmooth" };
+            presentation["parameters"] = new JObject { ["rugosity"] = new JObject { ["visualSurface"] = "Flat", ["collisionSurface"] = null } };
             presentation["sha256"]=ReplayPresentationJournal.HashEntry(presentation);
             File.WriteAllText(Path.Combine(strict,"presentations.jsonl"),presentation.ToString(Newtonsoft.Json.Formatting.None));
             var strictCsv=Path.Combine(strict,"poses.csv");
@@ -435,6 +437,9 @@ public static class Regression
             File.WriteAllText(Path.Combine(strict,"recording_manifest.json"),strictManifest.ToString());
             var strictArchive=new ReplaySessionArchive(strict);strictArchive.RequireCompatibleBuild();Check(true,"Same-build finalized CSV hashes pass verification");
             strictArchive.LoadRigSamples();Check(strictArchive.Rigs["VR1"][0].unityFrame==11&&strictArchive.Rigs["VR1"][1].unityFrame==12&&Math.Abs(strictArchive.Duration-.1)<.000001,"Same-build replay timeline survives wall-clock rollback using monotonic frame times");
+            var effectiveTerrain = strictArchive.ExperimentFor(strictArchive.Rigs["VR1"][0])["rugosity"];
+            Check((string)effectiveTerrain["visualSurface"] == "Flat" && (string)effectiveTerrain["collisionSurface"] == "RoughSmooth", "Same-build replay resolves the recorded visual override and inherits omitted or null navigation settings");
+            Check(JToken.DeepEquals(strictArchive.Presentations.For("exact"), presentation), "Resolving terrain preserves the hashed controller inputs in memory");
             File.WriteAllText(strictCsv,strictOriginal.Replace("Choice,0","Choice,9"));Reject(()=>strictArchive.RequireCompatibleBuild(),"Valid changed CSV bytes must not pass finalized inventory");
             File.WriteAllText(strictCsv,strictOriginal);File.WriteAllText(Path.Combine(strict,"extra.csv"),"unexpected");Reject(()=>new ReplaySessionArchive(strict).RequireCompatibleBuild(),"Unlisted CSV evidence must not silently enter replay");File.Delete(Path.Combine(strict,"extra.csv"));
             File.Delete(strictCsv);Reject(()=>new ReplaySessionArchive(strict).RequireCompatibleBuild(),"Missing whole population/pose CSV must not silently disappear");

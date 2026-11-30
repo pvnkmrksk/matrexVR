@@ -3,9 +3,9 @@
   "closedLoopPosition": true,
   "closedLoopOrientation": true,
   "initialPosition": {
-    "x": -25,
-    "y": 2.729565,
-    "z": -60
+    "x": 0,
+    "y": 1.7,
+    "z": 0
   },
   "initialRotation": {
     "x": 0,
@@ -37,23 +37,24 @@
       "z": 0
     }
   },
-  "title": "Forest floor · rugged ground",
-  "comments": "Close-range rugged-ground example using the original packaged Rugosity_RS mesh. The same RS surface drives appearance, collision and ground-following pose. This reuses the existing forest-floor/rugosity cue asset; it does not claim a newly measured habitat. Units are centimetres; clearance is 1 cm. Add small objects through the objects list. Autopilot is off.",
+  "title": "Forest floor",
+  "comments": "Start on the central runway facing the choice. The default layout has rough ground on the left and smooth ground on the right. The eye follows the navigation surface at 1.7 cm. Choose the layout and rugosity mode on the sequence block.",
   "rugosity": {
     "enabled": true,
-    "visualSurface": "RS",
-    "collisionSurface": "RS",
+    "visualSurface": "RoughSmooth",
+    "collisionSurface": "RoughSmooth",
     "heightSurface": "",
     "normalSurface": "",
     "heightMode": "AboveGround",
     "orientationMode": "SurfaceNormal",
     "centimetersPerUnit": 1,
-    "clearanceCm": 1,
+    "clearanceCm": 1.7,
     "textureScale": 1,
     "absoluteHeight": 1,
     "normalRadiusCm": 0,
     "normalSamples": 5,
-    "tiltResponse": 0
+    "tiltResponse": 0,
+    "conditionPrefab": "terrain-following-walk"
   },
   "windSpeed": 0,
   "windDirection": 0

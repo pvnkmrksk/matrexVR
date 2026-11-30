@@ -16,9 +16,12 @@ using Object = UnityEngine.Object;
 public static class TerrainChoiceRuntimeValidation
 {
     private const string Key = "TerrainChoiceRuntimeValidation.Active";
-    private static readonly string[] Modes = { "matched-terrain", "visual-terrain_navigation-flat", "visual-flat_navigation-terrain", "matched-flat" };
+    private static readonly string[] Experiments = { "terrain-following-walk", "flat-level-walk", "level-gaze-over-terrain", "terrain-tilt-over-flat-ground" };
+    private static readonly string[] Layouts = { "RR", "RS", "SR", "SS" };
+    private static readonly Vector2[] ProbePositions = { Vector2.zero, new Vector2(-100, 85), new Vector2(100, 135), new Vector2(-100, 280) };
     private static readonly List<string> checks = new List<string>(), errors = new List<string>();
     private static readonly List<object> cases = new List<object>();
+    private static readonly List<object> observations = new List<object>();
     private static readonly HashSet<int> seen = new HashSet<int>();
     private static string output, directory;
     private static int stage, caseIndex, nextFrame, physicalPixelChecks, skippedPixelChecks;
@@ -28,7 +31,7 @@ public static class TerrainChoiceRuntimeValidation
         EditorApplication.playModeStateChanged += state => {
             if (state != PlayModeStateChange.EnteredPlayMode || !SessionState.GetBool(Key, false)) return;
             output = SessionState.GetString(Key + ".Output", "");
-            deadline = EditorApplication.timeSinceStartup + 300;
+            deadline = EditorApplication.timeSinceStartup + 900;
             nextFrame = Time.frameCount + 10;
             SceneManager.sceneLoaded += Loaded;
             Application.logMessageReceived += Log;
@@ -58,6 +61,8 @@ public static class TerrainChoiceRuntimeValidation
     private static void Next(int value, int frames = 3) { stage = value; nextFrame = Time.frameCount + frames; }
     private static int RigCount => caseIndex == 1 || caseIndex == 2 ? 4 : 1;
     private static bool Preview => caseIndex == 3;
+    private static float ExplicitAgl => Preview ? 3.5f : caseIndex == 1 ? 2.25f : 0;
+    private static float EyeClearance => ExplicitAgl > 0 ? ExplicitAgl : 1.7f;
     private static string CaseName => caseIndex == 0 ? "one-rig-led" : caseIndex == 1 ? "four-rig-led-horizontal" : caseIndex == 2 ? "four-rig-led-vertical" : "one-rig-desktop";
 
     private static void BeginCase(MainController main)
@@ -66,7 +71,7 @@ public static class TerrainChoiceRuntimeValidation
         var configs = new JArray();
         for (int i = 0; i < RigCount; i++)
             configs.Add(new JObject {
-                ["vrId"] = "VR" + (i + 1), ["closedLoopMode"] = "FicTrac", ["sphereDiameter"] = 2.6,
+                ["vrId"] = "VR" + (i + 1), ["closedLoopMode"] = Preview ? "Rekkefly" : "Hejjetrac", ["sphereDiameter"] = 2.6,
                 ["displayOrder"] = Preview ? "F" : i % 2 == 0 ? "RBLF" : "DRBLFU", ["desktopPreview"] = Preview,
                 ["ledPanelWidth"] = 128, ["ledPanelHeight"] = 128,
                 ["startRow"] = caseIndex == 2 ? 0 : i + 1, ["startCol"] = caseIndex == 2 ? i + 1 : 1,
@@ -81,49 +86,93 @@ public static class TerrainChoiceRuntimeValidation
         system["overheadCamera"] = new JObject { ["enabled"] = false };
         system["desktopQuickStart"] = new JObject { ["demo"] = true };
         string systemFile = "Validation/terrain-" + CaseName + ".system.json", sequenceFile = "Validation/terrain-" + CaseName + ".sequence.json";
-        string testConfig = "Validation/terrain-stationary-demo.json";
-        var config = JObject.Parse(File.ReadAllText(Path.Combine(Application.streamingAssetsPath, "Examples/Rugosity/terrain-treatment.json")));
-        config["closedLoopPosition"] = false; config["closedLoopOrientation"] = false; config["autopilotEnabled"] = false;
+        var probe = ProbePositions[caseIndex];
+        Directory.CreateDirectory(Path.Combine(Application.streamingAssetsPath, "Validation"));
         var rows = new JArray();
-        foreach (string mode in Modes)
+        foreach (var experiment in Experiments)
         {
-            var treatment = JObject.Parse(File.ReadAllText(Path.Combine(Application.streamingAssetsPath, "Examples/Rugosity/sequence-treatment-" + mode + ".json")));
-            foreach (var row in treatment["sequences"])
+            var treatment = JObject.Parse(File.ReadAllText(Path.Combine(Application.streamingAssetsPath, "Examples/Rugosity/sequence-" + experiment + ".json")));
+            var sequence = (JArray)treatment["sequences"];
+            Check(sequence.Count == Layouts.Length, "Named experiment has four layouts: " + experiment);
+            for (int i = 0; i < sequence.Count; ++i)
             {
-                var copy = (JObject)row.DeepClone(); copy["duration"] = 1.2f;
+                string reference = "Examples/Rugosity/" + experiment + "/" + Layouts[i] + ".json";
+                var copy = (JObject)sequence[i].DeepClone();
+                Check((string)copy["parameters"]["configFile"] == reference, "Dedicated experiment/layout file: " + reference);
+                var config = JObject.Parse(File.ReadAllText(Path.Combine(Application.streamingAssetsPath, reference)));
+                var start = config["initialPosition"].ToObject<Vector3>();
+                Check(start == Vector3.up * 1.7f && config["initialRotation"].ToObject<Vector3>() == Vector3.zero &&
+                    (bool)config["resetPositionOnStart"] && (bool)config["resetRotationOnStart"] && !(bool)config["randomInitialRotation"], "Authored start is centered at ant height, facing forward: " + reference);
+                config["closedLoopPosition"] = false; config["closedLoopOrientation"] = false;
+                config["autopilotEnabled"] = caseIndex == 2;
+                if (caseIndex == 2) config["autopilotSpeed"] = 3;
+                if (ExplicitAgl > 0) config["aglHeight"] = ExplicitAgl;
+                if (caseIndex > 0) config["initialPosition"] = new JObject { ["x"] = probe.x, ["y"] = 0, ["z"] = probe.y };
+                string testConfig = "Validation/" + experiment + "-" + Layouts[i] + ".json";
+                File.WriteAllText(Path.Combine(Application.streamingAssetsPath, testConfig), config.ToString());
+                copy["duration"] = 1.2f;
                 copy["parameters"]["configFile"] = testConfig;
                 rows.Add(copy);
             }
         }
-        Directory.CreateDirectory(Path.Combine(Application.streamingAssetsPath, "Validation"));
         File.WriteAllText(Path.Combine(Application.streamingAssetsPath, systemFile), system.ToString());
         File.WriteAllText(Path.Combine(Application.streamingAssetsPath, sequenceFile), new JObject { ["autoStart"] = false, ["loop"] = false, ["randomise"] = false, ["sequences"] = rows }.ToString());
-        File.WriteAllText(Path.Combine(Application.streamingAssetsPath, testConfig), config.ToString());
         main.PrepareConfiguredRun(systemFile, sequenceFile);
         directory = MasterDataLogger.Instance.directoryPath;
         seen.Clear();
         main.StartSequence();
     }
 
+    private static string HeightReference(RugositySettings settings) => string.IsNullOrEmpty(settings.heightSurface) ? settings.collisionSurface : settings.heightSurface;
+    private static string NormalReference(RugositySettings settings) => string.IsNullOrEmpty(settings.normalSurface) ? settings.collisionSurface : settings.normalSurface;
+
+    private static void CheckProtocol(RugositySettings settings, int condition, string layout)
+    {
+        Check(settings.conditionPrefab == Experiments[condition - 1], "Selected the named condition prefab");
+        string visual = condition == 1 || condition == 3 ? layout : "Flat";
+        string collision = condition == 1 ? layout : "Flat";
+        string height = visual;
+        var orientation = condition == 2 || condition == 3 ? RugosityOrientationMode.WorldUp : RugosityOrientationMode.SurfaceNormal;
+        Check(settings.visualSurface == visual && settings.collisionSurface == collision, "Numbered condition selects visible and collision surfaces: " + condition + "/" + layout);
+        Check(settings.heightMode == RugosityHeightMode.AboveGround && HeightReference(settings) == height, "Numbered condition selects ground for eye height: " + condition + "/" + layout);
+        Check(settings.orientationMode == orientation && (orientation == RugosityOrientationMode.WorldUp || NormalReference(settings) == layout), "Numbered condition selects horizon and tilt: " + condition + "/" + layout);
+    }
+
     private static void InspectTrial(MainController main)
     {
         var step = main.GetCurrentSequenceStep();
-        if (step == null || !TerrainChoiceBuilder.Scenes.Contains(SceneManager.GetActiveScene().name) || main.SceneTransitionPending || main.RemainingStepSeconds > .7f) return;
-        var patch = step.parameters["rugosity"] as JObject ?? JObject.FromObject(step.parameters["rugosity"]);
-        string visual = (string)patch["visualSurface"], navigation = (string)patch["collisionSurface"];
-        int identity = Array.IndexOf(TerrainChoiceBuilder.Scenes, step.sceneName) + 4 * Array.FindIndex(Modes, mode => {
-            bool v = visual != "Flat", n = navigation != "Flat";
-            return mode == (v ? n ? "matched-terrain" : "visual-terrain_navigation-flat" : n ? "visual-flat_navigation-terrain" : "matched-flat");
-        });
+        if (step == null || SceneManager.GetActiveScene().name != step.sceneName || main.SceneTransitionPending || main.RemainingStepSeconds > .7f) return;
+        int layoutIndex = Array.IndexOf(TerrainChoiceBuilder.Scenes, step.sceneName);
+        if (layoutIndex < 0) throw new InvalidDataException("Unexpected forest-floor scene: " + step.sceneName);
+        int condition = main.currentStep / 4 + 1;
+        int identity = main.currentStep;
         if (seen.Contains(identity)) return;
         var world = Object.FindFirstObjectByType<RugosityWorld>();
         Check(world != null && world.IsReady, CaseName + ": world ready for " + identity);
-        Check(world.settings.visualSurface == visual && world.settings.collisionSurface == navigation, "Runtime config roles match " + identity);
-        Check(world.HeightSurface.surfaceId == navigation && world.NormalSurface.surfaceId == navigation, "Height and normal follow navigation " + identity);
-        Check(world.surfaces.All(s => s.renderers.All(r => r.enabled == (s.surfaceId == visual)) && s.colliders.All(c => c.enabled == (s.surfaceId == navigation))), "Real renderer/collider selection " + identity);
-        var left = GameObject.Find("Left choice target"); var right = GameObject.Find("Right choice target");
-        Check(left != null && right != null, "Both shared placeholder trees exist " + identity);
-        Check(Mathf.Abs(left.transform.position.x + right.transform.position.x) < .001f && Mathf.Abs(left.transform.position.z - right.transform.position.z) < .001f && Mathf.Abs(left.transform.position.magnitude - right.transform.position.magnitude) < .001f, "Choice targets are mirrored and equidistant " + identity);
+        CheckProtocol(world.settings, condition, TerrainChoiceBuilder.Patterns[layoutIndex]);
+        Check(world.HeightSurface.surfaceId == HeightReference(world.settings), "Resolved eye-height surface " + identity);
+        if (world.settings.orientationMode == RugosityOrientationMode.SurfaceNormal)
+            Check(world.NormalSurface.surfaceId == NormalReference(world.settings), "Resolved independent tilt surface " + identity);
+        Check(world.surfaces.All(s => s.renderers.All(r => r.enabled == (s.surfaceId == world.settings.visualSurface)) && s.colliders.All(c => c.enabled == (s.surfaceId == world.settings.collisionSurface))), "Real renderer/collider selection " + identity);
+        var floor = world.HeightSurface.meshes.Single().sharedMesh;
+        Check(AssetDatabase.GetAssetPath(floor) == ForestFloorBuilder.Folder + "/" + world.HeightSurface.surfaceId + ".asset", "Live height probe uses the Blender-derived surface " + identity);
+        var visible = world.surfaces.Single(s => s.surfaceId == world.settings.visualSurface);
+        var prefab = world.ActiveForestCondition;
+        Check(prefab != null && prefab.presetId == Experiments[condition - 1] &&
+            world.forestConditions.Count(c => c.gameObject.activeInHierarchy) == 1, "Exactly one named experiment prefab is active");
+        foreach (var tree in new[] { prefab.leftTree, prefab.rightTree })
+        {
+            Check(tree != null && tree.gameObject.activeInHierarchy && tree.GetComponentsInChildren<Renderer>().Length > 0, "Active choice tree has renderers");
+            Check(visible.Sample(tree.position, out float baseY, out _) && Mathf.Abs(tree.position.y - baseY) < .001f, "Choice tree grounded on visible forest floor");
+        }
+        Vector3 left = prefab.leftTree.position, right = prefab.rightTree.position;
+        Check(left.x < 0 && Mathf.Abs(left.x + right.x) < .001f && left.z > 0 && Mathf.Abs(left.z - right.z) < .001f, "Choice trees lie symmetrically ahead of the centered runway start");
+        if (condition == 2 || condition == 4)
+        {
+            var plane = visible.renderers.Single().bounds;
+            Check(plane.size.y < .001f && visible.meshes.Single().sharedMesh.name == "Flat", "Level visual surface uses the planar forest-floor mesh");
+            Check(Mathf.Abs(plane.center.y) < .001f, "Visible flat floor stays at runway height");
+        }
         var rigs = RuntimeRigRegistry.Rigs(world.gameObject.scene);
         Check(rigs.Length == RigCount, "Actual configured rig count " + identity);
         foreach (var rig in rigs)
@@ -132,8 +181,21 @@ public static class TerrainChoiceRuntimeValidation
             Check(rig.GetComponent<DataLogger>() != null, "Standard pose logger exists: " + rig.name);
             var follower = rig.GetComponent<RugosityRig>();
             Check(follower != null && follower.ControlsPose && follower.world == world, "Every cloned rig follows selected world: " + rig.name);
-            world.HeightSurface.Sample(rig.transform.position, out float ground, out _);
-            Check(Mathf.Abs(rig.transform.position.y - ground - 1) < .001f, "Runtime rig has configured 1cm clearance: " + rig.name);
+            Check(Preview ? TrackerBackend.IsFlight(rig.GetCurrentMode()) : TrackerBackend.IsWalking(rig.GetCurrentMode()), "Configured locomotion backend active: " + rig.name);
+            var pos = rig.transform.position;
+            var start = ProbePositions[caseIndex];
+            Check(Mathf.Abs(pos.x - start.x) < .001f && (caseIndex == 2 ? pos.z > start.y + .1f : Mathf.Abs(pos.z - start.y) < .001f), "Rig reached its configured stationary or moving probe: " + rig.name);
+            Check(world.HeightSurface.Sample(pos, out float ground, out _), "Configured start lies over the selected height surface: " + rig.name);
+            Check(visible.Sample(pos, out float visibleY, out _) && pos.y > visibleY, "Camera remains above the visible forest floor: " + rig.name);
+            Vector3 expectedUp = Vector3.up;
+            if (world.settings.orientationMode == RugosityOrientationMode.SurfaceNormal)
+                Check(world.NormalSurface.Sample(pos, out _, out expectedUp), "Selected tilt surface covers the probe: " + rig.name);
+            Check(Vector3.Angle(rig.transform.up, expectedUp) < .05f, "Live rig uses the prescribed horizon: " + rig.name);
+            Check(Mathf.Abs(rig.transform.position.y - ground - EyeClearance) < .001f, "Runtime rig has configured terrain clearance: " + rig.name);
+            if (rig == rigs[0])
+                observations.Add(new { condition, layout = TerrainChoiceBuilder.Patterns[layoutIndex], fixture = CaseName,
+                    x = pos.x, z = pos.z, referenceGround = ground, visibleGround = visibleY, eyeY = pos.y, clearanceCm = pos.y - ground,
+                    upDegreesFromVertical = Vector3.Angle(rig.transform.up, Vector3.up) });
             var setter = rig.GetComponent<ViewportSetter>();
             Check(setter != null, "Standard viewport routing exists: " + rig.name);
             var cameras = rig.GetComponentsInChildren<Camera>(true);
@@ -142,6 +204,7 @@ public static class TerrainChoiceRuntimeValidation
             for (int slot = 0; slot < order.Length; slot++)
             {
                 var camera = cameras.Single(c => c.name == "Main Camera " + order[slot]);
+                Check(Mathf.Abs(camera.transform.position.y - ground - EyeClearance) < .001f, "Camera eye has configured terrain clearance: " + camera.name);
                 var expected = ViewportSetter.PanelRect(slot, config, Screen.width, Screen.height);
                 Check(camera.targetDisplay == config.targetDisplay && Vector4.Distance(new Vector4(camera.rect.x, camera.rect.y, camera.rect.width, camera.rect.height), new Vector4(expected.x, expected.y, expected.width, expected.height)) < .00001f, "Runtime face order/pixels/offset/display correct: " + rig.name + "/" + order[slot]);
                 if (!Preview && expected.xMin >= 0 && expected.yMin >= 0 && expected.xMax <= 1 && expected.yMax <= 1)
@@ -157,7 +220,7 @@ public static class TerrainChoiceRuntimeValidation
             Check(cameras.All(c => !c.enabled), "Unavailable display disables this rig safely: " + rig.name);
             config.targetDisplay = display; setter.ApplyConfiguration(config);
         }
-        if (caseIndex == 0)
+        if (caseIndex == 0 || caseIndex == 2)
         {
             var camera = rigs[0].GetComponentsInChildren<Camera>(true).Single(c => c.name == "Main Camera F");
             var previousTarget = camera.targetTexture; var previousRect = camera.rect; var previousActive = RenderTexture.active;
@@ -167,7 +230,8 @@ public static class TerrainChoiceRuntimeValidation
             {
                 camera.targetTexture = target; camera.rect = new Rect(0, 0, 1, 1); camera.Render();
                 RenderTexture.active = target; image.ReadPixels(new Rect(0, 0, 640, 640), 0, 0); image.Apply();
-                File.WriteAllBytes(Path.Combine(output, "world-" + identity.ToString("D2") + ".png"), image.EncodeToPNG());
+                string prefix = caseIndex == 0 ? "runway-" : "terrain-";
+                File.WriteAllBytes(Path.Combine(output, prefix + identity.ToString("D2") + ".png"), image.EncodeToPNG());
             }
             finally { camera.targetTexture = previousTarget; camera.rect = previousRect; RenderTexture.active = previousActive; target.Release(); Object.DestroyImmediate(target); Object.DestroyImmediate(image); }
         }
@@ -178,32 +242,49 @@ public static class TerrainChoiceRuntimeValidation
     {
         var archive = new ReplaySessionArchive(directory); archive.LoadRigSamples();
         Check(archive.Rigs.Count == RigCount, CaseName + ": recorded playable CSV exists for every configured animal");
-        foreach (var pair in archive.Rigs)
+        var probes = new Dictionary<string, RugositySurface>();
+        RugositySurface Probe(string id)
         {
-            Check(pair.Value.Count > 16 && pair.Value.Select(s => s.scene).Distinct().Count() == 4, "All four actual scene contexts recorded: " + pair.Key);
-            Check(pair.Value.Select(s => s.sequenceStep).Distinct().Count() == 16, "Every treatment/pattern has playable pose rows: " + pair.Key);
-            foreach (var sample in pair.Value.Where(s => s.unityFrame >= 0).GroupBy(s => s.sequenceStep).Select(g => g.Last()))
+            if (probes.TryGetValue(id, out var found)) return found;
+            var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(ForestFloorBuilder.Folder + "/" + id + ".asset");
+            Check(mesh != null, "Archived surface role maps to its imported mesh: " + id);
+            var go = new GameObject("Saved pose probe " + id);
+            var filter = go.AddComponent<MeshFilter>();
+            filter.sharedMesh = mesh;
+            var probe = go.AddComponent<RugositySurface>();
+            probe.meshes = new[] { filter };
+            probes.Add(id, probe);
+            return probe;
+        }
+        try
+        {
+            foreach (var pair in archive.Rigs)
             {
-                var row = archive.Sequence["sequences"][sample.sequenceStep];
-                string navigation = (string)row["parameters"]["rugosity"]["collisionSurface"];
-                var mesh = AssetDatabase.LoadAssetAtPath<Mesh>("Assets/TerrainCueLab/" + navigation + ".asset");
-                var go = new GameObject("Saved pose independent terrain sample");
-                try
+                Check(pair.Value.Count > 16 && pair.Value.Select(s => s.scene).Distinct().Count() == 4, "All four actual scene contexts recorded: " + pair.Key);
+                Check(pair.Value.Select(s => s.sequenceStep).Distinct().Count() == 16, "Every treatment/pattern has playable pose rows: " + pair.Key);
+                foreach (var sample in pair.Value.Where(s => s.unityFrame >= 0).GroupBy(s => s.sequenceStep).Select(g => g.Last()))
                 {
-                    var filter = go.AddComponent<MeshFilter>(); filter.sharedMesh = mesh;
-                    var surface = go.AddComponent<RugositySurface>(); surface.meshes = new[] { filter };
-                    Check(surface.Sample(sample.position, out float y, out var normal), "Saved position lies over selected navigation surface");
-                    Check(Mathf.Abs(sample.position.y - y - 1) < .002f, "Saved CSV pose includes terrain conformance");
-                    Check(Vector3.Angle(Quaternion.Euler(sample.rotation) * Vector3.up, normal) < .1f, "Saved CSV orientation follows selected navigation normal");
+                    var row = archive.Sequence["sequences"][sample.sequenceStep];
+                    string layout = TerrainChoiceBuilder.Patterns[Array.IndexOf(TerrainChoiceBuilder.Scenes, sample.scene)];
+                    int condition = sample.sequenceStep / 4 + 1;
                     var config = archive.ExperimentFor(sample);
-                    Check((string)config["rugosity"]["visualSurface"] == (string)row["parameters"]["rugosity"]["visualSurface"] && (string)config["rugosity"]["collisionSurface"] == navigation, "Saved replay reconstructs sequence surface overrides");
+                    var settings = config["rugosity"].ToObject<RugositySettings>();
+                    CheckProtocol(settings, condition, layout);
+                    Check((string)archive.Presentations.For(sample.presentationId)["parameters"]["configFile"] == (string)row["parameters"]["configFile"], "Recorded presentation resolves its dedicated experiment/layout configuration");
+                    Check(Probe(HeightReference(settings)).Sample(sample.position, out float y, out _), "Saved position lies over the selected eye-height surface");
+                    Check(Mathf.Abs(sample.position.y - y - EyeClearance) < .002f, "Saved CSV pose includes configured terrain clearance");
+                    Vector3 expectedUp = Vector3.up;
+                    if (settings.orientationMode == RugosityOrientationMode.SurfaceNormal)
+                        Check(Probe(NormalReference(settings)).Sample(sample.position, out _, out expectedUp), "Saved X/Z lies over the selected tilt surface");
+                    Check(Vector3.Angle(Quaternion.Euler(sample.rotation) * Vector3.up, expectedUp) < .1f, "Saved CSV orientation follows the selected horizon");
+                    Check(((float?)config["aglHeight"] ?? 0) == ExplicitAgl, "Saved replay reconstructs configured AGL");
                 }
-                finally { Object.DestroyImmediate(go); }
             }
         }
+        finally { foreach (var probe in probes.Values) Object.DestroyImmediate(probe.gameObject); }
         Check(File.Exists(Path.Combine(directory, "rugosity_states.jsonl")), "Effective surface states archived with run");
         Check(JObject.Parse(File.ReadAllText(Path.Combine(directory, "config_manifest.json"))).Value<bool>("complete"), "Saved configuration archive is complete");
-        cases.Add(new { name = CaseName, rigCount = RigCount, treatments = seen.Count, directory, playableRows = archive.Rigs.ToDictionary(p => p.Key, p => p.Value.Count), warnings = archive.Warnings });
+        cases.Add(new { name = CaseName, rigCount = RigCount, locomotion = Preview ? "flying" : "walking", explicitAgl = ExplicitAgl, clearanceCm = EyeClearance, treatments = seen.Count, directory, playableRows = archive.Rigs.ToDictionary(p => p.Key, p => p.Value.Count), warnings = archive.Warnings });
     }
 
     private static void Tick()
@@ -223,6 +304,7 @@ public static class TerrainChoiceRuntimeValidation
             }
             if (stage == 2)
             {
+                if (main.SequencePreparing || main.SequenceStopping) return;
                 if (main.SequenceRunning) { InspectTrial(main); return; }
                 Check(seen.Count == 16, "All sixteen runtime treatments inspected: " + CaseName);
                 Next(3); return;
@@ -242,7 +324,7 @@ public static class TerrainChoiceRuntimeValidation
     {
         SessionState.SetBool(Key, false); EditorApplication.update -= Tick; SceneManager.sceneLoaded -= Loaded; Application.logMessageReceived -= Log;
         File.WriteAllText(Path.Combine(output, "results.json"), JsonConvert.SerializeObject(new { passed = failure == null, failure, checks = checks.Count, unity = Application.unityVersion,
-            scope = "Actual MainController/runtime normalized camera routing/desktop preview, all sixteen surface-role combinations across four shared-prefab scenes, real per-animal CSV recording and saved-config replay reconstruction. Batch editor inherits its actual Game view extent; full-panel physical pixel coverage requires standalone native validation. Synthetic stationary demo; no camera or animal acquisition.", actualGameView = new { width = Screen.width, height = Screen.height }, physicalPixelChecks, skippedPixelChecks, fullHdPhysicalCoverage = "separate standalone test required", cases, results = checks, errors }, Formatting.Indented));
+            scope = "Unity Play Mode, MainController, walking and flying inputs with synthetic stationary probes and a walking autopilot traversal. Four numbered conditions on all four layouts, camera routing, eye height, tilt, finalized per-rig CSV poses and effective archived scene configuration.", actualGameView = new { width = Screen.width, height = Screen.height }, physicalPixelChecks, skippedPixelChecks, fullHdPhysicalCoverage = "separate standalone test required", cases, observations, results = checks, errors }, Formatting.Indented));
         if (failure != null) Debug.LogError(failure); else Debug.Log("TERRAIN RUNTIME PASSED: " + checks.Count);
         EditorApplication.Exit(failure == null ? 0 : 1);
     }

@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 STREAMING = ROOT / "Assets/StreamingAssets"
 EXPECTED = {
     "flat-base": "Choice",
-    "forest-floor": "Rugosity_RS",
+    "forest-floor": "TerrainChoice_RoughLeft_SmoothRight",
     "dense-forest": "Choice_Selwyn",
     "real-world-terrain": "Choice_Selwyn",
     "optomotor": "Optomotor",
@@ -92,9 +92,10 @@ def main():
     check(worlds["flat-base"]["objects"] == [], "Flat base must be ready for experimenter-added objects")
     check("m_Name: Plane" in (ROOT / "Assets/Scenes/Choice.unity").read_text(), "Flat example lost its authored ground plane")
     floor = worlds["forest-floor"]["rugosity"]
-    check(floor["enabled"] and floor["visualSurface"] == floor["collisionSurface"] == "RS",
-          "Forest floor must use the real rugged RS surface in its own scene")
-    check(floor["centimetersPerUnit"] == 1 and floor["clearanceCm"] == 1, "Forest-floor units/clearance changed")
+    check(floor["enabled"] and floor["visualSurface"] == floor["collisionSurface"] == "RoughSmooth",
+          "Forest floor starts with both cues on the authored rough-left/smooth-right layout")
+    check(floor["conditionPrefab"]=="terrain-following-walk","Forest-floor starter activates its experiment prefab")
+    check(floor["centimetersPerUnit"] == 1 and floor["clearanceCm"] == 1.7 and floor["textureScale"] == 1, "Forest-floor units/clearance changed")
     trees = worlds["dense-forest"]["objects"]
     check(len(trees) == 90 and all(tree.get("groundOnTerrain") for tree in trees), "Dense forest requires90 grounded trees")
     check(all(abs(tree["position"]["x"]) >= 8 for tree in trees), "Keep the central forest corridor open")

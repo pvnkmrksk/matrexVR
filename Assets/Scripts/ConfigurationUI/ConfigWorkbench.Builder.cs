@@ -27,6 +27,7 @@ namespace ConfigurationUI
         private readonly HashSet<string> expandedSections=new HashSet<string>();
         private static string Pretty(string key)
         {
+            if(key=="clearanceCm")return "Eye height above ground";
             var names=new Dictionary<string,string> { ["durationSeconds"]="Duration (s)",["modelPath"]="Custom GLB",["kannadiModelPath"]="Custom GLB",["type"]="Built-in object",["kannadiTilePrefab"]="Built-in model",["agentVisual"]="Population model",["closedLoopOrientation"]="Track heading",["closedLoopPosition"]="Track position",["closedLoopMode"]="Input mode",["vrId"]="VR ID",["ledPanelWidth"]="LED panel width",["ledPanelHeight"]="LED panel height",["vSyncCount"]="VSync count",["autoTrim"]="Auto-trim",["reloadScene"]="Reload environment",["autoStart"]="Start automatically",["randomise"]="Shuffle blocks",["loop"]="Loop sequence",["aglHeight"]="Height above terrain",["mu"]="Mean heading",["kappa"]="Heading concentration",["numberOfLocusts"]="Agent count",["agentCount"]="Agent count",["locustSpeed"]="Agent speed",["locoSpeed"]="Agent speed",["agentSpeed"]="Agent speed",["locustSpeedStdDev"]="Agent speed SD",["agentSpeedStdDev"]="Agent speed SD",["speciesName"]="Species name",["nightSky"]="Night sky",["zmqAddress"]="Input host",["zmqPort"]="Input port" };
             if(names.TryGetValue(key,out string label)) return label;
             string text=Human(key).ToLowerInvariant(); return string.IsNullOrEmpty(text)?text:char.ToUpperInvariant(text[0])+text.Substring(1);
@@ -134,7 +135,12 @@ namespace ConfigurationUI
             var number=new Label((index+1).ToString("00")); number.AddToClassList("block-number"); heading.Add(number);
             string scene=(string)step["sceneName"]??"No scene"; heading.Add(new WorkbenchIcon(scene=="Swarm"?"swarm":scene=="Optomotor"?"settings":"motion"));
             var name=new Label(BlockCaption(step)); name.AddToClassList("block-name"); heading.Add(name);
-            var sceneLabel=Pill(SceneCaption(scene));sceneLabel.tooltip="Unity scene: "+scene;heading.Add(sceneLabel);
+            if(ForestFloorTreatment.LayoutIndex(scene)>=0)
+            {
+                var terrain=StudioButton(SceneCaption(scene),"settings",()=>ShowForestFloorTreatment(index),"quiet");
+                terrain.name="edit-forest-floor";terrain.tooltip="Choose forest-floor layout and rugosity mode for this block.";heading.Add(terrain);
+            }
+            else { var sceneLabel=Pill(SceneCaption(scene));sceneLabel.tooltip="Unity scene: "+scene;heading.Add(sceneLabel); }
             heading.Add(IconButton("copy","Duplicate block",()=>DuplicateBlock(index)));
             heading.Add(IconButton("trash","Remove block",()=>RemoveBlock(index)));
             var doc=BlockDocument(index); JObject config=doc?.Root as JObject;
@@ -158,7 +164,7 @@ namespace ConfigurationUI
                 {
                     var step=steps[replace.Value] as JObject??throw new ArgumentException("Block must be an object.");
                     // Retain all tuning and extensions while changing only the selected scene/reference.
-                    step["sceneName"]=scene??preset.Scene;
+                    ForestFloorTreatment.ReplaceExperiment(step,preset,scene??preset.Scene);
                     var parameters=step["parameters"] as JObject;
                     if(parameters==null) { step["parameters"]=new JObject(); parameters=(JObject)step["parameters"]; }
                     string key=preset.Schema=="dynamic-choice"?"design":"configFile";
@@ -288,7 +294,7 @@ namespace ConfigurationUI
                 var sceneChoices=ScenesFor(ConfigSchema.ForScene((string)step["sceneName"]));
                 string scene=(string)step["sceneName"]??"Choice"; if(!sceneChoices.Contains(scene)) sceneChoices.Add(scene);
                 var dropdown=new DropdownField("Environment",sceneChoices,Math.Max(0,sceneChoices.IndexOf(scene))) { tooltip="Unity scene used for this block. Its experiment file controls the stimulus and movement settings." }; dropdown.formatSelectedValueCallback=SceneOptionCaption;dropdown.formatListItemCallback=SceneCaption;inspector.Add(dropdown);
-                dropdown.RegisterValueChangedCallback(e=>StudioEdit(Workspace.Sequence,r=>r["sequences"][activeBlock]["sceneName"]=e.newValue));
+                dropdown.RegisterValueChangedCallback(e=>StudioEdit(Workspace.Sequence,r=>ForestFloorTreatment.ChangeScene((JObject)r["sequences"][activeBlock],config,e.newValue)));
                 var schema=(JObject)Workspace.Schemas.Get("sequence")["properties"]["sequences"]["items"];
                 foreach(string key in new[]{"title","comments","group","duration","gain","autoTrim","reloadScene"})
                 {

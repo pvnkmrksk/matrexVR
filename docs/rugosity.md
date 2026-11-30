@@ -1,88 +1,77 @@
-# Terrain cue lab: separate visual and navigation rugosity
+# Forest-floor choice and terrain rugosity
 
-Use the four **TerrainChoice** spatial layouts and the treatment sequences below for the choice experiment. Scene identity, spatial terrain pattern, and experimental condition are separate concepts. Each new scene is a thin instance of the same shared environment prefab; trees, material, mesh references, controller and standard configured camera rig are edited once. Existing RS/navrug scenes are not renamed or repurposed. The earlier `Assets/Scenes/Rugosity_RS.unity`, its GUID, meshes and six choice files remain unchanged and runnable with `Examples/Rugosity/sequence-legacy-rugosity.json`.
-
-The [sixteen-case visual audit](terrain-matrix-visual-review-20261027.md) verifies the actual camera renders and mesh/navigation assignments, including exact 128×128 frames. It also documents that the photographic texture masks the small geometric relief: correct routing is not a claim of strong perceptual visual contrast. The four both-flat controls intentionally remain identical. New surface IDs paired with the stock legacy `Rugosity_RS` scene now produce a pre-start configuration error.
-
-The Bogong night-sky improvements were already inherited on this branch. The terrain work adds optional behavior; scenes without an enabled RugosityWorld keep their original movement behavior.
-
-## The four primary conditions
-
-![Measured cross-sections: visible surface, navigation surface and agent eye path](terrain-cue-four-conditions.png)
-
-[Vector schematic](terrain-cue-four-conditions.svg). The figure uses **actual Unity mesh samples and rig poses**, exported by `RugosityValidation`, rather than a separate idealized drawing. Blue is rendered terrain; dashed orange is navigation/collision terrain; purple arrows show eye position and the forward direction as the agent moves from left to right. The vertical scale is exaggerated. The clearance is vertical, not measured along the normal.
-
-| Condition / choice file | Visual surface | Navigation surface | Agent behavior |
-| --- | --- | --- | --- |
-| `matched-flat.json` | Flat | Flat | Fixed height, level orientation |
-| `matched-terrain.json` | RoughSmooth | RoughSmooth | Follows terrain height and normal: the canonical ant walk |
-| `visual-terrain_navigation-flat.json` | RoughSmooth | Flat | Sees bumps, moves horizontally with level orientation |
-| `visual-flat_navigation-terrain.json` | Flat | RoughSmooth | Sees a plane, rises/falls and tilts with hidden terrain |
-
-All four use `AboveGround` height, `SurfaceNormal` orientation, **1 cm clearance**, and no spatial or temporal normal smoothing. A flat navigation surface naturally has a constant normal; the same controller can therefore be used for all four conditions. The last two change only the geometry assignments. Pitch moves a flat horizon vertically and roll tilts it; these are distinct from irregularities in a visible terrain silhouette.
-
-“Looks rough / feels smooth” is shorthand for the third condition. Here **navigation rugosity** means the movement of the camera rig; perceived roughness remains an experimental outcome.
-
-## Spatial pattern is independent of the condition
-
-Registered surface IDs spell out left-to-right spatial structure. They do not encode visual/navigation pairings:
-
-| Surface ID | Negative X region | Positive X region |
-| --- | --- | --- |
-| `RoughSmooth` | Rough | Smooth |
-| `SmoothRough` | Smooth | Rough |
-| `RoughRough` | Rough | Rough |
-| `SmoothSmooth` | Smooth | Smooth |
-| `Flat` | Exactly planar | Exactly planar |
-
-The mixed patterns transition continuously from X = −5 to +5 cm. Smooth is low rugosity, **not** an atomically flat plane. The new demonstration uses maximum rough extrusion 0.8 cm and smooth extrusion 0.025 cm, so all four conditions stay above the visible ground at 1 cm clearance. The earlier 4 cm bumps could intersect a 1 cm flat camera path; the previous lab and examples retain their original geometry for compatibility.
-
-Select any pattern independently for visual and navigation surfaces. To reverse the spatial pattern in a sequence without changing scene names:
-
-```json
-{
-  "sceneName": "TerrainCueLab",
-  "duration": 30,
-  "reloadScene": false,
-  "parameters": {
-    "configFile": "Examples/Rugosity/matched-terrain.json",
-    "rugosity": {
-      "visualSurface": "SmoothRough",
-      "collisionSurface": "SmoothRough"
-    }
-  }
-}
-```
-
-`Examples/Rugosity/sequence-spatial-patterns.json` demonstrates all four non-flat spatial patterns. Each assignment is a surface ID registered on this scene's RugosityWorld, not an asset filename or a global object-name search.
+Choose a **Forest floor** experiment in the sequence library. Each preset starts the ant at the midpoint across the flat approach, facing between a mirrored pair of Tree01 beacons. Each sequence runs four 30-second blocks, in the order **RR** (both rough), **RS** (rough left, smooth right), **SR** (smooth left, rough right) and **SS** (both smooth). Left and right are from the ant’s starting viewpoint.
 
 ## Load one treatment and run all four spatial patterns
 
-The four ready-to-load treatment sequences below each run **RoughSmooth → SmoothRough → SmoothSmooth → RoughRough**, for 30 seconds each. They all use the same `terrain-treatment.json` base configuration. The four named scenes are thin instances of `Assets/TerrainCueLab/TerrainChoiceWorld.prefab`, so there are no duplicated environment contents or navigation meshes to maintain. Choose one sequence file in the app, then press **Start experiment**; loading it does not start automatically. Each sequence stops after the fourth trial.
+| Experiment | Visible floor | Eye height follows | Pitch and roll follow | Physical collider |
+| --- | --- | --- | --- | --- |
+| **Terrain-following walk** | Selected layout | Visible relief | Terrain slope | Selected layout |
+| **Flat level walk** | Flat | Flat floor | Level | Flat |
+| **Level gaze over terrain** | Selected layout | Visible relief | Level | Flat |
+| **Terrain tilt over flat ground** | Flat | Flat floor | Hidden layout’s slope | Flat |
 
-| Scene | Left half (negative X) | Right half (positive X) |
-| --- | --- | --- |
-| `TerrainChoice_RoughLeft_SmoothRight` | Rough | Smooth |
-| `TerrainChoice_SmoothLeft_RoughRight` | Smooth | Rough |
-| `TerrainChoice_BothSmooth` | Smooth | Smooth |
-| `TerrainChoice_BothRough` | Rough | Rough |
+![Measured eye height and forward gaze over the same forest-floor ridge for the four experiments](forest-floor-evidence/eye-and-gaze.png)
 
-The animal starts at the center, facing +Z, with two identical placeholder trees at X = −40/+40 cm and Z = +60 cm. Their distance from the start is equal (about 72.1 cm), and they sit on opposite sides of the rough/smooth boundary. Edit their shared appearance once in `Assets/TerrainCueLab/TerrainChoiceTarget.prefab`; edit shared positions or geometry once in `TerrainChoiceWorld.prefab`. The named scene instances override only the authored default surface pattern. Sequence JSON independently assigns the actual visible and navigation surfaces, including the flat alternative, so four scenes cover all sixteen combinations.
+All four keep the same **vertical clearance above the visible ground**. Over a rough patch, the level-gaze eye rises and falls while the horizon stays level. Over a flat floor, the terrain-tilt eye stays at constant height while the horizon moves. The latter corresponds to the flat-height, changing-orientation drawing in the [original experiment sketch](forest-floor-evidence/experiment-sketch.png).
 
-| Sequence file under `Examples/Rugosity/` | Visible surface | Navigation/collision surface |
-| --- | --- | --- |
-| `sequence-treatment-matched-terrain.json` | Current spatial pattern | Current spatial pattern |
-| `sequence-treatment-visual-terrain_navigation-flat.json` | Current spatial pattern | Flat |
-| `sequence-treatment-visual-flat_navigation-terrain.json` | Flat | Current spatial pattern |
-| `sequence-treatment-matched-flat.json` | Flat | Flat |
+## Configure a block
 
-The first three treatments retain all four meaningful spatial patterns. In the both-flat treatment, the four trials intentionally have identical geometry: the spatial pattern is a counterbalancing label, preserved in each row's `_comment` in the recorded sequence snapshot. This does not silently add invisible bumps to a flat-navigation condition.
+Select a block and open its forest-floor layout control. Choose **Layout** and **Experiment**, then **Apply to block**. The four sequence files live in `Examples/Rugosity/sequence-<experiment>.json`. Each block points to its own editable config under `Examples/Rugosity/<experiment>/`, for example `level-gaze-over-terrain/RS.json`. The four conditions use Unity prefabs and share the same imported world. The scene identifies the selected relief even when the visible floor is flat.
 
-Change shared motion, clearance, orientation, or stimulus defaults once in `terrain-treatment.json`. Each sequence overrides only the two surface assignments; empty `heightSurface` and `normalSurface` inherit the selected collision surface. Change a trial's `duration` in its sequence as needed. The treatment presets use real tracking by default: `closedLoopPosition` and `closedLoopOrientation` are enabled and `autopilotEnabled` is disabled. Initialize and verify the tracker before starting. For a hardware-free walkthrough, temporarily enable autopilot and disable both closed-loop flags in that shared file, or use the older `sequence-spatial-patterns.json` bench example.
+![Forest floor configuration dialog with layout and experiment selectors](forest-floor-evidence/selector.png)
 
-## Press Play or tune in the Editor
+The default eye height is **1.7 cm**. In the experiment’s terrain clearance settings, adjust **Eye height above ground**. In `AboveGround` mode a positive experiment-level `aglHeight` takes precedence for both walking and flying. A zero or omitted value uses `rugosity.clearanceCm`. Acquisition presets use closed-loop tracking. To explore with the keyboard, turn off closed-loop position and orientation in a copy.
 
-For the older linear walkthrough, choose `Examples/Rugosity/sequence.json` through **ControlScene**. It runs the four main conditions followed by three isolation controls, 30 seconds each, looping. Each condition starts at X = −60, Z = 0, facing +X, and moves at 5 cm/s. This crosses the rough/smooth boundary automatically. Arrow keys and A/D allow movement and steering; Ctrl+Space toggles autopilot. Turning or reverse input changes the route.
+## Geometry and verification
+
+The four evaluated Blender meshes include the runway, mirrored patches, authored relief and UVs. Smooth patches retain their original relief. The flat control uses a level surface with the forest-floor texture. The import applies each Blender world transform and the metric scene scale, then converts metres to centimetres once. One Unity walking unit is 1 cm. The terrain spans about 566 × 680 cm. Unity +Z points toward the choice, with the start at X = Z = 0, two metres from the entry edge. At Z = 140 cm the source mesh has a 2.39 cm wide opening centered on the runway axis. Along the axis it extends from Z = 138.18 to 141.59 cm. The follower holds its last supported position over a hole. Steer toward either tree to pass the opening.
+
+The [16-layout camera sheet](forest-floor-evidence/animal-views.png) shows the actual Unity front-camera views from probes on both sides. The setup, clearance, heading and repeatable player test are described below.
+
+![Front camera on the runway facing both Tree01 beacons on the both-rough layout](forest-floor-evidence/runway-start.png)
+
+From the runway, the trees are 100 cm either side of center and 220 cm ahead. Each is about 40.5 cm tall. The left tree is mirrored horizontally. The trunk bases follow the visible floor in each experiment.
+
+The four Unity meshes ship with this source checkout. Run the scene checks and plot their measurements in a fresh disposable project using Unity 6000.3.16f1 and Python with Matplotlib. On macOS:
+
+```sh
+FOREST_CHECK="$PWD/.local/forest-floor-check"
+UNITY="/Applications/Unity/Hub/Editor/6000.3.16f1/Unity.app/Contents/MacOS/Unity"
+python3 tools/build_local_desktop.py --prepare-only --project "$FOREST_CHECK/project"
+"$UNITY" -batchmode -projectPath "$FOREST_CHECK/project" \
+  -executeMethod TerrainTreatmentValidation.Run -logFile "$FOREST_CHECK/terrain-validation.log"
+python3 tools/plot_forest_floor_profiles.py "$FOREST_CHECK/project/forest-floor-validation/results.json"
+```
+
+Open `forest-floor-profiles.png` beside `results.json` to compare the visible surface, eye-height reference and eye path along the left and right tracks. The JSON also contains the centerline samples. Add `--condition-example` to plot all four conditions on the same rough transect. The arrows show the recorded gaze direction projected into the forward/vertical plane, with its angle preserved. The close-up uses the same centimeter scale on both axes. The full matrix exaggerates height to show the profile of each track. To exercise the sequence-builder controls, run `ForestFloorWorkbenchValidation.Run` in the disposable project.
+
+To compare against the original Blender geometry, set `FOREST_SOURCE` to the directory containing all four .blend files and `BLENDER` to the compatible Blender executable. The exporter evaluates the meshes and records source hashes, dimensions and independent ground-height samples. Re-import and validate in the disposable project. The optional `-forestFloorSource` argument enables comparison with the Blender samples.
+
+```sh
+FOREST_SOURCE="$HOME/Downloads/navrug_terrains"
+"$BLENDER" --background --factory-startup --python-exit-code 1 \
+  --python tools/export_forest_floor.py -- "$FOREST_SOURCE" "$FOREST_CHECK/source"
+"$UNITY" -batchmode -projectPath "$FOREST_CHECK/project" \
+  -executeMethod ForestFloorBuilder.Import -forestFloorSource "$FOREST_CHECK/source" \
+  -quit -logFile "$FOREST_CHECK/import.log"
+"$UNITY" -batchmode -projectPath "$FOREST_CHECK/project" \
+  -executeMethod TerrainTreatmentValidation.Run -forestFloorSource "$FOREST_CHECK/source" \
+  -logFile "$FOREST_CHECK/source-validation.log"
+python3 tools/plot_forest_floor_profiles.py "$FOREST_CHECK/project/forest-floor-validation/results.json"
+```
+
+Run `python3 tools/build_forest_floor_presets.py --check` to verify the four sequence files and their sixteen row configs against the preset generator.
+
+To exercise a built macOS player with isolated config and recording directories, run the packaged experiment smoke test with a new output folder.
+
+```sh
+python3 tools/test_forest_floor_player.py --app "/path/to/MATREX VR.app" --output .local/forest-player-check
+```
+
+## Procedural TerrainCueLab walkthrough
+
+For the separate procedural lab, choose `Examples/Rugosity/sequence.json` through **ControlScene**. It runs the four main conditions followed by three isolation controls, 30 seconds each, looping. Each condition starts at X = −60, Z = 0, facing +X, and moves at 5 cm/s. This crosses the rough/smooth boundary automatically. Arrow keys and A/D allow movement and steering; Ctrl+Space toggles autopilot. Turning or reverse input changes the route.
 
 Files under `Assets/StreamingAssets/Examples/Rugosity/`:
 
@@ -90,6 +79,10 @@ Files under `Assets/StreamingAssets/Examples/Rugosity/`:
 - `sequence-four-conditions.json`: only the four primary mesh combinations.
 - `sequence-spatial-patterns.json`: matched visual/navigation geometry with four spatial patterns.
 - `sequence-legacy-rugosity.json`: the earlier six conditions in the unchanged Rugosity_RS scene.
+
+![Procedural TerrainCueLab cross-sections with a 1 cm eye clearance](terrain-cue-four-conditions.png)
+
+This figure shows the historical TerrainCueLab’s 1 cm walkthrough. The October [camera audit](terrain-matrix-visual-review-20261027.md) also used the procedural terrain. Blue marks the visible surface, dashed orange marks navigation height and purple arrows show the eye position and heading. The forest-floor experiments use the authored Blender relief and a 1.7 cm starter setting.
 
 The previous Selwyn sequence remains at `Examples/Sequences/selwyn-before-rugosity.json`.
 
@@ -106,15 +99,11 @@ The lab's authored scene pose remains the canonical linear walkthrough. Its came
 
 The earlier lab used a hand-created fullscreen camera with no `ViewportSetter` and no `DataLogger`. That bypassed configured LED face order, pixel dimensions, display offsets and rig duplication, and could produce a run with no playable pose rows. `TerrainCueLab` and the four new scenes now share the ordinary `VR1` prefab, including `ViewportSetter`, `ClosedLoop` and `DataLogger`. `RuntimeRigRegistry` creates the configured number of animals; every clone is discovered by the terrain controller. Each rig therefore uses the system JSON's camera allow-list, display routing and panel rectangles. Desktop preview uses its configured single front view.
 
-The runtime test `TerrainChoiceRuntimeValidation.Run` checks real MainController transitions for all sixteen treatment/pattern combinations using one LED rig, four horizontal LED rigs, four vertical LED rigs, and one desktop rig. It reports the batch editor’s actual Game view extent and verifies normalized camera rectangles, contained panel pixel sizes, face order and target displays, shared target placement, terrain following, per-animal CSV pose rows, saved scene/surface context and replay reconstruction. It uses explicitly generated stationary input; it does not establish physical camera accuracy or animal-tracking calibration. The validator writes results into its disposable project's `terrain-choice-runtime-validation` folder. Because a batch Game view may be shorter than the real monitor, full-panel physical pixel coverage is checked separately in the native Mac player; offscreen editor panels are counted explicitly rather than claimed as a Full HD pass.
-
-**Verified 27 October 2026:** [runtime validation results](terrain-choice-runtime-validation-results.json) passed **3,193 checks** across **64 actual sequence trials**, with **22,485 playable pose rows** across the ten configured animal tracks. Every track contains all sixteen scene/treatment contexts; recorded height and orientation agree with the selected navigation mesh, and saved replay configuration restores the inline surface overrides. The run also passed 384 contained-panel pixel checks and explicitly deferred 320 offscreen batch-editor checks to native-player validation. Sixteen actual camera renders were inspected locally, including matched, visual-only, navigation-only and flat controls.
-
-The shared ground material now uses the original 4096 × 4096 forest-floor albedo recovered from the packed images in `~/Downloads/nav_rug_rr.blend`. The JPEG bytes are preserved in `Assets/TerrainCueLab/ForestFloorAlbedo.jpg`; provenance and checksums are in [terrain-texture-provenance.json](terrain-texture-provenance.json). The packed normal map is deliberately unused so it cannot add apparent normal-map bumps to a flat visual condition. The earlier checker texture remains available as `GroundPattern.asset`, and legacy `Rugosity_RS` materials are unchanged. A rendered surround extends the visible ground to 1 km so a nearby square boundary does not produce a false kink in a flat horizon. This surround has no collider and does not extend the 200 × 200 cm navigation footprint.
+The October 2026 version of `TerrainChoiceRuntimeValidation.Run` exercised the procedural choice environment through MainController, with simulated stationary input. Its 64 trials covered the 16 treatments on one LED rig, four horizontal rigs, four vertical rigs and one desktop rig. [Historical results](terrain-choice-runtime-validation-results.json) include panel routing, terrain following, saved poses and replay reconstruction. The [historical texture provenance](terrain-texture-provenance.json) describes the procedural lab’s 4096 × 4096 ground image.
 
 ## Configuration and isolation controls
 
-Navigation normally uses `collisionSurface` for **both** height and orientation. Keep `heightSurface` and `normalSurface` empty for the four primary conditions:
+The following JSON is a procedural TerrainCueLab walkthrough with a 1 cm eye height. An empty `heightSurface` inherits collision in AboveGround mode. An empty `normalSurface` inherits collision in SurfaceNormal mode. WorldUp keeps the rig level.
 
 ```json
 {
@@ -163,7 +152,7 @@ Precedence at every trial/phase boundary is **authored scene settings → choice
 | `heightSurface` / `normalSurface` | Optional independent references for isolation controls |
 | `heightMode` | `AboveGround` adds clearance to the reference; `Absolute` uses fixed world Y |
 | `orientationMode` | `SurfaceNormal` follows the reference normal; `WorldUp` removes pitch/roll |
-| `clearanceCm` | Vertical clearance, in centimeters |
+| `clearanceCm` | Vertical clearance in centimeters when experiment-level AGL is off |
 | `centimetersPerUnit` | 1 for centimeter scenes; 100 for meter scenes |
 | `absoluteHeight` | Fixed world Y in scene units |
 | `normalRadiusCm` | Spatial averaging radius; 0 samples the center alone |
@@ -178,11 +167,11 @@ A RugositySurface explicitly registers Terrain components, MeshFilters for sampl
 
 Sampling reads the assigned geometry even when hidden or when its colliders are disabled. This is a **kinematic ground follower**, not a Rigidbody locomotion or wall/cave solver. Meshes need Read/Write enabled. TerrainData supports holes and boundaries and must remain world-up. Mesh sampling supports transforms/nonuniform scale; call `InvalidateGeometry()` after modifying vertex data in place. The highest vertical ground intersection is selected. Missing ground or walking outside the navigation footprint retains the last valid position.
 
-Custom geometry can intersect a requested camera path. There is no automatic visual-ground avoidance, since that would change the experimental condition. Choose heights and clearances deliberately; the supplied new profiles avoid that intersection at the default 1 cm clearance. Hidden navigation geometry is not baked into or substituted for the visible source mesh.
+In the older `visual-terrain_navigation-flat.json` walkthrough the eye follows a flat plane. Visible peaks can rise above that path. The Level gaze over terrain experiment instead follows the visible terrain’s height.
 
 Effective config and Inspector changes are recorded as `RUGOSITY_STATE` messages and, with a MasterDataLogger, appended to `rugosity_states.jsonl` with UTC time and frame number. The normal config archive preserves the input files.
 
-## Reproducible checks
+## Procedural lab checks
 
 Use a **disposable project copy** containing the `KANNADI_VALIDATION_COPY` marker. The runners may rewrite test sequence/system configs there. Do not run them against the authoring project.
 

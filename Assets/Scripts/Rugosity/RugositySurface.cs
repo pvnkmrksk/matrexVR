@@ -70,11 +70,12 @@ public sealed class RugositySurface : MonoBehaviour
             if (!Mesh.isReadable) throw new InvalidOperationException("Enable Read/Write on rugosity mesh: " + Mesh.name);
             vertices = Mesh.vertices; normals = Mesh.normals; triangles = Mesh.triangles;
             var b = new Bounds(filter.transform.position, Vector3.zero);
+            var normalMatrix = Matrix.inverse.transpose;
             for (int i = 0; i < vertices.Length; i++)
             {
                 vertices[i] = Matrix.MultiplyPoint3x4(vertices[i]);
                 if (i == 0) b = new Bounds(vertices[i], Vector3.zero); else b.Encapsulate(vertices[i]);
-                if (normals.Length == vertices.Length) normals[i] = Matrix.inverse.transpose.MultiplyVector(normals[i]).normalized;
+                if (normals.Length == vertices.Length) normals[i] = normalMatrix.MultiplyVector(normals[i]).normalized;
             }
             bounds = b;
             resolution = Mathf.Clamp(Mathf.CeilToInt(Mathf.Sqrt(triangles.Length / 6f)), 1, 128);
@@ -82,8 +83,8 @@ public sealed class RugositySurface : MonoBehaviour
             for (int i = 0; i < triangles.Length; i += 3)
             {
                 Vector3 a = vertices[triangles[i]], c = vertices[triangles[i + 1]], d = vertices[triangles[i + 2]];
-                int x0 = X(Mathf.Min(a.x, c.x, d.x)), x1 = X(Mathf.Max(a.x, c.x, d.x));
-                int z0 = Z(Mathf.Min(a.z, c.z, d.z)), z1 = Z(Mathf.Max(a.z, c.z, d.z));
+                int x0 = X(Mathf.Min(a.x, Mathf.Min(c.x, d.x))), x1 = X(Mathf.Max(a.x, Mathf.Max(c.x, d.x)));
+                int z0 = Z(Mathf.Min(a.z, Mathf.Min(c.z, d.z))), z1 = Z(Mathf.Max(a.z, Mathf.Max(c.z, d.z)));
                 for (int z = z0; z <= z1; z++) for (int x = x0; x <= x1; x++)
                 { int cell = z * resolution + x; (cells[cell] ?? (cells[cell] = new List<int>())).Add(i); }
             }

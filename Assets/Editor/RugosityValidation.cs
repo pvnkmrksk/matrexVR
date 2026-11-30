@@ -40,7 +40,12 @@ public static class RugosityValidation
         }
     }
     private static void CaptureError(string message, string trace, LogType kind)
-    { if (kind == LogType.Error || kind == LogType.Exception || kind == LogType.Assert) errors.Add(message); }
+    {
+        // The disposable batch Editor has no default Quick Search database.
+        if (message.StartsWith("ArgumentOutOfRangeException: Index was out of range.") &&
+            trace.Contains("UnityEditor.Search.SearchDatabase.GetDefaultSearchDatabase")) return;
+        if (kind == LogType.Error || kind == LogType.Exception || kind == LogType.Assert) errors.Add(message);
+    }
     private static void DisableTracking(Scene scene, LoadSceneMode mode)
     {
         foreach (var root in scene.GetRootGameObjects())
@@ -84,6 +89,7 @@ public static class RugosityValidation
             var choice = Object.FindFirstObjectByType<ChoiceController>();
             Check(world != null && rig != null && choice != null, "Lab initialization");
             Check(world.IsReady, "World surface setup");
+            float authoredClearance = world.settings.clearanceCm;
             var root = Path.Combine(Application.streamingAssetsPath, "Examples/Rugosity");
             var sequence = JObject.Parse(File.ReadAllText(Path.Combine(root, legacy ? "sequence-legacy-rugosity.json" : "sequence.json")));
             var records = new List<object>();
@@ -131,7 +137,9 @@ public static class RugosityValidation
                 }
                 records.Add(new { file, minimumY = min, maximumY = max, maximumTiltDegrees = maxTilt });
                 rig.transform.SetPositionAndRotation(new Vector3(-25, 0, -60), Quaternion.Euler(0, legacy ? 0 : 90, 0)); rig.Conform(0, true);
-                Render(rig.GetComponent<Camera>() ?? rig.GetComponentsInChildren<Camera>(true).First(c => c.name == "Main Camera F"), Path.GetFileNameWithoutExtension(file));
+                if (!rig.TryGetComponent<Camera>(out var camera))
+                    camera = rig.GetComponentsInChildren<Camera>(true).Single(c => c.name == "Main Camera F");
+                Render(camera, Path.GetFileNameWithoutExtension(file));
             }
             if (!legacy)
             {
@@ -153,13 +161,13 @@ public static class RugosityValidation
             world.ApplyConfiguration(new RugosityConfig { clearanceCm = 2 }, JObject.Parse("{\"clearanceCm\":3}"));
             Check(world.settings.clearanceCm == 3, "Sequence override wins");
             world.ApplyConfiguration(null);
-            Check(world.settings.clearanceCm == 1, "Omitted config restores authored baseline");
+            Check(world.settings.clearanceCm == authoredClearance, "Omitted config restores authored baseline");
             var snapshot = JsonConvert.SerializeObject(world.settings);
             try { world.ApplyConfiguration(new RugosityConfig { visualSurface = "missing" }); Check(false, "Invalid surface must throw"); }
             catch (ArgumentException) { Check(JsonConvert.SerializeObject(world.settings) == snapshot, "Invalid patch is atomic"); }
             world.settings.centimetersPerUnit = 100;
             world.ApplyLiveSettings(); rig.Conform(0, true);
-            Check(Mathf.Abs(rig.transform.position.y - rig.GroundHeight - .01f) < .0001f, "Meter scene conversion");
+            Check(Mathf.Abs(rig.transform.position.y - rig.GroundHeight - authoredClearance / 100f) < .0001f, "Meter scene conversion");
             Vector3 valid = rig.transform.position;
             rig.transform.position = new Vector3(200, 0, 0);
             Check(!rig.Conform(0, true) && rig.transform.position == valid, "Boundary rejection");
@@ -268,7 +276,7 @@ public static class RugosityValidation
             rig.transform.SetPositionAndRotation(p, Quaternion.Euler(0, 90, 0));
             rig.Conform(0, true);
             if (world.settings.heightMode == RugosityHeightMode.AboveGround)
-                Check(Mathf.Abs(rig.transform.position.y - hit.point.y - 1) < .0001f, "Agent clearance above independent collider is exactly 1 cm");
+                Check(Mathf.Abs(rig.transform.position.y - hit.point.y - world.settings.clearanceCm / world.settings.centimetersPerUnit) < .0001f, "Agent clearance above independent collider matches configured centimeters");
             world.surfaces.Single(s => s.surfaceId == world.settings.visualSurface).Sample(p, out float visible, out _);
             Check(rig.transform.position.y > visible + .1f, file + " camera stays above visible geometry");
         }
@@ -342,6 +350,58 @@ public static class RugosityValidation
         Check(rendererStates.SequenceEqual(world.surfaces.SelectMany(s => s.renderers).Select(r => r.enabled)), "Disabled world does not change authored renderer roles");
         Check(!rig.ControlsPose, "Disabled world releases camera pose");
         world.enabled = true; world.ApplyLiveSettings();
+    }
+
+    public static void ValidateAglHeight(RugosityWorld world, RugosityRig rig)
+    {
+        // Use the real rig and chosen navigation surface. A zero layer mask makes
+        // any accidental fallback to the general physics raycast observable.
+        var position = rig.transform.position;
+        var rotation = rig.transform.rotation;
+        var originalSettings = world.settings;
+        var motion = rig.GetComponent<MigrationMotion>();
+        bool added = motion == null;
+        if (added) motion = rig.gameObject.AddComponent<MigrationMotion>();
+        float speed = motion.WindSpeed, direction = motion.WindDirection, originalAgl = motion.AglHeight;
+        int mask = motion.GroundLayerMask;
+        bool wasEnabled = motion.enabled;
+        try
+        {
+            world.settings = JObject.FromObject(originalSettings).ToObject<RugositySettings>();
+            world.settings.heightMode = RugosityHeightMode.AboveGround;
+            world.settings.centimetersPerUnit = 100;
+            world.settings.clearanceCm = 1.7f;
+            world.ApplyLiveSettings();
+            rig.transform.position = new Vector3(-100, 0, 85); // Off the runway on the left terrain.
+            Check(world.HeightSurface.Sample(rig.transform.position, out float ground, out _), "AGL probe lies on the selected navigation surface");
+            void ExpectHeight(float y, string description)
+            {
+                motion.Advance(0);
+                Check(rig.Conform(0, true) && Mathf.Abs(rig.transform.position.y - y) < .0001f, description);
+            }
+            motion.Configure(0, 0, 0, 0);
+            ExpectHeight(ground + .017f, "1.7 cm clearance converts to 0.017 scene units in a metre world");
+            motion.Configure(0, 0, .125f, 0);
+            ExpectHeight(ground + .125f, "Positive AGL uses scene units above the selected navigation surface");
+            world.settings.heightMode = RugosityHeightMode.Absolute;
+            world.settings.absoluteHeight = 2.5f;
+            world.ApplyLiveSettings();
+            ExpectHeight(2.5f, "Explicit absolute height takes precedence over AGL");
+            world.settings.heightMode = RugosityHeightMode.AboveGround;
+            world.settings.centimetersPerUnit = 1;
+            world.ApplyLiveSettings();
+            motion.Configure(1, 0, 0, 0);
+            ExpectHeight(ground + 1.7f, "Clearing AGL restores centimetre clearance while wind remains enabled");
+        }
+        finally
+        {
+            if (added) Object.DestroyImmediate(motion);
+            else { motion.Configure(speed, direction, originalAgl, mask); motion.enabled = wasEnabled; }
+            world.settings = originalSettings;
+            world.ApplyLiveSettings();
+            rig.transform.SetPositionAndRotation(position, rotation);
+            rig.Conform(0, true);
+        }
     }
 
     private static void ValidateTrackingFrame(RugosityWorld world, RugosityRig rig)

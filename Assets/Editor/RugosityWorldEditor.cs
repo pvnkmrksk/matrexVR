@@ -21,10 +21,19 @@ public sealed class RugosityWorldEditor : Editor
             var record = JObject.Parse(saved);
             if (!GlobalObjectId.TryParse(record.Value<string>("target"), out var id)) return;
             var world = GlobalObjectId.GlobalObjectIdentifierToObjectSlow(id) as RugosityWorld;
+            if (world == null && id.targetPrefabId == 0)
+            {
+                // Play flattens an authored prefab instance's two local IDs into one scene-object ID.
+                // Edit mode restores the original pair. Match that same component in the saved scene.
+                var matches = Object.FindObjectsByType<RugosityWorld>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                    .Where(w => MatchesPlayId(GlobalObjectId.GetGlobalObjectIdSlow(w), id)).Take(2).ToArray();
+                if (matches.Length == 1) world = matches[0];
+            }
             if (world == null) { Debug.LogWarning("Cannot restore rugosity tuning: scene object is unavailable."); return; }
             Undo.RecordObject(world, "Keep rugosity Play tuning");
             world.settings = record["settings"].ToObject<RugositySettings>();
             world.ApplyLiveSettings();
+            PrefabUtility.RecordPrefabInstancePropertyModifications(world);
             EditorUtility.SetDirty(world);
             EditorSceneManager.MarkSceneDirty(world.gameObject.scene);
         };
@@ -82,6 +91,11 @@ public sealed class RugosityWorldEditor : Editor
             ["target"] = GlobalObjectId.GetGlobalObjectIdSlow(world).ToString(),
             ["settings"] = JObject.FromObject(world.settings)
         }.ToString());
+    }
+    private static bool MatchesPlayId(GlobalObjectId edit, GlobalObjectId play)
+    {
+        ulong local = (edit.targetObjectId ^ edit.targetPrefabId) & 0x7fffffffffffffffUL;
+        return edit.assetGUID == play.assetGUID && edit.targetPrefabId != 0 && local == play.targetObjectId;
     }
     private static void SurfacePopup(SerializedProperty property, RugosityWorld world, bool inherit)
     {

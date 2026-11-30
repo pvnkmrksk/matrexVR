@@ -112,10 +112,10 @@ public static class WorkbenchVisualValidation
         string systemPath = ui.Workspace.System.Path, systemJson = ui.Workspace.System.Root.ToString();
         original.Edit(json => json["_visualDraftProbe"] = true);
         var presets=new[] {
-            ("Terrain · matched relief","Examples/Rugosity/sequence-treatment-matched-terrain.json",4),
-            ("Terrain · visible relief, flat navigation","Examples/Rugosity/sequence-treatment-visual-terrain_navigation-flat.json",4),
-            ("Terrain · flat appearance, relief navigation","Examples/Rugosity/sequence-treatment-visual-flat_navigation-terrain.json",4),
-            ("Terrain · matched flat","Examples/Rugosity/sequence-treatment-matched-flat.json",4),
+            ("Forest floor · Terrain-following walk","Examples/Rugosity/sequence-terrain-following-walk.json",4),
+            ("Forest floor · Level gaze over terrain","Examples/Rugosity/sequence-level-gaze-over-terrain.json",4),
+            ("Forest floor · Terrain tilt over flat ground","Examples/Rugosity/sequence-terrain-tilt-over-flat-ground.json",4),
+            ("Forest floor · Flat level walk","Examples/Rugosity/sequence-flat-level-walk.json",4),
             ("Kannadi · entrainment then multiplayer","Examples/Sequences/kannadi-entrainment-multiplayer.sequence.json",1),
             ("Generated swarm · ordered then grid","Examples/Sequences/kannadi-entrainment-swarm.sequence.json",1),
             ("Kannadi · entrainment then social coupling","Examples/Sequences/kannadi-entrainment-social.sequence.json",1),

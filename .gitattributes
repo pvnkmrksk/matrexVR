@@ -5,3 +5,8 @@ Assets/ThirdParty/TrackerTransport/** -whitespace
 # Unified diffs require a single-space prefix on empty context lines. Keep the
 # reviewed patch's exact LF bytes so its locked digest is portable.
 tools/native_patches/*.patch text eol=lf whitespace=-blank-at-eol
+
+# Keep Unity-authored forest prefab and importer YAML byte-for-byte.
+Assets/ForestFloor.meta whitespace=-blank-at-eol
+Assets/ForestFloor/**/*.meta whitespace=-blank-at-eol
+Assets/ForestFloor/**/*.prefab whitespace=-blank-at-eol

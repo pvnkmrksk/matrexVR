@@ -1139,6 +1139,16 @@
                       ],
                       "default": null
                     },
+                    "conditionPrefab": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "default": null,
+                      "x-ui": {
+                        "help": "Forest-floor cue preset used by the selected layout. Leave empty when specifying individual surface roles."
+                      }
+                    },
                     "visualSurface": {
                       "type": [
                         "string",
@@ -1219,7 +1229,8 @@
                       "maximum": 3.40282347E+38,
                       "default": null,
                       "x-ui": {
-                        "unit": "cm"
+                        "unit": "cm",
+                        "help": "Vertical eye clearance in centimeters. A positive Height above terrain value overrides this setting."
                       }
                     },
                     "textureScale": {
@@ -1489,6 +1500,16 @@
             ],
             "default": null
           },
+          "conditionPrefab": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "default": null,
+            "x-ui": {
+              "help": "Forest-floor cue preset used by the selected layout. Leave empty when specifying individual surface roles."
+            }
+          },
           "visualSurface": {
             "type": [
               "string",
@@ -1569,7 +1590,8 @@
             "maximum": 3.40282347E+38,
             "default": null,
             "x-ui": {
-              "unit": "cm"
+              "unit": "cm",
+              "help": "Vertical eye clearance in centimeters. A positive Height above terrain value overrides this setting."
             }
           },
           "textureScale": {
@@ -3838,14 +3860,12 @@
         "maximum": 3.40282347E+38,
         "default": 0.0,
         "x-ui": {
-          "visibleWhen": {
-            "contextProperty": "flight",
-            "equals": true
-          },
+          "unit": "scene units",
+          "help": "Positive height above the selected ground for walking or flying. Zero uses the rugosity eye clearance in AboveGround mode.",
           "slider": {
             "min": 0.0,
             "max": 1000.0,
-            "step": 1.0
+            "step": 0.1
           }
         }
       },
@@ -3853,13 +3873,7 @@
         "type": "integer",
         "minimum": -2147483648,
         "maximum": 2147483647,
-        "default": 1,
-        "x-ui": {
-          "visibleWhen": {
-            "contextProperty": "flight",
-            "equals": true
-          }
-        }
+        "default": 1
       },
       "autopilotEnabled": {
         "type": "boolean",
@@ -4530,6 +4544,16 @@
                 ],
                 "default": null
               },
+              "conditionPrefab": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "default": null,
+                "x-ui": {
+                  "help": "Forest-floor cue preset used by the selected layout. Leave empty when specifying individual surface roles."
+                }
+              },
               "visualSurface": {
                 "type": [
                   "string",
@@ -4610,7 +4634,8 @@
                 "maximum": 3.40282347E+38,
                 "default": null,
                 "x-ui": {
-                  "unit": "cm"
+                  "unit": "cm",
+                  "help": "Vertical eye clearance in centimeters. A positive Height above terrain value overrides this setting."
                 }
               },
               "textureScale": {
@@ -6878,14 +6903,12 @@
             "maximum": 3.40282347E+38,
             "default": 0.0,
             "x-ui": {
-              "visibleWhen": {
-                "contextProperty": "flight",
-                "equals": true
-              },
+              "unit": "scene units",
+              "help": "Positive height above the selected ground for walking or flying. Zero uses the rugosity eye clearance in AboveGround mode.",
               "slider": {
                 "min": 0.0,
                 "max": 1000.0,
-                "step": 1.0
+                "step": 0.1
               }
             }
           },
@@ -6893,13 +6916,7 @@
             "type": "integer",
             "minimum": -2147483648,
             "maximum": 2147483647,
-            "default": 1,
-            "x-ui": {
-              "visibleWhen": {
-                "contextProperty": "flight",
-                "equals": true
-              }
-            }
+            "default": 1
           },
           "autopilotEnabled": {
             "type": "boolean",
@@ -7576,6 +7593,16 @@
                 ],
                 "default": null
               },
+              "conditionPrefab": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "default": null,
+                "x-ui": {
+                  "help": "Forest-floor cue preset used by the selected layout. Leave empty when specifying individual surface roles."
+                }
+              },
               "visualSurface": {
                 "type": [
                   "string",
@@ -7656,7 +7683,8 @@
                 "maximum": 3.40282347E+38,
                 "default": null,
                 "x-ui": {
-                  "unit": "cm"
+                  "unit": "cm",
+                  "help": "Vertical eye clearance in centimeters. A positive Height above terrain value overrides this setting."
                 }
               },
               "textureScale": {
@@ -9924,14 +9952,12 @@
             "maximum": 3.40282347E+38,
             "default": 0.0,
             "x-ui": {
-              "visibleWhen": {
-                "contextProperty": "flight",
-                "equals": true
-              },
+              "unit": "scene units",
+              "help": "Positive height above the selected ground for walking or flying. Zero uses the rugosity eye clearance in AboveGround mode.",
               "slider": {
                 "min": 0.0,
                 "max": 1000.0,
-                "step": 1.0
+                "step": 0.1
               }
             }
           },
@@ -9939,13 +9965,7 @@
             "type": "integer",
             "minimum": -2147483648,
             "maximum": 2147483647,
-            "default": 1,
-            "x-ui": {
-              "visibleWhen": {
-                "contextProperty": "flight",
-                "equals": true
-              }
-            }
+            "default": 1
           },
           "autopilotEnabled": {
             "type": "boolean",
@@ -10622,6 +10642,16 @@
                 ],
                 "default": null
               },
+              "conditionPrefab": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "default": null,
+                "x-ui": {
+                  "help": "Forest-floor cue preset used by the selected layout. Leave empty when specifying individual surface roles."
+                }
+              },
               "visualSurface": {
                 "type": [
                   "string",
@@ -10702,7 +10732,8 @@
                 "maximum": 3.40282347E+38,
                 "default": null,
                 "x-ui": {
-                  "unit": "cm"
+                  "unit": "cm",
+                  "help": "Vertical eye clearance in centimeters. A positive Height above terrain value overrides this setting."
                 }
               },
               "textureScale": {
@@ -12970,14 +13001,12 @@
             "maximum": 3.40282347E+38,
             "default": 0.0,
             "x-ui": {
-              "visibleWhen": {
-                "contextProperty": "flight",
-                "equals": true
-              },
+              "unit": "scene units",
+              "help": "Positive height above the selected ground for walking or flying. Zero uses the rugosity eye clearance in AboveGround mode.",
               "slider": {
                 "min": 0.0,
                 "max": 1000.0,
-                "step": 1.0
+                "step": 0.1
               }
             }
           },
@@ -12985,13 +13014,7 @@
             "type": "integer",
             "minimum": -2147483648,
             "maximum": 2147483647,
-            "default": 1,
-            "x-ui": {
-              "visibleWhen": {
-                "contextProperty": "flight",
-                "equals": true
-              }
-            }
+            "default": 1
           },
           "autopilotEnabled": {
             "type": "boolean",
@@ -56156,6 +56179,16 @@
         ],
         "default": null
       },
+      "conditionPrefab": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "default": null,
+        "x-ui": {
+          "help": "Forest-floor cue preset used by the selected layout. Leave empty when specifying individual surface roles."
+        }
+      },
       "visualSurface": {
         "type": [
           "string",
@@ -56236,7 +56269,8 @@
         "maximum": 3.40282347E+38,
         "default": null,
         "x-ui": {
-          "unit": "cm"
+          "unit": "cm",
+          "help": "Vertical eye clearance in centimeters. A positive Height above terrain value overrides this setting."
         }
       },
       "textureScale": {

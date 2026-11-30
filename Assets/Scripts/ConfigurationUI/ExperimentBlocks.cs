@@ -130,7 +130,11 @@ namespace ConfigurationUI
             if(p?["rugosity"] is JObject terrain && Flag(terrain["enabled"]))
             {
                 bool legacy=(string)terrain["visualSurface"]=="RS" || (string)terrain["collisionSurface"]=="RS";
-                scene=legacy?"Rugosity_RS":reference.Replace('\\','/').EndsWith("/terrain-treatment.json",StringComparison.Ordinal)?"TerrainChoice_RoughLeft_SmoothRight":"TerrainCueLab";
+                int namedLayout=ForestFloorTreatment.PresetLayout(reference);
+                bool authored=reference.Replace('\\','/').EndsWith("/terrain-treatment.json",StringComparison.Ordinal)
+                    ||reference.Replace('\\','/').EndsWith("/forest-floor.experiment.json",StringComparison.Ordinal);
+                scene=legacy?"Rugosity_RS":namedLayout>=0?ForestFloorTreatment.Layouts[namedLayout].scene:
+                    authored?"TerrainChoice_RoughLeft_SmoothRight":"TerrainCueLab";
                 category="Terrain";
             }
             if(!reference.StartsWith("Templates/",StringComparison.Ordinal) && !reference.StartsWith("Examples/",StringComparison.Ordinal)) category="Custom";
@@ -175,9 +179,10 @@ namespace ConfigurationUI
         public static JArray Steps(JToken root) => root["sequences"] as JArray??throw new ArgumentException("Sequence must have a sequences array.");
         public static JObject NewBlock(ExperimentPreset preset,string scene=null)
         {
-            var block=new JObject { ["sceneName"]=scene??preset.Scene,["duration"]=new JRaw(Math.Max(.001,preset.Duration).ToString("R",CultureInfo.InvariantCulture)),["gain"]=1,["autoTrim"]=false,["reloadScene"]=true,
+            var block=new JObject { ["sceneName"]=preset.Scene,["duration"]=new JRaw(Math.Max(.001,preset.Duration).ToString("R",CultureInfo.InvariantCulture)),["gain"]=1,["autoTrim"]=false,["reloadScene"]=true,
                 ["parameters"]=new JObject { [preset.Schema=="dynamic-choice"?"design":"configFile"]=preset.Reference } };
             if(preset.Schema=="swarm"){block["parameters"]["populationMode"]="Swarm";block["parameters"]["worldUnitsPerMetre"]=100;}
+            if(scene!=null)ForestFloorTreatment.ChangeScene(block,preset.Config,scene);
             return block;
         }
         public static void Move(JToken root,int from,int to)

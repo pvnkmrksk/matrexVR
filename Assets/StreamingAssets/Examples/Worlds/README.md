@@ -5,10 +5,14 @@ Load these through **Load sequence → World examples**. The current apparatus a
 | Starter | Packaged scene | Ground and units |
 | --- | --- | --- |
 | Flat world · open base | Choice | Large flat textured grass/dirt plane; centimetres. A base for open/desert-style experiments, with no sand-artwork claim. |
-| Forest floor · rugged ground | Rugosity_RS | Original rugged RS ground mesh, matching visual/navigation surfaces; centimetres and 1 cm clearance. |
+| Forest floor | TerrainChoice_RoughLeft_SmoothRight | Authored mirrored forest floor and central runway. The eye starts 1.7 cm above the navigation surface. |
 | Dense forest · grounded trees | Choice_Selwyn | Existing terrain plus 90 grounded stock trees at scale 1, 8 m spacing and an open corridor; metres. |
 | Real-world terrain · Selwyn | Choice_Selwyn | Packaged terrain without extra objects; metres. |
 | Optomotor · yaw drum | Optomotor | Procedural yaw drum, 30 seconds at 20 degrees/s and 50% contrast. |
+
+Select **Load sequence** and choose **Terrain-following walk**, **Flat level walk**, **Level gaze over terrain** or **Terrain tilt over flat ground** under Forest floor. Each experiment has four independent 30-second blocks in RR, RS, SR, SS order. R denotes rough and S denotes smooth, read left to right from the runway. The animal starts at its midpoint and faces between the two choice beacons. Change a block’s experiment or layout using its layout button. Adjust eye height under **Motion → Terrain clearance**.
+
+Run `python3 tools/build_forest_floor_presets.py --check` at the project root to verify the packaged recipes. Run the command without `--check` to regenerate the four sequences and sixteen row files.
 
 The walking gain in the two metre-scale terrain examples is 0.01 to convert centimetre tracker displacement to metres. Autopilot is off, so the apparatus controls tracked/manual movement. These defaults are starting points, not hardware calibrations.
 

@@ -674,7 +674,16 @@ public sealed class ReplaySessionArchive
 
     public JObject ExperimentFor(Sample sample)
     {
-        if (Presentations.IsCurrentContract) return (JObject)Presentations.For(sample.presentationId)["config"];
+        if (Presentations.IsCurrentContract)
+        {
+            var presentation = Presentations.For(sample.presentationId);
+            var payload = (JObject)presentation["config"];
+            if (!(presentation["parameters"]?["rugosity"] is JObject patch)) return payload;
+            // The journal keeps the unmodified phase payload and its row overrides separately.
+            var effective = (JObject)payload.DeepClone();
+            ApplyTerrainPatch(effective, patch);
+            return effective;
+        }
         string reference = sample.configFile;
         var rows = Sequence?["sequences"] as JArray;
         JObject parameters = rows != null && sample.sequenceStep >= 0 && sample.sequenceStep < rows.Count ? rows[sample.sequenceStep]?["parameters"] as JObject : null;
@@ -716,12 +725,7 @@ public sealed class ReplaySessionArchive
         }
         else if(rows!=null && sample.sequenceStep>=0 && sample.sequenceStep<rows.Count && SameReference(rows[sample.sequenceStep] as JObject))
             terrainPatch=parameters?["rugosity"] as JObject;
-        if(terrainPatch!=null)
-        {
-            var rugosity=config["rugosity"] as JObject??new JObject();
-            rugosity.Merge(terrainPatch,new JsonMergeSettings{MergeNullValueHandling=MergeNullValueHandling.Ignore});
-            config["rugosity"]=rugosity;
-        }
+        if(terrainPatch!=null) ApplyTerrainPatch(config, terrainPatch);
         // New players execute legacy Swarm rows in Kannadi. The archived source
         // filename still identifies the historical population and unit defaults.
         var matchingRows = (rows ?? new JArray()).OfType<JObject>().Where(SameReference).ToArray();
@@ -735,6 +739,13 @@ public sealed class ReplaySessionArchive
             else if (values.Length > 1) Warn("Saved randomized population setting is ambiguous for " + reference + ": " + key);
         }
         return config;
+    }
+
+    private static void ApplyTerrainPatch(JObject config, JObject patch)
+    {
+        var rugosity = config["rugosity"] as JObject ?? new JObject();
+        rugosity.Merge(patch, new JsonMergeSettings { MergeNullValueHandling = MergeNullValueHandling.Ignore });
+        config["rugosity"] = rugosity;
     }
 
     public string Resolve(string reference)
