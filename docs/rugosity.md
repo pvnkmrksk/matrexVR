@@ -87,6 +87,15 @@ python3 tools/package_forest_floor_preview.py --app "/path/to/MATREX VR.app" --r
 
 The standalone test accepts `--trial-seconds 0` to run the four packaged sequences at their full duration. Add `--blender-export "$FOREST_CHECK/source"` to check off-runway poses against the Blender export.
 
+To validate moving trajectories, use NumPy and Matplotlib with the FF01 export and Unity geometry report from the commands above. This test drives a straight approach toward each beacon, records all 32 combinations, checks each frame against the source surface, and plots eye elevation over time.
+
+```sh
+python3 tools/test_forest_floor_trajectories.py --app "/path/to/MATREX VR.app" \
+  --blender-export "$FOREST_CHECK/source" \
+  --geometry-report "$FOREST_CHECK/project/forest-floor-validation/results.json" \
+  --output .local/forest-trajectory-check --revision "$(git rev-parse HEAD)"
+```
+
 ### Signed macOS player validation
 
 The signed player completed all sixteen 30-second blocks and finalized all four recordings. Every recorded pose matched the world-state frame and the selected presentation. The Unity transect shows how the four experiments change eye height and gaze at the same positions across a rough patch. [Measured eye heights and gaze](forest-floor-evidence/mixed-mode-poses.png)

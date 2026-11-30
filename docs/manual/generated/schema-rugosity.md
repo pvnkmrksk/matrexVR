@@ -1,6 +1,6 @@
 # Rugosity schema fields
 
-This atlas lists **14 emitted property paths** from the current `rugosity` runtime/UI schema. It is generated from the actual bundled JSON rather than a second handwritten parameter list.
+This atlas lists **15 emitted property paths** from the current `rugosity` runtime/UI schema. It is generated from the actual bundled JSON rather than a second handwritten parameter list.
 
 The schema default is a serialized type default, not a guarantee that it overrides an authored scene/prefab or a field retained by an in-place controller. Production loaders also enforce cross-field rules. A UI slider is a convenience range, not a runtime clamp. See [parameter semantics](../../configuration-reference.md) and [the exact emitted schema](schema-source.json).
 
@@ -15,6 +15,18 @@ Enable this feature. Its saved parameters remain in the JSON when disabled.
 | Contract | Emitted value |
 | --- | --- |
 | Type | `boolean or null` |
+| Required by parent schema | No |
+| Default | `null` |
+
+## conditionPrefab group
+
+### `conditionPrefab`
+
+Forest-floor cue preset used by the selected layout. Leave empty when specifying individual surface roles.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `string or null` |
 | Required by parent schema | No |
 | Default | `null` |
 
@@ -111,7 +123,7 @@ WorldUp keeps the rig level. SurfaceNormal tilts its up direction to the sampled
 
 ### `clearanceCm`
 
-Vertical camera/animal clearance above the height surface, in centimetres. This is measured along world Y, not along the surface normal.
+Vertical eye clearance in centimeters. A positive Height above terrain value overrides this setting.
 
 | Contract | Emitted value |
 | --- | --- |

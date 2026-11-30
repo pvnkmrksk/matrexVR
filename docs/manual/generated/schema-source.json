@@ -879,6 +879,13 @@
         "type": "boolean",
         "default": false
       },
+      "preExperimentScene": {
+        "type": "boolean",
+        "default": false,
+        "x-ui": {
+          "help": "Show a live closed-loop world for animal placement and tracking checks. The operator starts the recorded sequence from the setup scene."
+        }
+      },
       "randomise": {
         "type": "boolean",
         "default": false
@@ -1132,6 +1139,16 @@
                       ],
                       "default": null
                     },
+                    "conditionPrefab": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "default": null,
+                      "x-ui": {
+                        "help": "Forest-floor cue preset used by the selected layout. Leave empty when specifying individual surface roles."
+                      }
+                    },
                     "visualSurface": {
                       "type": [
                         "string",
@@ -1212,7 +1229,8 @@
                       "maximum": 3.40282347E+38,
                       "default": null,
                       "x-ui": {
-                        "unit": "cm"
+                        "unit": "cm",
+                        "help": "Vertical eye clearance in centimeters. A positive Height above terrain value overrides this setting."
                       }
                     },
                     "textureScale": {
@@ -1482,6 +1500,16 @@
             ],
             "default": null
           },
+          "conditionPrefab": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "default": null,
+            "x-ui": {
+              "help": "Forest-floor cue preset used by the selected layout. Leave empty when specifying individual surface roles."
+            }
+          },
           "visualSurface": {
             "type": [
               "string",
@@ -1562,7 +1590,8 @@
             "maximum": 3.40282347E+38,
             "default": null,
             "x-ui": {
-              "unit": "cm"
+              "unit": "cm",
+              "help": "Vertical eye clearance in centimeters. A positive Height above terrain value overrides this setting."
             }
           },
           "textureScale": {
@@ -3831,14 +3860,12 @@
         "maximum": 3.40282347E+38,
         "default": 0.0,
         "x-ui": {
-          "visibleWhen": {
-            "contextProperty": "flight",
-            "equals": true
-          },
+          "unit": "scene units",
+          "help": "Positive height above the selected ground for walking or flying. Zero uses the rugosity eye clearance in AboveGround mode.",
           "slider": {
             "min": 0.0,
             "max": 1000.0,
-            "step": 1.0
+            "step": 0.1
           }
         }
       },
@@ -3846,13 +3873,7 @@
         "type": "integer",
         "minimum": -2147483648,
         "maximum": 2147483647,
-        "default": 1,
-        "x-ui": {
-          "visibleWhen": {
-            "contextProperty": "flight",
-            "equals": true
-          }
-        }
+        "default": 1
       },
       "autopilotEnabled": {
         "type": "boolean",
@@ -4523,6 +4544,16 @@
                 ],
                 "default": null
               },
+              "conditionPrefab": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "default": null,
+                "x-ui": {
+                  "help": "Forest-floor cue preset used by the selected layout. Leave empty when specifying individual surface roles."
+                }
+              },
               "visualSurface": {
                 "type": [
                   "string",
@@ -4603,7 +4634,8 @@
                 "maximum": 3.40282347E+38,
                 "default": null,
                 "x-ui": {
-                  "unit": "cm"
+                  "unit": "cm",
+                  "help": "Vertical eye clearance in centimeters. A positive Height above terrain value overrides this setting."
                 }
               },
               "textureScale": {
@@ -6871,14 +6903,12 @@
             "maximum": 3.40282347E+38,
             "default": 0.0,
             "x-ui": {
-              "visibleWhen": {
-                "contextProperty": "flight",
-                "equals": true
-              },
+              "unit": "scene units",
+              "help": "Positive height above the selected ground for walking or flying. Zero uses the rugosity eye clearance in AboveGround mode.",
               "slider": {
                 "min": 0.0,
                 "max": 1000.0,
-                "step": 1.0
+                "step": 0.1
               }
             }
           },
@@ -6886,13 +6916,7 @@
             "type": "integer",
             "minimum": -2147483648,
             "maximum": 2147483647,
-            "default": 1,
-            "x-ui": {
-              "visibleWhen": {
-                "contextProperty": "flight",
-                "equals": true
-              }
-            }
+            "default": 1
           },
           "autopilotEnabled": {
             "type": "boolean",
@@ -7569,6 +7593,16 @@
                 ],
                 "default": null
               },
+              "conditionPrefab": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "default": null,
+                "x-ui": {
+                  "help": "Forest-floor cue preset used by the selected layout. Leave empty when specifying individual surface roles."
+                }
+              },
               "visualSurface": {
                 "type": [
                   "string",
@@ -7649,7 +7683,8 @@
                 "maximum": 3.40282347E+38,
                 "default": null,
                 "x-ui": {
-                  "unit": "cm"
+                  "unit": "cm",
+                  "help": "Vertical eye clearance in centimeters. A positive Height above terrain value overrides this setting."
                 }
               },
               "textureScale": {
@@ -9917,14 +9952,12 @@
             "maximum": 3.40282347E+38,
             "default": 0.0,
             "x-ui": {
-              "visibleWhen": {
-                "contextProperty": "flight",
-                "equals": true
-              },
+              "unit": "scene units",
+              "help": "Positive height above the selected ground for walking or flying. Zero uses the rugosity eye clearance in AboveGround mode.",
               "slider": {
                 "min": 0.0,
                 "max": 1000.0,
-                "step": 1.0
+                "step": 0.1
               }
             }
           },
@@ -9932,13 +9965,7 @@
             "type": "integer",
             "minimum": -2147483648,
             "maximum": 2147483647,
-            "default": 1,
-            "x-ui": {
-              "visibleWhen": {
-                "contextProperty": "flight",
-                "equals": true
-              }
-            }
+            "default": 1
           },
           "autopilotEnabled": {
             "type": "boolean",
@@ -10615,6 +10642,16 @@
                 ],
                 "default": null
               },
+              "conditionPrefab": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "default": null,
+                "x-ui": {
+                  "help": "Forest-floor cue preset used by the selected layout. Leave empty when specifying individual surface roles."
+                }
+              },
               "visualSurface": {
                 "type": [
                   "string",
@@ -10695,7 +10732,8 @@
                 "maximum": 3.40282347E+38,
                 "default": null,
                 "x-ui": {
-                  "unit": "cm"
+                  "unit": "cm",
+                  "help": "Vertical eye clearance in centimeters. A positive Height above terrain value overrides this setting."
                 }
               },
               "textureScale": {
@@ -12963,14 +13001,12 @@
             "maximum": 3.40282347E+38,
             "default": 0.0,
             "x-ui": {
-              "visibleWhen": {
-                "contextProperty": "flight",
-                "equals": true
-              },
+              "unit": "scene units",
+              "help": "Positive height above the selected ground for walking or flying. Zero uses the rugosity eye clearance in AboveGround mode.",
               "slider": {
                 "min": 0.0,
                 "max": 1000.0,
-                "step": 1.0
+                "step": 0.1
               }
             }
           },
@@ -12978,13 +13014,7 @@
             "type": "integer",
             "minimum": -2147483648,
             "maximum": 2147483647,
-            "default": 1,
-            "x-ui": {
-              "visibleWhen": {
-                "contextProperty": "flight",
-                "equals": true
-              }
-            }
+            "default": 1
           },
           "autopilotEnabled": {
             "type": "boolean",
@@ -13638,10 +13668,11 @@
         "default": "Mirror",
         "enum": [
           "Mirror",
-          "Swarm"
+          "Swarm",
+          "Mixed"
         ],
         "x-ui": {
-          "help": "Kannadi multiplayer (Mirror) shows other tracked animals and their ring copies. Generated swarm (Swarm) supplies a private simulated or replayed population to each rig."
+          "help": "Kannadi multiplayer (Mirror) shows other tracked animals and their ring copies. Generated swarm (Swarm) supplies a private simulated or replayed population to each rig. Mixed shows a single shared generated swarm together with other tracked animals and their copies."
         }
       },
       "kannadiModelPath": {
@@ -14597,6 +14628,90 @@
         "default": null,
         "x-ui": {
           "help": "Optional layout for tracked animals. Grid places rigs in index order and spreads their headings over 360 degrees. Random samples each pose in the spawn area. Shared initial position sets the center; explicit per-rig poses override the layout. The position and rotation reset switches still apply."
+        }
+      },
+      "avatarCopyOffsets": {
+        "type": [
+          "array",
+          "null"
+        ],
+        "items": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": true,
+          "properties": {
+            "x": {
+              "type": "number",
+              "minimum": -3.40282347E+38,
+              "maximum": 3.40282347E+38,
+              "default": 0.0
+            },
+            "y": {
+              "type": "number",
+              "minimum": -3.40282347E+38,
+              "maximum": 3.40282347E+38,
+              "default": 0.0
+            },
+            "z": {
+              "type": "number",
+              "minimum": -3.40282347E+38,
+              "maximum": 3.40282347E+38,
+              "default": 0.0
+            }
+          }
+        },
+        "x-ui": {
+          "visibleWhen": {
+            "property": "populationMode",
+            "oneOf": [
+              "Mixed"
+            ]
+          },
+          "unit": "scene units",
+          "help": "Ordered X/Z offsets active for this step. Each tracked locust has a central avatar at zero plus one copy per offset. Keep earlier offsets in the same order when appending copies."
+        }
+      },
+      "seamlessPeriodicView": {
+        "type": "boolean",
+        "default": false,
+        "x-ui": {
+          "visibleWhen": {
+            "property": "populationMode",
+            "oneOf": [
+              "Mixed"
+            ]
+          },
+          "help": "Draw periodic images of locusts across arena borders in each rig's view. The viewing range and recorded populations stay the same."
+        }
+      },
+      "hideInactiveAnimals": {
+        "type": "boolean",
+        "default": false,
+        "x-ui": {
+          "visibleWhen": {
+            "property": "populationMode",
+            "oneOf": [
+              "Mirror",
+              "Mixed"
+            ]
+          },
+          "help": "Show a tracked animal and its copies only while its tracker is sending fresh poses. A tracker can go one second without a pose before its animal is hidden."
+        }
+      },
+      "hideStationaryAnimals": {
+        "type": "boolean",
+        "default": false,
+        "x-ui": {
+          "visibleWhen": {
+            "property": "populationMode",
+            "oneOf": [
+              "Mirror",
+              "Mixed"
+            ]
+          },
+          "help": "Show a tracked animal and its copies after one continuous second above the animation speed threshold. Hide them after one continuous second below 80% of that threshold. The visibility rule uses smoothed horizontal speed."
         }
       },
       "kannadiTilePrefab": {
@@ -16796,10 +16911,11 @@
             "default": "Mirror",
             "enum": [
               "Mirror",
-              "Swarm"
+              "Swarm",
+              "Mixed"
             ],
             "x-ui": {
-              "help": "Kannadi multiplayer (Mirror) shows other tracked animals and their ring copies. Generated swarm (Swarm) supplies a private simulated or replayed population to each rig."
+              "help": "Kannadi multiplayer (Mirror) shows other tracked animals and their ring copies. Generated swarm (Swarm) supplies a private simulated or replayed population to each rig. Mixed shows a single shared generated swarm together with other tracked animals and their copies."
             }
           },
           "kannadiModelPath": {
@@ -17754,6 +17870,90 @@
             "default": null,
             "x-ui": {
               "help": "Optional layout for tracked animals. Grid places rigs in index order and spreads their headings over 360 degrees. Random samples each pose in the spawn area. Shared initial position sets the center; explicit per-rig poses override the layout. The position and rotation reset switches still apply."
+            }
+          },
+          "avatarCopyOffsets": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "additionalProperties": true,
+              "properties": {
+                "x": {
+                  "type": "number",
+                  "minimum": -3.40282347E+38,
+                  "maximum": 3.40282347E+38,
+                  "default": 0.0
+                },
+                "y": {
+                  "type": "number",
+                  "minimum": -3.40282347E+38,
+                  "maximum": 3.40282347E+38,
+                  "default": 0.0
+                },
+                "z": {
+                  "type": "number",
+                  "minimum": -3.40282347E+38,
+                  "maximum": 3.40282347E+38,
+                  "default": 0.0
+                }
+              }
+            },
+            "x-ui": {
+              "visibleWhen": {
+                "property": "populationMode",
+                "oneOf": [
+                  "Mixed"
+                ]
+              },
+              "unit": "scene units",
+              "help": "Ordered X/Z offsets active for this step. Each tracked locust has a central avatar at zero plus one copy per offset. Keep earlier offsets in the same order when appending copies."
+            }
+          },
+          "seamlessPeriodicView": {
+            "type": "boolean",
+            "default": false,
+            "x-ui": {
+              "visibleWhen": {
+                "property": "populationMode",
+                "oneOf": [
+                  "Mixed"
+                ]
+              },
+              "help": "Draw periodic images of locusts across arena borders in each rig's view. The viewing range and recorded populations stay the same."
+            }
+          },
+          "hideInactiveAnimals": {
+            "type": "boolean",
+            "default": false,
+            "x-ui": {
+              "visibleWhen": {
+                "property": "populationMode",
+                "oneOf": [
+                  "Mirror",
+                  "Mixed"
+                ]
+              },
+              "help": "Show a tracked animal and its copies only while its tracker is sending fresh poses. A tracker can go one second without a pose before its animal is hidden."
+            }
+          },
+          "hideStationaryAnimals": {
+            "type": "boolean",
+            "default": false,
+            "x-ui": {
+              "visibleWhen": {
+                "property": "populationMode",
+                "oneOf": [
+                  "Mirror",
+                  "Mixed"
+                ]
+              },
+              "help": "Show a tracked animal and its copies after one continuous second above the animation speed threshold. Hide them after one continuous second below 80% of that threshold. The visibility rule uses smoothed horizontal speed."
             }
           },
           "kannadiTilePrefab": {
@@ -21170,10 +21370,11 @@
             "default": "Mirror",
             "enum": [
               "Mirror",
-              "Swarm"
+              "Swarm",
+              "Mixed"
             ],
             "x-ui": {
-              "help": "Kannadi multiplayer (Mirror) shows other tracked animals and their ring copies. Generated swarm (Swarm) supplies a private simulated or replayed population to each rig."
+              "help": "Kannadi multiplayer (Mirror) shows other tracked animals and their ring copies. Generated swarm (Swarm) supplies a private simulated or replayed population to each rig. Mixed shows a single shared generated swarm together with other tracked animals and their copies."
             }
           },
           "kannadiModelPath": {
@@ -22128,6 +22329,90 @@
             "default": null,
             "x-ui": {
               "help": "Optional layout for tracked animals. Grid places rigs in index order and spreads their headings over 360 degrees. Random samples each pose in the spawn area. Shared initial position sets the center; explicit per-rig poses override the layout. The position and rotation reset switches still apply."
+            }
+          },
+          "avatarCopyOffsets": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "additionalProperties": true,
+              "properties": {
+                "x": {
+                  "type": "number",
+                  "minimum": -3.40282347E+38,
+                  "maximum": 3.40282347E+38,
+                  "default": 0.0
+                },
+                "y": {
+                  "type": "number",
+                  "minimum": -3.40282347E+38,
+                  "maximum": 3.40282347E+38,
+                  "default": 0.0
+                },
+                "z": {
+                  "type": "number",
+                  "minimum": -3.40282347E+38,
+                  "maximum": 3.40282347E+38,
+                  "default": 0.0
+                }
+              }
+            },
+            "x-ui": {
+              "visibleWhen": {
+                "property": "populationMode",
+                "oneOf": [
+                  "Mixed"
+                ]
+              },
+              "unit": "scene units",
+              "help": "Ordered X/Z offsets active for this step. Each tracked locust has a central avatar at zero plus one copy per offset. Keep earlier offsets in the same order when appending copies."
+            }
+          },
+          "seamlessPeriodicView": {
+            "type": "boolean",
+            "default": false,
+            "x-ui": {
+              "visibleWhen": {
+                "property": "populationMode",
+                "oneOf": [
+                  "Mixed"
+                ]
+              },
+              "help": "Draw periodic images of locusts across arena borders in each rig's view. The viewing range and recorded populations stay the same."
+            }
+          },
+          "hideInactiveAnimals": {
+            "type": "boolean",
+            "default": false,
+            "x-ui": {
+              "visibleWhen": {
+                "property": "populationMode",
+                "oneOf": [
+                  "Mirror",
+                  "Mixed"
+                ]
+              },
+              "help": "Show a tracked animal and its copies only while its tracker is sending fresh poses. A tracker can go one second without a pose before its animal is hidden."
+            }
+          },
+          "hideStationaryAnimals": {
+            "type": "boolean",
+            "default": false,
+            "x-ui": {
+              "visibleWhen": {
+                "property": "populationMode",
+                "oneOf": [
+                  "Mirror",
+                  "Mixed"
+                ]
+              },
+              "help": "Show a tracked animal and its copies after one continuous second above the animation speed threshold. Hide them after one continuous second below 80% of that threshold. The visibility rule uses smoothed horizontal speed."
             }
           },
           "kannadiTilePrefab": {
@@ -25544,10 +25829,11 @@
             "default": "Mirror",
             "enum": [
               "Mirror",
-              "Swarm"
+              "Swarm",
+              "Mixed"
             ],
             "x-ui": {
-              "help": "Kannadi multiplayer (Mirror) shows other tracked animals and their ring copies. Generated swarm (Swarm) supplies a private simulated or replayed population to each rig."
+              "help": "Kannadi multiplayer (Mirror) shows other tracked animals and their ring copies. Generated swarm (Swarm) supplies a private simulated or replayed population to each rig. Mixed shows a single shared generated swarm together with other tracked animals and their copies."
             }
           },
           "kannadiModelPath": {
@@ -26502,6 +26788,90 @@
             "default": null,
             "x-ui": {
               "help": "Optional layout for tracked animals. Grid places rigs in index order and spreads their headings over 360 degrees. Random samples each pose in the spawn area. Shared initial position sets the center; explicit per-rig poses override the layout. The position and rotation reset switches still apply."
+            }
+          },
+          "avatarCopyOffsets": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "additionalProperties": true,
+              "properties": {
+                "x": {
+                  "type": "number",
+                  "minimum": -3.40282347E+38,
+                  "maximum": 3.40282347E+38,
+                  "default": 0.0
+                },
+                "y": {
+                  "type": "number",
+                  "minimum": -3.40282347E+38,
+                  "maximum": 3.40282347E+38,
+                  "default": 0.0
+                },
+                "z": {
+                  "type": "number",
+                  "minimum": -3.40282347E+38,
+                  "maximum": 3.40282347E+38,
+                  "default": 0.0
+                }
+              }
+            },
+            "x-ui": {
+              "visibleWhen": {
+                "property": "populationMode",
+                "oneOf": [
+                  "Mixed"
+                ]
+              },
+              "unit": "scene units",
+              "help": "Ordered X/Z offsets active for this step. Each tracked locust has a central avatar at zero plus one copy per offset. Keep earlier offsets in the same order when appending copies."
+            }
+          },
+          "seamlessPeriodicView": {
+            "type": "boolean",
+            "default": false,
+            "x-ui": {
+              "visibleWhen": {
+                "property": "populationMode",
+                "oneOf": [
+                  "Mixed"
+                ]
+              },
+              "help": "Draw periodic images of locusts across arena borders in each rig's view. The viewing range and recorded populations stay the same."
+            }
+          },
+          "hideInactiveAnimals": {
+            "type": "boolean",
+            "default": false,
+            "x-ui": {
+              "visibleWhen": {
+                "property": "populationMode",
+                "oneOf": [
+                  "Mirror",
+                  "Mixed"
+                ]
+              },
+              "help": "Show a tracked animal and its copies only while its tracker is sending fresh poses. A tracker can go one second without a pose before its animal is hidden."
+            }
+          },
+          "hideStationaryAnimals": {
+            "type": "boolean",
+            "default": false,
+            "x-ui": {
+              "visibleWhen": {
+                "property": "populationMode",
+                "oneOf": [
+                  "Mirror",
+                  "Mixed"
+                ]
+              },
+              "help": "Show a tracked animal and its copies after one continuous second above the animation speed threshold. Hide them after one continuous second below 80% of that threshold. The visibility rule uses smoothed horizontal speed."
             }
           },
           "kannadiTilePrefab": {
@@ -31310,10 +31680,11 @@
         "default": "Mirror",
         "enum": [
           "Mirror",
-          "Swarm"
+          "Swarm",
+          "Mixed"
         ],
         "x-ui": {
-          "help": "Kannadi multiplayer (Mirror) shows other tracked animals and their ring copies. Generated swarm (Swarm) supplies a private simulated or replayed population to each rig."
+          "help": "Kannadi multiplayer (Mirror) shows other tracked animals and their ring copies. Generated swarm (Swarm) supplies a private simulated or replayed population to each rig. Mixed shows a single shared generated swarm together with other tracked animals and their copies."
         }
       },
       "kannadiModelPath": {
@@ -32269,6 +32640,90 @@
         "default": null,
         "x-ui": {
           "help": "Optional layout for tracked animals. Grid places rigs in index order and spreads their headings over 360 degrees. Random samples each pose in the spawn area. Shared initial position sets the center; explicit per-rig poses override the layout. The position and rotation reset switches still apply."
+        }
+      },
+      "avatarCopyOffsets": {
+        "type": [
+          "array",
+          "null"
+        ],
+        "items": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": true,
+          "properties": {
+            "x": {
+              "type": "number",
+              "minimum": -3.40282347E+38,
+              "maximum": 3.40282347E+38,
+              "default": 0.0
+            },
+            "y": {
+              "type": "number",
+              "minimum": -3.40282347E+38,
+              "maximum": 3.40282347E+38,
+              "default": 0.0
+            },
+            "z": {
+              "type": "number",
+              "minimum": -3.40282347E+38,
+              "maximum": 3.40282347E+38,
+              "default": 0.0
+            }
+          }
+        },
+        "x-ui": {
+          "visibleWhen": {
+            "property": "populationMode",
+            "oneOf": [
+              "Mixed"
+            ]
+          },
+          "unit": "scene units",
+          "help": "Ordered X/Z offsets active for this step. Each tracked locust has a central avatar at zero plus one copy per offset. Keep earlier offsets in the same order when appending copies."
+        }
+      },
+      "seamlessPeriodicView": {
+        "type": "boolean",
+        "default": false,
+        "x-ui": {
+          "visibleWhen": {
+            "property": "populationMode",
+            "oneOf": [
+              "Mixed"
+            ]
+          },
+          "help": "Draw periodic images of locusts across arena borders in each rig's view. The viewing range and recorded populations stay the same."
+        }
+      },
+      "hideInactiveAnimals": {
+        "type": "boolean",
+        "default": false,
+        "x-ui": {
+          "visibleWhen": {
+            "property": "populationMode",
+            "oneOf": [
+              "Mirror",
+              "Mixed"
+            ]
+          },
+          "help": "Show a tracked animal and its copies only while its tracker is sending fresh poses. A tracker can go one second without a pose before its animal is hidden."
+        }
+      },
+      "hideStationaryAnimals": {
+        "type": "boolean",
+        "default": false,
+        "x-ui": {
+          "visibleWhen": {
+            "property": "populationMode",
+            "oneOf": [
+              "Mirror",
+              "Mixed"
+            ]
+          },
+          "help": "Show a tracked animal and its copies after one continuous second above the animation speed threshold. Hide them after one continuous second below 80% of that threshold. The visibility rule uses smoothed horizontal speed."
         }
       },
       "kannadiTilePrefab": {
@@ -34468,10 +34923,11 @@
             "default": "Mirror",
             "enum": [
               "Mirror",
-              "Swarm"
+              "Swarm",
+              "Mixed"
             ],
             "x-ui": {
-              "help": "Kannadi multiplayer (Mirror) shows other tracked animals and their ring copies. Generated swarm (Swarm) supplies a private simulated or replayed population to each rig."
+              "help": "Kannadi multiplayer (Mirror) shows other tracked animals and their ring copies. Generated swarm (Swarm) supplies a private simulated or replayed population to each rig. Mixed shows a single shared generated swarm together with other tracked animals and their copies."
             }
           },
           "kannadiModelPath": {
@@ -35426,6 +35882,90 @@
             "default": null,
             "x-ui": {
               "help": "Optional layout for tracked animals. Grid places rigs in index order and spreads their headings over 360 degrees. Random samples each pose in the spawn area. Shared initial position sets the center; explicit per-rig poses override the layout. The position and rotation reset switches still apply."
+            }
+          },
+          "avatarCopyOffsets": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "additionalProperties": true,
+              "properties": {
+                "x": {
+                  "type": "number",
+                  "minimum": -3.40282347E+38,
+                  "maximum": 3.40282347E+38,
+                  "default": 0.0
+                },
+                "y": {
+                  "type": "number",
+                  "minimum": -3.40282347E+38,
+                  "maximum": 3.40282347E+38,
+                  "default": 0.0
+                },
+                "z": {
+                  "type": "number",
+                  "minimum": -3.40282347E+38,
+                  "maximum": 3.40282347E+38,
+                  "default": 0.0
+                }
+              }
+            },
+            "x-ui": {
+              "visibleWhen": {
+                "property": "populationMode",
+                "oneOf": [
+                  "Mixed"
+                ]
+              },
+              "unit": "scene units",
+              "help": "Ordered X/Z offsets active for this step. Each tracked locust has a central avatar at zero plus one copy per offset. Keep earlier offsets in the same order when appending copies."
+            }
+          },
+          "seamlessPeriodicView": {
+            "type": "boolean",
+            "default": false,
+            "x-ui": {
+              "visibleWhen": {
+                "property": "populationMode",
+                "oneOf": [
+                  "Mixed"
+                ]
+              },
+              "help": "Draw periodic images of locusts across arena borders in each rig's view. The viewing range and recorded populations stay the same."
+            }
+          },
+          "hideInactiveAnimals": {
+            "type": "boolean",
+            "default": false,
+            "x-ui": {
+              "visibleWhen": {
+                "property": "populationMode",
+                "oneOf": [
+                  "Mirror",
+                  "Mixed"
+                ]
+              },
+              "help": "Show a tracked animal and its copies only while its tracker is sending fresh poses. A tracker can go one second without a pose before its animal is hidden."
+            }
+          },
+          "hideStationaryAnimals": {
+            "type": "boolean",
+            "default": false,
+            "x-ui": {
+              "visibleWhen": {
+                "property": "populationMode",
+                "oneOf": [
+                  "Mirror",
+                  "Mixed"
+                ]
+              },
+              "help": "Show a tracked animal and its copies after one continuous second above the animation speed threshold. Hide them after one continuous second below 80% of that threshold. The visibility rule uses smoothed horizontal speed."
             }
           },
           "kannadiTilePrefab": {
@@ -38842,10 +39382,11 @@
             "default": "Mirror",
             "enum": [
               "Mirror",
-              "Swarm"
+              "Swarm",
+              "Mixed"
             ],
             "x-ui": {
-              "help": "Kannadi multiplayer (Mirror) shows other tracked animals and their ring copies. Generated swarm (Swarm) supplies a private simulated or replayed population to each rig."
+              "help": "Kannadi multiplayer (Mirror) shows other tracked animals and their ring copies. Generated swarm (Swarm) supplies a private simulated or replayed population to each rig. Mixed shows a single shared generated swarm together with other tracked animals and their copies."
             }
           },
           "kannadiModelPath": {
@@ -39800,6 +40341,90 @@
             "default": null,
             "x-ui": {
               "help": "Optional layout for tracked animals. Grid places rigs in index order and spreads their headings over 360 degrees. Random samples each pose in the spawn area. Shared initial position sets the center; explicit per-rig poses override the layout. The position and rotation reset switches still apply."
+            }
+          },
+          "avatarCopyOffsets": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "additionalProperties": true,
+              "properties": {
+                "x": {
+                  "type": "number",
+                  "minimum": -3.40282347E+38,
+                  "maximum": 3.40282347E+38,
+                  "default": 0.0
+                },
+                "y": {
+                  "type": "number",
+                  "minimum": -3.40282347E+38,
+                  "maximum": 3.40282347E+38,
+                  "default": 0.0
+                },
+                "z": {
+                  "type": "number",
+                  "minimum": -3.40282347E+38,
+                  "maximum": 3.40282347E+38,
+                  "default": 0.0
+                }
+              }
+            },
+            "x-ui": {
+              "visibleWhen": {
+                "property": "populationMode",
+                "oneOf": [
+                  "Mixed"
+                ]
+              },
+              "unit": "scene units",
+              "help": "Ordered X/Z offsets active for this step. Each tracked locust has a central avatar at zero plus one copy per offset. Keep earlier offsets in the same order when appending copies."
+            }
+          },
+          "seamlessPeriodicView": {
+            "type": "boolean",
+            "default": false,
+            "x-ui": {
+              "visibleWhen": {
+                "property": "populationMode",
+                "oneOf": [
+                  "Mixed"
+                ]
+              },
+              "help": "Draw periodic images of locusts across arena borders in each rig's view. The viewing range and recorded populations stay the same."
+            }
+          },
+          "hideInactiveAnimals": {
+            "type": "boolean",
+            "default": false,
+            "x-ui": {
+              "visibleWhen": {
+                "property": "populationMode",
+                "oneOf": [
+                  "Mirror",
+                  "Mixed"
+                ]
+              },
+              "help": "Show a tracked animal and its copies only while its tracker is sending fresh poses. A tracker can go one second without a pose before its animal is hidden."
+            }
+          },
+          "hideStationaryAnimals": {
+            "type": "boolean",
+            "default": false,
+            "x-ui": {
+              "visibleWhen": {
+                "property": "populationMode",
+                "oneOf": [
+                  "Mirror",
+                  "Mixed"
+                ]
+              },
+              "help": "Show a tracked animal and its copies after one continuous second above the animation speed threshold. Hide them after one continuous second below 80% of that threshold. The visibility rule uses smoothed horizontal speed."
             }
           },
           "kannadiTilePrefab": {
@@ -43216,10 +43841,11 @@
             "default": "Mirror",
             "enum": [
               "Mirror",
-              "Swarm"
+              "Swarm",
+              "Mixed"
             ],
             "x-ui": {
-              "help": "Kannadi multiplayer (Mirror) shows other tracked animals and their ring copies. Generated swarm (Swarm) supplies a private simulated or replayed population to each rig."
+              "help": "Kannadi multiplayer (Mirror) shows other tracked animals and their ring copies. Generated swarm (Swarm) supplies a private simulated or replayed population to each rig. Mixed shows a single shared generated swarm together with other tracked animals and their copies."
             }
           },
           "kannadiModelPath": {
@@ -44174,6 +44800,90 @@
             "default": null,
             "x-ui": {
               "help": "Optional layout for tracked animals. Grid places rigs in index order and spreads their headings over 360 degrees. Random samples each pose in the spawn area. Shared initial position sets the center; explicit per-rig poses override the layout. The position and rotation reset switches still apply."
+            }
+          },
+          "avatarCopyOffsets": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "additionalProperties": true,
+              "properties": {
+                "x": {
+                  "type": "number",
+                  "minimum": -3.40282347E+38,
+                  "maximum": 3.40282347E+38,
+                  "default": 0.0
+                },
+                "y": {
+                  "type": "number",
+                  "minimum": -3.40282347E+38,
+                  "maximum": 3.40282347E+38,
+                  "default": 0.0
+                },
+                "z": {
+                  "type": "number",
+                  "minimum": -3.40282347E+38,
+                  "maximum": 3.40282347E+38,
+                  "default": 0.0
+                }
+              }
+            },
+            "x-ui": {
+              "visibleWhen": {
+                "property": "populationMode",
+                "oneOf": [
+                  "Mixed"
+                ]
+              },
+              "unit": "scene units",
+              "help": "Ordered X/Z offsets active for this step. Each tracked locust has a central avatar at zero plus one copy per offset. Keep earlier offsets in the same order when appending copies."
+            }
+          },
+          "seamlessPeriodicView": {
+            "type": "boolean",
+            "default": false,
+            "x-ui": {
+              "visibleWhen": {
+                "property": "populationMode",
+                "oneOf": [
+                  "Mixed"
+                ]
+              },
+              "help": "Draw periodic images of locusts across arena borders in each rig's view. The viewing range and recorded populations stay the same."
+            }
+          },
+          "hideInactiveAnimals": {
+            "type": "boolean",
+            "default": false,
+            "x-ui": {
+              "visibleWhen": {
+                "property": "populationMode",
+                "oneOf": [
+                  "Mirror",
+                  "Mixed"
+                ]
+              },
+              "help": "Show a tracked animal and its copies only while its tracker is sending fresh poses. A tracker can go one second without a pose before its animal is hidden."
+            }
+          },
+          "hideStationaryAnimals": {
+            "type": "boolean",
+            "default": false,
+            "x-ui": {
+              "visibleWhen": {
+                "property": "populationMode",
+                "oneOf": [
+                  "Mirror",
+                  "Mixed"
+                ]
+              },
+              "help": "Show a tracked animal and its copies after one continuous second above the animation speed threshold. Hide them after one continuous second below 80% of that threshold. The visibility rule uses smoothed horizontal speed."
             }
           },
           "kannadiTilePrefab": {
@@ -55469,6 +56179,16 @@
         ],
         "default": null
       },
+      "conditionPrefab": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "default": null,
+        "x-ui": {
+          "help": "Forest-floor cue preset used by the selected layout. Leave empty when specifying individual surface roles."
+        }
+      },
       "visualSurface": {
         "type": [
           "string",
@@ -55549,7 +56269,8 @@
         "maximum": 3.40282347E+38,
         "default": null,
         "x-ui": {
-          "unit": "cm"
+          "unit": "cm",
+          "help": "Vertical eye clearance in centimeters. A positive Height above terrain value overrides this setting."
         }
       },
       "textureScale": {

@@ -547,6 +547,7 @@
 <p><code>position.radius</code>, <code>.angle</code>, <code>.height</code> default to zero. Supply all Cartesian <code>position.x/y/z</code> to override polar positioning; these three default to null. Partial Cartesian coordinates fall back to the polar position. Explicit rotation likewise needs all three values. The full Choice template includes nullable alternatives for reference; don't set both conventions unless the override is intentional.</p>
 <h2 id="swarm-kannadi-and-kinematics">Swarm, Kannadi, and kinematics</h2>
 <p>Swarm/Bogong and Kannadi accept optional <code>nightSky</code> settings and a top-level <code>skyboxPath</code> override. See <a href="night-sky.html">night-sky.md</a> for location, local date/time, 30-minute updates, physical north alignment, and saved images/IDs. The Bogong template enables this feature; omission preserves the scene background.</p>
+<p>For a flat Kannadi or Swarm scene, set <code>groundAppearance.texture</code> to <code>SceneDefault</code>, <code>Sand</code>, <code>Grass</code>, or <code>Custom</code>. A custom texture uses <code>groundAppearance.groundTexturePath</code>, a PNG or JPEG location under the active configuration folder or an absolute path. Optional <code>tilingX</code> and <code>tilingY</code> are positive repeat counts across the plane's texture axes. The stock plane is 200 m square and the stock materials repeat 200 times per axis, giving a 1 m tile. The workbench exposes these settings under <strong>Appearance → Ground</strong>. See the <a href="https://github.com/pvnkmrksk/matrexVR/blob/main/docs/desert-locust-experiment.md">desert experiment</a> for a complete sequence.</p>
 <p>Templates: <code>swarm.template.json</code>, <code>kannadi.template.json</code>, <code>kinematic.template.json</code>. The kinematic template uses the <strong>Kannadi parser</strong> and a single tile per rig (<code>numberOfRings:0</code>); there is no separate Kinematic scene or magic kinematic filename.</p>
 <div class="table-scroll"><table>
 <thead>
@@ -570,12 +571,12 @@
 <tr>
 <td><code>animateOnMove</code></td>
 <td>false</td>
-<td>Enable leg-animation gating; templates set true.</td>
+<td>Drive the leg animation from movement speed. Templates set true.</td>
 </tr>
 <tr>
 <td><code>animationSpeedThreshold</code></td>
 <td>0.5</td>
-<td>cm/s planar translation; animate only strictly above threshold. Rotation alone does not animate.</td>
+<td>Planar speed in cm/s that must be exceeded to start walking animation.</td>
 </tr>
 <tr>
 <td><code>autopilotEnabled</code></td>
@@ -599,6 +600,7 @@
 </tr>
 </tbody>
 </table></div>
+<p>The standard animation gate uses net horizontal displacement over the preceding 300 ms, accounting for periodic wrapping. Walking playback runs at the model's normal rate at 2 cm/s and scales in proportion to the measured speed while the gate is open.</p>
 <p>The Swarm/Kannadi walking path uses <strong>unit gain by default for both translation and yaw</strong>. Explicit numeric fields override those defaults; per-rig values take precedence over global values. Walking gain operates on displacement/angle, independent of render FPS. The former locust turn-speed interpretation has been removed. Walking yaw differences use the shortest signed angle across 0/360; the input must not turn more than 180 degrees between consumed samples to avoid angular aliasing.</p>
 <p>Kinefly explicitly selected in the system config uses the historical raw-radian yaw-rate path instead. The numeric Swarm/Kannadi gains only act as enabled/disabled switches there, and the sequence's <code>gain</code> controls Kinefly yaw. Ordinary Choice follows the historical Bogong tracking path.</p>
 <p><code>vrConfigs[]</code>: <code>vrIndex</code> is required (1–4, unique); <code>initialPosition</code> and <code>initialRotation</code> are optional <code>{x,y,z}</code> world position/Euler degrees and otherwise keep current pose. Nullable <code>closedLoopPosition</code>/<code>closedLoopOrientation</code> override global gains. <code>watchIndex</code> is optional 1–4: in Kannadi it selects that animal's replica layer; omit/null to see the other animals. Self-view excludes its own central tile. Swarm does not use <code>watchIndex</code>.</p>
@@ -620,6 +622,11 @@
 <td><code>initialHeadingDistribution</code></td>
 <td><code>Continuous</code></td>
 <td>Swarm/Kannadi random yaw distribution: <code>Cardinal</code> independently draws 0°, 90°, 180° or 270° for each rig. Requires <code>randomInitialRotation:true</code> and <code>resetRotationOnStart:true</code>.</td>
+</tr>
+<tr>
+<td><code>initialHeadingSeed</code></td>
+<td>Presentation random stream</td>
+<td>Optional integer. Conditions using the same value draw the same per-rig starting yaw within a sequence cycle. The next cycle draws new headings. Uses the same two reset switches as the heading distribution.</td>
 </tr>
 <tr>
 <td><code>hexRadius</code></td>

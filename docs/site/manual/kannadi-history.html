@@ -78,12 +78,12 @@
 </tr>
 <tr>
 <td><code>animationSpeedThreshold</code></td>
-<td>Default <code>0.5</code> world units/second (cm/s). Walking animation runs only <strong>above</strong> the threshold. Measures planar translation of the root, not animated bones; rotation in place does not count. Legacy <code>animationNoiseThreshold</code> is accepted when the new field is absent.</td>
+<td>Default <code>0.5</code> world units/second (cm/s). The measured speed must exceed this threshold to start walking animation. Legacy <code>animationNoiseThreshold</code> is accepted when the new field is absent.</td>
 </tr>
 </tbody>
 </table></div>
 <p>Both Swarm and Kannadi support <code>reloadScene: false</code> sequence steps. Reconfiguration replaces old agents instead of accumulating populations. Bands mirror the tracked rig; their members do not continue autonomous walking. Clone height comes from the selected prefab rather than a hard-coded offset.</p>
-<p>For animation gating, Kannadi replicas and band members follow the tracked rig's translation; autonomous Swarm locusts use their own translation. Periodic wrapping is accounted for so crossing an arena boundary does not create a false speed spike. You can set either field inline in a sequence step or in its referenced experiment file:</p>
+<p>Kannadi replicas and band members use the tracked rig's net horizontal displacement over the last 300 ms, accounting for periodic wrapping. Autonomous Swarm locusts measure their own movement. The walking clip plays at its normal rate at 2 cm/s and scales in proportion to measured speed while walking. Set either field inline in a sequence step or in its referenced experiment file.</p>
 <pre class="json"><code>&quot;animateOnMove&quot;: true,
 &quot;animationSpeedThreshold&quot;: 0.5</code></pre>
 <p>Both locust scenes use the existing <code>grass_05</code> dry green/brown grass texture through a dedicated unlit ground material. Its current tile spans 100 world units (100 cm; 200 repeats across the 20000-unit plane), providing ground optic flow independently of light placement. The earlier 20-cm setting changed in commit <code>8597c35</code>.</p>

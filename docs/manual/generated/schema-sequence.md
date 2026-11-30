@@ -1,6 +1,6 @@
 # Sequence schema fields
 
-This atlas lists **51 emitted property paths** from the current `sequence` runtime/UI schema. It is generated from the actual bundled JSON rather than a second handwritten parameter list.
+This atlas lists **53 emitted property paths** from the current `sequence` runtime/UI schema. It is generated from the actual bundled JSON rather than a second handwritten parameter list.
 
 The schema default is a serialized type default, not a guarantee that it overrides an authored scene/prefab or a field retained by an in-place controller. Production loaders also enforce cross-field rules. A UI slider is a convenience range, not a runtime clamp. See [parameter semantics](../../configuration-reference.md) and [the exact emitted schema](schema-source.json).
 
@@ -75,6 +75,18 @@ Zero-based row to restart after the final row: 0 repeats everything; 1 runs row 
 ### `autoStart`
 
 Start the sequence when Play begins in ControlScene. Returning with Escape does not auto-start again. Canonical templates explicitly use false.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `boolean` |
+| Required by parent schema | No |
+| Default | `false` |
+
+## preExperimentScene group
+
+### `preExperimentScene`
+
+Show a live closed-loop world for animal placement and tracking checks. The operator starts the recorded sequence from the setup scene.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -412,6 +424,16 @@ Enable this feature. Its saved parameters remain in the JSON when disabled.
 | Required by parent schema | No |
 | Default | `null` |
 
+### `sequences[].parameters.rugosity.conditionPrefab`
+
+Forest-floor cue preset used by the selected layout. Leave empty when specifying individual surface roles.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `string or null` |
+| Required by parent schema | No |
+| Default | `null` |
+
 ### `sequences[].parameters.rugosity.visualSurface`
 
 Registered surface ID rendered to the animal, for example Flat or RoughSmooth in TerrainCueLab. This can differ from the navigation surface.
@@ -489,7 +511,7 @@ WorldUp keeps the rig level. SurfaceNormal tilts its up direction to the sampled
 
 ### `sequences[].parameters.rugosity.clearanceCm`
 
-Vertical camera/animal clearance above the height surface, in centimetres. This is measured along world Y, not along the surface normal.
+Vertical eye clearance in centimeters. A positive Height above terrain value overrides this setting.
 
 | Contract | Emitted value |
 | --- | --- |

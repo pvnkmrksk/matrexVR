@@ -214,7 +214,7 @@ class McpPackagingTests(unittest.TestCase):
                     self.assertEqual(entry["sha256"], hashlib.sha256(zipped.read(prefix + entry["path"])).hexdigest())
             stage = output / archive.stem
             printed = subprocess.check_output(["bash", stage / "Open MATREX VR.sh", "--show-paths"], text=True)
-            self.assertIn(f"RunData: {stage / 'RunData'}", printed)
+            self.assertIn(f"RunData: {stage.resolve() / 'RunData'}", printed)
             self.assertFalse((stage / "RunData").exists())
 
 

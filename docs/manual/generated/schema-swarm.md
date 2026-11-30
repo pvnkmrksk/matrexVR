@@ -1,6 +1,6 @@
 # Swarm schema fields
 
-This atlas lists **1487 emitted property paths** from the current `swarm` runtime/UI schema. It is generated from the actual bundled JSON rather than a second handwritten parameter list.
+This atlas lists **1515 emitted property paths** from the current `swarm` runtime/UI schema. It is generated from the actual bundled JSON rather than a second handwritten parameter list.
 
 The schema default is a serialized type default, not a guarantee that it overrides an authored scene/prefab or a field retained by an in-place controller. Production loaders also enforce cross-field rules. A UI slider is a convenience range, not a runtime clamp. See [parameter semantics](../../configuration-reference.md) and [the exact emitted schema](schema-source.json).
 
@@ -10,14 +10,14 @@ Every field has a deep link and is indexed by the manual search. Array items use
 
 ### `populationMode`
 
-Kannadi multiplayer (Mirror) shows other tracked animals and their ring copies. Generated swarm (Swarm) supplies a private simulated or replayed population to each rig.
+Kannadi multiplayer (Mirror) shows other tracked animals and their ring copies. Generated swarm (Swarm) supplies a private simulated or replayed population to each rig. Mixed shows a single shared generated swarm together with other tracked animals and their copies.
 
 | Contract | Emitted value |
 | --- | --- |
 | Type | `string or null` |
 | Required by parent schema | No |
 | Default | `"Mirror"` |
-| `enum` | `["Mirror","Swarm"]` |
+| `enum` | `["Mirror","Swarm","Mixed"]` |
 
 ## kannadiModelPath group
 
@@ -1255,6 +1255,101 @@ Full Z depth of the tracked start area. Must fit inside the periodic Z length wh
 | `minimum` | `-3.40282347e+38` |
 | `maximum` | `3.40282347e+38` |
 | `exclusiveMinimum` | `0` |
+
+## avatarCopyOffsets group
+
+### `avatarCopyOffsets`
+
+Ordered X/Z offsets active for this step. Each tracked locust has a central avatar at zero plus one copy per offset. Keep earlier offsets in the same order when appending copies.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `array or null` |
+| Required by parent schema | No |
+| Default | No default emitted at this path. |
+| UI unit label | scene units |
+
+UI `visibleWhen`: `{"property":"populationMode","oneOf":["Mixed"]}`. This governs the form, not removal of stored values.
+
+## avatarCopyOffsets[] group
+
+### `avatarCopyOffsets[].x`
+
+X component. Unity +X points right/east. Distances use scene units: metres on terrain, centimetres for walking.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number` |
+| Required by parent schema | No |
+| Default | `0.0` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
+
+### `avatarCopyOffsets[].y`
+
+Y component. Unity +Y points up. Distances use scene units: metres on terrain, centimetres for walking.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number` |
+| Required by parent schema | No |
+| Default | `0.0` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
+
+### `avatarCopyOffsets[].z`
+
+Z component. Unity +Z points forward/north. Distances use scene units: metres on terrain, centimetres for walking.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number` |
+| Required by parent schema | No |
+| Default | `0.0` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
+
+## seamlessPeriodicView group
+
+### `seamlessPeriodicView`
+
+Draw periodic images of locusts across arena borders in each rig's view. The viewing range and recorded populations stay the same.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `boolean` |
+| Required by parent schema | No |
+| Default | `false` |
+
+UI `visibleWhen`: `{"property":"populationMode","oneOf":["Mixed"]}`. This governs the form, not removal of stored values.
+
+## hideInactiveAnimals group
+
+### `hideInactiveAnimals`
+
+Show a tracked animal and its copies only while its tracker is sending fresh poses. A tracker can go one second without a pose before its animal is hidden.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `boolean` |
+| Required by parent schema | No |
+| Default | `false` |
+
+UI `visibleWhen`: `{"property":"populationMode","oneOf":["Mirror","Mixed"]}`. This governs the form, not removal of stored values.
+
+## hideStationaryAnimals group
+
+### `hideStationaryAnimals`
+
+Show a tracked animal and its copies after one continuous second above the animation speed threshold. Hide them after one continuous second below 80% of that threshold. The visibility rule uses smoothed horizontal speed.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `boolean` |
+| Required by parent schema | No |
+| Default | `false` |
+
+UI `visibleWhen`: `{"property":"populationMode","oneOf":["Mirror","Mixed"]}`. This governs the form, not removal of stored values.
 
 ## kannadiTilePrefab group
 
@@ -3796,14 +3891,14 @@ Optional phase before the main stimulus. It retains its own duration, movement, 
 
 ### `preStimulus.populationMode`
 
-Kannadi multiplayer (Mirror) shows other tracked animals and their ring copies. Generated swarm (Swarm) supplies a private simulated or replayed population to each rig.
+Kannadi multiplayer (Mirror) shows other tracked animals and their ring copies. Generated swarm (Swarm) supplies a private simulated or replayed population to each rig. Mixed shows a single shared generated swarm together with other tracked animals and their copies.
 
 | Contract | Emitted value |
 | --- | --- |
 | Type | `string or null` |
 | Required by parent schema | No |
 | Default | `"Mirror"` |
-| `enum` | `["Mirror","Swarm"]` |
+| `enum` | `["Mirror","Swarm","Mixed"]` |
 
 ### `preStimulus.kannadiModelPath`
 
@@ -5009,6 +5104,91 @@ Full Z depth of the tracked start area. Must fit inside the periodic Z length wh
 | `minimum` | `-3.40282347e+38` |
 | `maximum` | `3.40282347e+38` |
 | `exclusiveMinimum` | `0` |
+
+### `preStimulus.avatarCopyOffsets`
+
+Ordered X/Z offsets active for this step. Each tracked locust has a central avatar at zero plus one copy per offset. Keep earlier offsets in the same order when appending copies.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `array or null` |
+| Required by parent schema | No |
+| Default | No default emitted at this path. |
+| UI unit label | scene units |
+
+UI `visibleWhen`: `{"property":"populationMode","oneOf":["Mixed"]}`. This governs the form, not removal of stored values.
+
+### `preStimulus.avatarCopyOffsets[].x`
+
+X component. Unity +X points right/east. Distances use scene units: metres on terrain, centimetres for walking.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number` |
+| Required by parent schema | No |
+| Default | `0.0` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
+
+### `preStimulus.avatarCopyOffsets[].y`
+
+Y component. Unity +Y points up. Distances use scene units: metres on terrain, centimetres for walking.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number` |
+| Required by parent schema | No |
+| Default | `0.0` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
+
+### `preStimulus.avatarCopyOffsets[].z`
+
+Z component. Unity +Z points forward/north. Distances use scene units: metres on terrain, centimetres for walking.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number` |
+| Required by parent schema | No |
+| Default | `0.0` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
+
+### `preStimulus.seamlessPeriodicView`
+
+Draw periodic images of locusts across arena borders in each rig's view. The viewing range and recorded populations stay the same.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `boolean` |
+| Required by parent schema | No |
+| Default | `false` |
+
+UI `visibleWhen`: `{"property":"populationMode","oneOf":["Mixed"]}`. This governs the form, not removal of stored values.
+
+### `preStimulus.hideInactiveAnimals`
+
+Show a tracked animal and its copies only while its tracker is sending fresh poses. A tracker can go one second without a pose before its animal is hidden.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `boolean` |
+| Required by parent schema | No |
+| Default | `false` |
+
+UI `visibleWhen`: `{"property":"populationMode","oneOf":["Mirror","Mixed"]}`. This governs the form, not removal of stored values.
+
+### `preStimulus.hideStationaryAnimals`
+
+Show a tracked animal and its copies after one continuous second above the animation speed threshold. Hide them after one continuous second below 80% of that threshold. The visibility rule uses smoothed horizontal speed.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `boolean` |
+| Required by parent schema | No |
+| Default | `false` |
+
+UI `visibleWhen`: `{"property":"populationMode","oneOf":["Mirror","Mixed"]}`. This governs the form, not removal of stored values.
 
 ### `preStimulus.kannadiTilePrefab`
 
@@ -8730,14 +8910,14 @@ Main phase of this experiment. Duration, motion and stimuli are configured withi
 
 ### `stimulus.populationMode`
 
-Kannadi multiplayer (Mirror) shows other tracked animals and their ring copies. Generated swarm (Swarm) supplies a private simulated or replayed population to each rig.
+Kannadi multiplayer (Mirror) shows other tracked animals and their ring copies. Generated swarm (Swarm) supplies a private simulated or replayed population to each rig. Mixed shows a single shared generated swarm together with other tracked animals and their copies.
 
 | Contract | Emitted value |
 | --- | --- |
 | Type | `string or null` |
 | Required by parent schema | No |
 | Default | `"Mirror"` |
-| `enum` | `["Mirror","Swarm"]` |
+| `enum` | `["Mirror","Swarm","Mixed"]` |
 
 ### `stimulus.kannadiModelPath`
 
@@ -9943,6 +10123,91 @@ Full Z depth of the tracked start area. Must fit inside the periodic Z length wh
 | `minimum` | `-3.40282347e+38` |
 | `maximum` | `3.40282347e+38` |
 | `exclusiveMinimum` | `0` |
+
+### `stimulus.avatarCopyOffsets`
+
+Ordered X/Z offsets active for this step. Each tracked locust has a central avatar at zero plus one copy per offset. Keep earlier offsets in the same order when appending copies.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `array or null` |
+| Required by parent schema | No |
+| Default | No default emitted at this path. |
+| UI unit label | scene units |
+
+UI `visibleWhen`: `{"property":"populationMode","oneOf":["Mixed"]}`. This governs the form, not removal of stored values.
+
+### `stimulus.avatarCopyOffsets[].x`
+
+X component. Unity +X points right/east. Distances use scene units: metres on terrain, centimetres for walking.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number` |
+| Required by parent schema | No |
+| Default | `0.0` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
+
+### `stimulus.avatarCopyOffsets[].y`
+
+Y component. Unity +Y points up. Distances use scene units: metres on terrain, centimetres for walking.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number` |
+| Required by parent schema | No |
+| Default | `0.0` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
+
+### `stimulus.avatarCopyOffsets[].z`
+
+Z component. Unity +Z points forward/north. Distances use scene units: metres on terrain, centimetres for walking.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number` |
+| Required by parent schema | No |
+| Default | `0.0` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
+
+### `stimulus.seamlessPeriodicView`
+
+Draw periodic images of locusts across arena borders in each rig's view. The viewing range and recorded populations stay the same.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `boolean` |
+| Required by parent schema | No |
+| Default | `false` |
+
+UI `visibleWhen`: `{"property":"populationMode","oneOf":["Mixed"]}`. This governs the form, not removal of stored values.
+
+### `stimulus.hideInactiveAnimals`
+
+Show a tracked animal and its copies only while its tracker is sending fresh poses. A tracker can go one second without a pose before its animal is hidden.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `boolean` |
+| Required by parent schema | No |
+| Default | `false` |
+
+UI `visibleWhen`: `{"property":"populationMode","oneOf":["Mirror","Mixed"]}`. This governs the form, not removal of stored values.
+
+### `stimulus.hideStationaryAnimals`
+
+Show a tracked animal and its copies after one continuous second above the animation speed threshold. Hide them after one continuous second below 80% of that threshold. The visibility rule uses smoothed horizontal speed.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `boolean` |
+| Required by parent schema | No |
+| Default | `false` |
+
+UI `visibleWhen`: `{"property":"populationMode","oneOf":["Mirror","Mixed"]}`. This governs the form, not removal of stored values.
 
 ### `stimulus.kannadiTilePrefab`
 
@@ -13664,14 +13929,14 @@ Optional phase after the main stimulus. It retains its own duration, movement, s
 
 ### `postStimulus.populationMode`
 
-Kannadi multiplayer (Mirror) shows other tracked animals and their ring copies. Generated swarm (Swarm) supplies a private simulated or replayed population to each rig.
+Kannadi multiplayer (Mirror) shows other tracked animals and their ring copies. Generated swarm (Swarm) supplies a private simulated or replayed population to each rig. Mixed shows a single shared generated swarm together with other tracked animals and their copies.
 
 | Contract | Emitted value |
 | --- | --- |
 | Type | `string or null` |
 | Required by parent schema | No |
 | Default | `"Mirror"` |
-| `enum` | `["Mirror","Swarm"]` |
+| `enum` | `["Mirror","Swarm","Mixed"]` |
 
 ### `postStimulus.kannadiModelPath`
 
@@ -14877,6 +15142,91 @@ Full Z depth of the tracked start area. Must fit inside the periodic Z length wh
 | `minimum` | `-3.40282347e+38` |
 | `maximum` | `3.40282347e+38` |
 | `exclusiveMinimum` | `0` |
+
+### `postStimulus.avatarCopyOffsets`
+
+Ordered X/Z offsets active for this step. Each tracked locust has a central avatar at zero plus one copy per offset. Keep earlier offsets in the same order when appending copies.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `array or null` |
+| Required by parent schema | No |
+| Default | No default emitted at this path. |
+| UI unit label | scene units |
+
+UI `visibleWhen`: `{"property":"populationMode","oneOf":["Mixed"]}`. This governs the form, not removal of stored values.
+
+### `postStimulus.avatarCopyOffsets[].x`
+
+X component. Unity +X points right/east. Distances use scene units: metres on terrain, centimetres for walking.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number` |
+| Required by parent schema | No |
+| Default | `0.0` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
+
+### `postStimulus.avatarCopyOffsets[].y`
+
+Y component. Unity +Y points up. Distances use scene units: metres on terrain, centimetres for walking.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number` |
+| Required by parent schema | No |
+| Default | `0.0` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
+
+### `postStimulus.avatarCopyOffsets[].z`
+
+Z component. Unity +Z points forward/north. Distances use scene units: metres on terrain, centimetres for walking.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number` |
+| Required by parent schema | No |
+| Default | `0.0` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
+
+### `postStimulus.seamlessPeriodicView`
+
+Draw periodic images of locusts across arena borders in each rig's view. The viewing range and recorded populations stay the same.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `boolean` |
+| Required by parent schema | No |
+| Default | `false` |
+
+UI `visibleWhen`: `{"property":"populationMode","oneOf":["Mixed"]}`. This governs the form, not removal of stored values.
+
+### `postStimulus.hideInactiveAnimals`
+
+Show a tracked animal and its copies only while its tracker is sending fresh poses. A tracker can go one second without a pose before its animal is hidden.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `boolean` |
+| Required by parent schema | No |
+| Default | `false` |
+
+UI `visibleWhen`: `{"property":"populationMode","oneOf":["Mirror","Mixed"]}`. This governs the form, not removal of stored values.
+
+### `postStimulus.hideStationaryAnimals`
+
+Show a tracked animal and its copies after one continuous second above the animation speed threshold. Hide them after one continuous second below 80% of that threshold. The visibility rule uses smoothed horizontal speed.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `boolean` |
+| Required by parent schema | No |
+| Default | `false` |
+
+UI `visibleWhen`: `{"property":"populationMode","oneOf":["Mirror","Mixed"]}`. This governs the form, not removal of stored values.
 
 ### `postStimulus.kannadiTilePrefab`
 

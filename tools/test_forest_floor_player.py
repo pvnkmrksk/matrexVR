@@ -169,9 +169,7 @@ def check_recording(run, slug, condition, documents, probes):
     return dict(experiment=slug, runDirectory=str(run), layouts=rows)
 
 
-def run_experiment(app, assets, output, identity, condition, slug, title, duration, probes=None, move_start=False):
-    sequence, documents = packaged_rows(assets, slug, title, condition)
-    path = output / slug
+def launch_experiment(app, assets, path, identity, sequence, documents, duration, use_private_rows):
     config = path / "Config"
     data = path / "RunData"
     config.mkdir(parents=True)
@@ -182,10 +180,8 @@ def run_experiment(app, assets, output, identity, condition, slug, title, durati
     system.update(configs=[rig], telemetry={"enabled": False}, overheadCamera={"enabled": False},
                   desktopQuickStart={"demo": True}, statusOverlay={"visible": False})
     save(config / "system_config.json", system)
-    if move_start:
-        for (code, _, _), row, doc in zip(LAYOUTS, sequence["sequences"], documents):
-            probe = probes[code]
-            doc["initialPosition"].update(x=probe["x"], z=probe["z"])
+    if use_private_rows:
+        for row, doc in zip(sequence["sequences"], documents):
             override = config / row["parameters"]["configFile"]
             override.parent.mkdir(parents=True, exist_ok=True)
             save(override, doc)
@@ -207,8 +203,19 @@ def run_experiment(app, assets, output, identity, condition, slug, title, durati
     run = runs[0].parent
     creating = load(run / "replay_contract.json")["player"]
     require(creating["sourceRevision"] == identity["sourceRevision"], "Recording came from a different player")
+    return run, creating, round(time.monotonic() - started, 2)
+
+
+def run_experiment(app, assets, output, identity, condition, slug, title, duration, probes=None, move_start=False):
+    sequence, documents = packaged_rows(assets, slug, title, condition)
+    if move_start:
+        for (code, _, _), doc in zip(LAYOUTS, documents):
+            probe = probes[code]
+            doc["initialPosition"].update(x=probe["x"], z=probe["z"])
+    run, creating, elapsed = launch_experiment(app, assets, output / slug, identity, sequence, documents,
+                                               duration, use_private_rows=move_start)
     result = check_recording(run, slug, condition, documents, probes)
-    result.update(buildGuid=creating["buildGuid"], elapsedSeconds=round(time.monotonic() - started, 2))
+    result.update(buildGuid=creating["buildGuid"], elapsedSeconds=elapsed)
     print(f"Passed {title}: four scenes, {sum(row['frames'] for row in result['layouts'])} recorded poses", flush=True)
     return result
 
