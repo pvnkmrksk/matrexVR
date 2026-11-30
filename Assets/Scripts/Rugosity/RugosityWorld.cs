@@ -100,7 +100,7 @@ public sealed class RugosityWorld : MonoBehaviour
         if (s == null) throw new ArgumentException("Missing rugosity settings.");
         if (!s.enabled) return;
         if (!Finite(s.centimetersPerUnit) || s.centimetersPerUnit <= 0 || !Finite(s.clearanceCm) || s.clearanceCm < 0 ||
-            !Finite(s.absoluteHeight) || !Finite(s.normalRadiusCm) || s.normalRadiusCm < 0 ||
+            !Finite(s.absoluteHeight) || !Finite(s.heightSmoothingCm) || s.heightSmoothingCm < 0 || !Finite(s.normalRadiusCm) || s.normalRadiusCm < 0 ||
             !Finite(s.tiltResponse) || s.tiltResponse < 0 || !Finite(s.textureScale) || s.textureScale <= 0 || s.normalSamples < 1 || s.normalSamples > 32 ||
             !Enum.IsDefined(typeof(RugosityHeightMode), s.heightMode) || !Enum.IsDefined(typeof(RugosityOrientationMode), s.orientationMode))
             throw new ArgumentException("Rugosity requires finite heights/radii, positive centimetersPerUnit and textureScale, nonnegative clearance/response and 1–32 normal samples.");

@@ -37,7 +37,8 @@
     "normalRadiusCm": 0,
     "normalSamples": 5,
     "tiltResponse": 0,
-    "conditionPrefab": "level-gaze-over-terrain"
+    "conditionPrefab": "level-gaze-over-terrain",
+    "heightSmoothingCm": 1.5
   },
   "autopilotSpeed": 5,
   "title": "Level gaze over terrain · RS · Rough left, smooth right"

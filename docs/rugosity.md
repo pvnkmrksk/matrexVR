@@ -13,9 +13,9 @@ Choose a **Forest floor** experiment in the sequence library. Each preset starts
 
 ![Four side views from the flat runway onto a rough patch, with walking eye height marked and arrows showing gaze](forest-floor-evidence/eye-and-gaze.png)
 
-The rows follow sketches 1–4 in the [original drawing](forest-floor-evidence/experiment-sketch.png). Each starts on the level runway. The bracket measures **1.7 cm vertically from the ground the ant follows to its eye**. The arrows show gaze at the same positions across rows. In the third experiment the eye follows the visible relief while gaze stays horizontal. In the fourth, both eye height and gaze follow the hidden relief. The ant sees a textured plane below it. [Scalable schematic (SVG)](forest-floor-evidence/eye-and-gaze.svg)
+The rows follow sketches 1–4 in the [original drawing](forest-floor-evidence/experiment-sketch.png). Each starts on the level runway. The bracket measures **1.7 cm vertically from the ground the ant follows to its eye**. The arrows show the intended gaze cue at the same positions across rows. The live presets blend nearby terrain normals and ease changes in tilt across sharp seams. In the third experiment the eye follows the visible relief while gaze stays horizontal. In the fourth, both eye height and gaze follow the hidden relief. The ant sees a textured plane below it. [Scalable schematic (SVG)](forest-floor-evidence/eye-and-gaze.svg)
 
-The fourth experiment places the visible plane at the **1st percentile of ground height** for each layout. The bake samples the highest supported surface in each 1 × 1 cm horizontal cell, including the runway, and skips holes. The plane sits below about 99% of that area. The remaining troughs can carry an eye below the plane because eye clearance continues to follow the hidden ground.
+The fourth experiment places the visible plane at the **1st percentile of ground height** for each layout. The bake samples the highest supported surface in each 1 × 1 cm horizontal cell, including the runway, and skips holes. The plane sits below about 99% of that area. The visible plane is measured on the original mesh. The live eye follows a smoothed height profile and can pass below the plane in deep troughs. The table gives the original mesh reference with exact, unsmoothed eye height.
 
 | Layout | Visible plane relative to runway | Sampled area with eye below plane at 1.7 cm |
 | --- | ---: | ---: |
@@ -31,7 +31,7 @@ Select a block and open its forest-floor layout control. Choose **Layout** and *
 
 ![Forest floor configuration dialog with layout and experiment selectors](forest-floor-evidence/selector.png)
 
-The default eye height is **1.7 cm**. In the experiment’s terrain clearance settings, adjust **Eye height above ground**. In `AboveGround` mode a positive experiment-level `aglHeight` takes precedence for both walking and flying. A zero or omitted value uses `rugosity.clearanceCm`. Acquisition presets use closed-loop tracking. To explore with the keyboard, turn off closed-loop position and orientation in a copy.
+The default eye height is **1.7 cm** above the sampled walking surface. **Eye height smoothing** rounds ledges in the eye path with a 1.5 cm sampling grid in the three relief-following presets. The rendered Blender mesh and physical colliders retain their original relief. Set this control to zero for exact mesh clearance. In the two slope-following presets, **Gaze smoothing radius** averages terrain normals within 1 cm, then **Gaze response** eases the tilt over time. **Flat level walk** keeps a fixed height and horizon. Adjust **Eye height above ground** to change the clearance. In `AboveGround` mode a positive experiment-level `aglHeight` takes precedence for both walking and flying. A zero or omitted value uses `rugosity.clearanceCm`. Acquisition presets use closed-loop tracking. To explore with the keyboard, turn off closed-loop position and orientation in a copy.
 
 ## Geometry and verification
 
@@ -54,7 +54,7 @@ python3 tools/build_local_desktop.py --prepare-only --project "$FOREST_CHECK/pro
 python3 tools/plot_forest_floor_profiles.py "$FOREST_CHECK/project/forest-floor-validation/results.json"
 ```
 
-Open `forest-floor-profiles.png` beside `results.json` to compare the visible surface, eye-height reference and eye path along the left and right tracks. The JSON also contains the centerline samples. The illustrated runway transition above can be regenerated with `python3 tools/plot_forest_floor_profiles.py --schematic --output eye-and-gaze.svg`. For a measured close-up, supply the Unity report and add `--condition-example` to plot all four conditions on the same rough transect. The arrows show the recorded gaze direction projected into the forward/vertical plane, with its angle preserved. The close-up uses the same centimeter scale on both axes. The full matrix exaggerates height to show the profile of each track. To exercise the sequence-builder controls, run `ForestFloorWorkbenchValidation.Run` in the disposable project.
+Open `forest-floor-profiles.png` beside `results.json` to compare the original visible surface, height reference and exact eye path along the left and right tracks. The JSON also contains the centerline samples. The illustrated runway transition above can be regenerated with `python3 tools/plot_forest_floor_profiles.py --schematic --output eye-and-gaze.svg`. For a measured close-up, supply the Unity report and add `--condition-example` to plot all four conditions on the same rough transect. The arrows show the recorded gaze direction projected into the forward/vertical plane, with its angle preserved. The close-up uses the same centimeter scale on both axes. The full matrix exaggerates height to show the profile of each track. To exercise the sequence-builder controls, run `ForestFloorWorkbenchValidation.Run` in the disposable project.
 
 To compare against the original Blender geometry, set `FOREST_SOURCE` to the directory containing all four .blend files and `BLENDER` to the compatible Blender executable. The exporter evaluates the meshes and records source hashes, dimensions and independent ground-height samples. Re-import and validate in the disposable project. The optional `-forestFloorSource` argument enables comparison with the Blender samples.
 
@@ -87,7 +87,7 @@ python3 tools/package_forest_floor_preview.py --app "/path/to/MATREX VR.app" --r
 
 The standalone test accepts `--trial-seconds 0` to run the four packaged sequences at their full duration. Add `--blender-export "$FOREST_CHECK/source"` to check off-runway poses against the Blender export.
 
-To validate moving trajectories, use NumPy and Matplotlib with the FF01 export and Unity geometry report from the commands above. This test drives a straight approach toward each beacon, records all 32 combinations, checks each frame against the source surface, and plots eye elevation over time.
+To validate moving trajectories, use NumPy and Matplotlib with the FF01 export and Unity geometry report from the commands above. This test drives a straight approach toward each beacon, records all 32 combinations, checks each frame against the independently smoothed Blender geometry, bounds abrupt changes in height and rotation, and plots eye elevation over time.
 
 ```sh
 python3 tools/test_forest_floor_trajectories.py --app "/path/to/MATREX VR.app" \
@@ -188,6 +188,7 @@ Precedence at every trial/phase boundary is **authored scene settings → choice
 | `clearanceCm` | Vertical clearance in centimeters when experiment-level AGL is off |
 | `centimetersPerUnit` | 1 for centimeter scenes; 100 for meter scenes |
 | `absoluteHeight` | Fixed world Y in scene units |
+| `heightSmoothingCm` | Grid spacing for a continuous eye-height reference above ground; 0 samples the exact mesh |
 | `normalRadiusCm` | Spatial averaging radius; 0 samples the center alone |
 | `normalSamples` | Additional ring samples, 1–32 |
 | `tiltResponse` | 0 is exact; positive values smooth the up vector, in inverse seconds |

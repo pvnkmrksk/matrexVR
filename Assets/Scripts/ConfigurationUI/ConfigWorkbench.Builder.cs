@@ -28,6 +28,9 @@ namespace ConfigurationUI
         private static string Pretty(string key)
         {
             if(key=="clearanceCm")return "Eye height above ground";
+            if(key=="heightSmoothingCm")return "Eye height smoothing (cm)";
+            if(key=="normalRadiusCm")return "Gaze smoothing radius (cm)";
+            if(key=="tiltResponse")return "Gaze response (1/s)";
             var names=new Dictionary<string,string> { ["durationSeconds"]="Duration (s)",["modelPath"]="Custom GLB",["kannadiModelPath"]="Custom GLB",["type"]="Built-in object",["kannadiTilePrefab"]="Built-in model",["agentVisual"]="Population model",["closedLoopOrientation"]="Track heading",["closedLoopPosition"]="Track position",["closedLoopMode"]="Input mode",["vrId"]="VR ID",["ledPanelWidth"]="LED panel width",["ledPanelHeight"]="LED panel height",["vSyncCount"]="VSync count",["autoTrim"]="Auto-trim",["reloadScene"]="Reload environment",["autoStart"]="Start automatically",["randomise"]="Shuffle blocks",["loop"]="Loop sequence",["aglHeight"]="Height above terrain",["mu"]="Mean heading",["kappa"]="Heading concentration",["numberOfLocusts"]="Agent count",["agentCount"]="Agent count",["locustSpeed"]="Agent speed",["locoSpeed"]="Agent speed",["agentSpeed"]="Agent speed",["locustSpeedStdDev"]="Agent speed SD",["agentSpeedStdDev"]="Agent speed SD",["speciesName"]="Species name",["nightSky"]="Night sky",["zmqAddress"]="Input host",["zmqPort"]="Input port" };
             if(names.TryGetValue(key,out string label)) return label;
             string text=Human(key).ToLowerInvariant(); return string.IsNullOrEmpty(text)?text:char.ToUpperInvariant(text[0])+text.Substring(1);

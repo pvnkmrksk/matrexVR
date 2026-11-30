@@ -141,7 +141,7 @@ namespace ConfigurationUI
                 Section(scroll,"Tracking","navigation",payload,schema,prefix,present.Where(key=>key.StartsWith("closedLoop")||key.StartsWith("walking")));
                 Section(scroll,"Movement","motion",payload,schema,prefix,present.Where(key=>key.StartsWith("autopilot")||new[]{"aglHeight",AgentSpeedKey(payload),"animateOnMove"}.Contains(key)));
                 if(payload["rugosity"] is JObject ground && ExperimentBlocks.Flag(ground["enabled"],true))
-                    Section(scroll,"Terrain clearance","motion",ground,ConfigSchema.Child(schema,"rugosity"),prefix.Concat(new[]{"rugosity"}).ToArray(),new[]{"clearanceCm"});
+                    Section(scroll,"Terrain clearance","motion",ground,ConfigSchema.Child(schema,"rugosity"),prefix.Concat(new[]{"rugosity"}).ToArray(),new[]{"clearanceCm","heightSmoothingCm","normalRadiusCm","tiltResponse"});
                 var pose=new Foldout {name="motion-pose-details",text="Starting pose & resets",value=false};pose.AddToClassList("editor-disclosure");scroll.Add(pose);
                 var poseKeys=present.Where(key=>key.StartsWith("initial")||key.StartsWith("reset")||key=="randomInitialRotation");
                 if(selected.SchemaId=="kannadi") poseKeys=poseKeys.Concat(new[]{"vrConfigs"});

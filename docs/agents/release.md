@@ -51,6 +51,8 @@ python3 tools/build_release.py --ref COMMIT --version X.Y.Z --platform all \
   --local-dashboard-archive .integration/local-dashboard/DaariDeepa-macos-arm64.zip
 ```
 
+Linux packaging refreshes the stock locust walk-cycle asset for its target in the disposable project when the pinned source includes the baker. The step writes `Linux-locust-bake.log` beside the build log.
+
 The reviewed dashboard archive and Rust/native prerequisites are explained in
 the companion guide. Choose a fresh `--workspace` for a rebuild; the helper
 refuses to reuse an output directory. It emits ZIPs, release manifests, and

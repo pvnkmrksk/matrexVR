@@ -1,6 +1,6 @@
 # Choice schema fields
 
-This atlas lists **1063 emitted property paths** from the current `choice` runtime/UI schema. It is generated from the actual bundled JSON rather than a second handwritten parameter list.
+This atlas lists **1067 emitted property paths** from the current `choice` runtime/UI schema. It is generated from the actual bundled JSON rather than a second handwritten parameter list.
 
 The schema default is a serialized type default, not a guarantee that it overrides an authored scene/prefab or a field retained by an in-place controller. Production loaders also enforce cross-field rules. A UI slider is a convenience range, not a runtime clamp. See [parameter semantics](../../configuration-reference.md) and [the exact emitted schema](schema-source.json).
 
@@ -320,6 +320,19 @@ Fixed world Y in scene units when heightMode is Absolute. It is not an above-gro
 | Default | `null` |
 | UI unit label | world Y (scene units) |
 | `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
+
+### `rugosity.heightSmoothingCm`
+
+Grid spacing in centimetres for smoothing the terrain height followed by the eye. Zero uses exact mesh height. Positive values round steps in the eye path while keeping the mesh and colliders unchanged.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number or null` |
+| Required by parent schema | No |
+| Default | `null` |
+| UI unit label | cm |
+| `minimum` | `0` |
 | `maximum` | `3.40282347e+38` |
 
 ### `rugosity.normalRadiusCm`
@@ -3945,6 +3958,19 @@ Fixed world Y in scene units when heightMode is Absolute. It is not an above-gro
 | `minimum` | `-3.40282347e+38` |
 | `maximum` | `3.40282347e+38` |
 
+### `preStimulus.rugosity.heightSmoothingCm`
+
+Grid spacing in centimetres for smoothing the terrain height followed by the eye. Zero uses exact mesh height. Positive values round steps in the eye path while keeping the mesh and colliders unchanged.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number or null` |
+| Required by parent schema | No |
+| Default | `null` |
+| UI unit label | cm |
+| `minimum` | `0` |
+| `maximum` | `3.40282347e+38` |
+
 ### `preStimulus.rugosity.normalRadiusCm`
 
 Radius in centimetres used to sample nearby terrain normals. Zero samples the local normal directly, without spatial smoothing.
@@ -7515,6 +7541,19 @@ Fixed world Y in scene units when heightMode is Absolute. It is not an above-gro
 | `minimum` | `-3.40282347e+38` |
 | `maximum` | `3.40282347e+38` |
 
+### `stimulus.rugosity.heightSmoothingCm`
+
+Grid spacing in centimetres for smoothing the terrain height followed by the eye. Zero uses exact mesh height. Positive values round steps in the eye path while keeping the mesh and colliders unchanged.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number or null` |
+| Required by parent schema | No |
+| Default | `null` |
+| UI unit label | cm |
+| `minimum` | `0` |
+| `maximum` | `3.40282347e+38` |
+
 ### `stimulus.rugosity.normalRadiusCm`
 
 Radius in centimetres used to sample nearby terrain normals. Zero samples the local normal directly, without spatial smoothing.
@@ -11083,6 +11122,19 @@ Fixed world Y in scene units when heightMode is Absolute. It is not an above-gro
 | Default | `null` |
 | UI unit label | world Y (scene units) |
 | `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
+
+### `postStimulus.rugosity.heightSmoothingCm`
+
+Grid spacing in centimetres for smoothing the terrain height followed by the eye. Zero uses exact mesh height. Positive values round steps in the eye path while keeping the mesh and colliders unchanged.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number or null` |
+| Required by parent schema | No |
+| Default | `null` |
+| UI unit label | cm |
+| `minimum` | `0` |
 | `maximum` | `3.40282347e+38` |
 
 ### `postStimulus.rugosity.normalRadiusCm`

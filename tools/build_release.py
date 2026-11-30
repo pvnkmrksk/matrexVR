@@ -279,9 +279,15 @@ def main():
         build = workspace / 'build' / platform
         build.mkdir(parents=True)
         log = workspace / (platform + '.log')
-        subprocess.run([str(editor), '-batchmode', '-nographics', '-quit', '-projectPath', str(project), '-buildTarget', switch,
-                        '-executeMethod', 'MatrexReleaseBuilder.Build', '-releaseVersion', args.version, '-releaseTarget', target,
-                        '-releaseOutput', str(build / executable), '-logFile', str(log)], check=True)
+        editor_args = [str(editor), '-batchmode', '-nographics', '-quit', '-projectPath', str(project), '-buildTarget', switch]
+        # Linux imports a different stock locomotion dependency hash. Refresh
+        # only the derived walk-cycle asset in this disposable pinned project.
+        if platform == 'Linux' and (project / 'Assets/Editor/StockLocustClipBake.cs').is_file():
+            subprocess.run(editor_args + ['-executeMethod', 'StockLocustClipBake.Bake',
+                                          '-logFile', str(workspace / 'Linux-locust-bake.log')], check=True)
+        subprocess.run(editor_args + ['-executeMethod', 'MatrexReleaseBuilder.Build', '-releaseVersion', args.version,
+                                      '-releaseTarget', target, '-releaseOutput', str(build / executable),
+                                      '-logFile', str(log)], check=True)
         package(build, workspace, args.version, platform, revision, project, args.quickstart,
                 with_companions=args.with_companions, with_dashboard=not args.without_dashboard,
                 local_native_camera_fix=args.local_native_camera_fix, local_dashboard_archive=args.local_dashboard_archive,

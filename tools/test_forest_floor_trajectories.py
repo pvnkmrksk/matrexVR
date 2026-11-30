@@ -19,7 +19,7 @@ SPEED_CM_S = 12
 BEACON_XZ = np.array([100., 220.])
 
 
-def upper_ground(path, xz, forward, sideways):
+def upper_ground(path, xz, forward, sideways, allow_missing=False):
     """Interpolate the highest Blender triangle at each recorded horizontal position."""
     with path.open("rb") as f:
         magic, vertices, indices = struct.unpack("<4sII", f.read(12))
@@ -52,9 +52,28 @@ def upper_ground(path, xz, forward, sideways):
         v = (dy[:, 0] * delta[:, 1] - dy[:, 1] * delta[:, 0]) / determinant[candidates]
         barycentric = np.column_stack((1 - u - v, u, v))
         valid = (barycentric >= -1e-5).all(axis=1)
-        require(valid.any(), f"No Blender surface at X/Z {xz[j]} in {path.name}")
-        result[j] = (heights[candidates][valid] * barycentric[valid]).sum(axis=1).max()
+        if not valid.any():
+            require(allow_missing, f"No Blender surface at X/Z {xz[j]} in {path.name}")
+            result[j] = np.nan
+        else:
+            result[j] = (heights[candidates][valid] * barycentric[valid]).sum(axis=1).max()
     return result
+
+
+def smoothed_ground(path, xz, forward, sideways, spacing):
+    if spacing == 0:
+        return upper_ground(path, xz, forward, sideways)
+    cells = np.floor(xz / spacing).astype(int)
+    t = xz / spacing - cells
+    # Uniform cubic B-spline basis, evaluated independently of Unity.
+    weights = np.stack(((1 - t) ** 3, 4 - 6 * t ** 2 + 3 * t ** 3,
+                        1 + 3 * (t + t ** 2 - t ** 3), t ** 3), axis=2)
+    offsets = np.array([(x, z) for x in range(-1, 3) for z in range(-1, 3)])
+    grid, references = np.unique((cells[:, None, :] + offsets).reshape(-1, 2), axis=0, return_inverse=True)
+    heights = upper_ground(path, grid * spacing, forward, sideways, allow_missing=True)[references].reshape(-1, 4, 4)
+    factors = weights[:, 0, :, None] * weights[:, 1, None, :]
+    valid = np.isfinite(heights)
+    return np.nansum(heights * factors, axis=(1, 2)) / np.sum(valid * factors, axis=(1, 2))
 
 
 def read_trajectory(run, entry):
@@ -64,7 +83,8 @@ def read_trajectory(run, entry):
             for row in csv.DictReader(file):
                 if row["presentationId"] == entry["id"]:
                     rows.append([float(row[key]) for key in
-                                 ("monotonicTime", "GameObjectPosX", "GameObjectPosY", "GameObjectPosZ")])
+                                 ("monotonicTime", "GameObjectPosX", "GameObjectPosY", "GameObjectPosZ",
+                                  "GameObjectRotX", "GameObjectRotY", "GameObjectRotZ")])
     result = np.asarray(rows)
     require(len(result) > 100 and np.isfinite(result).all(), "Missing or non-finite trajectory")
     require((np.diff(result[:, 0]) > 0).all(), "Non-monotonic timestamps")
@@ -97,7 +117,7 @@ def walk(app, assets, output, identity, export, condition, slug, title, directio
         require(applied and verify_cues(applied[-1]["settings"], condition, layout, slug),
                 f"{scene}: real trail did not apply packaged roles")
         trajectory = read_trajectory(run, entry)
-        t, x, eye, z = trajectory.T
+        t, x, eye, z = trajectory[:, :4].T
         xz = trajectory[:, (1, 3)]
         progress = xz @ forward
         lateral = np.abs(xz @ sideways).max()
@@ -105,8 +125,27 @@ def walk(app, assets, output, identity, export, condition, slug, title, directio
                 and 210 <= progress[-1] <= 238 and 17.5 <= t[-1] <= 20,
                 f"{direction}/{slug}/{code}: unexpected walk, {progress[0]:.2f}–{progress[-1]:.2f} cm, "
                 f"cross-track {lateral:.3f} cm over {t[-1]:.1f} s")
-        ground = np.zeros_like(eye) if condition == 2 else upper_ground(export / f"{layout}.mesh", xz, forward, sideways)
-        expected = ground + EYE_CM
+        shape = export / f"{layout}.mesh"
+        spacing = doc["rugosity"].get("heightSmoothingCm", 0)
+        expected = EYE_CM + (np.zeros_like(eye) if condition == 2 else smoothed_ground(shape, xz, forward, sideways, spacing))
+        raw_clearance = eye if condition == 2 else eye - upper_ground(shape, xz, forward, sideways)
+        # Compare increments at regular frame intervals. Record longer stalls
+        # separately so they cannot mask or masquerade as a terrain step.
+        dt = np.diff(t)
+        regular = dt <= .025
+        sx, sy, sz = np.sin(np.deg2rad(trajectory[:, 4:7].T) / 2)
+        cx, cy, cz = np.cos(np.deg2rad(trajectory[:, 4:7].T) / 2)
+        q = np.column_stack((cy*sx*cz+sy*cx*sz, sy*cx*cz-cy*sx*sz, cy*cx*sz-sy*sx*cz, cy*cx*cz+sy*sx*sz))
+        rotation = np.rad2deg(2 * np.arccos(np.clip(abs((q[:-1] * q[1:]).sum(axis=1)), 0, 1)))
+        height_step = abs(np.diff(eye))
+        if spacing > 0:
+            require(height_step[regular].max() < .55, f"{direction}/{slug}/{code}: abrupt eye-height step")
+        if doc["rugosity"].get("tiltResponse", 0) > 0:
+            require(rotation[regular].max() < 12, f"{direction}/{slug}/{code}: abrupt gaze rotation")
+        if condition in (1, 3):
+            require(raw_clearance.min() > 0, f"{direction}/{slug}/{code}: eye crossed the visible mesh")
+        p99_frame_ms = float(np.percentile(dt, 99) * 1000)
+        require(p99_frame_ms < 25, f"{direction}/{slug}/{code}: sustained frame pacing drop")
         error = abs(eye - expected).max()
         require(error <= .01, f"{direction}/{slug}/{code}: elevation error {error:.5f} cm")
         table = path / f"{code}-trajectory.csv"
@@ -115,6 +154,9 @@ def walk(app, assets, output, identity, export, condition, slug, title, directio
         records.append(dict(direction=direction, experiment=slug, layout=code, frames=len(t),
                             elapsedSeconds=t[-1], travelCm=progress[-1], maxCrossTrackCm=lateral,
                             maxEyeErrorCm=error, minEyeCm=eye.min(), maxEyeCm=eye.max(),
+                            minRawMeshClearanceCm=raw_clearance.min(), p99FrameMs=p99_frame_ms,
+                            maxRegularHeightStepCm=height_step[regular].max(),
+                            maxRegularRotationDegrees=rotation[regular].max(),
                             trajectory=str(table.relative_to(output)), buildGuid=creating["buildGuid"]))
     print(f"{direction} · {title} · all four layouts passed", flush=True)
     return records
@@ -153,7 +195,7 @@ def plot_trajectories(output, records, plane_heights):
             if index == 0:
                 ax.set_title(f"Toward {direction.lower()} beacon", loc="left", fontsize=13, weight="semibold")
     handles = [
-        Line2D([], [], lw=3, color="#a2b7ba", label="Blender height + 1.7 cm"),
+        Line2D([], [], lw=3, color="#a2b7ba", label="Smoothed Blender height + 1.7 cm"),
         Line2D([], [], lw=1.3, color="#116f65", label="Terrain-following walk"),
         Line2D([], [], lw=.9, color="#76888e", label="Flat level walk"),
         Line2D([], [], ls="none", marker="o", color="#a85c21", label="Level gaze over terrain"),

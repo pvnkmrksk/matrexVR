@@ -126,6 +126,10 @@ namespace ConfigurationUI
             patch["normalSurface"] = cues.tilt && !cues.navigation ? next.surface : "";
             patch["heightMode"] = "AboveGround";
             patch["orientationMode"] = cues.tilt ? "SurfaceNormal" : "WorldUp";
+            patch["heightSmoothingCm"] = cues.terrainHeight ? 1.5 : 0;
+            patch["normalRadiusCm"] = cues.tilt ? 1 : 0;
+            patch["normalSamples"] = cues.tilt ? 8 : 5;
+            patch["tiltResponse"] = cues.tilt ? 6 : 0;
             if (EffectiveSettings(step, config, next.surface).Any(settings => !ExperimentBlocks.Flag(settings["enabled"])))
                 patch["enabled"] = true;
         }
@@ -136,7 +140,7 @@ namespace ConfigurationUI
             {
                 // Selecting another complete experiment restores that file's cues.
                 // Keep row-local clearance, texture, unknown extensions and timing.
-                foreach (string key in new[] {"enabled","conditionPrefab","visualSurface","collisionSurface","heightSurface","normalSurface","heightMode","orientationMode"})
+                foreach (string key in new[] {"enabled","conditionPrefab","visualSurface","collisionSurface","heightSurface","normalSurface","heightMode","orientationMode","heightSmoothingCm","normalRadiusCm","normalSamples","tiltResponse"})
                     previous.Remove(key);
                 step["sceneName"] = preset.Scene;
             }

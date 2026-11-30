@@ -34,10 +34,11 @@
     "clearanceCm": 1.7,
     "textureScale": 1,
     "absoluteHeight": 1,
-    "normalRadiusCm": 0,
-    "normalSamples": 5,
-    "tiltResponse": 0,
-    "conditionPrefab": "terrain-following-over-flat-ground"
+    "normalRadiusCm": 1,
+    "normalSamples": 8,
+    "tiltResponse": 6,
+    "conditionPrefab": "terrain-following-over-flat-ground",
+    "heightSmoothingCm": 1.5
   },
   "autopilotSpeed": 5,
   "title": "Terrain-following over flat ground · SS · Both smooth"

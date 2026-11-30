@@ -34,7 +34,9 @@ public sealed class RugosityRig : MonoBehaviour
             // Positive AGL is in scene units; the fallback clearance is in centimeters.
             float clearance = TryGetComponent<MigrationMotion>(out var motion) && motion.isActiveAndEnabled && motion.AglHeight > 0
                 ? motion.AglHeight : s.clearanceCm / s.centimetersPerUnit;
-            p.y = ground + clearance;
+            if (s.heightSmoothingCm > 0)
+                GroundHeight = world.HeightSurface.SmoothedHeight(p, ground, s.heightSmoothingCm / s.centimetersPerUnit);
+            p.y = GroundHeight + clearance;
         }
         else p.y = s.absoluteHeight;
         transform.position = p;

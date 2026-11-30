@@ -54,6 +54,36 @@ public sealed class RugositySurface : MonoBehaviour
         return !float.IsNegativeInfinity(height);
     }
 
+    public float SmoothedHeight(Vector3 world, float centerHeight, float spacing)
+    {
+        // A uniform cubic B-spline blends topmost heights on a fixed world grid.
+        // Overlapping neighborhoods keep the height continuous across ledges
+        // and cell edges. The center sample still controls support over holes.
+        var cell = new Vector2(world.x / spacing, world.z / spacing);
+        int x = Mathf.FloorToInt(cell.x), z = Mathf.FloorToInt(cell.y);
+        Vector4 wx = SplineWeights(cell.x - x), wz = SplineWeights(cell.y - z);
+        float sum = 0, total = 0;
+        for (int j = 0; j < 4; j++)
+        {
+            for (int i = 0; i < 4; i++)
+            {
+                float weight = wx[i] * wz[j];
+                var probe = new Vector3((x + i - 1) * spacing, world.y, (z + j - 1) * spacing);
+                if (weight <= 0 || !Sample(probe, out float y, out _)) continue;
+                sum += weight * y;
+                total += weight;
+            }
+        }
+        return total > 0 ? sum / total : centerHeight;
+    }
+
+    private static Vector4 SplineWeights(float t)
+    {
+        float a = 1 - t, t2 = t * t, t3 = t2 * t;
+        // The common 1/6 factor cancels when dividing by the available weights.
+        return new Vector4(a * a * a, 4 - 6 * t2 + 3 * t3, 1 + 3 * (t + t2 - t3), t3);
+    }
+
     // A world-XZ grid keeps a vertical height query local rather than scanning the entire mesh.
     private sealed class MeshIndex
     {

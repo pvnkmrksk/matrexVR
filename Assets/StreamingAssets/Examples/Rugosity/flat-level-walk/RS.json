@@ -37,7 +37,8 @@
     "normalRadiusCm": 0,
     "normalSamples": 5,
     "tiltResponse": 0,
-    "conditionPrefab": "flat-level-walk"
+    "conditionPrefab": "flat-level-walk",
+    "heightSmoothingCm": 0
   },
   "autopilotSpeed": 5,
   "title": "Flat level walk · RS · Rough left, smooth right"

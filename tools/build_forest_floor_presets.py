@@ -43,7 +43,9 @@ def files():
                 heightSurface=surface if visual is None and not collision else "",
                 normalSurface=surface if tilt and not collision else "",
                 heightMode="AboveGround", orientationMode="SurfaceNormal" if tilt else "WorldUp",
-                clearanceCm=1.7, centimetersPerUnit=1, textureScale=1)
+                clearanceCm=1.7, centimetersPerUnit=1, textureScale=1,
+                heightSmoothingCm=0 if visual == "Flat" else 1.5,
+                normalRadiusCm=1 if tilt else 0, normalSamples=8 if tilt else 5, tiltResponse=6 if tilt else 0)
             experiment_path = FOLDER / slug / f"{code}.json"
             yield experiment_path, serialize(experiment)
             rows.append({"sceneName": scene, "duration": 30, "reloadScene": False,

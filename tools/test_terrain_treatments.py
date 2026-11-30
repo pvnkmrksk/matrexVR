@@ -57,6 +57,8 @@ def main():
             r = experiment["rugosity"]
             assert r["conditionPrefab"] == slug and r["enabled"] and r["centimetersPerUnit"] == 1 and r["textureScale"] == 1
             assert r["clearanceCm"] == 1.7 and r["heightMode"] == "AboveGround"
+            assert r["heightSmoothingCm"] == (1.5 if eye_height else 0)
+            assert r["tiltResponse"] == (6 if slope else 0) and r["normalRadiusCm"] == (1 if slope else 0)
             assert r["visualSurface"] == (visual or pattern)
             assert r["collisionSurface"] == (pattern if navigation else "Flat")
             height = r["heightSurface"] or r["collisionSurface"]

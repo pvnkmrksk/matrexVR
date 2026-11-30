@@ -23,6 +23,8 @@ public class RugositySettings
     public float clearanceCm = 1;
     public float textureScale = 1; // Multiplies authored albedo tiling; geometry is unchanged.
     public float absoluteHeight = 1; // World Y, in scene units.
+    // Above-ground eye height can follow a continuous spline sampled on this grid. Zero uses the original surface.
+    public float heightSmoothingCm;
     public float normalRadiusCm = .5f;
     public int normalSamples = 5;
     public float tiltResponse = 0; // 0 = exact; otherwise inverse seconds.
@@ -36,6 +38,6 @@ public class RugosityConfig
     public string visualSurface, collisionSurface, heightSurface, normalSurface;
     public RugosityHeightMode? heightMode;
     public RugosityOrientationMode? orientationMode;
-    public float? centimetersPerUnit, clearanceCm, textureScale, absoluteHeight, normalRadiusCm, tiltResponse;
+    public float? centimetersPerUnit, clearanceCm, textureScale, absoluteHeight, heightSmoothingCm, normalRadiusCm, tiltResponse;
     public int? normalSamples;
 }

@@ -1259,6 +1259,18 @@
                         "unit": "world Y (scene units)"
                       }
                     },
+                    "heightSmoothingCm": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "minimum": 0,
+                      "maximum": 3.40282347E+38,
+                      "default": null,
+                      "x-ui": {
+                        "unit": "cm"
+                      }
+                    },
                     "normalRadiusCm": {
                       "type": [
                         "number",
@@ -1618,6 +1630,18 @@
             "default": null,
             "x-ui": {
               "unit": "world Y (scene units)"
+            }
+          },
+          "heightSmoothingCm": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 3.40282347E+38,
+            "default": null,
+            "x-ui": {
+              "unit": "cm"
             }
           },
           "normalRadiusCm": {
@@ -4662,6 +4686,18 @@
                 "default": null,
                 "x-ui": {
                   "unit": "world Y (scene units)"
+                }
+              },
+              "heightSmoothingCm": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 3.40282347E+38,
+                "default": null,
+                "x-ui": {
+                  "unit": "cm"
                 }
               },
               "normalRadiusCm": {
@@ -7713,6 +7749,18 @@
                   "unit": "world Y (scene units)"
                 }
               },
+              "heightSmoothingCm": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 3.40282347E+38,
+                "default": null,
+                "x-ui": {
+                  "unit": "cm"
+                }
+              },
               "normalRadiusCm": {
                 "type": [
                   "number",
@@ -10760,6 +10808,18 @@
                 "default": null,
                 "x-ui": {
                   "unit": "world Y (scene units)"
+                }
+              },
+              "heightSmoothingCm": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 3.40282347E+38,
+                "default": null,
+                "x-ui": {
+                  "unit": "cm"
                 }
               },
               "normalRadiusCm": {
@@ -56297,6 +56357,18 @@
         "default": null,
         "x-ui": {
           "unit": "world Y (scene units)"
+        }
+      },
+      "heightSmoothingCm": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "minimum": 0,
+        "maximum": 3.40282347E+38,
+        "default": null,
+        "x-ui": {
+          "unit": "cm"
         }
       },
       "normalRadiusCm": {

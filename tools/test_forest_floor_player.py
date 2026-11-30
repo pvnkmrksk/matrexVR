@@ -212,6 +212,9 @@ def run_experiment(app, assets, output, identity, condition, slug, title, durati
         for (code, _, _), doc in zip(LAYOUTS, documents):
             probe = probes[code]
             doc["initialPosition"].update(x=probe["x"], z=probe["z"])
+            # These stationary references measure the original geometry. The
+            # moving trajectory tool checks the packaged filtering behavior.
+            doc["rugosity"].update(heightSmoothingCm=0, normalRadiusCm=0, tiltResponse=0)
     run, creating, elapsed = launch_experiment(app, assets, output / slug, identity, sequence, documents,
                                                duration, use_private_rows=move_start)
     result = check_recording(run, slug, condition, documents, probes)
@@ -244,10 +247,10 @@ def main():
                    trialSeconds=args.trial_seconds, passed=False, experiments=[])
     try:
         locations = source_probes(args.blender_export) if args.blender_export else {}
-        runway = locations.pop("runway", None)
+        locations.pop("runway", None)
         for condition, (slug, title) in enumerate(EXPERIMENTS, start=1):
             summary["experiments"].append(run_experiment(app, assets, output, identity, condition, slug, title,
-                                                         args.trial_seconds, runway))
+                                                         args.trial_seconds, None))
         if args.blender_export:
             summary["offRunway"] = {}
             for name, probes in locations.items():

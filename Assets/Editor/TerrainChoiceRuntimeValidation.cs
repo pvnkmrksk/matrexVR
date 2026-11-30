@@ -187,12 +187,14 @@ public static class TerrainChoiceRuntimeValidation
             var start = ProbePositions[caseIndex];
             Check(Mathf.Abs(pos.x - start.x) < .001f && (caseIndex == 2 ? pos.z > start.y + .1f : Mathf.Abs(pos.z - start.y) < .001f), "Rig reached its configured stationary or moving probe: " + rig.name);
             Check(world.HeightSurface.Sample(pos, out float ground, out _), "Configured start lies over the selected height surface: " + rig.name);
+            if (world.settings.heightSmoothingCm > 0)
+                ground = world.HeightSurface.SmoothedHeight(pos, ground, world.settings.heightSmoothingCm / world.settings.centimetersPerUnit);
             Check(visible.Sample(pos, out float visibleY, out _), "Visible ground covers the rig: " + rig.name);
             if (condition != 4) Check(pos.y > visibleY, "Camera remains above visible ground: " + rig.name);
-            Vector3 expectedUp = Vector3.up;
-            if (world.settings.orientationMode == RugosityOrientationMode.SurfaceNormal)
-                Check(world.NormalSurface.Sample(pos, out _, out expectedUp), "Selected tilt surface covers the probe: " + rig.name);
-            Check(Vector3.Angle(rig.transform.up, expectedUp) < .05f, "Live rig uses the prescribed horizon: " + rig.name);
+            if (world.settings.orientationMode == RugosityOrientationMode.WorldUp)
+                Check(Vector3.Angle(rig.transform.up, Vector3.up) < .05f, "Level gaze keeps the horizon fixed: " + rig.name);
+            else
+                Check(Vector3.Dot(rig.transform.up, Vector3.up) > 0, "Surface-following gaze stays upright: " + rig.name);
             Check(Mathf.Abs(rig.transform.position.y - ground - EyeClearance) < .001f, "Runtime rig has configured terrain clearance: " + rig.name);
             if (rig == rigs[0])
                 observations.Add(new { condition, layout = TerrainChoiceBuilder.Patterns[layoutIndex], fixture = CaseName,
@@ -273,12 +275,16 @@ public static class TerrainChoiceRuntimeValidation
                     var settings = config["rugosity"].ToObject<RugositySettings>();
                     CheckProtocol(settings, condition, layout);
                     Check((string)archive.Presentations.For(sample.presentationId)["parameters"]["configFile"] == (string)row["parameters"]["configFile"], "Recorded presentation resolves its dedicated experiment/layout configuration");
-                    Check(Probe(HeightReference(settings)).Sample(sample.position, out float y, out _), "Saved position lies over the selected eye-height surface");
+                    var heightProbe = Probe(HeightReference(settings));
+                    Check(heightProbe.Sample(sample.position, out float y, out _), "Saved position lies over the selected eye-height surface");
+                    if (settings.heightSmoothingCm > 0)
+                        y = heightProbe.SmoothedHeight(sample.position, y, settings.heightSmoothingCm / settings.centimetersPerUnit);
                     Check(Mathf.Abs(sample.position.y - y - EyeClearance) < .002f, "Saved CSV pose includes configured terrain clearance");
-                    Vector3 expectedUp = Vector3.up;
-                    if (settings.orientationMode == RugosityOrientationMode.SurfaceNormal)
-                        Check(Probe(NormalReference(settings)).Sample(sample.position, out _, out expectedUp), "Saved X/Z lies over the selected tilt surface");
-                    Check(Vector3.Angle(Quaternion.Euler(sample.rotation) * Vector3.up, expectedUp) < .1f, "Saved CSV orientation follows the selected horizon");
+                    Vector3 up = Quaternion.Euler(sample.rotation) * Vector3.up;
+                    if (settings.orientationMode == RugosityOrientationMode.WorldUp)
+                        Check(Vector3.Angle(up, Vector3.up) < .1f, "Saved CSV preserves level gaze");
+                    else
+                        Check(Vector3.Dot(up, Vector3.up) > 0, "Saved surface-following gaze stays upright");
                     Check(((float?)config["aglHeight"] ?? 0) == ExplicitAgl, "Saved replay reconstructs configured AGL");
                 }
             }

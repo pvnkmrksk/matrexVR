@@ -1,6 +1,6 @@
 # Full schema field atlas
 
-The bundled schemas currently emit **5,006 property paths across 8 families**. This index includes nested arrays and phase payloads, current animal/agent names and the accepted legacy aliases. It is generated with the static manual from the same JSON used by the configuration studio.
+The bundled schemas currently emit **5,012 property paths across 8 families**. This index includes nested arrays and phase payloads, current animal/agent names and the accepted legacy aliases. It is generated with the static manual from the same JSON used by the configuration studio.
 
 Use the field pages for exact type/default/constraint data. Use the [written parameter reference](../../configuration-reference.md) for units, precedence and experimental meaning. The schema cannot replace cross-field production validation or physical calibration.
 
@@ -10,9 +10,9 @@ Use the field pages for exact type/default/constraint data. Use the [written par
 
 | `system` | 80 | [System fields](schema-system.md) |
 
-| `sequence` | 53 | [Sequence fields](schema-sequence.md) |
+| `sequence` | 54 | [Sequence fields](schema-sequence.md) |
 
-| `choice` | 1063 | [Choice fields](schema-choice.md) |
+| `choice` | 1067 | [Choice fields](schema-choice.md) |
 
 | `swarm` | 1515 | [Swarm fields](schema-swarm.md) |
 
@@ -20,7 +20,7 @@ Use the field pages for exact type/default/constraint data. Use the [written par
 
 | `optomotor` | 589 | [Optomotor fields](schema-optomotor.md) |
 
-| `rugosity` | 15 | [Rugosity fields](schema-rugosity.md) |
+| `rugosity` | 16 | [Rugosity fields](schema-rugosity.md) |
 
 | `dynamic-choice` | 176 | [Dynamic-Choice fields](schema-dynamic-choice.md) |
 

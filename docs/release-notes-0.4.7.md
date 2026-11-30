@@ -5,7 +5,7 @@ MATREX VR 0.4.7 adds the forest-floor walking experiments and brings the recordi
 ## Forest-floor walking
 
 - Choose **Terrain-following walk**, **Flat level walk**, **Level gaze over terrain** or **Terrain-following over flat ground** in the sequence library. Each visits RR, RS, SR and SS from the runway midpoint, facing mirrored Tree01 beacons.
-- Eye clearance defaults to **1.7 cm**. The first experiment follows visible relief, the second is flat and level, and the third follows visible elevation with level gaze. The fourth follows hidden elevation and slope over a textured plane at each layout’s 1st percentile. Deep troughs can carry the eye below that plane.
+- Eye clearance defaults to **1.7 cm**. The first experiment follows visible relief, the second is flat and level, and the third follows visible elevation with level gaze. The fourth follows hidden elevation and slope over a textured plane at each layout’s 1st percentile. The presets smooth ledges in the eye-height path and ease jumps in gaze at face seams. The Blender geometry and colliders retain their original shapes.
 - The [forest-floor guide](rugosity.md) includes the four-condition schematic, camera views, controls and reproducible left/right trajectory check.
 
 ## Recordings and replay

@@ -69,6 +69,9 @@ public static class TerrainTreatmentValidation
                     var trial = JObject.Parse(File.ReadAllText(Path.Combine(Application.streamingAssetsPath, (string)parameters["configFile"])));
                     var config = trial["rugosity"].ToObject<RugosityConfig>();
                     var patch = (JObject)parameters["rugosity"];
+                    // Isolate the original mesh and renderer/collider roles. Moving
+                    // trajectories exercise the packaged filters against Blender.
+                    config.heightSmoothingCm = config.normalRadiusCm = config.tiltResponse = 0;
                     world.ApplyConfiguration(config, patch);
                     var visualSurface = world.surfaces.Single(s => s.surfaceId == world.settings.visualSurface);
                     beacons.Add(ValidateBeacons(world, rig, trial, visualSurface, preset, layout,

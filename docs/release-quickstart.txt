@@ -39,7 +39,8 @@ The four blocks visit both rough, rough left / smooth right, smooth left /
 rough right and both smooth. The ant starts between two mirrored Tree01
 beacons. Default eye clearance is 1.7 cm. In Terrain-following over flat ground,
 eye height and tilt follow the hidden terrain while the visible plane sits
-at the layout's 1st percentile. For manual exploration, use a copy of the
+at the layout's 1st percentile. The presets smooth the eye path across ledges
+and filter abrupt gaze changes at terrain seams. For manual exploration, use a copy of the
 experiment and turn off closed-loop position and orientation.
   https://github.com/pvnkmrksk/matrexVR/blob/v0.4.7/docs/rugosity.md
 

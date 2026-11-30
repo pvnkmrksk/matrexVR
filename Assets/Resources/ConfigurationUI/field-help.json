@@ -307,6 +307,7 @@
   "orientationMode": "WorldUp keeps the rig level. SurfaceNormal tilts its up direction to the sampled navigation normal while retaining its heading.",
   "clearanceCm": "Vertical camera/animal clearance above the height surface, in centimetres. This is measured along world Y, not along the surface normal.",
   "absoluteHeight": "Fixed world Y in scene units when heightMode is Absolute. It is not an above-ground clearance.",
+  "heightSmoothingCm": "Grid spacing in centimetres for smoothing the terrain height followed by the eye. Zero uses exact mesh height. Positive values round steps in the eye path while keeping the mesh and colliders unchanged.",
   "normalRadiusCm": "Radius in centimetres used to sample nearby terrain normals. Zero samples the local normal directly, without spatial smoothing.",
   "normalSamples": "Number of surrounding terrain-normal samples, from 1 to 32, in addition to the centre sample. Set normalRadiusCm to zero to disable spatial averaging.",
   "tiltResponse": "Tilt response rate in inverse seconds. Zero follows the sampled normal immediately; positive values smooth orientation over time.",
