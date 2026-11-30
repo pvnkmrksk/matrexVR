@@ -11,6 +11,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import numpy as np
 from matplotlib.lines import Line2D
 from matplotlib import patheffects
 from matplotlib.ticker import MaxNLocator
@@ -302,6 +303,108 @@ def plot_condition_example(rows, output):
     figure.text(.04, .034, "Measured on the rough-left track, 100 cm left of center. "
                 "Heights are relative to the runway. Both axes use the same scale.",
                 fontsize=9.4, color=muted)
+    save_illustration(figure, output)
+
+
+def plot_runway_schematic(output):
+    """Illustrate the four cue combinations using one identical runway and rough profile."""
+    # Draw a level approach, then alternate crests and troughs. The straight part
+    # of each face is longer than its arrow, even after rounding both ends.
+    # Each rounded join starts and ends the same horizontal distance from its vertex.
+    round_x = .7
+    runway_end = 14.
+    run = np.array([0, runway_end + round_x, 21, 28, 35, 42, 49, 56, 63])
+    rise = np.array([0, 0, 1.0, -3.7, .65, -1.85, 1.15, -4.2, -.3])
+    corners = np.column_stack((run, rise))
+    profile = [corners[0]]
+    t = np.linspace(0, 1, 19)[:, None]
+    for previous, corner, following in zip(corners, corners[1:], corners[2:]):
+        approach, departure = corner - previous, following - corner
+        entry = corner - round_x * approach / approach[0]
+        exit_point = corner + round_x * departure / departure[0]
+        profile.extend((1 - t)**2 * entry + 2 * (1 - t) * t * corner + t**2 * exit_point)
+    profile.append(corners[-1])
+    x, rough = np.array(profile).T
+    flat = np.zeros_like(x)
+
+    clearance = 1.7  # Default vertical eye clearance in the four forest-floor presets (cm).
+    # Each shaft lies entirely within one straight face. Derive its direction
+    # from the very same two vertices used to draw that face.
+    stations = np.arange(2.35, run[-1], 7.)
+    faces = np.searchsorted(run[1:], stations)
+    slope = np.diff(rise)[faces] / np.diff(run)[faces]
+    relief_at_eye = rise[faces] + slope * (stations - run[faces])
+    ink, muted = "#183438", "#486569"
+    green, fill = "#22695d", "#e0eee7"
+    arrow_color, eye_color, ghost = "#452a40", "#bc745d", "#667480"
+    fig = plt.figure(figsize=(12.3, 7.9), facecolor="white")
+    grid = fig.add_gridspec(4, 1, left=.264, right=.976, bottom=.095, top=.756, hspace=.19)
+    fig.text(.044, .948, "Eye height and gaze over the forest floor", va="center",
+             fontsize=23, weight="semibold", color=ink)
+    fig.text(.045, .888, "The ant walks from left to right. The bracket marks its eye height above the visible floor.",
+             fontsize=11.6, color=muted)
+    handles = [
+        Line2D([], [], color=green, lw=2.4, label="Visible floor"),
+        Line2D([], [], color=eye_color, lw=1.3, label="Eye path"),
+        Line2D([], [], color=arrow_color, ls="none", marker=r"$\rightarrow$", markersize=17, label="Gaze"),
+        Line2D([], [], color=ghost, lw=1.3, ls=(0, (2.4, 2.6)), label="Hidden reference"),
+    ]
+    fig.legend(handles=handles, loc="center left", bbox_to_anchor=(.043, .837), ncol=4,
+               borderaxespad=0, handlelength=2.1, columnspacing=1.8, frameon=False, labelcolor=ink)
+
+    experiments = (
+        ("Terrain-following walk", "The eye follows the relief\nand tilts with its slope.", True, True),
+        ("Level gaze over terrain", "The eye follows the relief\nand stays level.", True, False),
+        ("Terrain tilt over flat ground", "The eye stays at one height\nand tilts with the hidden slope.", False, True),
+        ("Flat level walk", "The eye stays at one height\nand stays level.", False, False),
+    )
+    for row, (name, description, show_relief, tilt) in enumerate(experiments):
+        ax = fig.add_subplot(grid[row, 0])
+        ax.set(xlim=(-.35, 63.4), ylim=(-4.6, 3.6))
+        ax.set_aspect("equal", adjustable="box")
+        ax.set_axis_off()
+        ground = rough if show_relief else flat
+        ax.fill_between(x, ground, -4.55, color=fill, zorder=1)
+        ax.axvline(runway_end, color="#aec4bb", lw=.85, ls=(0, (2, 3)), zorder=2)
+        if show_relief != tilt:
+            reference = flat if show_relief else rough
+            terrain_part = x >= runway_end
+            ax.plot(x[terrain_part], reference[terrain_part], color=ghost, lw=1.2,
+                    ls=(0, (2.4, 2.6)), zorder=3)
+        ax.plot(x, ground, color=green, lw=2.3, solid_capstyle="round", zorder=4)
+        ax.plot(x, ground + clearance, color=eye_color, lw=1.15, zorder=4)
+        direction = slope if tilt else np.zeros_like(slope)
+        length = 2.55 / np.hypot(1., direction)
+        eye = (relief_at_eye if show_relief else np.zeros_like(stations)) + clearance
+        ax.quiver(stations, eye, length, length * direction, angles="xy", scale_units="xy", scale=1,
+                  units="inches", width=.027, headwidth=4, headlength=4.3, headaxislength=3.8,
+                  color=arrow_color, pivot="tail", zorder=6)
+        marker_x = 6.7
+        ax.vlines(marker_x, 0, clearance, color=ink, lw=.9, zorder=7)
+        ax.hlines([0, clearance], marker_x-.30, marker_x+.30, color=ink, lw=.9, zorder=7)
+        ax.annotate(f"{clearance:g} cm", (marker_x, clearance), xytext=(0, 3.0),
+                    ha="center", va="bottom", textcoords="offset points", color=ink, fontsize=8.3)
+        box = ax.get_position()
+        center = .5 * (box.y0 + box.y1)
+        title = name.replace(" over flat ground", "\nover flat ground")
+        fig.text(.044, center+.012, title, ha="left", va="bottom", color=ink,
+                 fontsize=12.3, weight="semibold", linespacing=1.08)
+        fig.text(.044, center-.002, description, ha="left", va="top",
+                 color=muted, fontsize=9.3, linespacing=1.25)
+        if row == 0:
+            trans = ax.get_xaxis_transform()
+            for start, stop, label in [(0, runway_end, "Level runway"), (runway_end, run[-1], "Rough patch")]:
+                ax.plot([start+.25, stop-.25], [1.07, 1.07], transform=trans, clip_on=False,
+                        color="#bbcac5", lw=1)
+                ax.text((start+stop)/2, 1.135, label, transform=trans, ha="center", va="bottom",
+                        color=muted, fontsize=10.4, weight="semibold")
+
+    fig.text(.044, .039, "Schematic side view. The dashed reference shows the flat collider or the hidden terrain that supplies tilt.",
+             color=muted, fontsize=9.3)
+    save_illustration(fig, output)
+
+
+def save_illustration(figure, output):
     if output.suffix.lower() == ".svg":
         with matplotlib.rc_context({"svg.fonttype": "none", "svg.hashsalt": "forest-floor-gaze"}):
             svg = StringIO()
@@ -315,12 +418,20 @@ def plot_condition_example(rows, output):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("report", type=Path, help="results.json from the forest-floor Unity validation")
+    parser.add_argument("report", type=Path, nargs="?", help="results.json from the forest-floor Unity validation")
     examples = parser.add_mutually_exclusive_group()
+    examples.add_argument("--schematic", action="store_true", help="Draw the runway-to-relief paradigm schematic")
     examples.add_argument("--condition-example", action="store_true", help="Plot height and gaze in the four forest-floor experiments")
     examples.add_argument("--conflict-example", action="store_true", help="Plot the older unnumbered cue-conflict survey")
     parser.add_argument("--output", type=Path, help="Image path (default beside the report)")
     args = parser.parse_args()
+    if args.schematic:
+        output = args.output or Path("forest-floor-runway-schematic.png")
+        plot_runway_schematic(output)
+        print(output.resolve())
+        return
+    if args.report is None:
+        parser.error("Provide a Unity survey report or choose --schematic.")
     report = json.loads(args.report.read_text())
     if args.condition_example:
         output = args.output or args.report.with_name("forest-floor-eye-and-gaze.png")

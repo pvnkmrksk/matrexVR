@@ -11,9 +11,9 @@ Choose a **Forest floor** experiment in the sequence library. Each preset starts
 | **Level gaze over terrain** | Selected layout | Visible relief | Level | Flat |
 | **Terrain tilt over flat ground** | Flat | Flat floor | Hidden layout’s slope | Flat |
 
-![Forest-floor cross-sections with visible relief above a flat-floor row and slope-following gaze beside level gaze](forest-floor-evidence/eye-and-gaze.png)
+![Four side views from the flat runway onto a rough patch, with walking eye height marked and arrows showing gaze](forest-floor-evidence/eye-and-gaze.png)
 
-The arrows start at the measured eye position every 10 cm along the same transect. All four experiments keep the same **vertical clearance above the visible ground**. Over a rough patch, the level-gaze eye rises and falls while the horizon stays level. Over a flat floor, the terrain-tilt eye stays at constant height while the horizon moves. The latter corresponds to the flat-height, changing-orientation drawing in the [original experiment sketch](forest-floor-evidence/experiment-sketch.png). [Scalable schematic (SVG)](forest-floor-evidence/eye-and-gaze.svg)
+Each row starts on the level runway. The small bracket marks **1.7 cm of vertical eye clearance** above the visible floor. In the rough patch, the schematic draws slope-following arrows parallel to the illustrated terrain face at the eye position. The level-gaze arrows stay horizontal. Over a rough patch, the level-gaze eye rises and falls while the horizon stays level. Over a flat floor, the terrain-tilt eye stays at constant height while the horizon moves. The latter corresponds to the flat-height, changing-orientation drawing in the [original experiment sketch](forest-floor-evidence/experiment-sketch.png). [Scalable schematic (SVG)](forest-floor-evidence/eye-and-gaze.svg)
 
 ## Configure a block
 
@@ -44,7 +44,7 @@ python3 tools/build_local_desktop.py --prepare-only --project "$FOREST_CHECK/pro
 python3 tools/plot_forest_floor_profiles.py "$FOREST_CHECK/project/forest-floor-validation/results.json"
 ```
 
-Open `forest-floor-profiles.png` beside `results.json` to compare the visible surface, eye-height reference and eye path along the left and right tracks. The JSON also contains the centerline samples. Add `--condition-example` to plot all four conditions on the same rough transect. The arrows show the recorded gaze direction projected into the forward/vertical plane, with its angle preserved. The close-up uses the same centimeter scale on both axes. The full matrix exaggerates height to show the profile of each track. To exercise the sequence-builder controls, run `ForestFloorWorkbenchValidation.Run` in the disposable project.
+Open `forest-floor-profiles.png` beside `results.json` to compare the visible surface, eye-height reference and eye path along the left and right tracks. The JSON also contains the centerline samples. The illustrated runway transition above can be regenerated with `python3 tools/plot_forest_floor_profiles.py --schematic --output eye-and-gaze.svg`. For a measured close-up, supply the Unity report and add `--condition-example` to plot all four conditions on the same rough transect. The arrows show the recorded gaze direction projected into the forward/vertical plane, with its angle preserved. The close-up uses the same centimeter scale on both axes. The full matrix exaggerates height to show the profile of each track. To exercise the sequence-builder controls, run `ForestFloorWorkbenchValidation.Run` in the disposable project.
 
 To compare against the original Blender geometry, set `FOREST_SOURCE` to the directory containing all four .blend files and `BLENDER` to the compatible Blender executable. The exporter evaluates the meshes and records source hashes, dimensions and independent ground-height samples. Re-import and validate in the disposable project. The optional `-forestFloorSource` argument enables comparison with the Blender samples.
 
