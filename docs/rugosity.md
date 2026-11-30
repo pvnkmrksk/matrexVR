@@ -69,6 +69,12 @@ To exercise a built macOS player with isolated config and recording directories,
 python3 tools/test_forest_floor_player.py --app "/path/to/MATREX VR.app" --output .local/forest-player-check
 ```
 
+### Signed macOS player validation
+
+The signed player completed all sixteen 30-second blocks and finalized all four recordings. Every recorded pose matched the world-state frame and the selected presentation. Separate off-runway probes at X = ±100 cm and Z = 195 cm checked both mixed experiments against the authored Blender geometry. [Measured eye heights and tilts](forest-floor-evidence/mixed-mode-poses.png)
+
+On a locked Mac with its display asleep, App Nap reduced the frame rate after one minute. In a single 85-second flat-floor trial, the player averaged 57.8 frames/s during the first minute and 13.3 frames/s during seconds 65–84. With the process argument `-NSAppSleepDisabled YES`, it averaged 57.8 frames/s in both windows. The preview launcher and macOS player test pass that argument on launch. For another macOS launcher, include it after `--args` when using `open`. Physical LED scanout requires a check at the apparatus. [Frame timing by trial and launch setting](forest-floor-evidence/macos-frame-cadence.png)
+
 ## Procedural TerrainCueLab walkthrough
 
 For the separate procedural lab, choose `Examples/Rugosity/sequence.json` through **ControlScene**. It runs the four main conditions followed by three isolation controls, 30 seconds each, looping. Each condition starts at X = −60, Z = 0, facing +X, and moves at 5 cm/s. This crosses the rough/smooth boundary automatically. Arrow keys and A/D allow movement and steering; Ctrl+Space toggles autopilot. Turning or reverse input changes the route.

@@ -130,7 +130,9 @@ def run_experiment(app, assets, output, identity, condition, slug, title, durati
         for row in sequence["sequences"]:
             row["duration"] = duration
     save(config / "sequenceConfig.json", sequence)
-    command = [str(app / "Contents/MacOS/MATREX VR"), "--config-dir", str(config), "--data-dir", str(data),
+    # Keep the unattended player on its normal frame cadence when macOS locks the screen.
+    command = [str(app / "Contents/MacOS/MATREX VR"), "-NSAppSleepDisabled", "YES",
+               "--config-dir", str(config), "--data-dir", str(data),
                "--control-dir", str(path / "Control"), "-screen-fullscreen", "0", "-screen-width", "960",
                "-screen-height", "600", "-logFile", str(path / "player.log")]
     started = time.monotonic()
