@@ -11,9 +11,9 @@ Choose a **Forest floor** experiment in the sequence library. Each preset starts
 | **Level gaze over terrain** | Selected layout | Visible relief | Level | Flat |
 | **Terrain tilt over flat ground** | Flat | Flat floor | Hidden layout’s slope | Flat |
 
-![Measured eye height and forward gaze over the same forest-floor ridge for the four experiments](forest-floor-evidence/eye-and-gaze.png)
+![Forest-floor cross-sections with visible relief above a flat-floor row and slope-following gaze beside level gaze](forest-floor-evidence/eye-and-gaze.png)
 
-All four keep the same **vertical clearance above the visible ground**. Over a rough patch, the level-gaze eye rises and falls while the horizon stays level. Over a flat floor, the terrain-tilt eye stays at constant height while the horizon moves. The latter corresponds to the flat-height, changing-orientation drawing in the [original experiment sketch](forest-floor-evidence/experiment-sketch.png).
+The arrows start at the measured eye position every 10 cm along the same transect. All four experiments keep the same **vertical clearance above the visible ground**. Over a rough patch, the level-gaze eye rises and falls while the horizon stays level. Over a flat floor, the terrain-tilt eye stays at constant height while the horizon moves. The latter corresponds to the flat-height, changing-orientation drawing in the [original experiment sketch](forest-floor-evidence/experiment-sketch.png). [Scalable schematic (SVG)](forest-floor-evidence/eye-and-gaze.svg)
 
 ## Configure a block
 

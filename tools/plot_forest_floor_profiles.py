@@ -2,7 +2,9 @@
 """Plot the left and right longitudinal profiles measured by the Unity forest-floor validation."""
 import argparse
 from collections import defaultdict
+from io import StringIO
 import json
+import math
 from pathlib import Path
 
 import matplotlib
@@ -180,53 +182,134 @@ def plot_conflict(rows, output):
 
 
 def plot_condition_example(rows, output):
-    """Compare all four poses along the same rough transect, including a ridge and a depression."""
-    if not rows or any("condition" not in p for p in rows):
-        raise ValueError("Re-run the Unity terrain survey to capture forward vectors for the gaze diagram.")
-    sample = [p for p in rows if p["layout"] == "RoughSmooth" and p["x"] == -100 and 275 <= p["z"] <= 325]
-    tilt_only = all("slopeGround" in p for p in sample if p["condition"] == 4)
-    titles = [label.replace("\n", " ") for label in CONDITIONS.values()]
-    if not tilt_only:
-        titles[3] = "Lowered plane with terrain tilt"
-    figure, axes = plt.subplots(2, 2, figsize=(10, 6.7), sharex=True, sharey=True)
-    figure.subplots_adjust(left=.088, right=.98, top=.765, bottom=.16, wspace=.13, hspace=.36)
-    for condition, (ax, title) in enumerate(zip(axes.flat, titles), 1):
-        points = sorted((p for p in sample if p["condition"] == condition), key=lambda p: p["z"])
-        if len(points) < 3:
-            raise ValueError(f"Missing rough-left measurements for condition {condition}.")
+    """Draw the visual-floor × gaze paradigm using matched, measured eye poses."""
+    section = [p for p in rows if p["layout"] == "RoughSmooth" and p["x"] == -100
+               and 275 <= p["z"] <= 325]
+    profiles = {mode: sorted((p for p in section if p.get("condition") == mode),
+                             key=lambda p: p["z"]) for mode in CONDITIONS}
+    # Identical horizontal spacing lets readers compare the direction at the same location.
+    stations = (280, 290, 300, 310, 320)
+    for mode, profile in profiles.items():
+        if not set(stations).issubset(p["z"] for p in profile):
+            raise ValueError(f"Missing measured gaze stations for condition {mode}.")
+    flat_tilt = all(p.get("slopeGround") is not None for p in profiles[4])
+    heights = [p[key] for profile in profiles.values() for p in profile
+               for key in ("visual", "eye", "collisionY", "slopeGround", "ground") if p.get(key) is not None]
+    ylim = min(-14.7, min(heights) - 2), max(9.7, max(heights) + 3)
+    text, muted = "#19363a", "#465f64"
+    floor, fill = "#237267", "#daebe6"
+    gaze, eye, hidden = "#41283e", "#be6a50", "#5e6b76"
+    figure = plt.figure(figsize=(11.8, 8.4), facecolor="white")
+    # The upper captions, square data units, and tick labels each have dedicated space.
+    grid = figure.add_gridspec(2, 2, left=.155, right=.973, bottom=.145, top=.709,
+                               wspace=.115, hspace=.27)
+    figure.text(.04, .95, "Eye height and gaze over the forest floor", color=text,
+                fontsize=23, weight="semibold", va="center")
+    controls = profiles[2]
+    clearance = controls[0]["eye"] - controls[0]["visual"]
+    constant_clearance = all(math.isclose(p["eye"] - p["visual"], clearance, abs_tol=1e-4)
+                             for profile in profiles.values() for p in profile)
+    subtitle = (f"The ant moves from left to right, {clearance:.2g} cm above the visible floor."
+                if constant_clearance else "The ant moves from left to right. Arrows mark its measured gaze.")
+    figure.text(.041, .894, subtitle,
+                color=muted, fontsize=12.5, va="center")
+
+    handles = [
+        Line2D([], [], color=floor, linewidth=2.7, label="Visible floor"),
+        Line2D([], [], color=eye, linewidth=1.3, marker="o", markersize=4,
+               markerfacecolor=gaze, markeredgecolor="white", markeredgewidth=.55, label="Eye path"),
+        Line2D([], [], color=gaze, linestyle="none", marker=r"$\rightarrow$",
+               markersize=17, label="Gaze direction"),
+    ]
+    figure.legend(handles=handles, loc="center left", bbox_to_anchor=(.039, .834), ncol=3,
+                  borderaxespad=0, frameon=False, handlelength=2, columnspacing=2,
+                  labelcolor=text, fontsize=10.7)
+    for index, mode in enumerate((1, 3, 4, 2)):
+        row_index, column = divmod(index, 2)
+        ax = figure.add_subplot(grid[row_index, column])
+        points = profiles[mode]
         z = [p["z"] for p in points]
-        for key, (_, color, style, width) in TRACES.items():
-            ax.plot(z, [p[key] for p in points], color=color, linestyle=style, linewidth=width)
-        if condition == 3:
-            ax.plot(z, [p["collisionY"] for p in points], color="#5a6270", ls=":", lw=1.5)
-        if condition == 4 and tilt_only:
-            ax.plot(z, [p["slopeGround"] for p in points], color="#5a6270", ls=":", lw=1.5)
-        draw_gaze(ax, points, every=2, length=.24)
-        ax.set_title(title, loc="left", weight="semibold", color="#193138", fontsize=12)
-        ax.grid(axis="y", color="#dce2e4", lw=.6)
-        ax.set_axisbelow(True)
-        ax.spines[["right", "top", "left"]].set_visible(False)
-        ax.spines["bottom"].set_color("#aab6b9")
-        ax.tick_params(length=0, pad=3, labelsize=9)
-        ax.margins(x=.055, y=.1)
+        visible = [p["visual"] for p in points]
+        ax.set(xlim=(273.5, 327), ylim=ylim)
         ax.set_aspect("equal", adjustable="box")
-    figure.text(.032, .95, "Eye height and gaze over the same forest-floor ridge", fontsize=18,
-                weight="semibold", color="#193138")
-    figure.text(.032, .895, "Measured Unity poses along the rough-left track, 100 cm left of the runway centerline.",
-                fontsize=11, color="#455355")
-    handles = [Line2D([0], [0], color=color, linestyle=style, linewidth=width, label=name)
-               for name, color, style, width in TRACES.values()]
-    handles.append(Line2D([0], [0], color="#5a6270", ls=":", lw=1.5, label="Hidden reference"))
-    handles.append(Line2D([0], [0], marker=r"$\rightarrow$", color="#352d48", ls="none",
-                          markersize=16, label="Gaze direction"))
-    figure.legend(handles=handles, loc="upper left", bbox_to_anchor=(.024, .882), ncol=5, frameon=False,
-                  handlelength=2.0, columnspacing=1.35, fontsize=10)
-    figure.supylabel("Height above runway (cm)", x=.017, fontsize=11)
-    figure.text(.53, .089, "Forward distance from the runway start (cm)", ha="center", fontsize=12)
-    note = ("Dotted lines show the flat collider or the hidden terrain supplying tilt."
-            if tilt_only else "The dotted line shows the flat collider.")
-    figure.text(.087, .038, "Both axes use the same physical scale. " + note, fontsize=9, color="#455355")
-    figure.savefig(output, dpi=160)
+        ax.set_axisbelow(True)
+        ax.set_xticks(stations)
+        ax.yaxis.set_major_locator(MaxNLocator(nbins=5, steps=[1, 2, 5, 10]))
+        ax.grid(axis="y", color="#e5ebeb", lw=.65)
+        ax.spines[["top", "left", "right"]].set_visible(False)
+        ax.spines["bottom"].set_color("#a9b9b8")
+        ax.spines["bottom"].set_linewidth(.75)
+        ax.tick_params(colors=muted, labelsize=9.3, length=0, pad=4,
+                       labelleft=column == 0, labelbottom=row_index == 1)
+        ax.fill_between(z, visible, ax.get_ylim()[0], color=fill, zorder=1)
+        if mode == 3 or mode == 4:
+            key = "collisionY" if mode == 3 else ("slopeGround" if flat_tilt else "ground")
+            ax.plot(z, [p[key] for p in points], color=hidden, lw=1.4,
+                    linestyle=(0, (2, 2.4)), zorder=2)
+        ax.plot(z, visible, color=floor, lw=2.25, solid_capstyle="round", zorder=3)
+        ax.plot(z, [p["eye"] for p in points], color=eye, lw=1.3, zorder=4)
+
+        anchors = [p for p in points if p["z"] in stations]
+        arrow_length = 3.9  # Schematic length in cm. Orientation comes from Unity's forward vector.
+        vector_lengths = [math.hypot(p["forwardZ"], p["forwardY"]) for p in anchors]
+        if not all(vector_lengths):
+            raise ValueError("A recorded gaze has no direction in the forward/vertical plane.")
+        ax.quiver([p["z"] for p in anchors], [p["eye"] for p in anchors],
+                  [arrow_length * p["forwardZ"] / length for p, length in zip(anchors, vector_lengths)],
+                  [arrow_length * p["forwardY"] / length for p, length in zip(anchors, vector_lengths)],
+                  angles="xy", scale_units="xy", scale=1, units="inches", width=.024,
+                  headwidth=4.7, headlength=5.5, headaxislength=4.8,
+                  color=gaze, edgecolor="white", linewidth=.45, zorder=5)
+        ax.scatter([p["z"] for p in anchors], [p["eye"] for p in anchors],
+                   s=17, color=gaze, edgecolors="white", linewidths=.6, zorder=6)
+        title = CONDITIONS[mode].replace("\n", " ")
+        if mode == 4 and not flat_tilt:
+            title = "Lowered plane with terrain tilt"
+        ax.set_title(title, loc="left", fontsize=13.7, weight="semibold", pad=5, color=text)
+        if row_index == 0:
+            box = ax.get_position()
+            heading = ("Gaze follows slope", "Gaze stays level")[column]
+            figure.text(box.x0, .771, heading, color=muted, fontsize=11.2, weight="semibold")
+            figure.add_artist(Line2D([box.x0, box.x1], [.753, .753], transform=figure.transFigure,
+                                     color="#b7c9c6", lw=.9))
+        if mode == 3:
+            point = min(points, key=lambda p: abs(p["z"] - 315))
+            ax.annotate("Flat collider", (point["z"], point["collisionY"]), xytext=(0, 4),
+                        textcoords="offset points", ha="center", va="bottom", fontsize=9, color=hidden)
+        if mode == 4:
+            point = next(p for p in points if p["z"] == 310)
+            key = "slopeGround" if flat_tilt else "ground"
+            ax.annotate("Hidden terrain", (310, point[key]), xytext=(299, -9.3),
+                        ha="center", va="center", fontsize=9, color=hidden,
+                        arrowprops=dict(arrowstyle="-", color=hidden, lw=.75))
+        if mode == 2:
+            point = min(points, key=lambda p: abs(p["z"] - 285))
+            x, bottom, top = point["z"], point["visual"], point["eye"]
+            ax.vlines(x, bottom, top, color=text, lw=.9, zorder=5)
+            ax.hlines((bottom, top), x-.48, x+.48, color=text, lw=.9, zorder=5)
+            ax.annotate(f"{top-bottom:g} cm", xy=(x, top), xytext=(x+2.2, top+3.1),
+                        fontsize=10, color=text, weight="semibold", ha="left", va="bottom",
+                        arrowprops=dict(arrowstyle="-", color=muted, lw=.75, shrinkA=1, shrinkB=2))
+        if column == 0:
+            box = ax.get_position()
+            figure.text(.039, (box.y0 + box.y1) / 2,
+                        ("Visible\nrelief", "Flat\nfloor")[row_index], linespacing=1.13,
+                        va="center", ha="left", fontsize=12, color=text, weight="semibold")
+            ax.set_ylabel("Height (cm)", fontsize=9.8, color=muted, labelpad=3)
+
+    figure.text(.54, .095, "Forward distance from runway start (cm)", ha="center",
+                color=muted, fontsize=10.4)
+    figure.text(.04, .034, "Measured on the rough-left track, 100 cm left of center. "
+                "Heights are relative to the runway. Both axes use the same scale.",
+                fontsize=9.4, color=muted)
+    if output.suffix.lower() == ".svg":
+        with matplotlib.rc_context({"svg.fonttype": "none", "svg.hashsalt": "forest-floor-gaze"}):
+            svg = StringIO()
+            figure.savefig(svg, format="svg", metadata={"Date": None})
+            output.write_text("\n".join(line.rstrip() for line in svg.getvalue().splitlines()) + "\n",
+                              encoding="utf-8")
+    else:
+        figure.savefig(output, dpi=175)
     plt.close(figure)
 
 
