@@ -1,0 +1,40 @@
+{
+  "title": "Terrain-following over flat ground",
+  "autoStart": false,
+  "loop": false,
+  "randomise": false,
+  "sequences": [
+    {
+      "sceneName": "TerrainChoice_BothRough",
+      "duration": 30,
+      "reloadScene": false,
+      "parameters": {
+        "configFile": "Examples/Rugosity/terrain-following-over-flat-ground/RR.json"
+      }
+    },
+    {
+      "sceneName": "TerrainChoice_RoughLeft_SmoothRight",
+      "duration": 30,
+      "reloadScene": false,
+      "parameters": {
+        "configFile": "Examples/Rugosity/terrain-following-over-flat-ground/RS.json"
+      }
+    },
+    {
+      "sceneName": "TerrainChoice_SmoothLeft_RoughRight",
+      "duration": 30,
+      "reloadScene": false,
+      "parameters": {
+        "configFile": "Examples/Rugosity/terrain-following-over-flat-ground/SR.json"
+      }
+    },
+    {
+      "sceneName": "TerrainChoice_BothSmooth",
+      "duration": 30,
+      "reloadScene": false,
+      "parameters": {
+        "configFile": "Examples/Rugosity/terrain-following-over-flat-ground/SS.json"
+      }
+    }
+  ]
+}

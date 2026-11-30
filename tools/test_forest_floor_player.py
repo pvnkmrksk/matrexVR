@@ -2,14 +2,16 @@
 """Run the four packaged forest-floor experiments in an isolated macOS player.
 
 Each private sequence starts automatically and uses shorter trials by default.
-All sixteen experiment files, tracking flags, poses and cue settings are read
-unchanged from the application. A stationary synthetic setup needs no tracker.
+The default test uses the packaged experiment files. With --blender-export,
+additional private runs move the same trials to both sides of the runway and
+to deep troughs. Recorded poses are compared to the original surface geometry.
 """
 import argparse
 import csv
 import json
 import math
 from pathlib import Path
+import struct
 import subprocess
 import time
 
@@ -18,7 +20,7 @@ EXPERIMENTS = (
     ("terrain-following-walk", "Terrain-following walk"),
     ("flat-level-walk", "Flat level walk"),
     ("level-gaze-over-terrain", "Level gaze over terrain"),
-    ("terrain-tilt-over-flat-ground", "Terrain tilt over flat ground"),
+    ("terrain-following-over-flat-ground", "Terrain-following over flat ground"),
 )
 LAYOUTS = (
     ("RR", "RoughRough", "TerrainChoice_BothRough"),
@@ -46,12 +48,13 @@ def lines(path):
 
 
 def verify_cues(settings, condition, layout, slug):
-    visual = layout if condition in (1, 3) else "Flat"
-    collision = layout if condition == 1 else "Flat"
+    visual = "LowPlane" if condition == 4 else "Flat" if condition == 2 else layout
+    collision = layout if condition in (1, 4) else "Flat"
+    height = "Flat" if condition == 2 else layout
     orientation = "SurfaceNormal" if condition in (1, 4) else "WorldUp"
     return (settings.get("conditionPrefab") == slug and settings.get("enabled") is True
             and settings.get("visualSurface") == visual and settings.get("collisionSurface") == collision
-            and (settings.get("heightSurface") or collision) == visual
+            and (settings.get("heightSurface") or collision) == height
             and settings.get("heightMode") == "AboveGround"
             and settings.get("orientationMode") == orientation
             and (orientation == "WorldUp" or (settings.get("normalSurface") or collision) == layout)
@@ -73,7 +76,44 @@ def packaged_rows(assets, slug, title, condition):
     return sequence, documents
 
 
-def read_poses(run, ids, condition):
+def source_probes(folder):
+    """Interpolate heights and smooth normals directly on the FF01 Blender export."""
+    # Deepest 1 cm grid cell centres in RR, RS, SR and SS respectively.
+    troughs = [(-23.5, 275.5), (-23.5, 275.5), (24.5, 275.5), (24.5, 280.5)]
+    output = {"runway": {}, "left": {}, "right": {}, "trough": {}}
+    for (code, layout, _), trough in zip(LAYOUTS, troughs):
+        points = {"runway": (0, 0), "left": (-100, 195), "right": (100, 195), "trough": trough}
+        data = (folder / (layout + ".mesh")).read_bytes()
+        magic, vertices, indices = struct.unpack_from("<4sII", data)
+        end = 12 + vertices * 32
+        require(magic == b"FF01" and len(data) == end + 4 * indices, "Unexpected Blender mesh: " + layout)
+        # FF01 stores eight little-endian floats per vertex (XYZ, normal, UV).
+        for indices3 in struct.iter_unpack("<III", memoryview(data)[end:]):
+            a, b, c = (struct.unpack_from("<6f", data, 12 + 32 * i) for i in indices3)
+            xmin, xmax = min(a[0], b[0], c[0]), max(a[0], b[0], c[0])
+            zmin, zmax = min(a[2], b[2], c[2]), max(a[2], b[2], c[2])
+            for name, (x, z) in points.items():
+                if not xmin <= x <= xmax or not zmin <= z <= zmax:
+                    continue
+                den = (b[2] - c[2]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[2] - c[2])
+                if abs(den) < 1e-10:
+                    continue
+                u = ((b[2] - c[2]) * (x - c[0]) + (c[0] - b[0]) * (z - c[2])) / den
+                v = ((c[2] - a[2]) * (x - c[0]) + (a[0] - c[0]) * (z - c[2])) / den
+                w = 1 - u - v
+                if min(u, v, w) < -1e-5:
+                    continue
+                y = u * a[1] + v * b[1] + w * c[1]
+                if code in output[name] and y <= output[name][code]["y"]:
+                    continue
+                normal = [u * a[j] + v * b[j] + w * c[j] for j in (3, 4, 5)]
+                signed_length = math.copysign(math.hypot(*normal), normal[1])
+                output[name][code] = dict(x=x, z=z, y=y, normal=[n / signed_length for n in normal])
+        require(all(code in table for table in output.values()), "Missing Blender probe in " + layout)
+    return output
+
+
+def read_poses(run, ids):
     samples = {pid: [] for pid in ids}
     for file in run.glob("*.csv"):
         with file.open(encoding="utf-8-sig", newline="") as reader:
@@ -82,24 +122,20 @@ def read_poses(run, ids, condition):
                 if pid not in samples or not row.get("GameObjectPosY"):
                     continue
                 pose = [float(row["GameObject" + field]) for field in ("PosX", "PosY", "PosZ", "RotX", "RotY", "RotZ")]
-                x, y, z, pitch, yaw, roll = pose
-                require(all(math.isfinite(v) for v in pose) and max(abs(x), abs(z)) <= .005 and abs(y - 1.7) <= .01, f"{file.name}: runway pose {pose}")
-                # Unity's Euler display wraps angles to 0–360 degrees.
-                pitch, yaw, roll = (abs((angle + 180) % 360 - 180) for angle in (pitch, yaw, roll))
-                require(yaw < .1 and (condition not in (2, 3) or max(pitch, roll) < .05), f"{file.name}: runway heading or horizon {pose}")
+                require(all(math.isfinite(v) for v in pose), f"{file.name}: non-finite pose {pose}")
                 samples[pid].append(pose)
     require(all(len(rows) >= 2 for rows in samples.values()), "Every layout must record live pose frames")
     return samples
 
 
-def check_recording(run, slug, condition, documents):
+def check_recording(run, slug, condition, documents, probes):
     manifest = load(run / "recording_manifest.json")["lifecycle"]
     require(manifest["status"] == "finalized" and manifest["writersDrained"], f"Recording failed to finalize: {run}")
     require(load(run / "config_manifest.json")["complete"], "Incomplete archived configuration")
     entries = lines(run / "presentations.jsonl")
     require(len(entries) == 4 and [entry["authoredRow"] for entry in entries] == list(range(4)), "Missing or reordered layout presentations")
     states = lines(run / "rugosity_states.jsonl")
-    poses = read_poses(run, [entry["id"] for entry in entries], condition)
+    poses = read_poses(run, [entry["id"] for entry in entries])
     rows = []
     for (code, layout, scene), doc, entry in zip(LAYOUTS, documents, entries):
         require(entry["scene"] == scene and entry["config"] == doc, "Recorded controller inputs differ from packaged " + code)
@@ -108,11 +144,32 @@ def check_recording(run, slug, condition, documents):
         applied = [state for state in states if state["scene"] == scene]
         require(applied and verify_cues(applied[-1]["settings"], condition, layout, slug), f"{slug}/{code}: final runtime cues")
         samples = poses[entry["id"]]
-        rows.append(dict(layout=code, scene=scene, frames=len(samples), firstPose=samples[0], lastPose=samples[-1]))
+        ref = probes[code] if probes else dict(x=0, z=0, y=0, normal=[0, 1, 0])
+        ground = 0 if condition == 2 else ref["y"]
+        normal = ref["normal"] if condition in (1, 4) else [0, 1, 0]
+        max_height_error = max_tilt_error = 0
+        for x, y, z, pitch_deg, yaw_deg, roll_deg in samples:
+            require(max(abs(x - ref["x"]), abs(z - ref["z"])) < .005, f"{slug}/{code}: horizontal position")
+            require(abs((yaw_deg + 180) % 360 - 180) < .1, f"{slug}/{code}: forward heading")
+            max_height_error = max(max_height_error, abs(y - (ground + 1.7)))
+            pitch, yaw, roll = map(math.radians, (pitch_deg, yaw_deg, roll_deg))
+            # Unity applies roll (Z), pitch (X), then yaw (Y).
+            sx, sy, sz = map(math.sin, (pitch, yaw, roll))
+            cx, cy, cz = map(math.cos, (pitch, yaw, roll))
+            up = (-cy * sz + sy * sx * cz, cx * cz, sy * sz + cy * sx * cz)
+            cos_angle = sum(a * b for a, b in zip(up, normal))
+            max_tilt_error = max(max_tilt_error, math.degrees(math.acos(max(-1, min(1, cos_angle)))))
+        # Without the source export only assert the measured near-level runway.
+        # Its authored smooth normals are tilted by about 0.28 degrees at the origin.
+        tilt_tolerance = .5 if probes is None and condition in (1, 4) else .1
+        require(max_height_error < .005 and max_tilt_error < tilt_tolerance,
+                f"{slug}/{code}: height error {max_height_error:g} cm, tilt error {max_tilt_error:g} degrees")
+        rows.append(dict(layout=code, scene=scene, frames=len(samples), firstPose=samples[0], lastPose=samples[-1],
+                         groundCm=ground, expectedUp=normal, maxHeightErrorCm=max_height_error, maxTiltErrorDegrees=max_tilt_error))
     return dict(experiment=slug, runDirectory=str(run), layouts=rows)
 
 
-def run_experiment(app, assets, output, identity, condition, slug, title, duration):
+def run_experiment(app, assets, output, identity, condition, slug, title, duration, probes=None, move_start=False):
     sequence, documents = packaged_rows(assets, slug, title, condition)
     path = output / slug
     config = path / "Config"
@@ -125,6 +182,13 @@ def run_experiment(app, assets, output, identity, condition, slug, title, durati
     system.update(configs=[rig], telemetry={"enabled": False}, overheadCamera={"enabled": False},
                   desktopQuickStart={"demo": True}, statusOverlay={"visible": False})
     save(config / "system_config.json", system)
+    if move_start:
+        for (code, _, _), row, doc in zip(LAYOUTS, sequence["sequences"], documents):
+            probe = probes[code]
+            doc["initialPosition"].update(x=probe["x"], z=probe["z"])
+            override = config / row["parameters"]["configFile"]
+            override.parent.mkdir(parents=True, exist_ok=True)
+            save(override, doc)
     sequence["autoStart"] = True
     if duration:
         for row in sequence["sequences"]:
@@ -143,7 +207,7 @@ def run_experiment(app, assets, output, identity, condition, slug, title, durati
     run = runs[0].parent
     creating = load(run / "replay_contract.json")["player"]
     require(creating["sourceRevision"] == identity["sourceRevision"], "Recording came from a different player")
-    result = check_recording(run, slug, condition, documents)
+    result = check_recording(run, slug, condition, documents, probes)
     result.update(buildGuid=creating["buildGuid"], elapsedSeconds=round(time.monotonic() - started, 2))
     print(f"Passed {title}: four scenes, {sum(row['frames'] for row in result['layouts'])} recorded poses", flush=True)
     return result
@@ -156,6 +220,7 @@ def main():
     parser.add_argument("--revision", help="Expected full source commit SHA")
     parser.add_argument("--require-clean", action="store_true", help="Require embedded provenance from a clean source revision")
     parser.add_argument("--trial-seconds", type=float, default=2, help="Private trial duration; 0 retains packaged timing")
+    parser.add_argument("--blender-export", type=Path, help="FF01 output of export_forest_floor.py for independent relief and trough probes")
     args = parser.parse_args()
     require(math.isfinite(args.trial_seconds) and (args.trial_seconds == 0 or args.trial_seconds >= 1), "Use at least one second or 0 for packaged timing")
     app = args.app.resolve()
@@ -171,8 +236,20 @@ def main():
                    applicationVersion=identity["applicationVersion"], unity=identity["unityVersion"],
                    trialSeconds=args.trial_seconds, passed=False, experiments=[])
     try:
+        locations = source_probes(args.blender_export) if args.blender_export else {}
+        runway = locations.pop("runway", None)
         for condition, (slug, title) in enumerate(EXPERIMENTS, start=1):
-            summary["experiments"].append(run_experiment(app, assets, output, identity, condition, slug, title, args.trial_seconds))
+            summary["experiments"].append(run_experiment(app, assets, output, identity, condition, slug, title,
+                                                         args.trial_seconds, runway))
+        if args.blender_export:
+            summary["offRunway"] = {}
+            for name, probes in locations.items():
+                records = []
+                summary["offRunway"][name] = records
+                for condition, (slug, title) in enumerate(EXPERIMENTS, start=1):
+                    if name != "trough" or condition == 4:
+                        records.append(run_experiment(app, assets, output / name, identity, condition, slug, title,
+                                                      args.trial_seconds, probes, move_start=True))
         summary["passed"] = True
     except Exception as error:
         summary["failure"] = str(error)

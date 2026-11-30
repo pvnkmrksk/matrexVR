@@ -53,7 +53,7 @@ Choice_Selwyn and other supported Choice/Swarm/Kannadi experiments can use `nigh
 
 `skyboxPath` supplies an explicit panorama instead. Generated sky and explicit image precedence are documented per parser. A panorama background does not define collision or navigable terrain; a terrain mesh and its scale remain separate. Homing-style environments can combine authored terrain, configured landmarks and a panoramic background without making them one file format.
 
-The four **TerrainChoice** scenes use mirrored Blender floor layouts. Each forest-floor experiment visits both rough, rough/smooth, smooth/rough and both smooth. The ant starts on the centerline facing two mirrored Tree01 beacons. The four presets independently select visible relief and terrain-induced tilt. All use 1.7 cm of vertical eye clearance by default. [Forest-floor setup and camera views](../rugosity.md)
+The four **TerrainChoice** scenes use mirrored Blender floor layouts. Each forest-floor experiment visits both rough, rough/smooth, smooth/rough and both smooth. The ant starts on the centerline facing two mirrored Tree01 beacons. The presets pair visible relief or a flat floor with level or slope-following gaze. Default eye clearance is 1.7 cm above the selected height reference. In **Terrain-following over flat ground**, the eye follows hidden relief above a textured plane placed at the layout’s 1st percentile. [Forest-floor setup and camera views](../rugosity.md)
 
 ## Optomotor
 

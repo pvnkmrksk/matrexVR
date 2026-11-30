@@ -62,9 +62,9 @@ public static class Regression
                 var roles = step["parameters"]["rugosity"];
                 Check((string)step["sceneName"] == selected.scene && (string)step["_comment"] == selected.surface && ForestFloorTreatment.ModeIndex(step,config,layout) == mode &&
                     (string)roles["conditionPrefab"] == ForestFloorTreatment.Modes[mode].id &&
-                    (string)roles["visualSurface"] == (mode == 0 || mode == 2 ? selected.surface : "Flat") &&
-                    (string)roles["collisionSurface"] == (mode == 0 ? selected.surface : "Flat") &&
-                    (string)roles["heightSurface"] == (mode == 2 ? selected.surface : "") && (string)roles["normalSurface"] == (mode == 3 ? selected.surface : "") &&
+                    (string)roles["visualSurface"] == (mode == 0 || mode == 2 ? selected.surface : mode == 3 ? "LowPlane" : "Flat") &&
+                    (string)roles["collisionSurface"] == (mode == 0 || mode == 3 ? selected.surface : "Flat") &&
+                    (string)roles["heightSurface"] == (mode == 2 ? selected.surface : "") && (string)roles["normalSurface"] == "" &&
                     (string)roles["heightMode"] == "AboveGround" &&
                     (string)roles["orientationMode"] == (mode == 0 || mode == 3 ? "SurfaceNormal" : "WorldUp"),
                     "Choose "+selected.label+" with condition "+(mode+1));
@@ -79,7 +79,20 @@ public static class Regression
             "Historical flat-height visual treatment is preserved as custom until explicit selection");
         legacy["parameters"]["rugosity"] = new JObject { ["conditionPrefab"] = "", ["visualSurface"] = "Flat", ["collisionSurface"] = "RoughSmooth" };
         Check(ForestFloorTreatment.ModeIndex(legacy,config,1) == -1,
-            "Historical hidden terrain height-and-tilt treatment is distinct from the tilt-only condition");
+            "Historical hidden terrain under a runway-height floor remains distinct from the lowered floor");
+        const string retired = "Examples/Rugosity/terrain-tilt-over-flat-ground/RS.json";
+        Check(ForestFloorTreatment.IsRetiredPreset(Path.Combine(repo,"Assets/StreamingAssets",retired)) &&
+            ForestFloorTreatment.IsRetiredPreset(retired.Replace('/','\\')) &&
+            !ForestFloorTreatment.IsRetiredPreset("MyExperiments/"+retired.Substring("Examples/Rugosity/".Length)),
+            "Recognize retired shipped references across platforms without hiding operator-owned copies");
+        var tiltOnly = ExperimentBlocks.Read(retired, Path.Combine(repo, "Assets/StreamingAssets", retired));
+        Check(tiltOnly.Scene == ForestFloorTreatment.Layouts[1].scene && ForestFloorTreatment.ModeIndex(ExperimentBlocks.NewBlock(tiltOnly), tiltOnly.Config, 1) == -1,
+            "An existing tilt-only experiment keeps its layout and opens as custom");
+        Check(!ExperimentBlocks.Catalog(Path.Combine(repo,"Assets/StreamingAssets")).Any(row => ForestFloorTreatment.IsRetiredPreset(row.Reference)),
+            "The normal block library offers only the current forest-floor experiments");
+        legacy["parameters"]["rugosity"]["visualSurface"] = "LowPlane";
+        Check(ForestFloorTreatment.ModeIndex(legacy, config, 1) == 3,
+            "Custom LowPlane rendering with layout contact, eye height and tilt matches the fourth experiment");
         var phased = new JObject {
             ["stimulus"] = config.DeepClone(), ["postStimulus"] = new JObject { ["enabled"] = true, ["rugosity"] = new JObject { ["enabled"] = false, ["heightMode"] = "Absolute", ["normalSurface"] = "RoughSmooth" } }
         };

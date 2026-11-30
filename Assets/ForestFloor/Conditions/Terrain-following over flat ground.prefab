@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 8830145541664185367}
   - component: {fileID: 5247549826289499204}
   m_Layer: 0
-  m_Name: Terrain tilt over flat ground
+  m_Name: Terrain-following over flat ground
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -46,10 +46,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3bab5d3412f342ee86cffad8a4b09b78, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ForestFloorCondition
-  presetId: terrain-tilt-over-flat-ground
+  presetId: terrain-following-over-flat-ground
+  lowerFlatVisual: 1
   showTerrain: 0
-  collideWithTerrain: 0
-  followTerrainHeight: 0
+  collideWithTerrain: 1
+  followTerrainHeight: 1
   followTerrainTilt: 1
   leftTree: {fileID: 1260681501358269988}
   rightTree: {fileID: 913788690574162953}

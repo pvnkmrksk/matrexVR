@@ -178,7 +178,6 @@ namespace ConfigurationUI
             if(effective["enabled"]?.Type==JTokenType.Boolean&&!(bool)effective["enabled"])return null;
             if(effective["conditionPrefab"]?.Type==JTokenType.String && !string.IsNullOrWhiteSpace((string)effective["conditionPrefab"]))
                 return "The stock "+scene+" scene has no forest-floor condition prefabs. Choose a TerrainChoice layout for this experiment.";
-            if(scene=="TerrainCueLab")return null;
             var newSurfaces=new HashSet<string>(StringComparer.Ordinal) { "RoughSmooth","SmoothRough","SmoothSmooth","RoughRough" };
             var incompatible=new List<string>();
             string heightMode=effective["heightMode"]?.ToString(),orientationMode=effective["orientationMode"]?.ToString();
@@ -186,7 +185,10 @@ namespace ConfigurationUI
             {
                 if(role=="heightSurface"&&(string.Equals(heightMode,"Absolute",StringComparison.OrdinalIgnoreCase)||heightMode=="1"))continue;
                 if(role=="normalSurface"&&(string.Equals(orientationMode,"WorldUp",StringComparison.OrdinalIgnoreCase)||orientationMode=="0"))continue;
-                if(effective[role]?.Type==JTokenType.String&&newSurfaces.Contains((string)effective[role]))incompatible.Add(role+"='"+(string)effective[role]+"'");
+                if(effective[role]?.Type!=JTokenType.String)continue;
+                string surface=(string)effective[role];
+                if(surface=="LowPlane")return role+"='LowPlane' is available only in the stock TerrainChoice layouts. Choose a TerrainChoice layout for the lowered floor.";
+                if(scene=="Rugosity_RS"&&newSurfaces.Contains(surface))incompatible.Add(role+"='"+surface+"'");
             }
             if(incompatible.Count==0)return null;
             return string.Join(", ",incompatible)+" is unavailable in the stock legacy Rugosity_RS scene (RS and Flat). Choose TerrainCueLab or a TerrainChoice scene for the new terrain surfaces, or retain a legacy RS configuration.";

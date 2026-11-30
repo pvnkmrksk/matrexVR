@@ -16,21 +16,28 @@ namespace ConfigurationUI
             ("SS", "TerrainChoice_BothSmooth", "SmoothSmooth", "Both smooth")
         };
 
-        public static readonly (string id, string label, string description, bool visual, bool navigation, bool terrainHeight, bool tilt)[] Modes = {
-            ("terrain-following-walk", "Terrain-following walk", "Eye height and tilt follow the visible terrain.", true, true, true, true),
-            ("flat-level-walk", "Flat level walk", "Eye height stays constant over the flat floor, and gaze stays level.", false, false, false, false),
-            ("level-gaze-over-terrain", "Level gaze over terrain", "Eye height follows the visible terrain over flat collision, and gaze stays level.", true, false, true, false),
-            ("terrain-tilt-over-flat-ground", "Terrain tilt over flat ground", "Eye height stays constant over the flat floor while tilt follows the hidden terrain.", false, false, false, true)
+        public static readonly (string id, string label, string description, string visualSurface, bool navigation, bool terrainHeight, bool tilt)[] Modes = {
+            ("terrain-following-walk", "Terrain-following walk", "Eye height and tilt follow the visible terrain.", null, true, true, true),
+            ("flat-level-walk", "Flat level walk", "Eye height stays constant over the flat floor, and gaze stays level.", "Flat", false, false, false),
+            ("level-gaze-over-terrain", "Level gaze over terrain", "Eye height follows the visible terrain over flat collision, and gaze stays level.", null, false, true, false),
+            ("terrain-following-over-flat-ground", "Terrain-following over flat ground", "Contact, eye height and tilt follow the hidden terrain. The visible flat floor sits at the 1st percentile of this layout’s terrain heights.", "LowPlane", true, true, true)
         };
 
         public static int LayoutIndex(string scene) => Array.FindIndex(Layouts, layout => layout.scene == scene);
+
+        public static bool IsRetiredPreset(string reference)
+        {
+            string path = "/" + reference?.Replace('\\','/');
+            return Array.Exists(Layouts, layout => path.EndsWith(
+                "/Examples/Rugosity/terrain-tilt-over-flat-ground/" + layout.code + ".json", StringComparison.Ordinal));
+        }
 
         public static int PresetLayout(string reference)
         {
             if (string.IsNullOrWhiteSpace(reference)) return -1;
             string path = reference.Replace('\\','/');
             string folder = Path.GetFileName(Path.GetDirectoryName(path));
-            if (!Modes.Any(mode => mode.id == folder)) return -1;
+            if (!Modes.Any(mode => mode.id == folder) && !IsRetiredPreset(path)) return -1;
             return Array.FindIndex(Layouts, layout => layout.code == Path.GetFileNameWithoutExtension(path));
         }
 
@@ -90,7 +97,7 @@ namespace ConfigurationUI
                 if (!string.IsNullOrEmpty(prefab)) mode = Array.FindIndex(Modes, item => item.id == prefab);
                 else if (!SettingEquals(settings["heightMode"], "AboveGround", "0")) return -1;
                 else mode = Array.FindIndex(Modes, item =>
-                    (string)settings["visualSurface"] == (item.visual ? surface : "Flat") &&
+                    (string)settings["visualSurface"] == (item.visualSurface ?? surface) &&
                     (string)settings["collisionSurface"] == (item.navigation ? surface : "Flat") &&
                     Surface(settings, "heightSurface") == (item.terrainHeight ? surface : "Flat") &&
                     (item.tilt
@@ -113,7 +120,7 @@ namespace ConfigurationUI
             if (!(step["parameters"] is JObject parameters)) step["parameters"] = parameters = new JObject();
             if (!(parameters["rugosity"] is JObject patch)) parameters["rugosity"] = patch = new JObject();
             patch["conditionPrefab"] = cues.id;
-            patch["visualSurface"] = cues.visual ? next.surface : "Flat";
+            patch["visualSurface"] = cues.visualSurface ?? next.surface;
             patch["collisionSurface"] = cues.navigation ? next.surface : "Flat";
             patch["heightSurface"] = cues.terrainHeight && !cues.navigation ? next.surface : "";
             patch["normalSurface"] = cues.tilt && !cues.navigation ? next.surface : "";

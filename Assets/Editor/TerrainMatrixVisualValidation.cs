@@ -12,7 +12,7 @@ using Object = UnityEngine.Object;
 /// <summary>Actual textured camera renders of all terrain scene/treatment pairs, plus independently sampled geometry.</summary>
 public static class TerrainMatrixVisualValidation
 {
-    private static readonly string[] Modes = { "terrain-following-walk", "flat-level-walk", "level-gaze-over-terrain", "terrain-tilt-over-flat-ground" };
+    private static readonly string[] Modes = { "terrain-following-walk", "flat-level-walk", "level-gaze-over-terrain", "terrain-following-over-flat-ground" };
     private static readonly List<object> Records = new List<object>();
     private static string output;
     private const float ProbeZ = 210f; // In the choice patches, with both mixed-mode eye paths above visible ground.
@@ -48,8 +48,8 @@ public static class TerrainMatrixVisualValidation
                     var patch = (JObject)row["parameters"]["rugosity"];
                     world.ApplyConfiguration(config, patch);
                     Check(world.IsReady, "Applied real treatment: " + mode + "/" + scene);
-                    string visual = condition == 1 || condition == 3 ? pattern : "Flat";
-                    string navigation = condition == 1 ? pattern : "Flat";
+                    string visual = condition == 1 || condition == 3 ? pattern : condition == 4 ? "LowPlane" : "Flat";
+                    string navigation = condition == 1 || condition == 4 ? pattern : "Flat";
                     Check(world.settings.visualSurface == visual && world.settings.collisionSurface == navigation, "Applied roles match the preset");
                     Check(world.surfaces.All(s => s.renderers.All(r => r.enabled == (s.surfaceId == visual)) && s.colliders.All(c => c.enabled == (s.surfaceId == navigation))), "Actual renderer and collider enablement");
                     var eye = rig.GetComponentsInChildren<Camera>(true).Single(c => c.name == "Main Camera F");

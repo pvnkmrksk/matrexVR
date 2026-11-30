@@ -187,7 +187,7 @@ See [night-sky configuration and audit files](docs/night-sky.md), [Selwyn cycle]
 
 ## Terrain and experimental scenes
 
-The four **Forest floor** experiments use the mirrored Blender terrain and a pair of Tree01 beacons. Each preset visits RR, RS, SR and SS with a default 1.7 cm eye clearance. Select the visible layout and gaze behavior in the sequence builder. [Setup and measured camera views](docs/rugosity.md)
+The four **Forest floor** experiments use the mirrored Blender terrain and a pair of Tree01 beacons. Each preset visits RR, RS, SR and SS with a default 1.7 cm eye clearance. Choose the walking experiment and layout in the sequence builder. The hidden-terrain experiment follows the actual relief while showing a plane below 99% of the layout. [Setup and measured camera views](docs/rugosity.md)
 
 ![Eye height and gaze in the four forest-floor experiments](docs/forest-floor-evidence/eye-and-gaze.png)
 

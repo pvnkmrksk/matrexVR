@@ -10,18 +10,18 @@ SA = ROOT / "Assets/StreamingAssets"
 FOLDER = SA / "Examples/Rugosity"
 PATTERNS = ["RoughRough", "RoughSmooth", "SmoothRough", "SmoothSmooth"]
 SCENES = ["TerrainChoice_BothRough", "TerrainChoice_RoughLeft_SmoothRight", "TerrainChoice_SmoothLeft_RoughRight", "TerrainChoice_BothSmooth"]
-# Number, visible terrain, collision terrain, eye-height terrain, slope
+# Name, fixed visible surface (None uses layout), terrain collision, terrain eye height, terrain tilt
 CONDITIONS = [
-    ("Terrain-following walk", True, True, True, True),
-    ("Flat level walk", False, False, False, False),
-    ("Level gaze over terrain", True, False, True, False),
-    ("Terrain tilt over flat ground", False, False, False, True),
+    ("Terrain-following walk", None, True, True, True),
+    ("Flat level walk", "Flat", False, False, False),
+    ("Level gaze over terrain", None, False, True, False),
+    ("Terrain-following over flat ground", "LowPlane", True, True, True),
 ]
 
 def main():
     scene = (ROOT / "Assets/ForestFloor/ForestFloorWorld.prefab").read_text()
     registered = re.findall(r"^  surfaceId: (.+)$", scene, re.M)
-    assert set(registered) == set(PATTERNS + ["Flat"])
+    assert set(registered) == set(PATTERNS + ["Flat", "LowPlane"])
     assert len(registered) == len(set(registered))
     prefab_guid = re.search(r"^guid: (.+)$", (ROOT / "Assets/ForestFloor/ForestFloorWorld.prefab.meta").read_text(), re.M)[1]
     rig_guid = re.search(r"^guid: (.+)$", (ROOT / "Assets/Prefabs/Camera Prefabs/VR1.prefab.meta").read_text(), re.M)[1]
@@ -57,10 +57,10 @@ def main():
             r = experiment["rugosity"]
             assert r["conditionPrefab"] == slug and r["enabled"] and r["centimetersPerUnit"] == 1 and r["textureScale"] == 1
             assert r["clearanceCm"] == 1.7 and r["heightMode"] == "AboveGround"
-            assert r["visualSurface"] == (pattern if visual else "Flat")
+            assert r["visualSurface"] == (visual or pattern)
             assert r["collisionSurface"] == (pattern if navigation else "Flat")
             height = r["heightSurface"] or r["collisionSurface"]
-            assert height == r["visualSurface"] == (pattern if eye_height else "Flat")
+            assert height == (pattern if eye_height else "Flat")
             assert r["orientationMode"] == ("SurfaceNormal" if slope else "WorldUp")
             if slope:
                 assert (r["normalSurface"] or r["collisionSurface"]) == pattern

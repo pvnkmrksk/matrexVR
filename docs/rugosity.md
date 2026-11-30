@@ -9,11 +9,21 @@ Choose a **Forest floor** experiment in the sequence library. Each preset starts
 | **Terrain-following walk** | Selected layout | Visible relief | Terrain slope | Selected layout |
 | **Flat level walk** | Flat | Flat floor | Level | Flat |
 | **Level gaze over terrain** | Selected layout | Visible relief | Level | Flat |
-| **Terrain tilt over flat ground** | Flat | Flat floor | Hidden layout’s slope | Flat |
+| **Terrain-following over flat ground** | Lowered plane | Hidden relief | Hidden layout’s slope | Selected layout |
 
 ![Four side views from the flat runway onto a rough patch, with walking eye height marked and arrows showing gaze](forest-floor-evidence/eye-and-gaze.png)
 
-Each row starts on the level runway. The small bracket marks **1.7 cm of vertical eye clearance** above the visible floor. In the rough patch, the schematic draws slope-following arrows parallel to the illustrated terrain face at the eye position. The level-gaze arrows stay horizontal. Over a rough patch, the level-gaze eye rises and falls while the horizon stays level. Over a flat floor, the terrain-tilt eye stays at constant height while the horizon moves. The latter corresponds to the flat-height, changing-orientation drawing in the [original experiment sketch](forest-floor-evidence/experiment-sketch.png). [Scalable schematic (SVG)](forest-floor-evidence/eye-and-gaze.svg)
+The rows follow sketches 1–4 in the [original drawing](forest-floor-evidence/experiment-sketch.png). Each starts on the level runway. The bracket measures **1.7 cm vertically from the ground the ant follows to its eye**. The arrows show gaze at the same positions across rows. In the third experiment the eye follows the visible relief while gaze stays horizontal. In the fourth, both eye height and gaze follow the hidden relief. The ant sees a textured plane below it. [Scalable schematic (SVG)](forest-floor-evidence/eye-and-gaze.svg)
+
+The fourth experiment places the visible plane at the **1st percentile of ground height** for each layout. The bake samples the highest supported surface in each 1 × 1 cm horizontal cell, including the runway, and skips holes. The plane sits below about 99% of that area. The remaining troughs can carry an eye below the plane because eye clearance continues to follow the hidden ground.
+
+| Layout | Visible plane relative to runway | Sampled area with eye below plane at 1.7 cm |
+| --- | ---: | ---: |
+| RR · both rough | −12.63 cm | 0.375% |
+| RS · rough left | −11.00 cm | 0.420% |
+| SR · rough right | −11.07 cm | 0.426% |
+| SS · both smooth | −5.38 cm | 0.094% |
+
 
 ## Configure a block
 
@@ -69,11 +79,19 @@ To exercise a built macOS player with isolated config and recording directories,
 python3 tools/test_forest_floor_player.py --app "/path/to/MATREX VR.app" --output .local/forest-player-check
 ```
 
+For the signed macOS operator preview, use the built app and its full Git revision. The command creates a new versioned folder with its own editable setup and launcher. It opens **Terrain-following over flat ground** with keyboard controls. You can select any of the four experiments in the sequence library.
+
+```sh
+python3 tools/package_forest_floor_preview.py --app "/path/to/MATREX VR.app" --revision "$(git rev-parse HEAD)"
+```
+
+The standalone test accepts `--trial-seconds 0` to run the four packaged sequences at their full duration. Add `--blender-export "$FOREST_CHECK/source"` to check off-runway poses against the Blender export.
+
 ### Signed macOS player validation
 
-The signed player completed all sixteen 30-second blocks and finalized all four recordings. Every recorded pose matched the world-state frame and the selected presentation. Separate off-runway probes at X = ±100 cm and Z = 195 cm checked both mixed experiments against the authored Blender geometry. [Measured eye heights and tilts](forest-floor-evidence/mixed-mode-poses.png)
+The signed player completed all sixteen 30-second blocks and finalized all four recordings. Every recorded pose matched the world-state frame and the selected presentation. The Unity transect shows how the four experiments change eye height and gaze at the same positions across a rough patch. [Measured eye heights and gaze](forest-floor-evidence/mixed-mode-poses.png)
 
-On a locked Mac with its display asleep, App Nap reduced the frame rate after one minute. In a single 85-second flat-floor trial, the player averaged 57.8 frames/s during the first minute and 13.3 frames/s during seconds 65–84. With the process argument `-NSAppSleepDisabled YES`, it averaged 57.8 frames/s in both windows. The preview launcher and macOS player test pass that argument on launch. For another macOS launcher, include it after `--args` when using `open`. Physical LED scanout requires a check at the apparatus. [Frame timing by trial and launch setting](forest-floor-evidence/macos-frame-cadence.png)
+In an earlier preview on a locked Mac with its display asleep, App Nap reduced the frame rate after one minute. In a single 85-second flat-floor trial, the player averaged 57.8 frames/s during the first minute and 13.3 frames/s during seconds 65–84. With the process argument `-NSAppSleepDisabled YES`, it averaged 57.8 frames/s in both windows. The preview launcher and macOS player test pass that argument on launch. For another macOS launcher, include it after `--args` when using `open`. Physical LED scanout requires a check at the apparatus. [Frame timing by trial and launch setting](forest-floor-evidence/macos-frame-cadence.png)
 
 ## Procedural TerrainCueLab walkthrough
 

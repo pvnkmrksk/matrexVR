@@ -119,7 +119,7 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1001 &675023501
+--- !u!1001 &805701092
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -127,6 +127,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 1187408961674229039, guid: 9e89830c05e9e4918beecf095fb793e6, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.948115
+      objectReference: {fileID: 0}
     - target: {fileID: 1600204908861427282, guid: 9e89830c05e9e4918beecf095fb793e6, type: 3}
       propertyPath: m_Enabled
       value: 1
@@ -171,6 +175,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 2753669294124104180, guid: 9e89830c05e9e4918beecf095fb793e6, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -12.62638
+      objectReference: {fileID: 0}
     - target: {fileID: 3234874184066288775, guid: 9e89830c05e9e4918beecf095fb793e6, type: 3}
       propertyPath: settings.visualSurface
       value: RoughRough
@@ -183,10 +191,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: ForestFloorWorld
       objectReference: {fileID: 0}
-    - target: {fileID: 4365645424079029684, guid: 9e89830c05e9e4918beecf095fb793e6, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: -0.948115
-      objectReference: {fileID: 0}
     - target: {fileID: 4565233658359448999, guid: 9e89830c05e9e4918beecf095fb793e6, type: 3}
       propertyPath: m_Enabled
       value: 0
@@ -195,13 +199,13 @@ PrefabInstance:
       propertyPath: m_Enabled
       value: 1
       objectReference: {fileID: 0}
-    - target: {fileID: 6368963141979214855, guid: 9e89830c05e9e4918beecf095fb793e6, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: -0.94084275
-      objectReference: {fileID: 0}
     - target: {fileID: 7834262049231195170, guid: 9e89830c05e9e4918beecf095fb793e6, type: 3}
       propertyPath: m_Enabled
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8398227528967611548, guid: 9e89830c05e9e4918beecf095fb793e6, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.94084275
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -212,4 +216,4 @@ PrefabInstance:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 675023501}
+  - {fileID: 805701092}

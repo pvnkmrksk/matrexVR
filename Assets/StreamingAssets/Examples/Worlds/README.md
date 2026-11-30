@@ -10,7 +10,7 @@ Load these through **Load sequence → World examples**. The current apparatus a
 | Real-world terrain · Selwyn | Choice_Selwyn | Packaged terrain without extra objects; metres. |
 | Optomotor · yaw drum | Optomotor | Procedural yaw drum, 30 seconds at 20 degrees/s and 50% contrast. |
 
-Select **Load sequence** and choose **Terrain-following walk**, **Flat level walk**, **Level gaze over terrain** or **Terrain tilt over flat ground** under Forest floor. Each experiment has four independent 30-second blocks in RR, RS, SR, SS order. R denotes rough and S denotes smooth, read left to right from the runway. The animal starts at its midpoint and faces between the two choice beacons. Change a block’s experiment or layout using its layout button. Adjust eye height under **Motion → Terrain clearance**.
+Select **Load sequence** and choose **Terrain-following walk**, **Flat level walk**, **Level gaze over terrain** or **Terrain-following over flat ground** under Forest floor. Each experiment has four independent 30-second blocks in RR, RS, SR, SS order. R denotes rough and S denotes smooth, read left to right from the runway. The animal starts at its midpoint and faces between the two choice beacons. In Terrain-following over flat ground, the visible floor is level at the 1st percentile of the selected layout’s terrain heights. Contact, eye height and tilt follow the hidden terrain. Change a block’s experiment or layout using its layout button. Adjust eye height under **Motion → Terrain clearance**.
 
 Run `python3 tools/build_forest_floor_presets.py --check` at the project root to verify the packaged recipes. Run the command without `--check` to regenerate the four sequences and sixteen row files.
 

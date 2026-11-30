@@ -68,6 +68,8 @@ public sealed class RugosityWorld : MonoBehaviour
     {
         if (!choice.enabled || string.IsNullOrEmpty(choice.conditionPrefab)) return null;
         var condition = Array.Find(forestConditions, p => p != null && p.presetId == choice.conditionPrefab);
+        if (condition == null && choice.conditionPrefab == ForestFloorCondition.LegacyTilt)
+            condition = Array.Find(forestConditions, p => p != null && p.presetId == ForestFloorCondition.HiddenTerrain);
         if (condition == null)
             throw new ArgumentException("Forest-floor condition prefab is unavailable: " + choice.conditionPrefab);
         condition.ApplyRoles(choice, (string)defaults["visualSurface"]);

@@ -90,7 +90,7 @@ Rig CSVs use wall-clock timestamps. TerrainChoice/rugosity and walking scenes us
 
 ## Terrain recipes and current limits
 
-In the sequence library, choose a **Forest floor** experiment. Each preset runs four layouts from the same centered start, facing the two mirrored Tree01 targets. Use the layout control on a block to change the side assignment or experiment. The default eye height is 1.7 cm above the visible floor. [Forest-floor setup](rugosity.md)
+In the sequence library, choose a **Forest floor** experiment. Each preset runs four layouts from the same centered start, facing the two mirrored Tree01 targets. Use the layout control on a block to change the side assignment or experiment. The default eye height is 1.7 cm above the layout the eye follows. In **Terrain-following over flat ground**, that layout is hidden beneath the eye and the visible plane sits at the layout’s 1st percentile. [Forest-floor setup](rugosity.md)
 
 Choice blocks expose **Edit config → Available objects & materials**. Under **Stimulus → Objects**, Type and Material controls offer names registered in that scene, preserving exact JSON values and existing custom names.
 

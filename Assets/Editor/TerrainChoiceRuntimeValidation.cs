@@ -16,7 +16,7 @@ using Object = UnityEngine.Object;
 public static class TerrainChoiceRuntimeValidation
 {
     private const string Key = "TerrainChoiceRuntimeValidation.Active";
-    private static readonly string[] Experiments = { "terrain-following-walk", "flat-level-walk", "level-gaze-over-terrain", "terrain-tilt-over-flat-ground" };
+    private static readonly string[] Experiments = { "terrain-following-walk", "flat-level-walk", "level-gaze-over-terrain", ForestFloorCondition.HiddenTerrain };
     private static readonly string[] Layouts = { "RR", "RS", "SR", "SS" };
     private static readonly Vector2[] ProbePositions = { Vector2.zero, new Vector2(-100, 85), new Vector2(100, 135), new Vector2(-100, 280) };
     private static readonly List<string> checks = new List<string>(), errors = new List<string>();
@@ -129,9 +129,9 @@ public static class TerrainChoiceRuntimeValidation
     private static void CheckProtocol(RugositySettings settings, int condition, string layout)
     {
         Check(settings.conditionPrefab == Experiments[condition - 1], "Selected the named condition prefab");
-        string visual = condition == 1 || condition == 3 ? layout : "Flat";
-        string collision = condition == 1 ? layout : "Flat";
-        string height = visual;
+        string visual = condition == 4 ? ForestFloorCondition.LowPlane : condition == 2 ? "Flat" : layout;
+        string collision = condition == 1 || condition == 4 ? layout : "Flat";
+        string height = condition == 2 ? "Flat" : layout;
         var orientation = condition == 2 || condition == 3 ? RugosityOrientationMode.WorldUp : RugosityOrientationMode.SurfaceNormal;
         Check(settings.visualSurface == visual && settings.collisionSurface == collision, "Numbered condition selects visible and collision surfaces: " + condition + "/" + layout);
         Check(settings.heightMode == RugosityHeightMode.AboveGround && HeightReference(settings) == height, "Numbered condition selects ground for eye height: " + condition + "/" + layout);
@@ -171,7 +171,8 @@ public static class TerrainChoiceRuntimeValidation
         {
             var plane = visible.renderers.Single().bounds;
             Check(plane.size.y < .001f && visible.meshes.Single().sharedMesh.name == "Flat", "Level visual surface uses the planar forest-floor mesh");
-            Check(Mathf.Abs(plane.center.y) < .001f, "Visible flat floor stays at runway height");
+            Check(condition == 4 ? plane.center.y < -1f : Mathf.Abs(plane.center.y) < .001f,
+                "Visible plane is at the authored elevation for " + Experiments[condition - 1]);
         }
         var rigs = RuntimeRigRegistry.Rigs(world.gameObject.scene);
         Check(rigs.Length == RigCount, "Actual configured rig count " + identity);
@@ -186,7 +187,8 @@ public static class TerrainChoiceRuntimeValidation
             var start = ProbePositions[caseIndex];
             Check(Mathf.Abs(pos.x - start.x) < .001f && (caseIndex == 2 ? pos.z > start.y + .1f : Mathf.Abs(pos.z - start.y) < .001f), "Rig reached its configured stationary or moving probe: " + rig.name);
             Check(world.HeightSurface.Sample(pos, out float ground, out _), "Configured start lies over the selected height surface: " + rig.name);
-            Check(visible.Sample(pos, out float visibleY, out _) && pos.y > visibleY, "Camera remains above the visible forest floor: " + rig.name);
+            Check(visible.Sample(pos, out float visibleY, out _), "Visible ground covers the rig: " + rig.name);
+            if (condition != 4) Check(pos.y > visibleY, "Camera remains above visible ground: " + rig.name);
             Vector3 expectedUp = Vector3.up;
             if (world.settings.orientationMode == RugosityOrientationMode.SurfaceNormal)
                 Check(world.NormalSurface.Sample(pos, out _, out expectedUp), "Selected tilt surface covers the probe: " + rig.name);
@@ -324,7 +326,7 @@ public static class TerrainChoiceRuntimeValidation
     {
         SessionState.SetBool(Key, false); EditorApplication.update -= Tick; SceneManager.sceneLoaded -= Loaded; Application.logMessageReceived -= Log;
         File.WriteAllText(Path.Combine(output, "results.json"), JsonConvert.SerializeObject(new { passed = failure == null, failure, checks = checks.Count, unity = Application.unityVersion,
-            scope = "Unity Play Mode, MainController, walking and flying inputs with synthetic stationary probes and a walking autopilot traversal. Four numbered conditions on all four layouts, camera routing, eye height, tilt, finalized per-rig CSV poses and effective archived scene configuration.", actualGameView = new { width = Screen.width, height = Screen.height }, physicalPixelChecks, skippedPixelChecks, fullHdPhysicalCoverage = "separate standalone test required", cases, observations, results = checks, errors }, Formatting.Indented));
+            scope = "Unity Play Mode, MainController, walking and flying inputs with synthetic stationary probes and a walking autopilot traversal. Four named conditions on all four layouts, camera routing, eye height, tilt, finalized per-rig CSV poses and effective archived scene configuration.", actualGameView = new { width = Screen.width, height = Screen.height }, physicalPixelChecks, skippedPixelChecks, fullHdPhysicalCoverage = "separate standalone test required", cases, observations, results = checks, errors }, Formatting.Indented));
         if (failure != null) Debug.LogError(failure); else Debug.Log("TERRAIN RUNTIME PASSED: " + checks.Count);
         EditorApplication.Exit(failure == null ? 0 : 1);
     }

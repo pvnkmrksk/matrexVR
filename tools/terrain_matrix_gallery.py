@@ -33,6 +33,8 @@ FONT = '/System/Library/Fonts/HelveticaNeue.ttc'
 
 
 def condition_label(case):
+    if case['mode'] == 'terrain-following-over-flat-ground':
+        return 'Terrain-following over flat ground'
     if 'condition' in case:
         return ("Terrain-following walk", "Flat level walk", "Level gaze over terrain",
                 "Terrain tilt over flat ground")[case["condition"] - 1]

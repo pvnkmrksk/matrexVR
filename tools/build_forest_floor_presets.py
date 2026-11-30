@@ -16,10 +16,10 @@ LAYOUTS = (
     ("SS", "SmoothSmooth", "TerrainChoice_BothSmooth", "Both smooth"),
 )
 CONDITIONS = (
-    ("terrain-following-walk", "Terrain-following walk", True, True, True),
-    ("flat-level-walk", "Flat level walk", False, False, False),
-    ("level-gaze-over-terrain", "Level gaze over terrain", True, False, False),
-    ("terrain-tilt-over-flat-ground", "Terrain tilt over flat ground", False, False, True),
+    ("terrain-following-walk", "Terrain-following walk", None, True, True),
+    ("flat-level-walk", "Flat level walk", "Flat", False, False),
+    ("level-gaze-over-terrain", "Level gaze over terrain", None, False, False),
+    ("terrain-following-over-flat-ground", "Terrain-following over flat ground", "LowPlane", True, True),
 )
 
 
@@ -38,9 +38,9 @@ def files():
             experiment = copy.deepcopy(template)
             experiment["title"] = f"{title} · {code} · {label}"
             experiment["rugosity"].update(
-                conditionPrefab=slug, visualSurface=surface if visual else "Flat",
+                conditionPrefab=slug, visualSurface=visual or surface,
                 collisionSurface=surface if collision else "Flat",
-                heightSurface=surface if visual and not collision else "",
+                heightSurface=surface if visual is None and not collision else "",
                 normalSurface=surface if tilt and not collision else "",
                 heightMode="AboveGround", orientationMode="SurfaceNormal" if tilt else "WorldUp",
                 clearanceCm=1.7, centimetersPerUnit=1, textureScale=1)

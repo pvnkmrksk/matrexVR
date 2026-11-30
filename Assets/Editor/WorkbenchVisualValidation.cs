@@ -114,7 +114,7 @@ public static class WorkbenchVisualValidation
         var presets=new[] {
             ("Forest floor · Terrain-following walk","Examples/Rugosity/sequence-terrain-following-walk.json",4),
             ("Forest floor · Level gaze over terrain","Examples/Rugosity/sequence-level-gaze-over-terrain.json",4),
-            ("Forest floor · Terrain tilt over flat ground","Examples/Rugosity/sequence-terrain-tilt-over-flat-ground.json",4),
+            ("Forest floor · Terrain-following over flat ground","Examples/Rugosity/sequence-terrain-following-over-flat-ground.json",4),
             ("Forest floor · Flat level walk","Examples/Rugosity/sequence-flat-level-walk.json",4),
             ("Kannadi · entrainment then multiplayer","Examples/Sequences/kannadi-entrainment-multiplayer.sequence.json",1),
             ("Generated swarm · ordered then grid","Examples/Sequences/kannadi-entrainment-swarm.sequence.json",1),

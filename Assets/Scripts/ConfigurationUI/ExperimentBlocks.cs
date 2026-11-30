@@ -146,6 +146,7 @@ namespace ConfigurationUI
             foreach(string file in Directory.EnumerateFiles(streaming,"*.json",SearchOption.AllDirectories))
             {
                 string reference=Path.GetRelativePath(streaming,file).Replace('\\','/');
+                if(ForestFloorTreatment.IsRetiredPreset(reference)) continue; // Existing sequences can still open the retired rows by reference.
                 if((!includeArchive && reference.StartsWith("Archive/")) || reference.Contains("/NightSky/") || reference.EndsWith(".metadata.json") || reference.Contains(".before-")) continue;
                 try { var preset=Read(reference,file); if(reference.StartsWith("Archive/")) preset.Category="Archive"; if(preset.Schema!="system" && preset.Schema!="sequence") result.Add(preset); }
                 catch { /* Malformed files can still be selected explicitly and show their parse error. */ }

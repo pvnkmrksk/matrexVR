@@ -37,7 +37,7 @@ namespace ConfigurationUI
                 ForestFloorTreatment.Modes[1].description),
             new SequenceStarter("Forest floor · Level gaze over terrain","Examples/Rugosity/sequence-level-gaze-over-terrain.json",
                 ForestFloorTreatment.Modes[2].description),
-            new SequenceStarter("Forest floor · Terrain tilt over flat ground","Examples/Rugosity/sequence-terrain-tilt-over-flat-ground.json",
+            new SequenceStarter("Forest floor · Terrain-following over flat ground","Examples/Rugosity/sequence-terrain-following-over-flat-ground.json",
                 ForestFloorTreatment.Modes[3].description),
             new SequenceStarter("Kannadi · entrainment then social coupling","Examples/Sequences/kannadi-entrainment-social.sequence.json",
                 "One Kannadi experiment: 120 seconds of entrainment, then 300 seconds of social coupling. Phases stay together and retain tracked pose without reloading."),

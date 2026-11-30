@@ -12,7 +12,9 @@ using Object = UnityEngine.Object;
 /// <summary>The shipped four scenes, independent collider rays and optional Blender reference rays.</summary>
 public static class TerrainTreatmentValidation
 {
-    static readonly string[] Modes = { "terrain-height-and-tilt", "flat-level", "terrain-height-level-gaze", "flat-height-terrain-tilt" };
+    static readonly string[] Modes = { "terrain-height-and-tilt", "flat-level", "terrain-height-level-gaze", "terrain-height-and-tilt-over-low-plane" };
+    // Independent 1 cm raster of the four original Blender meshes, in TerrainChoiceBuilder.Patterns order.
+    static readonly float[] ShelfCm = { -11.00448f, -11.07422f, -5.38058f, -12.62638f };
     static int checks;
     static void Check(bool ok, string label) { ++checks; if (!ok) throw new InvalidDataException(label); }
 
@@ -23,6 +25,7 @@ public static class TerrainTreatmentValidation
         Directory.CreateDirectory(output);
         var rows = new List<object>();
         var beacons = new List<object>();
+        var footprint = new List<ForestFloorShelf.Measurement>();
         var missing = new List<object>();
         int trials = 0;
         var args = Environment.GetCommandLineArgs();
@@ -42,6 +45,13 @@ public static class TerrainTreatmentValidation
                 var rig = Object.FindFirstObjectByType<RugosityRig>();
                 var matching = world.surfaces.Single(s => s.surfaceId == layout);
                 var flat = world.surfaces.Single(s => s.surfaceId == "Flat");
+                var shelf = world.surfaces.Single(s => s.surfaceId == ForestFloorCondition.LowPlane);
+                var measurement = ForestFloorShelf.Measure(matching, ForestFloorBuilder.AntClearance);
+                footprint.Add(measurement);
+                Check(shelf.Sample(Vector3.zero, out float shelfY, out var shelfUp) &&
+                    Mathf.Abs(shelfY - measurement.planeCm) < .001f &&
+                    Mathf.Abs(shelfY - ShelfCm[i]) < .003f && Vector3.Angle(shelfUp, Vector3.up) < .02f,
+                    scene + " baked low plane from the layout's lower first percentile");
                 var source = reference?.Single(l => (string)l["layout"] == layout);
                 var mesh = matching.meshes.Single().sharedMesh;
                 Check(world.settings.visualSurface == layout && world.settings.collisionSurface == layout, scene + " authored roles");
@@ -64,11 +74,11 @@ public static class TerrainTreatmentValidation
                     beacons.Add(ValidateBeacons(world, rig, trial, visualSurface, preset, layout,
                         args.Contains("-renderForestBeacons") ? output : null));
                     bool visibleTerrain = condition == 1 || condition == 3;
-                    var heightSurface = visibleTerrain ? matching : flat;
-                    var collisionSurface = condition == 1 ? matching : flat;
+                    var heightSurface = condition == 2 ? flat : matching;
+                    var collisionSurface = condition == 1 || condition == 4 ? matching : flat;
                     bool followsSlope = condition == 1 || condition == 4;
                     Check(world.IsReady && world.HeightSurface == heightSurface, mode + " height reference");
-                    var expectedVisual = visibleTerrain ? matching : flat;
+                    var expectedVisual = visibleTerrain ? matching : condition == 4 ? shelf : flat;
                     Check(visualSurface == expectedVisual, mode + " visible reference");
                     Check(!followsSlope || world.NormalSurface == matching, mode + " slope reference");
                     Check(world.surfaces.All(s => s.renderers.All(r => r.enabled == (s == visualSurface)) &&
@@ -105,10 +115,14 @@ public static class TerrainTreatmentValidation
                         Check(rig.Conform(0, true), label + " pose");
                         float eye = rig.transform.position.y;
                         Check(Mathf.Abs(eye - ground - 1.7f) < .001f, label + " vertical clearance");
-                        Check(Mathf.Abs(eye - visual - 1.7f) < .001f, label + " eye clearance above the visible floor");
+                        if (condition == 4)
+                            Check(Mathf.Abs(visual - shelfY) < .001f && Mathf.Abs(eye - authored - 1.7f) < .001f,
+                                label + " planar visual and hidden terrain-relative eye");
+                        else
+                            Check(Mathf.Abs(eye - visual - 1.7f) < .001f, label + " eye clearance above the visible floor");
                         var expectedUp = followsSlope ? terrainNormal : Vector3.up;
                         Check(Vector3.Angle(rig.transform.up, expectedUp) < .12f, label + " eye tilt");
-                        if (!visibleTerrain) Check(Mathf.Abs(ground) < .001f, label + " constant runway-height track");
+                        if (condition == 2) Check(Mathf.Abs(ground) < .001f, label + " constant runway-height track");
                         if (visualSurface == flat) Check(Mathf.Abs(visual) < .001f, label + " planar appearance");
                         float tilt = Vector3.Angle(rig.transform.up, Vector3.up);
                         minTilt = Mathf.Min(minTilt, tilt); maxTilt = Mathf.Max(maxTilt, tilt);
@@ -117,6 +131,16 @@ public static class TerrainTreatmentValidation
                             slopeGround = followsSlope ? (float?)authored : null, forwardY = forward.y, forwardZ = forward.z });
                     }
                     Check(followsSlope ? maxTilt - minTilt > 2f : maxTilt < .02f, mode + " measured contrast in inclination");
+                    if (condition == 4)
+                    {
+                        // These scan troughs are in the bottom 1%; preserve the hidden-terrain path across the plane.
+                        var trough = new Vector3(layout.StartsWith("Smooth", StringComparison.Ordinal) ? 24.5f : -23.5f,
+                            0, layout == "SmoothSmooth" ? 280.5f : 275.5f);
+                        rig.transform.SetPositionAndRotation(trough, Quaternion.identity);
+                        Check(matching.Sample(trough, out float troughY, out _) && rig.Conform(0, true) &&
+                            Mathf.Abs(rig.transform.position.y - troughY - 1.7f) < .001f && rig.transform.position.y < shelfY,
+                            scene + " unclamped pose in a deep trough");
+                    }
                     trials++;
                 }
                 world.ApplyConfiguration(new RugosityConfig { enabled = true, conditionPrefab = ForestFloorBuilder.PresetIds[1],
@@ -126,15 +150,48 @@ public static class TerrainTreatmentValidation
                 Check(world.IsReady && world.settings.visualSurface == layout && world.settings.collisionSurface == "Flat", scene + " custom raw roles");
                 world.ApplyConfiguration(new RugosityConfig { enabled = true, collisionSurface = layout, visualSurface = layout });
                 RugosityValidation.ValidateAglHeight(world, rig);
+                world.ApplyConfiguration(new RugosityConfig { enabled = false });
+                Check(!world.IsReady && shelf.renderers.All(r => !r.enabled) && shelf.colliders.All(c => !c.enabled),
+                    scene + " disabled treatment restores authored low-plane roles");
+                ValidateSavedConditions(folder, scene, layout, world, matching, flat, shelf);
             }
             Check(trials == 16, "Four modes per layout");
             File.WriteAllText(Path.Combine(output, "results.json"), JsonConvert.SerializeObject(
-                new { passed = true, checks, trials, unity = Application.unityVersion, blenderReference = reference != null, rows, missing, beacons }));
+                new { passed = true, checks, trials, unity = Application.unityVersion, blenderReference = reference != null, rows, missing, beacons, footprint }));
             Debug.Log("FOREST FLOOR PASSED " + trials + " trials, " + checks + " checks.");
             EditorApplication.Exit(0);
         }
         catch (Exception e) { Debug.LogException(e); EditorApplication.Exit(1); }
         finally { Physics.queriesHitBackfaces = oldBackfaces; }
+    }
+
+    static void ValidateSavedConditions(string folder, string scene, string layout, RugosityWorld world,
+        RugositySurface terrain, RugositySurface flat, RugositySurface shelf)
+    {
+        // Replay restores recorded configuration on an imported, disabled world, then freezes the hierarchy.
+        world.enabled = false;
+        using (new ReplayExecutionContext(null, null, null, null))
+        {
+            foreach (string preset in new[] { ForestFloorCondition.HiddenTerrain, ForestFloorCondition.LegacyTilt,
+                ForestFloorCondition.HiddenTerrain })
+            {
+                var sequence = JObject.Parse(File.ReadAllText(Path.Combine(folder, "sequence-" + preset + ".json")));
+                var row = sequence["sequences"].Single(item => (string)item["sceneName"] == scene);
+                string file = (string)row["parameters"]["configFile"];
+                var saved = JObject.Parse(File.ReadAllText(Path.Combine(Application.streamingAssetsPath, file)));
+                RugosityWorld.Apply(world.gameObject.scene, saved["rugosity"].ToObject<RugosityConfig>());
+                var visible = preset == ForestFloorCondition.LegacyTilt ? flat : shelf;
+                var height = preset == ForestFloorCondition.LegacyTilt ? flat : terrain;
+                Check(!world.enabled && world.IsReady && world.settings.conditionPrefab == preset &&
+                    world.HeightSurface == height && world.NormalSurface == terrain &&
+                    world.settings.collisionSurface == height.surfaceId &&
+                    world.surfaces.All(s => s.renderers.All(r => r.enabled == (s == visible))),
+                    layout + " restore saved " + preset + " geometry and eye references");
+                var condition = world.ActiveForestCondition;
+                Check(condition != null && visible.Sample(condition.leftTree.position, out float y, out _) &&
+                    Mathf.Abs(y - condition.leftTree.position.y) < .002f, layout + " restore saved choice beacons");
+            }
+        }
     }
 
     static object ValidateBeacons(RugosityWorld world, RugosityRig rig, JObject trial, RugositySurface visible,

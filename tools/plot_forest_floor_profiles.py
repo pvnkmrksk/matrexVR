@@ -32,7 +32,7 @@ CONDITIONS = {
     1: "Terrain-following\nwalk",
     2: "Flat level\nwalk",
     3: "Level gaze\nover terrain",
-    4: "Terrain tilt over\nflat ground",
+    4: "Terrain-following\nover flat ground",
 }
 TRACES = {
     "visual": ("Visible ground", "#20809a", "-", 2.7),
@@ -54,10 +54,10 @@ def draw_gaze(axis, samples, every, length):
 
 def plot(rows, output):
     numbered = all("condition" in row for row in rows)
-    tilt_only = numbered and all("slopeGround" in p for p in rows if p["condition"] == 4)
+    tilt_only = numbered and any(p.get("mode") == "flat-height-terrain-tilt" for p in rows)
     modes = dict(CONDITIONS) if numbered else LEGACY_MODES
-    if numbered and not tilt_only:
-        modes[4] = "Lowered plane\n+ terrain pose"
+    if tilt_only:
+        modes[4] = "Terrain tilt over\nflat ground"
     condition_field = "condition" if numbered else "mode"
     profiles = defaultdict(list)
     for row in rows:
@@ -127,7 +127,7 @@ def plot(rows, output):
     if tilt_only:
         note = "Arrows show true gaze pitch. Heights are exaggerated. Dotted lines show the underlying flat collider or the hidden terrain used for tilt."
     elif numbered:
-        note = "Arrows show measured pitch. Dotted lines show the flat collider. This earlier survey used a lowered floor."
+        note = "Arrows show measured pitch. Heights are exaggerated. In the last row the dashed line is the hidden terrain supporting the eye."
     else:
         note = "Earlier treatment definitions. The dashed line marks the navigation ground. Heights are relative to the runway."
     figure.text(.125, .046, note, fontsize=10, color="#455355")
@@ -193,7 +193,7 @@ def plot_condition_example(rows, output):
     for mode, profile in profiles.items():
         if not set(stations).issubset(p["z"] for p in profile):
             raise ValueError(f"Missing measured gaze stations for condition {mode}.")
-    flat_tilt = all(p.get("slopeGround") is not None for p in profiles[4])
+    flat_tilt = any(p.get("mode") == "flat-height-terrain-tilt" for p in profiles[4])
     heights = [p[key] for profile in profiles.values() for p in profile
                for key in ("visual", "eye", "collisionY", "slopeGround", "ground") if p.get(key) is not None]
     ylim = min(-14.7, min(heights) - 2), max(9.7, max(heights) + 3)
@@ -264,8 +264,8 @@ def plot_condition_example(rows, output):
         ax.scatter([p["z"] for p in anchors], [p["eye"] for p in anchors],
                    s=17, color=gaze, edgecolors="white", linewidths=.6, zorder=6)
         title = CONDITIONS[mode].replace("\n", " ")
-        if mode == 4 and not flat_tilt:
-            title = "Lowered plane with terrain tilt"
+        if mode == 4 and flat_tilt:
+            title = "Terrain tilt over flat ground"
         ax.set_title(title, loc="left", fontsize=13.7, weight="semibold", pad=5, color=text)
         if row_index == 0:
             box = ax.get_position()
@@ -337,11 +337,12 @@ def plot_runway_schematic(output):
     ink, muted = "#183438", "#486569"
     green, fill = "#22695d", "#e0eee7"
     arrow_color, eye_color, ghost = "#452a40", "#bc745d", "#667480"
-    fig = plt.figure(figsize=(12.3, 7.9), facecolor="white")
-    grid = fig.add_gridspec(4, 1, left=.264, right=.976, bottom=.095, top=.756, hspace=.19)
+    fig = plt.figure(figsize=(12.3, 9.3), facecolor="white")
+    grid = fig.add_gridspec(4, 1, left=.264, right=.976, bottom=.077, top=.78, hspace=.25,
+                            height_ratios=(8.4, 8.4, 8.4, 16.2))
     fig.text(.044, .948, "Eye height and gaze over the forest floor", va="center",
              fontsize=23, weight="semibold", color=ink)
-    fig.text(.045, .888, "The ant walks from left to right. The bracket marks its eye height above the visible floor.",
+    fig.text(.045, .888, "The ant walks to the right. Each bracket measures eye height above the surface the ant follows.",
              fontsize=11.6, color=muted)
     handles = [
         Line2D([], [], color=green, lw=2.4, label="Visible floor"),
@@ -352,30 +353,36 @@ def plot_runway_schematic(output):
     fig.legend(handles=handles, loc="center left", bbox_to_anchor=(.043, .837), ncol=4,
                borderaxespad=0, handlelength=2.1, columnspacing=1.8, frameon=False, labelcolor=ink)
 
+    # Illustrate the measured rough-left / smooth-right shelf to the nearest cm.
+    # The rough transect is schematic. The runtime bakes the shelf from the whole layout.
+    low_plane = -11.
     experiments = (
-        ("Terrain-following walk", "The eye follows the relief\nand tilts with its slope.", True, True),
-        ("Level gaze over terrain", "The eye follows the relief\nand stays level.", True, False),
-        ("Terrain tilt over flat ground", "The eye stays at one height\nand tilts with the hidden slope.", False, True),
-        ("Flat level walk", "The eye stays at one height\nand stays level.", False, False),
+        ("1   Terrain-following walk", "The eye rises, falls and tilts\nwith the visible terrain.", rough, rough, True),
+        ("2   Flat level walk", "The eye stays level above\nthe flat runway-height floor.", flat, flat, False),
+        ("3   Level gaze over terrain", "The eye rises and falls.\nGaze stays horizontal.", rough, rough, False),
+        ("4   Terrain-following\n     over flat ground", "The eye rises, falls and tilts\nwith the hidden terrain.", flat + low_plane, rough, True),
     )
-    for row, (name, description, show_relief, tilt) in enumerate(experiments):
+    for row, (title, description, visible, support, tilt) in enumerate(experiments):
         ax = fig.add_subplot(grid[row, 0])
-        ax.set(xlim=(-.35, 63.4), ylim=(-4.6, 3.6))
+        bottom = low_plane - 1.6 if row == 3 else -4.8
+        ax.set(xlim=(-.35, 63.4), ylim=(bottom, 3.6))
         ax.set_aspect("equal", adjustable="box")
         ax.set_axis_off()
-        ground = rough if show_relief else flat
-        ax.fill_between(x, ground, -4.55, color=fill, zorder=1)
+        ax.fill_between(x, visible, bottom, color=fill, zorder=1)
         ax.axvline(runway_end, color="#aec4bb", lw=.85, ls=(0, (2, 3)), zorder=2)
-        if show_relief != tilt:
-            reference = flat if show_relief else rough
+        if row == 2:
             terrain_part = x >= runway_end
-            ax.plot(x[terrain_part], reference[terrain_part], color=ghost, lw=1.2,
+            ax.plot(x[terrain_part], flat[terrain_part], color=ghost, lw=1.2,
                     ls=(0, (2.4, 2.6)), zorder=3)
-        ax.plot(x, ground, color=green, lw=2.3, solid_capstyle="round", zorder=4)
-        ax.plot(x, ground + clearance, color=eye_color, lw=1.15, zorder=4)
+        if row == 3:
+            ax.plot(x, support, color=ghost, lw=1.5, ls=(0, (2.4, 2.6)), zorder=3)
+            ax.text(62.5, low_plane+.55, "Visible plane  ·  1st percentile", ha="right",
+                    va="bottom", color=green, fontsize=9.4)
+        ax.plot(x, visible, color=green, lw=2.3, solid_capstyle="round", zorder=4)
+        ax.plot(x, support + clearance, color=eye_color, lw=1.15, zorder=4)
         direction = slope if tilt else np.zeros_like(slope)
         length = 2.55 / np.hypot(1., direction)
-        eye = (relief_at_eye if show_relief else np.zeros_like(stations)) + clearance
+        eye = (relief_at_eye if support is rough else np.zeros_like(stations)) + clearance
         ax.quiver(stations, eye, length, length * direction, angles="xy", scale_units="xy", scale=1,
                   units="inches", width=.027, headwidth=4, headlength=4.3, headaxislength=3.8,
                   color=arrow_color, pivot="tail", zorder=6)
@@ -386,7 +393,6 @@ def plot_runway_schematic(output):
                     ha="center", va="bottom", textcoords="offset points", color=ink, fontsize=8.3)
         box = ax.get_position()
         center = .5 * (box.y0 + box.y1)
-        title = name.replace(" over flat ground", "\nover flat ground")
         fig.text(.044, center+.012, title, ha="left", va="bottom", color=ink,
                  fontsize=12.3, weight="semibold", linespacing=1.08)
         fig.text(.044, center-.002, description, ha="left", va="top",
@@ -399,7 +405,7 @@ def plot_runway_schematic(output):
                 ax.text((start+stop)/2, 1.135, label, transform=trans, ha="center", va="bottom",
                         color=muted, fontsize=10.4, weight="semibold")
 
-    fig.text(.044, .039, "Schematic side view. The dashed reference shows the flat collider or the hidden terrain that supplies tilt.",
+    fig.text(.044, .039, "Side view of a schematic transect. The fourth floor is about 11 cm below the runway in the rough-left / smooth-right layout.",
              color=muted, fontsize=9.3)
     save_illustration(fig, output)
 

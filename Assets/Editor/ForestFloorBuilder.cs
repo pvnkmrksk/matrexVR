@@ -17,10 +17,10 @@ public static class ForestFloorBuilder
     public const string TreePrefab = "Assets/Prefabs/tree01.prefab";
     public const string Conditions = Folder + "/Conditions";
     public static readonly string[] PresetIds = {
-        "terrain-following-walk", "flat-level-walk", "level-gaze-over-terrain", "terrain-tilt-over-flat-ground"
+        "terrain-following-walk", "flat-level-walk", "level-gaze-over-terrain", ForestFloorCondition.HiddenTerrain
     };
     static readonly string[] Titles = {
-        "Terrain-following walk", "Flat level walk", "Level gaze over terrain", "Terrain tilt over flat ground"
+        "Terrain-following walk", "Flat level walk", "Level gaze over terrain", "Terrain-following over flat ground"
     };
 
     public static string SourceDirectory()
@@ -72,6 +72,12 @@ public static class ForestFloorBuilder
                     Object.DestroyImmediate(child.gameObject);
                 surface.renderers = new Renderer[] { filter.GetComponent<Renderer>() };
             }
+            var flat = world.surfaces.Single(s => s.surfaceId == "Flat");
+            var shelf = Object.Instantiate(flat, flat.transform.parent);
+            shelf.name = "Low plane geometry";
+            shelf.surfaceId = ForestFloorCondition.LowPlane;
+            world.surfaces = world.surfaces.Concat(new[] { shelf }).ToArray();
+            SetLowPlaneHeight(world, world.settings.visualSurface);
             foreach (string target in new[] { "Left choice target", "Right choice target" })
                 Object.DestroyImmediate(root.transform.Find(target).gameObject);
             world.forestConditions = presets.Select((preset, index) => {
@@ -96,6 +102,17 @@ public static class ForestFloorBuilder
         TerrainChoiceBuilder.Build();
     }
 
+    public static void SetLowPlaneHeight(RugosityWorld world, string layout)
+    {
+        var terrain = world.surfaces.Single(s => s.surfaceId == layout);
+        var shelf = world.surfaces.Single(s => s.surfaceId == ForestFloorCondition.LowPlane);
+        var position = shelf.transform.position;
+        position.y = ForestFloorShelf.Measure(terrain, AntClearance).planeCm;
+        shelf.transform.position = position;
+        if (PrefabUtility.IsPartOfPrefabInstance(shelf.transform))
+            PrefabUtility.RecordPrefabInstancePropertyModifications(shelf.transform);
+    }
+
     static GameObject ConditionPrefab(string id, int index)
     {
         string path = Conditions + "/" + Titles[index] + ".prefab";
@@ -106,8 +123,10 @@ public static class ForestFloorBuilder
         {
             var condition = root.AddComponent<ForestFloorCondition>();
             condition.presetId = id;
-            condition.showTerrain = condition.followTerrainHeight = index == 0 || index == 2;
-            condition.collideWithTerrain = index == 0;
+            condition.showTerrain = index == 0 || index == 2;
+            condition.lowerFlatVisual = index == 3;
+            condition.followTerrainHeight = index != 1;
+            condition.collideWithTerrain = index == 0 || index == 3;
             condition.followTerrainTilt = index == 0 || index == 3;
             var tree = AssetDatabase.LoadAssetAtPath<GameObject>(TreePrefab);
             if (tree == null) throw new InvalidOperationException("The authored Tree01 choice landmark is missing.");

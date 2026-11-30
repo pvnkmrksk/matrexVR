@@ -114,10 +114,8 @@ public static class ForestFloorWorkbenchValidation
                 }
                 Load(root,"World examples · Forest floor");
                 original = ui.Workspace.Open(Starter, "choice").Root.ToString();
-                // Simulate opening an older visual-only row, whose eye height stayed flat.
-                ui.Workspace.Sequence.Edit(json => json["sequences"][0]["parameters"]["rugosity"] = new JObject {
-                    ["conditionPrefab"] = "", ["visualSurface"] = "RoughSmooth", ["collisionSurface"] = "Flat"
-                });
+                var retired=ui.Workspace.Open("Examples/Rugosity/terrain-tilt-over-flat-ground/RS.json","choice");
+                ui.Workspace.Sequence.Edit(json => json["sequences"][0]["parameters"]["rugosity"] = retired.Root["rugosity"].DeepClone());
                 stage++;
             }
             else if (stage == 5)
@@ -136,16 +134,16 @@ public static class ForestFloorWorkbenchValidation
                 var layout = root.Q<DropdownField>("forest-floor-layout");
                 var mode = root.Q<DropdownField>("forest-floor-mode");
                 int l = nextCase % 4, m = nextCase / 4;
-                if (layout.choices.Count != 4 || !mode.choices.SequenceEqual(new[] {"Terrain-following walk","Flat level walk","Level gaze over terrain","Terrain tilt over flat ground"}))
+                if (layout.choices.Count != 4 || !mode.choices.SequenceEqual(new[] {"Terrain-following walk","Flat level walk","Level gaze over terrain","Terrain-following over flat ground"}))
                     throw new Exception("Expected four layouts and four named experiments.");
                 if (nextCase == 0 && (root.Q<Button>("apply-forest-floor").enabledInHierarchy ||
                     !root.Q<Label>("forest-floor-condition-description").text.Contains("custom")))
-                    throw new Exception("Custom settings must survive until a numbered condition is selected.");
+                    throw new Exception("A saved tilt-only trial must remain custom until the operator chooses a current experiment.");
                 layout.value = layout.choices[l];
                 mode.value = mode.choices[m];
                 if (root.Q<Label>("forest-floor-condition-description").text != ForestFloorTreatment.Modes[m].description)
                     throw new Exception("Missing condition description.");
-                if(nextCase==0 && !capturedSelector)
+                if(nextCase==12 && !capturedSelector)
                 {
                     stage=5;nextFrame=Time.frameCount+8;
                     return;
@@ -157,10 +155,10 @@ public static class ForestFloorWorkbenchValidation
                 var file = ui.Workspace.Open(Starter, "choice");
                 var settings = (JObject)file.Root["rugosity"].DeepClone();
                 if (block["parameters"]["rugosity"] is JObject patch) settings.Merge(patch);
-                if ((string)settings["conditionPrefab"] != cue.id || (string)block["sceneName"] != terrain.scene || (string)settings["visualSurface"] != (m == 0 || m == 2 ? terrain.surface : "Flat") ||
-                    (string)settings["collisionSurface"] != (m == 0 ? terrain.surface : "Flat") ||
+                if ((string)settings["conditionPrefab"] != cue.id || (string)block["sceneName"] != terrain.scene || (string)settings["visualSurface"] != (m == 0 || m == 2 ? terrain.surface : m == 3 ? "LowPlane" : "Flat") ||
+                    (string)settings["collisionSurface"] != (m == 0 || m == 3 ? terrain.surface : "Flat") ||
                     (string)settings["heightSurface"] != (m == 2 ? terrain.surface : "") ||
-                    (string)settings["normalSurface"] != (m == 3 ? terrain.surface : "") || (string)settings["heightMode"] != "AboveGround" ||
+                    (string)settings["normalSurface"] != "" || (string)settings["heightMode"] != "AboveGround" ||
                     (string)settings["orientationMode"] != (m == 0 || m == 3 ? "SurfaceNormal" : "WorldUp") ||
                     (double)settings["clearanceCm"] != 1.7 || file.Root.ToString() != original || file.Dirty)
                     throw new Exception("Unexpected workbench state for "+terrain.scene+" / "+cue.label);
@@ -172,9 +170,9 @@ public static class ForestFloorWorkbenchValidation
                 ui.Workspace.Sequence.Undo();
                 var last = (JObject)ui.Workspace.Sequence.Root["sequences"][0];
                 if ((string)last["sceneName"] != ForestFloorTreatment.Layouts[2].scene ||
-                    (string)last["parameters"]["rugosity"]["visualSurface"] != "Flat" ||
-                    (string)last["parameters"]["rugosity"]["collisionSurface"] != "Flat" ||
-                    (string)last["parameters"]["rugosity"]["normalSurface"] != ForestFloorTreatment.Layouts[2].surface)
+                    (string)last["parameters"]["rugosity"]["visualSurface"] != "LowPlane" ||
+                    (string)last["parameters"]["rugosity"]["collisionSurface"] != ForestFloorTreatment.Layouts[2].surface ||
+                    (string)last["parameters"]["rugosity"]["normalSurface"] != "")
                     throw new Exception("Undo did not restore the preceding layout and mode together.");
                 Press(root.Query<Button>().ToList().First(b => b.tooltip == "Edit config"));
                 Press(root.Query<Button>().ToList().First(b => b.tooltip == "Motion"));
@@ -205,7 +203,7 @@ public static class ForestFloorWorkbenchValidation
                 if((string)ui.Workspace.Sequence.Root["sequences"][0]["parameters"]["rugosity"]["conditionPrefab"]!=ForestFloorTreatment.Modes[3].id)
                     throw new Exception("Undo did not restore the selected prefab.");
                 File.WriteAllText("forest-floor-workbench.json", JsonConvert.SerializeObject(new {
-                    unity = Application.unityVersion, cases = observations, sharedExperimentPreserved = true, undo = true, walkingEyeHeightAndAgl = true, customSurfaceOverride = true, independentLibraryRows = 16
+                    unity = Application.unityVersion, cases = observations, sharedExperimentPreserved = true, undo = true, walkingEyeHeightAndAgl = true, customSurfaceOverride = true, retiredTrialRemainedCustom = true, independentLibraryRows = 16
                 }, Formatting.Indented));
                 Finish(0);
                 return;

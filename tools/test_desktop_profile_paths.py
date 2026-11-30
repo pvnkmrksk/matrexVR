@@ -2,6 +2,7 @@
 """Exercise production desktop profile initialization without Unity or native apps."""
 from pathlib import Path
 from xml.sax.saxutils import escape
+import json
 import os
 import re
 import shutil
@@ -128,15 +129,51 @@ def main():
         (assets / 'sequenceConfig.json').write_text('{"bundledSequence":true}\n')
         (assets / 'RunData_README.md').write_text('recording guide\n')
         (assets / 'ignored.meta').write_text('Unity import metadata\n')
+        rugosity = Path('Examples/Rugosity')
+        active = 'terrain-following-over-flat-ground'
+        retired = 'terrain-tilt-over-flat-ground'
+        for slug in (active, retired):
+            folder = assets / rugosity / slug
+            folder.mkdir(parents=True)
+            source = ROOT / 'Assets/StreamingAssets' / rugosity
+            shutil.copyfile(source / f'sequence-{slug}.json', assets / rugosity / f'sequence-{slug}.json')
+            for code in ('RR', 'RS', 'SR', 'SS'):
+                shutil.copyfile(source / slug / f'{code}.json', folder / f'{code}.json')
         dll = temporary / f'bin/Debug/net{version}.0/Regression.dll'
-        for kind in ('fresh', 'sequence-only', 'system-only', 'both', 'editor'):
+        for kind in ('fresh', 'sequence-only', 'system-only', 'both', 'editor', 'forest-upgrade'):
             profile = temporary / kind
             profile.mkdir()
             if kind in ('system-only', 'both', 'editor'):
                 (profile / 'system_config.json').write_text('{"operatorSystem":true}\n')
             if kind in ('sequence-only', 'both', 'editor'):
                 (profile / 'sequenceConfig.json').write_text('{"operatorSequence":true}\n')
+            if kind == 'forest-upgrade':
+                edited_file = profile / rugosity / retired / 'RS.json'
+                edited_file.parent.mkdir(parents=True)
+                previous = json.loads((assets / rugosity / retired / 'RS.json').read_text())
+                previous['rugosity']['clearanceCm'] = 2.3
+                edited_file.write_text(json.dumps(previous, indent=4) + '\n')
+                (profile / 'system_config.json').write_text('{"operatorSystem":true}\n')
+                previous_sequence = assets / rugosity / f'sequence-{retired}.json'
+                shutil.copyfile(previous_sequence, profile / 'sequenceConfig.json')
+                remembered = profile / 'Desktop/workspace.json'
+                remembered.parent.mkdir()
+                remembered.write_text(json.dumps({'systemFile': str(profile / 'system_config.json'),
+                                                  'sequenceFile': str(profile / 'sequenceConfig.json')}))
+                preserved = {path: path.read_bytes() for path in profile.rglob('*.json')}
             subprocess.run([dotnet, str(dll), '--config-dir', str(profile), '--data-dir', str(temporary / (kind + '-recordings')), '--assets', str(assets), kind], env=env, check=True)
+            if kind in ('forest-upgrade', 'fresh'):
+                for slug in (active, retired):
+                    sequence = profile / rugosity / f'sequence-{slug}.json'
+                    assert sequence.read_bytes() == (assets / rugosity / sequence.name).read_bytes()
+                    for row in json.loads(sequence.read_text())['sequences']:
+                        rel = row['parameters']['configFile']
+                        if kind == 'forest-upgrade' and profile / rel in preserved:
+                            continue
+                        assert (profile / rel).read_bytes() == (assets / rel).read_bytes()
+            if kind == 'forest-upgrade':
+                assert all(path.read_bytes() == previous for path, previous in preserved.items())
+                print('Migrated forest profile preserved selected sequence, system, edited tilt-only row and remembered paths; new fourth sequence and all four rows seeded.')
 
 
 if __name__ == '__main__':

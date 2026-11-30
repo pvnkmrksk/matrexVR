@@ -21,6 +21,7 @@ public static class TerrainChoiceBuilder
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var instance = (GameObject)PrefabUtility.InstantiatePrefab(shared, scene);
             var world = instance.GetComponentInChildren<RugosityWorld>(true);
+            ForestFloorBuilder.SetLowPlaneHeight(world, Patterns[i]);
             world.settings.visualSurface = world.settings.collisionSurface = Patterns[i];
             PrefabUtility.RecordPrefabInstancePropertyModifications(world);
             world.ApplyLiveSettings();

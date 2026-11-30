@@ -82,7 +82,7 @@ namespace ConfigurationUI
             string condition=mode<0?"":ForestFloorTreatment.Modes[mode].label+" · ";
             return condition+ExperimentBlocks.Describe(presented)
                 .Replace("RoughSmooth","rough left / smooth right").Replace("SmoothRough","smooth left / rough right")
-                .Replace("SmoothSmooth","both smooth").Replace("RoughRough","both rough");
+                .Replace("SmoothSmooth","both smooth").Replace("RoughRough","both rough").Replace("LowPlane","lowered flat floor");
         }
         private void AddSequenceOverrideNotice(VisualElement parent)
         {
@@ -93,7 +93,7 @@ namespace ConfigurationUI
             if(context==null||!(context.step["parameters"]?["rugosity"] is JObject overrides))return;
             var source=ExperimentBlocks.Payload(selected.Root as JObject)?["rugosity"] as JObject;
             string Role(string key)=>overrides[key]?.ToString()??source?[key]?.ToString()??"Scene default";
-            string Friendly(string value)=>value.Replace("RoughSmooth","rough left / smooth right").Replace("SmoothRough","smooth left / rough right").Replace("SmoothSmooth","both smooth").Replace("RoughRough","both rough");
+            string Friendly(string value)=>value.Replace("RoughSmooth","rough left / smooth right").Replace("SmoothRough","smooth left / rough right").Replace("SmoothSmooth","both smooth").Replace("RoughRough","both rough").Replace("LowPlane","lowered flat floor");
             var note=new VisualElement {name="sequence-terrain-overrides"};note.AddToClassList("sequence-override-note");parent.Add(note);
             note.Add(SessionLabel("Sequence overrides · block "+(context.index+1).ToString("00"),"sequence-override-title"));
             var roles=Row("sequence-override-roles");note.Add(roles);
