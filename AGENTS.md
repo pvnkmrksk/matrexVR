@@ -10,8 +10,10 @@ The GitHub repository is `pvnkmrksk/matrexVR`; a local checkout may still be nam
 1. Read the user's request, this file, and the relevant [role guide](docs/agents/README.md).
 2. Inspect `git status --short --branch`, recent commits, and the diff for files
    you intend to change. Existing edits and untracked files may belong to ongoing
-   work. Preserve them; never reset, clean, stash, or broadly stage them to make a
-   task easier.
+   work. Start new changes from a clean worktree. If unrelated work is present,
+   preserve it and use a clean worktree at the intended starting revision.
+   Continue existing work in place when that is the task. Never reset, clean,
+   stash, or broadly stage existing work to make a task easier.
 3. Read the implementation before changing its documentation. Use `rg` with
    explicit source directories; exclude `Library`, `.local`, `.integration`,
    `.release-work`, `Preview`, and third-party trees from general searches.
@@ -59,6 +61,11 @@ what was completed, what was tested, and any remaining concrete limitation.
   generated schemas or HTML as a substitute for updating their sources.
 
 ## Validation and publication
+
+For each new experiment, document and commit its source changes, then save the
+runnable build in its own folder under `Builds/`. Follow the
+[experiment contribution guide](docs/agents/experiments.md) for packaging,
+verification, and syncing the full `Builds/` tree with run data to the data share.
 
 Use the [role-specific validation commands](docs/agents/README.md). There is no
 single test command that establishes GUI, native-platform, replay, and physical
