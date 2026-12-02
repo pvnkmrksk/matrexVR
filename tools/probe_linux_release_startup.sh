@@ -21,7 +21,9 @@ show_log() {
   local p
   p=$(find "$XDG_CONFIG_HOME" -name Player.log -print -quit)
   if [[ -f "$p" ]]; then
-    rg -i 'initialize engine|loading in singleinstance|already running|vulkan|opengl|error|exception|Controller|Setup|desktop|SIGSEGV|GLX' "$p" | head -65 || true
+    grep -Ei 'initialize engine|loading in singleinstance|already running|vulkan|opengl|error|exception|Controller|Setup|desktop|SIGSEGV|GLX' "$p" | head -65 || true
+    echo 'Player.log tail:'
+    tail -18 "$p"
   else
     echo 'No Player.log created'
   fi
@@ -39,12 +41,43 @@ probe() {
   echo '::endgroup::'
 }
 
-probe previous-direct "$previous"
-probe current-direct "$current"
+visible_launch() {
+  local name=$1 folder=$2 entry=$3
+  echo "::group::$name"
+  profile "$name"
+  (cd "$folder" && exec "./$entry") > "$root/$name.console" 2>&1 &
+  local pid=$! window=''
+  for i in {1..36}; do
+    if ! kill -0 "$pid" 2>/dev/null; then break; fi
+    window=$(xdotool search --onlyvisible --pid "$pid" 2>/dev/null | head -1 || true)
+    if [[ -n "$window" ]]; then break; fi
+    sleep .5
+  done
+  if [[ -n "$window" ]]; then
+    echo "Visible window: $(xdotool getwindowname "$window")"
+    sleep 3
+  else
+    echo 'No visible window'
+  fi
+  tail -6 "$root/$name.console"
+  show_log
+  if [[ "$entry" != "$player" ]]; then
+    echo 'Portable player log:'
+    find "$folder/Preferences" -name Player.log -exec tail -20 '{}' ';'
+  fi
+  kill "$pid" 2>/dev/null || true
+  wait "$pid" 2>/dev/null || true
+  echo '::endgroup::'
+  [[ -n "$window" ]]
+}
+
+visible_launch previous-direct "$previous" "$player"
+visible_launch current-direct "$current" "$player"
+visible_launch current-packaged-launcher "$current" 'Open MATREX VR.sh'
 probe current-no-display "$current" env -u DISPLAY -u WAYLAND_DISPLAY
 probe current-file-trace "$current" strace -f -e trace=%file,flock,fcntl,bind,connect -o "$root/file.trace"
 echo '::group::Startup lock and platform clues'
-rg -i '/tmp/|lock|/.X11-unix|wayland|Player.log' "$root/file.trace" | rg -v 'clone|F_GETFL' | head -70 || true
+grep -Ei 'unity.lock|F_SETLK|/.X11-unix|wayland|Player.log' "$root/file.trace" | head -80 || true
 echo '::endgroup::'
 
 echo '::group::Existing instance acknowledgement'
