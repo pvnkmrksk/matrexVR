@@ -1,0 +1,29 @@
+name: Reproduce Linux startup
+on:
+  push:
+    branches: [codex/linux-launch-reproduction]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Linux display and tracing tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends xvfb xauth xdotool mesa-vulkan-drivers libgl1 libglx-mesa0 strace
+      - name: Download exact release archives
+        run: |
+          mkdir -p "$RUNNER_TEMP/players"
+          cd "$RUNNER_TEMP/players"
+          for version in 0.4.6 0.4.7; do
+            name="MATREX-VR-${version}-Linux.zip"
+            curl --fail --silent --show-error --location --retry 3 -O "https://github.com/pvnkmrksk/matrexVR/releases/download/v${version}/$name"
+            curl --fail --silent --show-error --location --retry 3 -O "https://github.com/pvnkmrksk/matrexVR/releases/download/v${version}/$name.sha256"
+            sha256sum --check "$name.sha256"
+            unzip -q "$name"
+          done
+      - name: Compare exact first launches and the exit path
+        run: xvfb-run -a -s '-screen 0 1280x720x24' bash tools/probe_linux_release_startup.sh
