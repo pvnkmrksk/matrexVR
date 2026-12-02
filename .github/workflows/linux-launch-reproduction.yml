@@ -1,29 +1,29 @@
-name: Reproduce Linux startup
+name: Verify Linux startup recovery
 on:
   push:
     branches: [codex/linux-launch-reproduction]
 permissions:
   contents: read
 jobs:
-  compare:
+  verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - name: Install Linux display and tracing tools
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends xvfb xauth xdotool mesa-vulkan-drivers libgl1 libglx-mesa0 strace
-      - name: Download exact release archives
+          sudo apt-get install -y --no-install-recommends xvfb xauth xdotool mesa-vulkan-drivers libgl1 libglx-mesa0
+      - name: Download the published Linux player
         run: |
           mkdir -p "$RUNNER_TEMP/players"
           cd "$RUNNER_TEMP/players"
-          for version in 0.4.6 0.4.7; do
-            name="MATREX-VR-${version}-Linux.zip"
-            curl --fail --silent --show-error --location --retry 3 -O "https://github.com/pvnkmrksk/matrexVR/releases/download/v${version}/$name"
-            curl --fail --silent --show-error --location --retry 3 -O "https://github.com/pvnkmrksk/matrexVR/releases/download/v${version}/$name.sha256"
-            sha256sum --check "$name.sha256"
-            unzip -q "$name"
-          done
-      - name: Compare exact first launches and the exit path
-        run: xvfb-run -a -s '-screen 0 1280x720x24' bash tools/probe_linux_release_startup.sh
+          name=MATREX-VR-0.4.7-Linux.zip
+          curl --fail --silent --show-error --location --retry 3 -O "https://github.com/pvnkmrksk/matrexVR/releases/download/v0.4.7/$name"
+          curl --fail --silent --show-error --location --retry 3 -O "https://github.com/pvnkmrksk/matrexVR/releases/download/v0.4.7/$name.sha256"
+          sha256sum --check "$name.sha256"
+          unzip -q "$name"
+      - name: Test the recovery launcher against the released Linux engine
+        run: |
+          python3 tools/test_linux_startup.py
+          xvfb-run -a -s '-screen 0 1280x720x24' bash tools/linux-startup-check/verify.sh
