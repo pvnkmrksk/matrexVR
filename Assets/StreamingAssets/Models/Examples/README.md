@@ -22,3 +22,7 @@ needed. Geometry, textures and animation must be embedded in the GLB.
 
 `Examples/Sequences/kannadi-glb.sequence.json` shows the same locust file used
 for the mirrored animals and a downloaded animated object in the shared world.
+
+To import a `.blend`, choose **Import Blender…** beside Custom GLB and select an installed Blender executable. Optionally choose a base-color image to repair older materials. Conversion saves a new embedded GLB under `Models/Imported/` and selects it; review the preview and save changes. The original Blender file stays unchanged. Blender is needed for conversion only. Closing the dialog cancels the import.
+
+Use **Save to library…** to keep a named copy of a custom model under `Models/Library/`. Choose it later as **Saved · name** from the Custom GLB list in any experiment. Selecting a built-in model switches back directly, even while a custom model is selected.

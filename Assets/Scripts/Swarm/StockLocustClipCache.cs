@@ -61,9 +61,9 @@ public sealed class StockLocustClipCache : ScriptableObject
     public float SamplePhase(int index) => (float)index / sampleCount;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void Reset()
+    private static void ResetRuntimeCache()
     {
-        Application.quitting -= Reset;
+        Application.quitting -= ResetRuntimeCache;
         buffer?.Dispose();
         buffer = null;
         active = null;
@@ -83,11 +83,11 @@ public sealed class StockLocustClipCache : ScriptableObject
         {
             buffer = new GraphicsBuffer(GraphicsBuffer.Target.Structured, active.matrices.Length, SkinMatrixStride);
             buffer.SetData(active.matrices);
-            Application.quitting += Reset;
+            Application.quitting += ResetRuntimeCache;
         }
         catch (Exception error)
         {
-            Reset();
+            ResetRuntimeCache();
             attempted = true;
             Debug.LogWarning("Stock walk-cycle cache could not be uploaded: " + error.Message);
         }

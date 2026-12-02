@@ -139,3 +139,15 @@ Unity's existing editor search-indexing exception is excluded by its specific st
 The [ecosystem GUI report](configuration-dashboard-ecosystem-validation-results.json) passed **2,970 checks** with no runtime errors, including modern backend labels, explicit optional tracker launch controls, metadata/JSON/Undo/navigation and readable full-width selectors. [Fresh current-source Session](images/dashboard-ecosystem/session-1920.jpg) and [capture provenance](images/dashboard-ecosystem/provenance.json) use synthetic animals, not camera acquisition. These additions are separate from the immutable 0.3 player. See [native tracker integration](tracker-integration.md).
 
 The [follow-up validation](workbench-followup-validation.json) includes the Full HD inline editor, texture switching, and native fullscreen restoration. [Swarm controls](images/workbench-followup/swarm-groups-inline-1920x1080.png) · [GLB texture preview](images/workbench-followup/appearance-selected-texture-1920x1080.png) · [Night sky](images/workbench-followup/night-sky-360.png)
+
+### Importing Blender models
+
+In Appearance, select **Import Blender…** beside Custom GLB. Choose a `.blend` file and the installed Blender executable (detected from PATH, the standard macOS application, or Windows Blender Foundation folder). An optional base-color image reconnects older materials, replacing base color on all model materials; leave it blank to retain existing materials. Missing image files can be placed beside the `.blend`; pack other dependencies in Blender. Procedural materials may need baking.
+
+Import runs Blender in the background with embedded script auto-execution disabled. It exports the active scene to an uncompressed, self-contained GLB containing geometry, textures and animation, validates it, and saves a uniquely named copy under `Config/Models/Imported/`. The new model is selected in the current field and uses the existing preview. Check size, orientation and appearance, then save changes. The source `.blend` remains untouched. Closing the import dialog cancels conversion. Failed conversions and those that time out after five minutes leave no model in the library. Blender is needed only for import. Experiments and archived replay use the GLB.
+
+### Reusing built-in and custom models
+
+The built-in tracked-animal picker lists the registered Kannadi models, including locust, leader, band and cylinder variants. It remains available when a custom GLB is selected. Selecting a built-in clears the custom model reference in the same undoable edit.
+
+Choose **Save to library…** beside Custom GLB to name a custom model. A validated copy with embedded textures is stored under `Config/Models/Library/` and immediately selected. Saved models appear as **Saved · name** in the Custom GLB dropdown in other experiments and later launches. Original external files can be moved afterward; existing library models cannot be overwritten by a duplicate name. Per-experiment appearance settings stay in their experiment configuration.

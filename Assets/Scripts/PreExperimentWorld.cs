@@ -9,13 +9,14 @@ using Object = UnityEngine.Object;
 internal sealed class PreExperimentWorld : IDisposable
 {
     private const string WorldName = "Pre-experiment world";
-    private static readonly Color Background = new Color32(103, 103, 103, 255);
+    private static readonly Color Background = new Color32(177, 211, 237, 255);
 
     private readonly Scene scene;
     private readonly List<Action> restore = new List<Action>();
     private GameObject root;
     private Texture2D pattern;
     private Material material;
+    private Material groundMaterial;
     private Mesh mesh;
     private bool disposed;
 
@@ -45,6 +46,8 @@ internal sealed class PreExperimentWorld : IDisposable
         var shader = Shader.Find("Unlit/Texture");
         if (shader == null || !shader.isSupported)
             throw new InvalidOperationException("The pre-experiment display shader is unavailable.");
+        var ground = LoadMaterial("LocustGround/Sand");
+        var sky = LoadMaterial("Preparation/DaySky");
 
         // This built-in layer keeps the reference out of the operator camera and any ground raycasts.
         int layer = LayerMask.NameToLayer("Ignore Raycast");
@@ -74,7 +77,7 @@ internal sealed class PreExperimentWorld : IDisposable
         }
 
         foreach (var camera in stimulusCameras)
-            ConfigureCamera(camera, mask, backgroundDepth);
+            ConfigureCamera(camera, mask, backgroundDepth, sky);
 
         var rigBounds = new Bounds(rigs[0].transform.position, Vector3.zero);
         foreach (var rig in rigs)
@@ -88,20 +91,35 @@ internal sealed class PreExperimentWorld : IDisposable
         root.transform.position = new Vector3(rigBounds.center.x, rigBounds.min.y - 1.5f, rigBounds.center.z);
         pattern = CreatePattern();
         material = new Material(shader) { name = "Pre-experiment texture", mainTexture = pattern };
+        // Floor UVs carry the same 100 cm repetition as the experimental arena.
+        groundMaterial = new Material(ground) { name = "Pre-experiment sandy ground", mainTextureScale = Vector2.one };
         mesh = CreateMesh();
         root.AddComponent<MeshFilter>().sharedMesh = mesh;
         var renderer = root.AddComponent<MeshRenderer>();
         renderer.shadowCastingMode = ShadowCastingMode.Off;
         renderer.receiveShadows = false;
-        renderer.sharedMaterial = material;
+        renderer.sharedMaterials = new[] { groundMaterial, material };
     }
 
-    private void ConfigureCamera(Camera camera, int mask, float backgroundDepth)
+    private static Material LoadMaterial(string path)
+    {
+        var result = Resources.Load<Material>(path);
+        if (result == null || result.shader == null || !result.shader.isSupported)
+            throw new InvalidOperationException("The pre-experiment material is unavailable: " + path);
+        return result;
+    }
+
+    private void ConfigureCamera(Camera camera, int mask, float backgroundDepth, Material sky)
     {
         int previousMask = camera.cullingMask;
         var previousClear = camera.clearFlags;
         var previousBackground = camera.backgroundColor;
         float previousDepth = camera.depth;
+        var localSky = camera.GetComponent<Skybox>();
+        bool addedSky = localSky == null;
+        if (addedSky) localSky = camera.gameObject.AddComponent<Skybox>();
+        var previousSkyMaterial = localSky.material;
+        bool previousSkyEnabled = localSky.enabled;
         restore.Add(() =>
         {
             if (camera == null) return;
@@ -109,12 +127,26 @@ internal sealed class PreExperimentWorld : IDisposable
             camera.clearFlags = previousClear;
             camera.backgroundColor = previousBackground;
             camera.depth = previousDepth;
+            if (localSky == null) return;
+            if (addedSky)
+            {
+                localSky.material = null;
+                localSky.enabled = false;
+                Object.Destroy(localSky);
+            }
+            else
+            {
+                localSky.material = previousSkyMaterial;
+                localSky.enabled = previousSkyEnabled;
+            }
         });
 
         camera.cullingMask = mask;
-        camera.clearFlags = CameraClearFlags.SolidColor;
+        camera.clearFlags = CameraClearFlags.Skybox;
         camera.backgroundColor = Background;
         camera.depth = Mathf.Max(camera.depth, backgroundDepth + 1f);
+        localSky.material = sky;
+        localSky.enabled = true;
     }
 
     private void ConfigureTracking(ClosedLoop rig)
@@ -164,10 +196,12 @@ internal sealed class PreExperimentWorld : IDisposable
     {
         var vertices = new List<Vector3>();
         var uv = new List<Vector2>();
-        var triangles = new List<int>();
+        var groundTriangles = new List<int>();
+        var landmarkTriangles = new List<int>();
 
-        void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, float u, float v)
+        void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, float u, float v, bool ground = false)
         {
+            var triangles = ground ? groundTriangles : landmarkTriangles;
             int i = vertices.Count;
             vertices.Add(a);
             vertices.Add(b);
@@ -186,9 +220,9 @@ internal sealed class PreExperimentWorld : IDisposable
         }
 
         const float extent = 4096f;
-        const float repetitions = extent * 2f / 8f;
+        const float repetitions = extent * 2f / 100f;
         Quad(new Vector3(-extent, 0f, -extent), new Vector3(-extent, 0f, extent),
-            new Vector3(extent, 0f, extent), new Vector3(extent, 0f, -extent), repetitions, repetitions);
+            new Vector3(extent, 0f, extent), new Vector3(extent, 0f, -extent), repetitions, repetitions, true);
 
         // Near and far landmarks give different amounts of parallax. Their positions and pattern are fixed.
         for (int ring = 0; ring < 3; ring++)
@@ -220,7 +254,9 @@ internal sealed class PreExperimentWorld : IDisposable
         var result = new Mesh { name = "Pre-experiment floor and landmarks" };
         result.SetVertices(vertices);
         result.SetUVs(0, uv);
-        result.SetTriangles(triangles, 0);
+        result.subMeshCount = 2;
+        result.SetTriangles(groundTriangles, 0);
+        result.SetTriangles(landmarkTriangles, 1);
         result.UploadMeshData(true);
         return result;
     }
@@ -241,6 +277,7 @@ internal sealed class PreExperimentWorld : IDisposable
         Object.Destroy(root);
         Object.Destroy(mesh);
         Object.Destroy(material);
+        Object.Destroy(groundMaterial);
         Object.Destroy(pattern);
     }
 }
