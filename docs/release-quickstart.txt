@@ -6,9 +6,10 @@ https://pvnkmrksk.github.io/matrexVR/
 1. FIVE MINUTES: DEMO -> RECORD -> REPLAY
 
 After downloading, extract the ENTIRE operating-system ZIP into a writable folder.
-Keep the player, its data, libraries and this file together. On Linux, run
-Open MATREX VR.sh in the extracted folder. On Windows or macOS, open the player
-executable or app. Unity Editor and Python are optional for ordinary playback.
+Keep the player, its data, libraries and this file together. On Linux, double-click
+MATREX VR.x86_64. The player can automatically retry startup with another bundled
+renderer if initialization fails. Open MATREX VR.sh also opens a portable profile.
+On Windows or macOS, open the player executable or app. Unity Editor and Python are optional for ordinary playback.
 See section 8 for platform requirements and capability limits.
 
 On a fresh desktop profile:
