@@ -74,6 +74,12 @@ visible_launch() {
 visible_launch previous-direct "$previous" "$player"
 visible_launch current-direct "$current" "$player"
 visible_launch current-packaged-launcher "$current" 'Open MATREX VR.sh'
+mv "$current/$player" "$current/MATREX VR.player"
+(cd "$current" && timeout --kill-after=2 10 './MATREX VR.player') > "$root/renamed.console" 2>&1 || renamed_rc=$?
+echo "Renamed engine exit ${renamed_rc:-0}"
+tail -10 "$root/renamed.console"
+find "$current/Preferences" -name Player.log -exec tail -12 '{}' ';'
+mv "$current/MATREX VR.player" "$current/$player"
 probe current-no-display "$current" env -u DISPLAY -u WAYLAND_DISPLAY
 probe current-file-trace "$current" strace -f -e trace=%file,flock,fcntl,bind,connect -o "$root/file.trace"
 echo '::group::Startup lock and platform clues'
