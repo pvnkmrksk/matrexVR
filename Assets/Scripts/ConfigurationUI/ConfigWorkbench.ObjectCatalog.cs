@@ -27,25 +27,40 @@ namespace ConfigurationUI
                 var modelPaths=new System.Collections.Generic.List<string>{""};
                 try
                 {
-                    if(Directory.Exists(RuntimePaths.ConfigRoot))modelPaths.AddRange(Directory.EnumerateFiles(RuntimePaths.ConfigRoot,"*.glb",SearchOption.AllDirectories)
+                    if(Directory.Exists(RuntimePaths.ConfigRoot))modelPaths.AddRange(Directory.EnumerateFiles(RuntimePaths.ConfigRoot,"*",SearchOption.AllDirectories).Where(path=>string.Equals(Path.GetExtension(path),".glb",StringComparison.OrdinalIgnoreCase))
                         .Take(4096).Select(path=>Path.GetRelativePath(RuntimePaths.ConfigRoot,path).Replace('\\','/')).OrderBy(path=>path,StringComparer.OrdinalIgnoreCase));
                 }
                 catch(IOException){}catch(UnauthorizedAccessException){}
                 if(!modelPaths.Contains(modelCurrent))modelPaths.Add(modelCurrent);
-                var modelLabels=modelPaths.Select(path=>string.IsNullOrEmpty(path)?"Built-in model":path).ToList();
-                var modelPicker=new DropdownField(modelLabels,modelPaths.IndexOf(modelCurrent)){name="external-model-"+string.Join("-",parts),tooltip="Choose an embedded GLB file under StreamingAssets. Drop new .glb files there and reopen this editor to refresh the list."};
+                var modelLabels=modelPaths.Select(CustomModelLibrary.Label).ToList();
+                var modelPicker=new DropdownField(modelLabels,modelPaths.IndexOf(modelCurrent)){name="external-model-"+string.Join("-",parts),tooltip="Choose an embedded GLB file under Config. Drop new .glb files there and reopen this editor to refresh the list."};
                 var modelRow=new VisualElement();modelRow.AddToClassList("external-model-control");modelPicker.AddToClassList("model-file-menu");
-                var modelInput=new TextField {value=modelCurrent,isDelayed=true,name="external-model-path-"+string.Join("-",parts),tooltip="Model path relative to StreamingAssets, or an existing absolute GLB path. The original model is archived with the run."};modelInput.textEdition.placeholder="Optional .glb path";modelRow.Add(modelInput);modelRow.Add(modelPicker);
-                var browse=IconButton("file","Browse for a GLB file",()=>BrowseFile("Open GLB model","glb",path=>{
+                var modelInput=new TextField {value=modelCurrent,isDelayed=true,name="external-model-path-"+string.Join("-",parts),tooltip="Model path relative to Config, or an existing absolute GLB path. The original model is archived with the run."};modelInput.textEdition.placeholder="Optional .glb path";modelRow.Add(modelInput);modelRow.Add(modelPicker);
+                void UseModel(string path)
+                {
                     assign(new JValue(path));
                     RefreshBoundText(modelInput,path);
                     if(!modelPaths.Contains(path))
                     {
-                        modelPaths.Add(path);modelLabels.Add(path);modelPicker.choices=modelLabels;
+                        modelPaths.Add(path);modelLabels.Add(CustomModelLibrary.Label(path));modelPicker.choices=modelLabels;
                     }
-                    modelPicker.SetValueWithoutNotify(path);
-                }));
+                    modelPicker.SetValueWithoutNotify(CustomModelLibrary.Label(path));
+                }
+                var browse=IconButton("file","Browse for a GLB file",()=>BrowseFile("Open GLB model","glb",UseModel));
+                var import=StudioButton("Import Blender…","file",()=>ShowBlenderImport(UseModel),"quiet");
+                import.name="open-blender-import-"+string.Join("-",parts);
+                import.style.flexShrink=0;modelRow.Add(import);
                 browse.name="browse-external-model-"+string.Join("-",parts);modelRow.Add(browse);
+                var saveModel=StudioButton("Save to library…","save",()=>ShowSaveModel(modelInput.value,UseModel),"quiet");
+                saveModel.name="save-model-library-"+string.Join("-",parts);
+                saveModel.style.flexShrink=0;modelRow.Add(saveModel);
+                BindViewState(saveModel,()=>saveModel.SetEnabled(!string.IsNullOrWhiteSpace(ConfigDocument.At(selected.Root,parts)?.ToString())));
+                BindViewState(modelInput,()=>RefreshBoundText(modelInput,ConfigDocument.At(selected.Root,parts)?.ToString()??""));
+                BindViewState(modelPicker,()=>{
+                    string currentPath=ConfigDocument.At(selected.Root,parts)?.ToString()??"";
+                    if(!modelPaths.Contains(currentPath)){modelPaths.Add(currentPath);modelLabels.Add(CustomModelLibrary.Label(currentPath));modelPicker.choices=modelLabels;}
+                    modelPicker.SetValueWithoutNotify(CustomModelLibrary.Label(currentPath));
+                });
                 BindDelayedText(modelInput,text=>assign(new JValue(text)));
                 modelPicker.RegisterValueChangedCallback(e=>Guard(()=>{RequireApplied();string chosen=modelPaths[modelLabels.IndexOf(e.newValue)];assign(new JValue(chosen));RefreshBoundText(modelInput,chosen);}));control=modelRow;return true;
             }
@@ -53,10 +68,13 @@ namespace ConfigurationUI
             if(!kannadi&&!ChoiceAssetCatalog.IsObjectField(parts))return false;
             var entries=ChoiceAssetCatalog.Load().Entries(kannadi?"Kannadi":ChoiceCatalogScene(),kannadi?"type":parts.Last());if(entries.Count==0)return false;
             string current=value?.Type==JTokenType.String?value.ToString():"";
-            var labels=entries.Select(entry=>entry.Label).ToList();labels.Insert(0,"Choose object…");
+            var labels=entries.Select(entry=>entry.Label).ToList();labels.Insert(0,kannadi?"Choose built-in model…":"Choose object…");
             const string custom="Custom name…";labels.Add(custom);
             string LabelFor(string name)
             {
+                var owner=ConfigDocument.At(selected.Root,parts.Take(parts.Length-1).ToArray()) as JObject;
+                bool HasModelPath(string key) => owner?[key] is JValue path && path.Type==JTokenType.String && !string.IsNullOrWhiteSpace(path.Value<string>());
+                if((kannadi&&HasModelPath("kannadiModelPath")) || ((kannadi||parts.Last()=="type")&&HasModelPath("modelPath")))return labels[0];
                 var entry=entries.FirstOrDefault(item=>item.Name==name);if(entry!=null)return entry.Label;
                 if(string.IsNullOrEmpty(name))return labels[0];
                 string label=name+" · custom";if(!labels.Contains(label))labels.Insert(labels.Count-1,label);return label;

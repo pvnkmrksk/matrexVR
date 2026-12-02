@@ -2,7 +2,7 @@
   "generator": "tools/build_docs_site.py",
   "format": "Pre-rendered static HTML with browser-local section search",
   "pages": 53,
-  "searchSections": 5630,
+  "searchSections": 5632,
   "schemaPropertyPaths": 5012,
   "schemaFamilies": {
     "system": 80,
@@ -26,7 +26,7 @@
     "docs/manual/closed-loop.md": "f841e2304451e442cda03637c87eb91327877224db750ac94bae69f1c0749718",
     "docs/manual/input-contracts.md": "0d527bd326dd07a9132f708e49ceb1f238d09fa2698e6a68a8bf3467610ea5b6",
     "docs/unity6-controls.md": "f3c4b326e17ab54176b497a9a54ab7250351512acea867709877da0df81ae8a5",
-    "docs/configuration-ui.md": "1c30dfa2329eb5636f1b6039cb4865c52abfa9d1740f3a646d3051a68593af5f",
+    "docs/configuration-ui.md": "23580f6a702cc023917f3fad74f331cec23c2b327d9269851cf16ea7be89c587",
     "docs/configuration-ux.md": "84435d16d60729edab446ecedce804c1f4885f05dfa61e0e34fbb727acd6cc12",
     "docs/configuration-reference.md": "1d1478e22ab911c7a8147a7e261e7ad00dbac3b2af24a3aa6470863c0bf5e7ae",
     "docs/animal-agent-compatibility.md": "3db2a43270b48cc307a454104d2dfb56cff1a99c26c7bad498c445d38724c82d",

@@ -32,7 +32,27 @@ namespace ConfigurationUI
         public IReadOnlyList<Entry> Entries(string scene,string role)
         {
             string key=role=="type"?"objects":role=="material"?"materials":null;
-            if(key==null||!(catalog["scenes"]?[scene]?[key] is JArray values))return Array.Empty<Entry>();
+            if(key==null)return Array.Empty<Entry>();
+            var values=catalog["scenes"]?[scene]?[key] as JArray??new JArray();
+            if(scene=="Kannadi"&&role=="type"&&values.Count==0)
+            {
+                var population=Resources.Load<KannadiPrefabCatalog>("KannadiPrefabCatalog");
+                if(population?.prefabs!=null)
+                {
+                    var result=new List<Entry>();
+                    for(int i=0;i<population.prefabs.Length;i++)
+                    {
+                        var prefab=population.prefabs[i];if(prefab==null)continue;
+                        string name=population.names!=null&&i<population.names.Length&&!string.IsNullOrEmpty(population.names[i])?population.names[i]:prefab.name;
+                        foreach(string available in new[]{name,prefab.name}.Distinct(StringComparer.Ordinal))
+                        {
+                            var metadata=values.OfType<JObject>().FirstOrDefault(row=>(string)row["name"]==available);
+                            result.Add(new Entry(available,(string)metadata?["description"]??"Built-in model",(string)metadata?["source"],(string)metadata?["previewResource"]));
+                        }
+                    }
+                    return result.GroupBy(entry=>entry.Name,StringComparer.Ordinal).Select(group=>group.First()).OrderBy(entry=>entry.Name,StringComparer.Ordinal).ToArray();
+                }
+            }
             return values.OfType<JObject>().Where(value=>!string.IsNullOrEmpty((string)value["name"]))
                 .Select(value=>new Entry((string)value["name"],(string)value["description"],(string)value["source"],(string)value["previewResource"]))
                 .GroupBy(value=>value.Name,StringComparer.Ordinal).Select(group=>group.Last()).OrderBy(value=>value.Name,StringComparer.Ordinal).ToArray();

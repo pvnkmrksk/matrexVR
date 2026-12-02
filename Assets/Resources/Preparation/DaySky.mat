@@ -7,8 +7,8 @@ Material:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: LocustSandyGround
-  m_Shader: {fileID: 4800000, guid: 819933bd80194dd4a279832f519470a3, type: 3}
+  m_Name: PreparationDaySky
+  m_Shader: {fileID: 4800000, guid: a616cb775fa8459a9583bf5962fe2577, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
@@ -22,15 +22,15 @@ Material:
   m_LockedProperties:
   m_SavedProperties:
     serializedVersion: 3
-    m_TexEnvs:
-    - _MainTex:
-        m_Texture: {fileID: 2800000, guid: cc86a014af55150489736f65f50668ad, type: 3}
-        m_Scale: {x: 200, y: 200}
-        m_Offset: {x: 0, y: 0}
+    m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _TextureStrength: 0.55
+    - _SunRadius: 0.9
     m_Colors:
-    - _GroundColor: {r: 0.706, g: 0.604, b: 0.471, a: 1}
+    - _ZenithColor: {r: 0.16, g: 0.43, b: 0.79, a: 1}
+    - _HorizonColor: {r: 0.7, g: 0.83, b: 0.95, a: 1}
+    - _CloudColor: {r: 0.98, g: 0.98, b: 0.97, a: 1}
+    - _SunColor: {r: 1, g: 0.96, b: 0.78, a: 1}
+    - _SunDirection: {r: 0.664463, g: 0.34202, b: 0.664463, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

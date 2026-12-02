@@ -209,7 +209,20 @@ namespace ConfigurationUI
             if(schema["default"]!=null && schema["default"].Type!=JTokenType.Null)
             { var inherited=Pill("Inherited","muted-pill"); inherited.tooltip="Not explicitly set in this file. The displayed value comes from the runtime/schema default."; inherited.AddToClassList("inherited-indicator"); label.Add(inherited); BindViewState(inherited,()=>inherited.style.visibility=ConfigDocument.At(doc.Root,parts)==null?Visibility.Visible:Visibility.Hidden); }
             setting.tooltip=ConfigParameterHelp.Description(key,parts,schema); caption.tooltip=setting.tooltip;
-            Action<JToken,bool> assign=(v,rebuild)=>StudioEdit(doc,root=>AssignAt(root,parts,v),rebuild);
+            Action<JToken,bool> assign=(v,rebuild)=>StudioEdit(doc,root=>{
+                AssignAt(root,parts,v);
+                if(v?.Type==JTokenType.String&&!string.IsNullOrWhiteSpace(v.ToString())&&
+                    (key=="kannadiTilePrefab"||key=="type"&&ChoiceAssetCatalog.IsObjectField(parts)))
+                {
+                    var parent=ConfigDocument.At(root,parts.Take(parts.Length-1).ToArray()) as JObject;
+                    if(parent!=null)
+                    {
+                        string externalKey=key=="kannadiTilePrefab"?"kannadiModelPath":"modelPath";
+                        if(!string.IsNullOrWhiteSpace(parent[externalKey]?.ToString()))parent[externalKey]="";
+                        if(key=="kannadiTilePrefab"&&!string.IsNullOrWhiteSpace(parent["modelPath"]?.ToString()))parent["modelPath"]="";
+                    }
+                }
+            },rebuild);
             JToken shown=ConfigSchema.EffectiveValue(value,schema);
             if(EditingSky && (shown==null || shown.Type==JTokenType.Null))
             {
@@ -380,8 +393,7 @@ namespace ConfigurationUI
                     else if(key=="nightSky")active&=selectedSkyMode==3;
                 }
                 if((key=="modelAppearance"||key=="modelPath")&&string.Equals((string)currentOwner?["agentVisual"],"Bogong",StringComparison.OrdinalIgnoreCase))active=false;
-                if(key=="kannadiTilePrefab"&&!string.IsNullOrWhiteSpace((string)currentOwner?["kannadiModelPath"]))active=false;
-                if(ChoiceAssetCatalog.IsObjectField(parts)&&!string.IsNullOrWhiteSpace((string)currentOwner?["modelPath"]))active=false;
+                if(key=="material"&&ChoiceAssetCatalog.IsObjectField(parts)&&currentOwner?["modelPath"] is JValue modelPath&&modelPath.Type==JTokenType.String&&!string.IsNullOrWhiteSpace((string)modelPath))active=false;
                 setting.SetEnabled(active);
             };
             if(!buildingObjectCard)AddObjectPreview(setting,doc,parts);

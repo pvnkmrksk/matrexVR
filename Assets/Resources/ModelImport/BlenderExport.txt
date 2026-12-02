@@ -1,0 +1,117 @@
+"""Bundled Blender authoring step. Never saves or modifies the source .blend."""
+import os
+import sys
+import bpy
+
+
+def material_images(material):
+    if not material.use_nodes or material.node_tree is None:
+        return
+    outputs = [node for node in material.node_tree.nodes
+               if node.type == 'OUTPUT_MATERIAL' and node.is_active_output]
+    sockets = [(socket, ()) for node in outputs for socket in node.inputs]
+    seen = set()
+    while sockets:
+        socket, groups = sockets.pop()
+        if (socket, groups) in seen:
+            continue
+        seen.add((socket, groups))
+        if not socket.is_output:
+            sockets.extend((link.from_socket, groups) for link in socket.links if not link.is_muted)
+            continue
+        node = socket.node
+        if node.type == 'TEX_IMAGE' and node.image is not None:
+            yield node.image
+        if node.type == 'GROUP' and node.node_tree is not None:
+            sockets.extend((inner, groups + (node,))
+                           for output in node.node_tree.nodes
+                           if output.type == 'GROUP_OUTPUT' and output.is_active_output
+                           for inner in output.inputs if inner.identifier == socket.identifier)
+        elif node.type == 'GROUP_INPUT' and groups:
+            sockets.extend((outer, groups[:-1]) for outer in groups[-1].inputs
+                           if outer.identifier == socket.identifier)
+        else:
+            sockets.extend((inner, groups) for inner in node.inputs)
+
+
+def main():
+    source, target, texture_path = sys.argv[sys.argv.index('--') + 1:]
+    bpy.ops.wm.open_mainfile(filepath=source, load_ui=False, use_scripts=False)
+    meshes = [obj for obj in bpy.context.scene.objects if obj.type == 'MESH']
+    if not meshes:
+        raise RuntimeError('The active Blender scene contains no meshes. Select the intended scene and save the file first.')
+
+    # Resolve relocated image files next to the blend without altering the original.
+    missing = {}
+    for image in bpy.data.images:
+        if image.source != 'FILE' or image.packed_file:
+            continue
+        original = bpy.path.abspath(image.filepath, library=image.library)
+        if not os.path.isfile(original):
+            sibling = os.path.join(os.path.dirname(source), os.path.basename(original))
+            if os.path.isfile(sibling):
+                image.filepath = sibling
+                image.reload()
+            else:
+                missing[image] = original
+
+    # Explicit user-selected base-color replacement, useful for older Blender materials.
+    if texture_path:
+        image = bpy.data.images.load(texture_path, check_existing=True)
+        materials = set()
+        for obj in meshes:
+            if not obj.data.uv_layers:
+                raise RuntimeError('Texture override requires UV coordinates: ' + obj.name)
+            if not obj.data.materials:
+                obj.data.materials.append(bpy.data.materials.new('Imported model'))
+            for slot in obj.material_slots:
+                if slot.material is None:
+                    slot.material = bpy.data.materials.new('Imported model')
+                materials.add(slot.material)
+        for material in materials:
+            material.use_nodes = True
+            nodes = material.node_tree.nodes
+            # Old files can contain several render-engine outputs. Export one
+            # unambiguous Principled surface while keeping its other input values.
+            shader = next((n for n in nodes if n.type == 'BSDF_PRINCIPLED'), None)
+            if shader is None:
+                shader = nodes.new('ShaderNodeBsdfPrincipled')
+                shader.inputs['Roughness'].default_value = 0.65
+            for node in list(nodes):
+                if node.type == 'OUTPUT_MATERIAL':
+                    nodes.remove(node)
+            output = nodes.new('ShaderNodeOutputMaterial')
+            material.node_tree.links.new(shader.outputs['BSDF'], output.inputs['Surface'])
+            texture = nodes.new('ShaderNodeTexImage')
+            texture.image = image
+            material.node_tree.links.new(texture.outputs['Color'], shader.inputs['Base Color'])
+
+    # Check only textures still connected to exported mesh materials. An explicit
+    # override can disconnect a missing old image, even via intermediate nodes.
+    materials = {slot.material for obj in meshes for slot in obj.material_slots if slot.material is not None}
+    for material in materials:
+        for image in material_images(material):
+            if image in missing:
+                raise RuntimeError('Missing texture: ' + missing[image] + '. Pack textures in Blender or place the missing image beside the .blend file.')
+
+    # Use AUTO for embedded PNG/JPEG, without optional compression decoders.
+    result = bpy.ops.export_scene.gltf(filepath=target, export_format='GLB', export_image_format='AUTO',
+        export_animations=True, export_yup=True, export_cameras=False, export_lights=False,
+        export_draco_mesh_compression_enable=False, use_active_scene=True)
+    if 'FINISHED' not in result:
+        raise RuntimeError('Blender did not finish exporting the GLB.')
+    print('MATREX Blender import complete', flush=True)
+
+# Export is synchronous and has closed its files. Avoid Blender's interactive
+# audio/GPU teardown, which can stall a headless authoring worker on Linux.
+try:
+    main()
+except Exception:
+    import traceback
+    traceback.print_exc()
+    sys.stdout.flush()
+    sys.stderr.flush()
+    os._exit(1)
+sys.stdout.flush()
+sys.stderr.flush()
+os._exit(0)

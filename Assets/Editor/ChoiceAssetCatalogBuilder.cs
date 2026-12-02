@@ -41,7 +41,7 @@ public sealed class ChoiceAssetCatalogBuilder:IPreprocessBuildWithReport
             finally{EditorSceneManager.ClosePreviewScene(preview);}
         }
         var population=Resources.Load<KannadiPrefabCatalog>("KannadiPrefabCatalog");
-        if(population!=null)scenes["Kannadi"]=new JObject{["objects"]=Rows(population.prefabs??Array.Empty<GameObject>()),["materials"]=new JArray()};
+        if(population!=null)scenes["Kannadi"]=new JObject{["objects"]=PopulationRows(population),["materials"]=new JArray()};
         AssetDatabase.SaveAssets();
         string output="Assets/Resources/ConfigurationUI/choice-assets.json";
         Directory.CreateDirectory(Path.GetDirectoryName(output));
@@ -81,6 +81,18 @@ public sealed class ChoiceAssetCatalogBuilder:IPreprocessBuildWithReport
         else if(asset is Material material)definition.material=material;
         definition.fingerprint=fingerprint;EditorUtility.SetDirty(definition);
         return "ConfigurationUI/AssetPreviews/"+key;
+    }
+    private static JArray PopulationRows(KannadiPrefabCatalog population)
+    {
+        var rows=Rows(population.prefabs??Array.Empty<GameObject>());
+        for(int i=0;i<(population.prefabs?.Length??0);i++)
+        {
+            var prefab=population.prefabs[i];
+            if(prefab==null||population.names==null||i>=population.names.Length||string.IsNullOrEmpty(population.names[i]))continue;
+            string name=population.names[i];if(rows.OfType<JObject>().Any(row=>(string)row["name"]==name))continue;
+            rows.Add(new JObject{["name"]=name,["description"]="Built-in model",["source"]=AssetDatabase.GetAssetPath(prefab),["previewResource"]=Preview(prefab)});
+        }
+        return new JArray(rows.OfType<JObject>().OrderBy(row=>(string)row["name"],StringComparer.Ordinal));
     }
     private static JArray Rows<T>(IEnumerable<T> source) where T:UnityEngine.Object
     {
