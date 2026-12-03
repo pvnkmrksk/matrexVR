@@ -93,7 +93,7 @@ After uploading a desktop release, run the native Windows and Linux startup
 checks against its published ZIPs and checksums from GitHub Actions.
 
 ```sh
-gh workflow run release-startup.yml --ref main -f tag=v0.4.8
+gh workflow run release-startup.yml --ref main -f tag=v0.4.10
 gh run list --workflow release-startup.yml --limit 3
 gh run watch RUN_ID --exit-status
 ```
@@ -103,5 +103,23 @@ revision, then launches the extracted player through the Windows executable or
 the Linux launcher. The checks open Setup, capture its framebuffer and confirm
 that the default Config and RunData folders appear beside the player with the
 Vincent and forest-floor sequences seeded in Config. The run artifacts contain
-the player log, screenshot, paths and result for each OS. The hosted Windows
-runner uses Direct3D software rendering and Linux uses a virtual display.
+the player log, screenshot, paths and result for each OS image. The Windows
+Server 2022 and 2025 jobs use the player's default renderer and subscribe to
+local telemetry. Both require two advancing samples and a clean process exit.
+On timeout they capture thread stacks from the test player when the Windows SDK
+debugger is available. Ubuntu runs the player on a virtual display.
+
+Run the same archive check on the release Mac. Supply the actual tag, revision
+and directory containing its ZIP and checksum. The tool verifies the app's code
+signature and uses a fresh extraction beside the evidence folder. A disposable
+Config file keeps the lab's existing settings isolated during startup.
+
+```sh
+python3 tools/verify_native_release_startup.py --packages .release-work/release-X.Y.Z \
+  --tag vX.Y.Z --revision FULL_COMMIT_SHA --output .local/release-mac-setup
+```
+
+For the acquisition and replay checks, run `tools/test_forest_floor_player.py`
+and `tools/test_bogong_replay_player.py` with `--app` pointing to the extracted
+app and a separate fresh `--output` for each test. The [Vincent protocol](../vincent-dot-barrage.md)
+gives the commands for the moving locust fields.

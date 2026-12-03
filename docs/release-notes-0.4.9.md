@@ -2,6 +2,10 @@
 
 Windows uses the managed socket backend for tracking and telemetry. In 0.4.8, the default-enabled telemetry publisher could fail while accepting connections and keep the player process alive after the Setup window closed.
 
+## Published player checks
+
+The Windows Server 2022 and 2025 runners both opened Setup and received two advancing VR1 telemetry samples. Both player processes remained active past the 150-second test deadline and the runner terminated them. The Ubuntu 24.04 runner launched the Linux archive, verified the portable Config and RunData folders and the Vincent and forest-floor sequences, and exited cleanly. [Published startup results and artifacts](https://github.com/pvnkmrksk/matrexVR/actions/runs/47012213170)
+
 ## Experiments and setup
 
 - **Locust barrage.** Open **Setup → Load sequence → Locusts · Vincent dot barrage · 58 min 30 s** for a side-balanced run under one hour. Trials start with five seconds of empty arena and continue with sixty seconds of stimulus. Dots are matched to locusts for count and broadside silhouette area. The full barrage also includes GI/BA in both orientations. [Experiment protocol](vincent-dot-barrage.md)

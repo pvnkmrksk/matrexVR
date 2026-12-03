@@ -7,6 +7,8 @@ using Newtonsoft.Json;
 
 public class ZmqListener : MonoBehaviour
 {
+    internal static bool TransportShuttingDown { get; private set; }
+
 #if UNITY_EDITOR_WIN || (UNITY_STANDALONE_WIN && !UNITY_EDITOR)
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ConfigureWindowsTransport()
@@ -14,6 +16,30 @@ public class ZmqListener : MonoBehaviour
         // Tracker subscribers and the telemetry publisher share one NetMQ context.
         // Unity Mono needs the managed socket and completion port before either worker starts.
         AsyncIO.ForceDotNet.Force();
+#if !UNITY_EDITOR
+        TransportShuttingDown = false;
+        Application.quitting -= ShutDownWindowsTransport;
+        Application.quitting += ShutDownWindowsTransport;
+#endif
+    }
+#endif
+
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+    private static void ShutDownWindowsTransport()
+    {
+        if (TransportShuttingDown) return;
+        TransportShuttingDown = true;
+
+        // Only a committed player quit owns the whole context. Each worker first
+        // disposes its own socket, including listeners on inactive rigs.
+        var trackers = FindObjectsByType<ZmqListener>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        foreach (var tracker in trackers) tracker.isRunning = false;
+        foreach (var telemetry in FindObjectsByType<ExperimentTelemetry>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            telemetry.Close();
+        foreach (var tracker in trackers) tracker.StopListener(Timeout.Infinite);
+        Debug.Log("Windows transport socket owners stopped. Closing the NetMQ context.");
+        NetMQConfig.Cleanup();
+        Debug.Log("Windows NetMQ context closed.");
     }
 #endif
 
@@ -114,6 +140,7 @@ public class ZmqListener : MonoBehaviour
 
     private void StartListener()
     {
+        if (TransportShuttingDown) return;
         // A timed-out worker is still owned here. Never overwrite it and create another socket.
         if (listenerThread != null && listenerThread.IsAlive)
         {
@@ -296,15 +323,15 @@ public class ZmqListener : MonoBehaviour
         return HasPose && SecondsSinceLastPose <= maxAgeSeconds;
     }
 
-    private void StopListener()
+    private void StopListener(int timeoutMilliseconds = 500)
     {
         isRunning = false;
 
         if (listenerThread != null && listenerThread.IsAlive)
         {
-            if (!listenerThread.Join(500))
+            if (!listenerThread.Join(timeoutMilliseconds))
             {
-                Debugger.Log($"ZMQ listener thread for {gameObject.name} did not stop within 500 ms.", 2);
+                Debugger.Log($"ZMQ listener thread for {gameObject.name} did not stop within {timeoutMilliseconds} ms.", 2);
             }
         }
 

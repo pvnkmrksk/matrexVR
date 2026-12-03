@@ -1,4 +1,4 @@
-MATREX VR 0.4.9 — PORTABLE EXPERIMENTS, LOCUST CHOICES AND MOTH REPLAY
+MATREX VR 0.4.10 — PORTABLE EXPERIMENTS, LOCUST CHOICES AND MOTH REPLAY
 Engine: Unity 6000.3.16f1
 https://github.com/pvnkmrksk/matrexVR
 https://pvnkmrksk.github.io/matrexVR/
@@ -45,7 +45,7 @@ eye height and tilt follow the hidden terrain while the visible plane sits
 at the layout's 1st percentile. The presets smooth the eye path across ledges
 and filter abrupt gaze changes at terrain seams. For manual exploration, use a copy of the
 experiment and turn off closed-loop position and orientation.
-  https://github.com/pvnkmrksk/matrexVR/blob/v0.4.9/docs/rugosity.md
+  https://github.com/pvnkmrksk/matrexVR/blob/v0.4.10/docs/rugosity.md
 
 Existing profiles retain their saved startup flags. If a sequence auto-starts,
 press Escape once or relaunch with -configure to enter setup. Escape from setup
@@ -54,7 +54,7 @@ quits the player. For example:
   "./Open MATREX VR.sh"
 
 Full five-minute guide and troubleshooting:
-  https://github.com/pvnkmrksk/matrexVR/blob/v0.4.9/docs/five-minute-start.md
+  https://github.com/pvnkmrksk/matrexVR/blob/v0.4.10/docs/five-minute-start.md
 
 2. CONFIGURE A REAL APPARATUS
 
@@ -87,7 +87,7 @@ shuffles a blank control, an ordered simulated swarm, and Kannadi multiplayer.
 Each condition runs for ten seconds. Choose a ground texture and independent X/Y
 repeat counts under Appearance → Ground. Add PNG or JPEG files under
 GroundTextures/ in the active configuration folder.
-  https://github.com/pvnkmrksk/matrexVR/blob/v0.4.9/docs/desert-locust-experiment.md
+  https://github.com/pvnkmrksk/matrexVR/blob/v0.4.10/docs/desert-locust-experiment.md
 
 The supplied Examples include world starters, four terrain-choice treatments,
 swarm/social sequences and custom-model sequences. Settings and Edit JSON share
@@ -202,7 +202,7 @@ connect through stdio with Python 3.11+ and the pinned SDK; uv run --locked --sc
 prepares it. Python is needed only for this optional adapter. The adapter may also be used from the
 matching source checkout's tools/ directory. Prepare dependencies before offline
 experiments. Full client configuration and tool reference:
-  https://github.com/pvnkmrksk/matrexVR/blob/v0.4.9/docs/ai-control.md
+  https://github.com/pvnkmrksk/matrexVR/blob/v0.4.10/docs/ai-control.md
 
 Discover -> read workspace/schema -> edit JSON with its current revision -> save
 and validate -> start -> poll status -> stop -> await finalization -> replay.
@@ -210,7 +210,7 @@ Accepted Start means preparation began, not that a scene or recorder is ready.
 Read is_error results; after timeout inspect actual status before another mutation.
 Re-read stale revisions/conflicts. Quit and relaunch without --control-dir to
 remove the endpoint. Agent/contributor context:
-  https://github.com/pvnkmrksk/matrexVR/blob/v0.4.9/AGENTS.md
+  https://github.com/pvnkmrksk/matrexVR/blob/v0.4.10/AGENTS.md
 
 7. EVERYDAY CONTROLS
 
@@ -245,4 +245,4 @@ For a problem report include OS, exact build, action/error and runtime_trace.log
 
 Detailed manuals, release evidence and limitations:
   https://pvnkmrksk.github.io/matrexVR/manual/
-  https://github.com/pvnkmrksk/matrexVR/blob/v0.4.9/docs/release-notes-0.4.9.md
+  https://github.com/pvnkmrksk/matrexVR/blob/v0.4.10/docs/release-notes-0.4.10.md

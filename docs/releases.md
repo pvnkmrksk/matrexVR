@@ -2,9 +2,13 @@
 
 [GitHub Releases](https://github.com/pvnkmrksk/matrexVR/releases) is the publication record. A local build or source change is not a published binary. The [website](https://pvnkmrksk.github.io/matrexVR/) discovers real uploaded ZIPs; it never constructs a download URL for an absent asset.
 
-## 0.4.9 — Windows telemetry and shutdown
+## 0.4.10 — Windows socket shutdown
 
-Windows initializes the managed socket backend before starting tracking or telemetry. This addresses an error during first-launch telemetry that could leave the Windows process running after Setup closed. This release includes the Vincent barrage, portable setup, forest-floor experiments and procedural moth replay. [Release notes](release-notes-0.4.9.md)
+This patch targets a Windows process that could remain active after closing the player. The intended shutdown sequence stops the tracking and telemetry sockets before releasing their shared NetMQ resources. The Windows acceptance check opens Setup, receives two advancing telemetry samples and waits for the player process to exit. [Release notes](release-notes-0.4.10.md)
+
+## 0.4.9 — Windows telemetry
+
+Windows initializes the managed socket backend before starting tracking or telemetry. The published Windows player opened Setup and delivered two advancing VR1 telemetry samples on both Windows Server 2022 and 2025. On both systems, the process remained active until the test timed out. The published Linux player passed its Ubuntu 24.04 startup and exit check. [Release notes](release-notes-0.4.9.md) · [Native test results](https://github.com/pvnkmrksk/matrexVR/actions/runs/47012213170)
 
 ## 0.4.8 — desktop profiles and walking and flight experiments
 

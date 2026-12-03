@@ -55,11 +55,12 @@ public sealed class ExperimentTelemetry : MonoBehaviour
         MainController.SystemConfigurationChanged -= Configure;
         Close();
     }
-    private void Close() { worker?.Dispose(); worker = null; }
+    internal void Close() { worker?.Dispose(); worker = null; }
 
     public void Configure()
     {
         Close();
+        if (ZmqListener.TransportShuttingDown) return;
         var main = MainController.Instance;
         settings = main != null ? main.TelemetrySettings : null;
         if (settings == null) return;

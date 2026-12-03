@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify and launch the published ZIP on a fresh native Windows or Linux machine."""
+"""Launch the matching desktop release ZIP and verify Setup, storage and clean exit."""
 import argparse
 import hashlib
 import json
@@ -75,7 +75,8 @@ def check_windows_transport(command, root, log, report):
 def verify(args, report):
     host = platform.system()
     version = args.tag[1:]
-    package = args.packages / f"MATREX-VR-{version}-{host}.zip"
+    label = "macOS-universal" if host == "Darwin" else host
+    package = args.packages / f"MATREX-VR-{version}-{label}.zip"
     name = package.stem
     expected, filename = Path(str(package) + ".sha256").read_text().split()
     checksum = hashlib.sha256()
@@ -86,22 +87,33 @@ def verify(args, report):
     require(filename == package.name and digest == expected, "Published checksum mismatch")
     report.update(platform=host, tag=args.tag, sourceRevision=args.revision, archiveSha256=digest)
 
-    unpacked = args.packages / "extracted"
+    unpacked = args.output.with_name(args.output.name + "-player")
     unpacked.mkdir()
-    extract = ["tar.exe", "-xf", str(package), "-C"] if host == "Windows" else ["unzip", "-q", str(package), "-d"]
+    extract = {"Darwin": ["ditto", "-x", "-k", str(package)],
+               "Windows": ["tar.exe", "-xf", str(package), "-C"],
+               "Linux": ["unzip", "-q", str(package), "-d"]}[host]
     subprocess.run([*extract, str(unpacked)], check=True)
     root = unpacked / name
-    bundled = root / "MATREX VR_Data/StreamingAssets"
+    app = root / "MATREX VR.app"
+    bundled = (app / "Contents/Resources/Data" if host == "Darwin" else root / "MATREX VR_Data") / "StreamingAssets"
     manifest = load(root / "release-manifest.json")
     identity = load(bundled / "player_build_info.json")
-    require((manifest["platform"], manifest["version"], manifest["sourceRevision"]) == (host, version, args.revision),
+    require((manifest["platform"], manifest["version"], manifest["sourceRevision"]) == (label, version, args.revision),
             "Wrong release manifest for the selected tag")
     require((identity["applicationVersion"], identity["sourceRevision"], identity["sourceTreeDirty"]) ==
             (version, args.revision, False), "Wrong embedded player build identity")
     config, runs = root / "Config", root / "RunData"
     require(not config.exists() and not runs.exists(), "Use a fresh extraction of the published release")
 
-    if host == "Windows":
+    if host == "Darwin":
+        subprocess.run(["codesign", "--verify", "--strict", str(app)], check=True)
+        # A lab Mac can already have an older apparatus profile. Use the same portable
+        # defaults as a configured installation and verify that the player's seed preserves it.
+        config.mkdir()
+        sentinel = config / "release-test.json"
+        sentinel.write_text('{"portableProfile":true}\n')
+        command = [str(app / "Contents/MacOS/MATREX VR"), "-NSAppSleepDisabled", "YES", "-configure"]
+    elif host == "Windows":
         command = [str(root / "MATREX VR.exe"), "-configure"]
     else:
         command = [str(root / "Open MATREX VR.sh")]
@@ -118,6 +130,8 @@ def verify(args, report):
             subprocess.run(command, cwd=root, stdout=log, stderr=subprocess.STDOUT, check=True, timeout=150)
 
     diagnostics = load(args.output / "setup.json")
+    if host == "Darwin":
+        require(load(sentinel) == {"portableProfile": True}, "Player replaced the existing editable file")
     require(diagnostics["unity"] == identity["unityVersion"], "Running Unity version differs from the release")
     for key, path in (("configs", config), ("recordings", runs)):
         require(path.is_dir() and Path(diagnostics["paths"][key]).samefile(path), f"Incorrect visible {key} directory")
@@ -148,8 +162,8 @@ def main():
     args = parser.parse_args()
     if not re.fullmatch(r"v\d+\.\d+\.\d+", args.tag) or not re.fullmatch(r"[a-fA-F0-9]{40}", args.revision):
         parser.error("Supply a vX.Y.Z tag and its full commit SHA")
-    if platform.system() not in ("Windows", "Linux"):
-        parser.error("Run on native Windows or Linux")
+    if platform.system() not in ("Darwin", "Windows", "Linux"):
+        parser.error("Run on native macOS, Windows or Linux")
     args.packages, args.output = args.packages.resolve(), args.output.resolve()
     args.output.mkdir(parents=True, exist_ok=False)
     report = {"passed": False}
