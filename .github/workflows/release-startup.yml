@@ -43,7 +43,8 @@ jobs:
           python-version: '3.12'
       - name: Install telemetry subscriber
         if: runner.os == 'Windows'
-        run: python -m pip install --only-binary=:all: pyzmq==26.4.0
+        run: |
+          python -m pip install --only-binary=:all: pyzmq==26.4.0
       - name: Install Linux virtual display and graphics driver
         if: runner.os == 'Linux'
         run: |
