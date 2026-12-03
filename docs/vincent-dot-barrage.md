@@ -58,3 +58,16 @@ python3 tools/verify_vincent_dot_player.py --profile .local/dots-hour \
 ```
 
 Each configuration can be reused across cohorts. Run `python3 tools/package_vincent_reconstruction.py --study dots --archive PATH_TO_48 --thesis32 PATH_TO_32 --out /path/to/new-kit.zip` to package both population profiles and the rebuild tools.
+
+## Measure cadence with 16 rigs
+
+From the source checkout, run the timing check with a 16-rig profile. It drives 16 simulated tracker streams for one GA/dots presentation. For a plot of an existing recording, start with the second command. Use Python with NumPy and Matplotlib installed.
+
+```sh
+python3 tools/verify_vincent_dot_player.py --profile .local/dots-hour \
+  --player "/path/to/player-executable" --mode timing --rigs 16 --out .local/dots-timing
+python3 tools/plot_vincent_rig_cadence.py .local/dots-timing \
+  --out .local/dots-cadence-figure
+```
+
+The plotter accepts the timing-check directory or a timestamped `RunData` directory. It verifies that all 16 rigs recorded the same frame IDs and counts each shared frame once. The PNG shows a violin with one dot per complete stimulus second and a time series in acquisition order. The overall mean uses all elapsed stimulus frame intervals, including the final partial second. The companion JSON records the player build, presentation ID, per-second counts, interval percentiles and each rig's planar path length. Use `--case` for another unique comparison or `--presentation-id` to select one repeat. Each invocation writes to a fresh output directory.
