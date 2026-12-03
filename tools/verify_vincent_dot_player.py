@@ -109,6 +109,10 @@ def audit_probe(run, mode, cases=CASES):
                                  f"recorded field mounts {sorted(roots)} differ from clip paths {sorted(clips)}")
     stats = dict(maximumRowErrorCm=0., rowSamples=0, observedWraps=0, renderedMembersPerOccupiedBand=48 if mode=='archive' else 32)
     previous = {}
+    # Unity exposes a float clip clock. Its reported value and the evaluator can
+    # straddle a 10-microsecond wrap segment. Keep the allowed interval much
+    # shorter than one rendered frame and check the archived spatial envelope.
+    wrap_clock_tolerance = .00025
     def check_field(entry, code, sign_index, mount, nodes, t, frame):
         models_here = [o['modelPath'] for o in entry['config']['objects'] if o.get('lockAgentWithAnimalPosition') and
                        (o['position']['x']>0)==bool(sign_index)]
@@ -124,16 +128,22 @@ def audit_probe(run, mode, cases=CASES):
             expected = values[j-1]+f*(values[j]-values[j-1])
             observed = lane['p']
             err = max(abs(float(p)-v) for p,v in zip(expected,observed))
-            if any(abs(t-w)<.00004 for w in wraps):
-                continue
-            assert err < .01, (frame,code,mount,i,t,observed,expected)
-            stats['maximumRowErrorCm']=max(err,stats['maximumRowErrorCm'])
+            if err >= .01 and any(abs(t-w) <= wrap_clock_tolerance for w in wraps):
+                low, high = t - wrap_clock_tolerance, t + wrap_clock_tolerance
+                for axis, coordinate in enumerate(observed):
+                    endpoints = np.interp([low, high], times, values[:, axis])
+                    samples = np.r_[endpoints, values[(times >= low) & (times <= high), axis]]
+                    assert samples.min() - .01 <= coordinate <= samples.max() + .01, (frame, code, axis, coordinate)
+                stats['wrapBoundarySamples'] = stats.get('wrapBoundarySamples', 0) + 1
+            else:
+                assert err < .01, (frame,code,mount,i,t,observed,expected)
+                stats['maximumRowErrorCm']=max(err,stats['maximumRowErrorCm'])
             stats['rowSamples']+=1
             key=entry['id'],path
             if key in previous:
                 pt, pz = previous[key]
                 if 0<t-pt<.25 and abs(observed[2]-pz)>25:
-                    assert any(pt-.00004<w<t+.00004 for w in wraps)
+                    assert any(pt-wrap_clock_tolerance<=w<=t+wrap_clock_tolerance for w in wraps)
                     stats['observedWraps']+=1
             previous[key]=t,observed[2]
     result = audit(run,cases=cases,verify_field=check_field)
