@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import platform
 import re
+import shutil
 import struct
 import subprocess
 import time
@@ -19,6 +20,20 @@ def load(path):
 def require(condition, message):
     if not condition:
         raise ValueError(message)
+
+
+def capture_windows_stacks(player, directory):
+    # Only inspect the process this smoke test launched, after it has already timed out.
+    debugger = shutil.which("lldb") or str(Path(os.environ["ProgramFiles"]) / "LLVM/bin/lldb.exe")
+    if not Path(debugger).is_file():
+        return
+    with (directory / "shutdown-stacks.txt").open("w") as trace:
+        try:
+            subprocess.run([debugger, "--batch", "--attach-pid", str(player.pid),
+                            "-o", "thread backtrace all -c 30", "-o", "process detach"],
+                           stdout=trace, stderr=subprocess.STDOUT, timeout=60, check=False)
+        except (OSError, subprocess.TimeoutExpired) as error:
+            print(error, file=trace)
 
 
 def check_windows_transport(command, root, log, report):
@@ -46,6 +61,9 @@ def check_windows_transport(command, root, log, report):
                     evidence.append({"frame": sample["frame"], "sequence": sample["sequence"], "rigs": rig_ids})
             # A responsive setup must quit without outside intervention as well as publish telemetry.
             report["playerExitCode"] = player.wait(timeout=max(0, deadline - time.monotonic()))
+        except subprocess.TimeoutExpired:
+            capture_windows_stacks(player, Path(log.name).parent)
+            raise
         finally:
             if player.poll() is None:
                 player.kill()
@@ -86,8 +104,6 @@ def verify(args, report):
 
     if host == "Windows":
         command = [str(root / "MATREX VR.exe"), "-configure"]
-        if os.environ.get("GITHUB_ACTIONS") == "true":
-            command.extend(["-force-d3d11", "-force-driver-type-warp"])
     else:
         command = [str(root / "Open MATREX VR.sh")]
         if not os.environ.get("DISPLAY"):
