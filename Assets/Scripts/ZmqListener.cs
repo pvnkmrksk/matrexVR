@@ -7,6 +7,16 @@ using Newtonsoft.Json;
 
 public class ZmqListener : MonoBehaviour
 {
+#if UNITY_EDITOR_WIN || (UNITY_STANDALONE_WIN && !UNITY_EDITOR)
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ConfigureWindowsTransport()
+    {
+        // Tracker subscribers and the telemetry publisher share one NetMQ context.
+        // Unity Mono needs the managed socket and completion port before either worker starts.
+        AsyncIO.ForceDotNet.Force();
+    }
+#endif
+
     [SerializeField]
     [Tooltip("The ip address of the socket to connect to")]
     public string address = "localhost"; // Replace with your socket address

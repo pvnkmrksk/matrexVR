@@ -2,6 +2,10 @@
 
 [GitHub Releases](https://github.com/pvnkmrksk/matrexVR/releases) is the publication record. A local build or source change is not a published binary. The [website](https://pvnkmrksk.github.io/matrexVR/) discovers real uploaded ZIPs; it never constructs a download URL for an absent asset.
 
+## 0.4.9 — Windows telemetry and shutdown
+
+Windows initializes the managed socket backend before starting tracking or telemetry. This addresses an error during first-launch telemetry that could leave the Windows process running after Setup closed. This release includes the Vincent barrage, portable setup, forest-floor experiments and procedural moth replay. [Release notes](release-notes-0.4.9.md)
+
 ## 0.4.8 — desktop profiles and walking and flight experiments
 
 Desktop players use visible Config and RunData folders in the extracted build. Setup supports a personal experiment preset list. The Vincent dot/locust barrage joins the forest-floor starters, and recorded Bogong moths use the procedural replay renderer. [Release notes](release-notes-0.4.8.md)

@@ -31,7 +31,7 @@ class Actual{
  __TELEMETRY__
 }
 static class Reader{
- public static bool Reserved(string scene)=>IsNonExperimentPose(scene,"VR1.csv");
+ public static bool Reserved(string scene,string file="VR1.csv")=>IsNonExperimentScene(scene,file);
  __READER__
 }
 static class Regression{
@@ -47,6 +47,9 @@ static class Regression{
   foreach(string scene in new[]{"ReplayScene","replayscene","REPLAYSCENE"," ReplayScene\t"}){Case(scene,false);Check(Reader.Reserved(scene),"replay policy disagrees with reserved reader scene matching");}
   foreach(string scene in new[]{"ControlScene","Choice","Choice_desync","Choice_Selwyn","Swarm","Kannadi","Optomotor","TerrainCueLab","CustomExperiment","ReplaySceneCustom"})Case(scene,true);
   Check(Reader.Reserved("ControlScene")&&Actual.Allowed("ControlScene"),"idle setup telemetry must remain permitted even though it is not replay input");
+  Check(!Reader.Reserved("ReplaySceneCustom"),"a similarly named experiment remains replay input");
+  Check(Reader.Reserved("", "run_ReplayScene_VR1.csv")&&Reader.Reserved(null,"run_ControlScene_VR1.csv"),"legacy pose filenames identify reserved scenes when the row has no scene");
+  Check(!Reader.Reserved("Choice","run_ReplayScene_VR1.csv"),"an explicit experimental scene takes precedence over a legacy filename");
   var a=new Actual();var original=a.worker;SceneManager.name="ReplayScene";Time.realtimeSinceStartupAsDouble=20;a.Tick();
   SceneManager.name="ControlScene";Time.realtimeSinceStartupAsDouble=21;a.Tick();
   Check(ReferenceEquals(a.worker,original)&&a.closed==0,"return from replay replaced the live worker");
@@ -71,7 +74,7 @@ def main():
     start = telemetry.index('private static bool CanPublishScene(')
     policy = telemetry[start:telemetry.index(';',start)+1]
     production = declaration(telemetry,'private void LateUpdate()')+'\n'+policy
-    reader = declaration((ROOT/'Assets/Scripts/Replay/ReplaySessionArchive.cs').read_text(),'private static bool IsNonExperimentPose(')
+    reader = declaration((ROOT/'Assets/Scripts/Replay/RecordedPosePolicy.cs').read_text(),'public static bool IsNonExperimentScene(')
     with tempfile.TemporaryDirectory(prefix='matrex-telemetry-replay-') as folder:
         temporary = Path(folder)
         env = dict(os.environ, DOTNET_CLI_HOME=folder, DOTNET_CLI_TELEMETRY_OPTOUT='1', DOTNET_SKIP_FIRST_TIME_EXPERIENCE='1')

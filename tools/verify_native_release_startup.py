@@ -9,6 +9,7 @@ import platform
 import re
 import struct
 import subprocess
+import time
 
 
 def load(path):
@@ -18,6 +19,40 @@ def load(path):
 def require(condition, message):
     if not condition:
         raise ValueError(message)
+
+
+def check_windows_transport(command, root, log, report):
+    import zmq
+
+    topic = b"matrex.telemetry.v2"
+    evidence = []
+    report["windowsTelemetry"] = {"endpoint": "tcp://127.0.0.1:9880", "samples": evidence}
+    with zmq.Context() as context, context.socket(zmq.SUB) as subscriber:
+        subscriber.setsockopt(zmq.LINGER, 0)
+        subscriber.setsockopt(zmq.SUBSCRIBE, topic)
+        subscriber.connect(report["windowsTelemetry"]["endpoint"])
+        deadline = time.monotonic() + 150
+        player = subprocess.Popen(command, cwd=root, stdout=log, stderr=subprocess.STDOUT)
+        try:
+            while player.poll() is None and time.monotonic() < deadline and len(evidence) < 2:
+                if not subscriber.poll(250):
+                    continue
+                frames = subscriber.recv_multipart()
+                if len(frames) != 2 or frames[0] != topic:
+                    continue
+                sample = json.loads(frames[1])
+                rig_ids = [rig["vrId"] for rig in sample["rigs"]]
+                if sample["schemaVersion"] == 2 and "VR1" in rig_ids and sample["system"]["telemetry"] == "publishing":
+                    evidence.append({"frame": sample["frame"], "sequence": sample["sequence"], "rigs": rig_ids})
+            # A responsive setup must quit without outside intervention as well as publish telemetry.
+            report["playerExitCode"] = player.wait(timeout=max(0, deadline - time.monotonic()))
+        finally:
+            if player.poll() is None:
+                player.kill()
+                player.wait(timeout=15)
+    require(report["playerExitCode"] == 0, "Windows player failed to exit cleanly")
+    require(len(evidence) == 2 and evidence[0]["sequence"] < evidence[1]["sequence"] and
+            evidence[0]["frame"] < evidence[1]["frame"], "Missing two advancing default telemetry samples")
 
 
 def verify(args, report):
@@ -62,7 +97,10 @@ def verify(args, report):
                     "--quit-after-diagnostics"])
     report["command"] = command
     with (args.output / "launcher.log").open("w") as log:
-        subprocess.run(command, cwd=root, stdout=log, stderr=subprocess.STDOUT, check=True, timeout=150)
+        if host == "Windows":
+            check_windows_transport(command, root, log, report)
+        else:
+            subprocess.run(command, cwd=root, stdout=log, stderr=subprocess.STDOUT, check=True, timeout=150)
 
     diagnostics = load(args.output / "setup.json")
     require(diagnostics["unity"] == identity["unityVersion"], "Running Unity version differs from the release")

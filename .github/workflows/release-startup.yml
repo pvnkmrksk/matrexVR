@@ -37,6 +37,13 @@ jobs:
           gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
             --pattern "MATREX-VR-${RELEASE_TAG#v}-$RUNNER_OS.zip*" --dir "$RUNNER_TEMP/packages"
           gh api "repos/$GITHUB_REPOSITORY/commits/$RELEASE_TAG" --jq .sha > "$RUNNER_TEMP/packages/revision.txt"
+      - uses: actions/setup-python@v5
+        if: runner.os == 'Windows'
+        with:
+          python-version: '3.12'
+      - name: Install telemetry subscriber
+        if: runner.os == 'Windows'
+        run: python -m pip install --only-binary=:all: pyzmq==26.4.0
       - name: Install Linux virtual display and graphics driver
         if: runner.os == 'Linux'
         run: |
