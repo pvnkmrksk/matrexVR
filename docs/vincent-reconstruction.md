@@ -59,10 +59,10 @@ For a frame-level check, the native test presents the conflict and unilateral co
 ```sh
 python3 tools/test_vincent_band_assets.py
 python3 tools/verify_vincent_player.py --profile .local/vincent-reconstruction \
-  --player "$PWD/.local/swarm-barrage-preview/player-compact/MATREX VR.app/Contents/MacOS/MATREX VR" \
+  --player "/path/to/MATREX VR.app/Contents/MacOS/MATREX VR" \
   --out .local/vincent-check --mode all
 python3 tools/verify_vincent_player.py --profile .local/vincent-reconstruction \
-  --player "$PWD/.local/swarm-barrage-preview/player-compact/MATREX VR.app/Contents/MacOS/MATREX VR" \
+  --player "/path/to/MATREX VR.app/Contents/MacOS/MATREX VR" \
   --out .local/vincent-shadows --mode shadow
 ```
 

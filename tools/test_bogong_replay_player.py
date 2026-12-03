@@ -11,24 +11,31 @@ from test_forest_floor_player import launch_experiment, lines, load, require, sa
 from unpack_population import population_frames
 
 
-def check_stream(path, shape, count):
+def check_stream(path, presentations, count):
     frames, rows = 0, 0
-    clocks, seen_phases = set(), set()
+    clocks, ordered_phases = set(), ()
+    shape = None
     with path.open("rb") as source:
         reader = population_frames(source)
         _, columns, _ = next(reader)
         index = columns.index("AnimationState")
-        for _, samples in reader:
+        for frame, samples in reader:
             if not samples:
                 continue
+            presentation = next(row for row in reversed(presentations) if row["firstUnityFrame"] <= frame[0])
+            visual, = presentation["populationVisuals"]
+            require(visual["family"] == "Swarm" and visual["agentVisual"] == "Bogong", "Wrong recorded renderer")
+            new_shape = visual["bogongVisual"]["shape"]
+            require(shape in (None, new_shape), "Changed renderer shape within a population stream")
+            shape = new_shape
             require(len(samples) == count, f"{shape}: incomplete population frame")
             recorded = [json.loads(row[index])["procedural"] for row in samples]
             times = {item["time"] for item in recorded}
             phases = [item["phase"] for item in recorded]
             require(len(times) == 1 and len(set(phases)) == count, f"{shape}: invalid shader clock or phases")
-            if seen_phases:
-                require(seen_phases == set(phases), f"{shape}: changing per-agent phase")
-            seen_phases = set(phases)
+            if ordered_phases:
+                require(ordered_phases == tuple(phases), f"{shape}: source phases or row order changed")
+            ordered_phases = tuple(phases)
             for item in recorded:
                 if shape == "Moth":
                     rotation = item.get("rotation", [])
@@ -41,7 +48,7 @@ def check_stream(path, shape, count):
             rows += len(recorded)
     require(frames >= 2 and len(clocks) >= 2, f"{shape}: no advancing animation evidence")
     return dict(shape=shape, population=count, stream=path.name, frames=frames, rows=rows,
-                distinctClocks=len(clocks), distinctPerAgentPhases=len(seen_phases))
+                distinctClocks=len(clocks), distinctPerAgentPhases=len(ordered_phases))
 
 
 def main():
@@ -78,17 +85,7 @@ def main():
         require([(row["authoredRow"], row["phase"].lower()) for row in presentations] ==
                 [(0, "prestimulus"), (0, "stimulus"), (1, "prestimulus"), (1, "stimulus")],
                 "Missing blank or stimulus presentation")
-        paths = sorted(run.glob("*.matpop"))
-        streams = []
-        for path in paths:
-            with path.open("rb") as source:
-                reader = population_frames(source)
-                _, columns, _ = next(reader)
-                for frame, rows in reader:
-                    if rows:
-                        item = json.loads(rows[0][columns.index("AnimationState")])["procedural"]
-                        streams.append(check_stream(path, "Moth" if "rotation" in item else "Dot", 64))
-                        break
+        streams = [check_stream(path, presentations, 64) for path in sorted(run.glob("*.matpop"))]
         require(sorted(item["shape"] for item in streams) == ["Dot", "Moth"], "Missing moth or dot recording")
         report["streams"] = streams
         audit = output / "replay"

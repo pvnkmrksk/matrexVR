@@ -27,7 +27,7 @@ The sequence uses `"randomise": true`, `"randomSeedMode": "Random"` and `"loop":
 
 The generated `trial_manifest.csv` lists the authored left and right assignments. For the actual order and stimulus onsets, use the recording’s `presentations.jsonl`. Select entries with `phase` equal to `stimulus`, order by `executionStep` and join their zero-based `authoredRow` to `authored_row` in the CSV. The presentation journal also records each prestimulus onset. The resolved per-run seed is in `reproducibility.json`. Scheduled time excludes startup, transitions and saving.
 
-Keep the player that creates each recording for same-build replay. At phase changes the player removes retiring field objects before indexing the new field’s animations. The fix applies to newly acquired recordings.
+Keep the player that creates each recording for same-build replay. Each recorded stimulus frame includes the sampled gait weights for articulated models and the camera masks for each rig. At phase changes the player removes retiring field objects before indexing the new field’s animations. The fix applies to newly acquired recordings.
 
 ## Dot size and count
 

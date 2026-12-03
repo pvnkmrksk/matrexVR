@@ -198,7 +198,7 @@ public sealed class RecordedWorldStateTarget : MonoBehaviour
             }
             value["participants"] = participants; nodes.Add(value);
         }
-        if (animation == null) animation = new RecordedAnimationCapture(gameObject);
+        if (animation == null) animation = new RecordedAnimationCapture(gameObject, hasPrivateModel);
         var state = new JObject { ["key"] = Key, ["configuration"] = Configuration?.DeepClone(), ["nodes"] = nodes, ["animation"] = animation.Capture() };
         if (rendererTable != null && rendererTable.Entries.Count > 0) state["rendererTable"] = rendererTable.Entries;
         string serialized = state.ToString(Formatting.None);

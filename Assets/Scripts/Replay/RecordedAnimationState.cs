@@ -345,7 +345,10 @@ public sealed class RecordedAnimationCapture
     private readonly StringWriter jsonText;
     private readonly JsonSerializer serializer=JsonSerializer.Create(new JsonSerializerSettings { NullValueHandling=NullValueHandling.Ignore });
     private RecordedAnimationState.ProceduralPose proceduralPose;
-    public RecordedAnimationCapture(GameObject source)
+    private readonly SkinnedMeshRenderer[] fieldMeshes;
+    private readonly RecordedAnimationState.BlendPose[] fieldBlendShapes;
+
+    public RecordedAnimationCapture(GameObject source, bool recordFieldBlendShapes = false)
     {
         root = source;
         StockLocustPlayback.TryGet(source, out clipPlayback, out clipIndex);
@@ -359,6 +362,19 @@ public sealed class RecordedAnimationCapture
         legacy = root.GetComponentsInChildren<Animation>(true); legacyPaths = new string[legacy.Length];
         evidence.legacy=new RecordedAnimationState.LegacyPose[legacy.Length];
         for (int i = 0; i < legacy.Length; i++) legacyPaths[i] = Path(root.transform, legacy[i].transform);
+        if (recordFieldBlendShapes && legacy.Length > 0)
+        {
+            // Configured models have a fixed hierarchy until the next Choice presentation.
+            // Their node transforms are already captured in the world state.
+            fieldMeshes = Array.FindAll(root.GetComponentsInChildren<SkinnedMeshRenderer>(true),
+                renderer => renderer.sharedMesh != null && renderer.sharedMesh.blendShapeCount > 0);
+            fieldBlendShapes = new RecordedAnimationState.BlendPose[fieldMeshes.Length];
+            for (int i = 0; i < fieldMeshes.Length; i++)
+                fieldBlendShapes[i] = new RecordedAnimationState.BlendPose {
+                    path = Path(root.transform, fieldMeshes[i].transform),
+                    weights = new float[fieldMeshes[i].sharedMesh.blendShapeCount]
+                };
+        }
     }
     private static string Path(Transform root, Transform target)
     {
@@ -470,6 +486,16 @@ public sealed class RecordedAnimationCapture
                 blends.Add(new RecordedAnimationState.BlendPose {path=Path(root.transform,renderer.transform),weights=weights});
             }
             evidence.blendShapes=blends.ToArray();
+        }
+        else if (fieldMeshes != null && fieldMeshes.Length > 0)
+        {
+            for (int i = 0; i < fieldMeshes.Length; i++)
+            {
+                var weights = fieldBlendShapes[i].weights;
+                for (int shape = 0; shape < weights.Length; shape++)
+                    weights[shape] = fieldMeshes[i].GetBlendShapeWeight(shape);
+            }
+            evidence.blendShapes = fieldBlendShapes;
         }
         for (int i = 0; i < legacy.Length; i++)
         {
@@ -632,13 +658,13 @@ public sealed class ReplayAnimationDriver : MonoBehaviour
                 node.localRotation=new Quaternion(pose.rotation[0],pose.rotation[1],pose.rotation[2],pose.rotation[3]);
                 node.localScale=new Vector3(pose.scale[0],pose.scale[1],pose.scale[2]);
             }
-            foreach(var pose in parsed.blendShapes??Array.Empty<RecordedAnimationState.BlendPose>())
-            {
-                var renderer=AtPath(pose.path)?.GetComponent<SkinnedMeshRenderer>();
-                if(renderer==null||renderer.sharedMesh==null||renderer.sharedMesh.blendShapeCount!=pose.weights.Length){Approximate=true;continue;}
-                for(int shape=0;shape<pose.weights.Length;shape++)renderer.SetBlendShapeWeight(shape,pose.weights[shape]);
-            }
             TransitionApproximation=false;
+        }
+        foreach(var pose in parsed?.blendShapes??Array.Empty<RecordedAnimationState.BlendPose>())
+        {
+            var renderer=AtPath(pose.path)?.GetComponent<SkinnedMeshRenderer>();
+            if(renderer==null||renderer.sharedMesh==null||renderer.sharedMesh.blendShapeCount!=pose.weights.Length){Approximate=true;continue;}
+            for(int shape=0;shape<pose.weights.Length;shape++)renderer.SetBlendShapeWeight(shape,pose.weights[shape]);
         }
     }
 }

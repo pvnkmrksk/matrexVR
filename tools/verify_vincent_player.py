@@ -83,8 +83,6 @@ def native_run(app, source, out, pairs, rigs, duration, quality, capture=False, 
                 scheduled = sum(s['duration'] for s in authored_steps) if authored_steps else duration * len(pairs)
                 deadline = time.monotonic() + 50 + scheduled
                 while time.monotonic() < deadline:
-                    if proc.poll() is not None:
-                        raise RuntimeError(f'Native player exited early; inspect {out / "player.log"}')
                     for manifest in (out / 'RunData').glob('*/recording_manifest.json'):
                         try:
                             life = read(manifest)['lifecycle']
@@ -92,10 +90,12 @@ def native_run(app, source, out, pairs, rigs, duration, quality, capture=False, 
                             continue
                         if life.get('error'):
                             raise RuntimeError(str(life['error']))
-                        if (life.get('endReason') == 'completed' and life.get('writersDrained')
-                              and manifest.parent.with_suffix('.zip').exists()
+                        if (life.get('status') == 'finalized' and life.get('endReason') == 'completed'
+                              and life.get('writersDrained')
                               and (not capture or (out / 'native-frame.png').exists())):
                             return manifest.parent
+                    if proc.poll() is not None:
+                        raise RuntimeError(f'Player exited without a finalized run; inspect {out / "player.log"}')
                     time.sleep(.2)
                 raise TimeoutError(f'No finalized native run for {out}')
             finally:

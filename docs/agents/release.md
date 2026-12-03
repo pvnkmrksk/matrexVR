@@ -88,3 +88,20 @@ Regenerate manual sources before pushing and check the deployment when website
 changes are part of the release. A release is complete only when the requested
 remote state and intended published artifacts are present, or a specific external
 blocker has been reported with the completed local work preserved.
+
+After uploading a desktop release, run the native Windows and Linux startup
+checks against its published ZIPs and checksums from GitHub Actions.
+
+```sh
+gh workflow run release-startup.yml --ref main -f tag=v0.4.8
+gh run list --workflow release-startup.yml --limit 3
+gh run watch RUN_ID --exit-status
+```
+
+Each clean runner verifies the tag, archive checksum and embedded source
+revision, then launches the extracted player through the Windows executable or
+the Linux launcher. The checks open Setup, capture its framebuffer and confirm
+that the default Config and RunData folders appear beside the player with the
+Vincent and forest-floor sequences seeded in Config. The run artifacts contain
+the player log, screenshot, paths and result for each OS. The hosted Windows
+runner uses Direct3D software rendering and Linux uses a virtual display.

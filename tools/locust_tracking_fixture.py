@@ -13,7 +13,7 @@ def start_tracking_fixture(directory, rigs, player, motion='yaw', base_port=3000
     prepared = directory/'fixture-bin'
     prepared.mkdir()
     managed = Path(player).resolve().parents[1]/'Resources/Data/Managed'
-    for name in ('NetMQ.dll', 'AsyncIO.dll', 'System.Memory.dll', 'System.Buffers.dll',
+    for name in ('NetMQ.dll', 'AsyncIO.dll', 'NaCl.dll', 'System.Memory.dll', 'System.Buffers.dll',
                  'System.Runtime.CompilerServices.Unsafe.dll', 'System.Numerics.Vectors.dll',
                  'System.Threading.Tasks.Extensions.dll'):
         dll = managed/name

@@ -1,0 +1,56 @@
+name: Verify published desktop startup
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published desktop release tag (vX.Y.Z)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  startup:
+    name: ${{ matrix.os }} native player
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 18
+    env:
+      RELEASE_TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: tools/verify_native_release_startup.py
+          sparse-checkout-cone-mode: false
+      - name: Download published player and checksum
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
+            --pattern "MATREX-VR-${RELEASE_TAG#v}-$RUNNER_OS.zip*" --dir "$RUNNER_TEMP/packages"
+          gh api "repos/$GITHUB_REPOSITORY/commits/$RELEASE_TAG" --jq .sha > "$RUNNER_TEMP/packages/revision.txt"
+      - name: Install Linux virtual display and graphics driver
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends xvfb xauth mesa-vulkan-drivers
+      - name: Start the extracted player and check setup
+        shell: bash
+        run: |
+          python tools/verify_native_release_startup.py --tag "$RELEASE_TAG" \
+            --packages "$RUNNER_TEMP/packages" --revision "$(cat "$RUNNER_TEMP/packages/revision.txt")" \
+            --output "$RUNNER_TEMP/startup"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: startup-${{ runner.os }}
+          path: ${{ runner.temp }}/startup
+          if-no-files-found: warn

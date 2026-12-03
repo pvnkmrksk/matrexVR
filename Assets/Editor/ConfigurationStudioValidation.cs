@@ -101,11 +101,14 @@ public static class ConfigurationStudioValidation
         SessionState.SetInt(Key+".unitExtra",checks.Count);
         var system=JObject.Parse(File.ReadAllText(Path.Combine(Application.streamingAssetsPath,"Templates/system_config.template.json"))); system["telemetry"]["enabled"]=false;
         system["apparatusConfiguration"]=new JObject {["version"]=1,["configured"]=true,["presentation"]="led",["monitorCount"]=1};
+        // A batchmode Game View reports 640 × 480. Keep the four six-face strips inside that display.
+        foreach(var rig in system["configs"].OfType<JObject>()) {rig["ledPanelWidth"]=64;rig["ledPanelHeight"]=64;}
         File.WriteAllText(Path.Combine(Application.streamingAssetsPath,"system_config.json"),system.ToString());
         File.WriteAllText(Path.Combine(Application.streamingAssetsPath,"ui-smoke.json"),"{\"objects\":[],\"closedLoopOrientation\":false,\"closedLoopPosition\":false}");
         File.WriteAllText(Path.Combine(Application.streamingAssetsPath,"sequenceConfig.json"),"{\"autoStart\":false,\"loop\":false,\"randomise\":false,\"sequences\":[{\"sceneName\":\"Choice\",\"duration\":0.4,\"gain\":1,\"parameters\":{\"configFile\":\"ui-smoke.json\"}}]}");
-        string backup=Path.Combine(Application.dataPath,"RunData/Backup"); Directory.CreateDirectory(backup);
-        File.WriteAllText(Path.Combine(backup,"FlyMetaData.json"),"{\"customSession\":\"preserve me\",\"Flies\":[{\"VR\":\"VR1\",\"customSubject\":\"keep this too\"}]}");
+        string backup=Path.Combine(RuntimePaths.RunDataRoot,"Backup"); Directory.CreateDirectory(backup);
+        var draft=new JObject {["customSession"]="preserve me",["Flies"]=new JArray(new JObject {["VR"]="VR1",["customSubject"]="keep this too"})};
+        File.WriteAllText(Path.Combine(backup,"AnimalMetadata.json"),draft.ToString());
         SessionState.SetBool(Key,true); EditorSceneManager.OpenScene("Assets/Scenes/ControlScene.unity"); EditorApplication.isPlaying=true;
     }
     private static void Later(int next,int delay=8) { stage=next; frame=Time.frameCount+delay; }
@@ -144,23 +147,25 @@ public static class ConfigurationStudioValidation
                 InputSystem.settings.backgroundBehavior=InputSettings.BackgroundBehavior.IgnoreFocus;
                 var root=ui.Document.rootVisualElement;
                 Check(root.Query<VisualElement>(className:"subject-card").ToList().Count==4,"Landing screen displays all four configured VR subjects");
-                Check(root.Query<DropdownField>().ToList().Where(d=>d.name!=null&&d.name.StartsWith("subject-sex-")).All(d=>d.value=="Unspecified") && root.Q<TextField>("subject-age-VR1").value=="","New subject sex and age default to unspecified");
+                root.Q<Foldout>("recording-details").value=true;
+                var cards=root.Query<VisualElement>(className:"subject-card").ToList();
+                Check(cards.All(card=>card.Q<DropdownField>("topic-Animal-Sex").value=="Unspecified" && card.Q<TextField>("topic-Animal-AgeDays").value==""),"All four subjects default to unspecified sex and age");
                 string beforeHome=ui.Workspace.Sequence.Root.ToString(Formatting.None); Call(ui,"BuildContent");
                 Check(ui.Workspace.Sequence.Root.ToString(Formatting.None)==beforeHome,"Displaying session overview leaves sequence JSON untouched");
-                root.Q<TextField>("session-experiment-name").value="Flight response / pilot";
-                root.Q<TextField>("session-experimenter").value="Dr Example";
-                root.Q<TextField>("session-comments").value="Session notes";
-                root.Q<TextField>("subject-id-VR1").value="Subject A / β 001";
-                root.Q<TextField>("subject-comments-VR1").value="Per-VR notes";
+                root.Q<TextField>("topic-Recording-ExperimentName").value="Flight response / pilot";
+                root.Q<TextField>("topic-Recording-ExperimenterName").value="Dr Example";
+                root.Q<TextField>("topic-Recording-Comments").value="Session notes";
+                root.Q<VisualElement>("subject-VR1").Q<TextField>("topic-Animal-AnimalID").value="Subject A / β 001";
+                root.Q<VisualElement>("subject-VR1").Q<TextField>("topic-Animal-Comments").value="Per-VR notes";
                 Submit(root.Q<Button>("open-sequence"));
-                foreach(string flag in new[]{"autoStart","loop","randomise"})
+                foreach(string flag in new[]{"autoStart","loop","randomise","preExperimentScene"})
                 {
-                    Submit(root.Q<Button>("sequence-"+flag));
-                    Check(ui.Workspace.Sequence.Root[flag].Value<bool>() && root.Q<Button>("sequence-"+flag).ClassListContains("is-on"),"Icon button writes "+flag+" and visibly lights ON");
+                    root.Q<Toggle>("sequence-"+flag).value=true;
+                    Check(ui.Workspace.Sequence.Root[flag].Value<bool>() && root.Q<Toggle>("sequence-"+flag).ClassListContains("is-on"),"Sequence switch writes "+flag+" and visibly lights ON");
                     ui.Workspace.Sequence.Undo(); Call(ui,"BuildContent");
                 }
                 Submit(root.Q<Button>("back-to-session"));
-                Check(root.Q<TextField>("subject-id-VR1").value=="Subject A / β 001","Flag toggles preserve in-progress subject labels");
+                Check(root.Q<VisualElement>("subject-VR1").Q<TextField>("topic-Animal-AnimalID").value=="Subject A / β 001","Flag toggles preserve in-progress subject labels");
                 var overlay=Object.FindFirstObjectByType<RuntimeStatusOverlay>(); overlay.SetVisible(true);
                 Check(!overlay.ShouldDisplay && !overlay.transform.Find("Status canvas/Status panel").gameObject.activeSelf,"Flight dashboard is suspended during setup even when configured visible");
                 testKeyboard=InputSystem.AddDevice<UnityEngine.InputSystem.Keyboard>();
@@ -174,13 +179,13 @@ public static class ConfigurationStudioValidation
                 var overlay=Object.FindFirstObjectByType<RuntimeStatusOverlay>();
                 Check(!overlay.ShouldDisplay && overlay.Visible,"Tab during setup keeps the dashboard suspended and preserves runtime visibility preference");
                 InputSystem.QueueStateEvent(testKeyboard,new KeyboardState());
-                Check(root.Q<TextField>("subject-id-VR4").worldBound.xMax<=1440 && root.Q<VisualElement>("setup-navigation").resolvedStyle.display==DisplayStyle.Flex,"Subject cards fit alongside the persistent workspace navigation");
+                Check(root.Q<VisualElement>("subject-VR4").Q<TextField>("topic-Animal-AnimalID").worldBound.xMax<=1440 && root.Q<VisualElement>("setup-navigation").resolvedStyle.display==DisplayStyle.Flex,"Subject cards fit alongside the persistent workspace navigation");
                 Submit(root.Q<Button>("open-experiments"));
                 Check(root.Query<Button>(className:"experiment-link").ToList().Count==1,"Experiment configs screen lists only configs referenced by this sequence");
                 Submit(root.Q<Button>("back-to-session"));
-                Check(root.Q<TextField>("session-experiment-name").value=="Flight response / pilot" && root.Q<TextField>("subject-comments-VR1").value=="Per-VR notes","Back to session retains session and per-VR comments");
+                Check(root.Q<TextField>("topic-Recording-ExperimentName").value=="Flight response / pilot" && root.Q<VisualElement>("subject-VR1").Q<TextField>("topic-Animal-Comments").value=="Per-VR notes","Back to session retains session and per-VR comments");
                 Submit(root.Q<Button>("open-system")); Submit(root.Q<Button>("back-to-session"));
-                Check(root.Q<TextField>("subject-id-VR1").value=="Subject A / β 001","System navigation retains flexible text subject IDs");
+                Check(root.Q<VisualElement>("subject-VR1").Q<TextField>("topic-Animal-AnimalID").value=="Subject A / β 001","System navigation retains flexible text subject IDs");
                 ui.Workspace.System.Edit(r=>((JObject)r).Remove("telemetry"));
                 string headline=(string)typeof(ConfigWorkbench).GetMethod("SystemHeadline",Private).Invoke(ui,null);
                 Check(headline.Contains("Telemetry → 127.0.0.1:9880") && headline.Contains("6 panels per VR"),"System summary reports actual runtime telemetry defaults and panels per VR");
@@ -189,11 +194,11 @@ public static class ConfigurationStudioValidation
                 File.WriteAllText(previousRunMetadata,"{\"completedRun\":\"keep this original metadata\"}");
                 Call(ui,"SaveMetadata");
                 Check(File.ReadAllText(previousRunMetadata)=="{\"completedRun\":\"keep this original metadata\"}","Saving setup draft never rewrites a completed run's metadata");
-                var saved=JObject.Parse(File.ReadAllText(Path.Combine(Application.dataPath,"RunData/Backup/FlyMetaData.json")));
-                Check((string)saved["ExperimentName"]=="Flight response / pilot" && (string)saved["customSession"]=="preserve me" && (string)saved["Flies"][0]["customSubject"]=="keep this too" && saved["Flies"].Count()==4,"Session save includes every VR and preserves metadata extensions");
-                Check((string)saved["Flies"][0]["FlyID"]=="Subject A / β 001" && (string)saved["Flies"][0]["Comments"]=="Per-VR notes" && (string)saved["Flies"][1]["Sex"]=="Unspecified","Text IDs, per-VR comments and unspecified sex round-trip to run metadata");
+                var saved=JObject.Parse(File.ReadAllText(Path.Combine(RuntimePaths.RunDataRoot,"Backup/AnimalMetadata.json")));
+                Check((string)saved["ExperimentName"]=="Flight response / pilot" && (string)saved["customSession"]=="preserve me" && (string)saved["Animals"][0]["customSubject"]=="keep this too" && saved["Animals"].Count()==4,"Session save includes every VR and preserves metadata extensions");
+                Check((string)saved["Animals"][0]["AnimalID"]=="Subject A / β 001" && (string)saved["Animals"][0]["Comments"]=="Per-VR notes" && (string)saved["Animals"][1]["Sex"]=="Unspecified","Text IDs, per-VR comments and unspecified sex round-trip to run metadata");
                 Submit(root.Q<Button>("open-sequence"));
-                Check(root.Q<ListView>(className:"block-list")!=null && root.Query<Button>(className:"sequence-flag").ToList().Count==3,"Sequence editor retains all three direct icon buttons");
+                Check(root.Q<ListView>(className:"block-list")!=null && new[]{"autoStart","loop","randomise","preExperimentScene"}.All(flag=>root.Q<Toggle>("sequence-"+flag)!=null),"Sequence editor retains all four operator switches");
                 library=ExperimentBlocks.Catalog(Application.streamingAssetsPath);
                 string before=ui.Workspace.Sequence.Root.ToString(Formatting.None); Call(ui,"BuildContent"); Check(ui.Workspace.Sequence.Root.ToString(Formatting.None)==before,"Rendering builder controls never inserts or rounds values");
                 // Add blocks through the same GUI library button and selection event the experimenter uses.
@@ -203,7 +208,7 @@ public static class ConfigurationStudioValidation
                 Check(ui.Document.rootVisualElement.Q<Label>("preset-title")!=null,"Library selection shows config effects and timing before insertion");
                 Submit(ui.Document.rootVisualElement.Q<Button>("insert-preset"));
                 Check(ui.Workspace.Sequence.Root["sequences"].Count()==2 && (string)ui.Workspace.Sequence.Root["sequences"][1]["parameters"]["configFile"]=="Templates/experiment.template.json","Actual library Add button inserts a referenced complete config");
-                Check(ui.Document.rootVisualElement.Query<Button>().ToList().Any(b=>b.Query<Label>().ToList().Any(l=>l.text=="Experiment")),"Newly referenced experiment appears in navigation immediately");
+                Check(ui.Document.rootVisualElement.Query<Button>(className:"nav-file").ToList().Any(b=>b.userData is ConfigDocument document && document.Path==Path.Combine(RuntimePaths.ConfigRoot,"Templates/experiment.template.json")),"Newly referenced experiment appears in navigation immediately");
                 ui.AddPresetBlock(library.First(p=>p.Reference=="Examples/Swarm/heading-aligned.example.json"));
                 string custom=Path.Combine(Application.dataPath,"../studio-custom-yaw.json"); File.Copy(Path.Combine(Application.streamingAssetsPath,"Examples/Optomotor/yaw.example.json"),custom,true);
                 Call(ui,"ShowBlockLibrary",new object[]{null}); ui.Document.rootVisualElement.Q<TextField>("custom-preset-path").value=custom;
@@ -302,28 +307,33 @@ public static class ConfigurationStudioValidation
                 foreach(var doc in ui.Workspace.Documents) if(doc!=ui.Workspace.Sequence && doc.Dirty) doc.Reload();
                 ui.Workspace.Sequence.Reload(); Call(ui,"BuildContent");
                 // Raw JSON is still the full fidelity escape hatch.
-                Put(ui,"jsonMode",true); Call(ui,"BuildContent"); var raw=ui.Document.rootVisualElement.Q<TextField>(className:"raw-json"); raw.value=raw.value.Replace("0.4","0.5");
-                Submit(ui.Document.rootVisualElement.Query<Button>().ToList().First(b=>b.text=="Apply JSON")); Check(ui.Workspace.Sequence.Root["sequences"][0]["duration"].ToString()=="0.5","Raw JSON Apply remains interoperable with builder");
+                Put(ui,"jsonMode",true); Call(ui,"BuildContent"); var raw=ui.Document.rootVisualElement.Q<TextField>(className:"raw-json"); raw.value=raw.value.Replace("0.4","3.5");
+                Submit(ui.Document.rootVisualElement.Query<Button>().ToList().First(b=>b.text=="Apply JSON")); Check(ui.Workspace.Sequence.Root["sequences"][0]["duration"].ToString()=="3.5","Raw JSON Apply remains interoperable with builder");
                 Put(ui,"jsonMode",false); Call(ui,"BuildContent"); ui.Document.panelSettings.targetTexture=null; ui.StartExperiment(); Later(5,2);
             }
             else if(stage==5)
             {
+                // Start first finalizes the previous recording asynchronously, then tears down the workbench.
+                if(!MainController.Instance.SequenceRunning || ConfigWorkbench.IsOpen || SceneManager.GetActiveScene().name!=SceneCompatibility.Resolve("Choice")) return;
                 Check(MainController.Instance.SequenceRunning,"Refined builder starts the production runner");
-                Check(ui==null && Object.FindObjectsByType<UIDocument>(FindObjectsSortMode.None).Length==0,"Refined UI and its modal/schedulers are absent during experiment"); Later(6,5);
-                var overlay=Object.FindFirstObjectByType<RuntimeStatusOverlay>(); overlay.SetVisible(true);
-                InputSystem.QueueStateEvent(testKeyboard,new KeyboardState(UnityEngine.InputSystem.Key.Tab)); Later(51,2);
+                Check(ui==null && Object.FindObjectsByType<UIDocument>(FindObjectsSortMode.None).Length==0,"Refined UI and its modal/schedulers are absent during experiment");
+                var overlay=Object.FindFirstObjectByType<RuntimeStatusOverlay>();
+                // The global Tab preference survives a return to setup and is independent of the dashboard switch.
+                OperatorOverlayVisibility.SetHidden(false);overlay.SetVisible(true);
+                Check(overlay.Visible,"Dashboard is visible before the operator presses Tab");
+                InputSystem.QueueStateEvent(testKeyboard,new KeyboardState(UnityEngine.InputSystem.Key.Tab)); InputSystem.Update(); Later(51,2);
             }
             else if(stage==51)
             {
                 var overlay=Object.FindFirstObjectByType<RuntimeStatusOverlay>();
                 Check(!overlay.Visible && !overlay.ShouldDisplay,"Actual Input System Tab press closes flight dashboard during a run"+
                     (overlay.Visible?" [running="+MainController.Instance.SequenceRunning+", setup="+ConfigWorkbench.IsOpen+", current="+(UnityEngine.InputSystem.Keyboard.current==testKeyboard)+", enabled="+testKeyboard.enabled+", held="+testKeyboard.tabKey.isPressed+", pressed="+testKeyboard.tabKey.wasPressedThisFrame+", focused="+Application.isFocused+", mode="+InputSystem.settings.updateMode+"]":""));
-                InputSystem.QueueStateEvent(testKeyboard,new KeyboardState()); Later(6,3);
+                InputSystem.QueueStateEvent(testKeyboard,new KeyboardState()); InputSystem.Update(); Later(6,3);
             }
             else if(stage==6 && ui!=null)
             {
                 Check(SceneManager.GetActiveScene().name=="ControlScene" && !MainController.Instance.SequenceRunning && ui.Document.rootVisualElement.Q<ListView>("session-plan")!=null,"Experiment completion returns to simple session setup");
-                Check(ui.Document.rootVisualElement.Q<TextField>("subject-id-VR1").value=="Subject A / β 001","Run completion reloads saved session labels");
+                Check(ui.Document.rootVisualElement.Q<VisualElement>("subject-VR1").Q<TextField>("topic-Animal-AnimalID").value=="Subject A / β 001","Run completion reloads saved session labels");
                 if(runs++==0) { ui.StartExperiment(); Later(5,2); } else { Check(errors.Count==0,"No UI or experiment runtime errors"); Finish(null); }
             }
         }
