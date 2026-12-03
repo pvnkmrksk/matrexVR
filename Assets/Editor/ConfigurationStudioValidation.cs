@@ -332,9 +332,14 @@ public static class ConfigurationStudioValidation
             }
             else if(stage==6 && ui!=null)
             {
+                var logger=MasterDataLogger.Instance;
+                var start=ui.Document.rootVisualElement.Q<Button>("start-experiment");
+                if(MainController.Instance.SequenceStopping || logger.IsFinalizing || start==null || !start.enabledInHierarchy) return;
+                var lifecycle=JObject.Parse(File.ReadAllText(Path.Combine(logger.directoryPath,"recording_manifest.json")))["lifecycle"];
+                Check((string)lifecycle["status"]=="finalized" && (bool)lifecycle["writersDrained"],"Completed recording is finalized with its writers drained before another start");
                 Check(SceneManager.GetActiveScene().name=="ControlScene" && !MainController.Instance.SequenceRunning && ui.Document.rootVisualElement.Q<ListView>("session-plan")!=null,"Experiment completion returns to simple session setup");
                 Check(ui.Document.rootVisualElement.Q<VisualElement>("subject-VR1").Q<TextField>("topic-Animal-AnimalID").value=="Subject A / β 001","Run completion reloads saved session labels");
-                if(runs++==0) { ui.StartExperiment(); Later(5,2); } else { Check(errors.Count==0,"No UI or experiment runtime errors"); Finish(null); }
+                if(runs++==0) { Submit(start); Later(5,2); } else { Check(errors.Count==0,"No UI or experiment runtime errors"); Finish(null); }
             }
         }
         catch(Exception error) { Finish(error.GetBaseException().ToString()); }
