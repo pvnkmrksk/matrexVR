@@ -4,7 +4,7 @@
 
 ## 0.4.10 — Windows socket shutdown
 
-This patch targets a Windows process that could remain active after closing the player. The intended shutdown sequence stops the tracking and telemetry sockets before releasing their shared NetMQ resources. The Windows acceptance check opens Setup, receives two advancing telemetry samples and waits for the player process to exit. [Release notes](release-notes-0.4.10.md)
+Windows stops the tracking and telemetry sockets before releasing their shared NetMQ resources. Both Windows Server 2022 and 2025 received live telemetry and exited cleanly. The Ubuntu startup and exit check also passed. [Release notes](release-notes-0.4.10.md) · [Native tests](https://github.com/pvnkmrksk/matrexVR/actions/runs/47016740296)
 
 ## 0.4.9 — Windows telemetry
 

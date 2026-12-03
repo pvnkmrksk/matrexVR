@@ -105,7 +105,7 @@ def draw(summary, output, condition):
     timeline.set_ylim(bottom=0)
     fig.suptitle(f"16-rig Vincent cadence during {summary['stimulus'].replace('-', ' versus ')}", fontweight='bold')
     subtitle = f"{summary['renderedFrames']} recorded stimulus frames · {len(counts)} complete seconds"
-    timeline.set_title((condition + ' · ' if condition else '') + subtitle, fontsize=9)
+    timeline.set_title('\n'.join(filter(None, (condition, subtitle))), fontsize=9)
     fig.savefig(output, dpi=180)
     plt.close(fig)
 
