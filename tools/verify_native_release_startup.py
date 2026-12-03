@@ -7,7 +7,6 @@ import os
 from pathlib import Path
 import platform
 import re
-import shutil
 import struct
 import subprocess
 import time
@@ -24,14 +23,14 @@ def require(condition, message):
 
 def capture_windows_stacks(player, directory):
     # Only inspect the process this smoke test launched, after it has already timed out.
-    debugger = shutil.which("lldb") or str(Path(os.environ["ProgramFiles"]) / "LLVM/bin/lldb.exe")
-    if not Path(debugger).is_file():
-        return
+    debugger = Path(os.environ["ProgramFiles(x86)"]) / "Windows Kits/10/Debuggers/x64/cdb.exe"
     with (directory / "shutdown-stacks.txt").open("w") as trace:
         try:
-            subprocess.run([debugger, "--batch", "--attach-pid", str(player.pid),
-                            "-o", "thread backtrace all -c 30", "-o", "process detach"],
-                           stdout=trace, stderr=subprocess.STDOUT, timeout=60, check=False)
+            # Use local module exports. The module list preserves addresses for offline symbols.
+            result = subprocess.run([str(debugger), "-pv", "-p", str(player.pid), "-y", str(directory),
+                                     "-c", "~* k 30;lm;q"], stdout=trace, stderr=subprocess.STDOUT,
+                                    timeout=60, check=False)
+            print(f"Debugger exit code {result.returncode}", file=trace)
         except (OSError, subprocess.TimeoutExpired) as error:
             print(error, file=trace)
 
