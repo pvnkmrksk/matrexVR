@@ -64,6 +64,20 @@ public partial class ReplayController : MonoBehaviour
         public readonly HashSet<int> active = new HashSet<int>();
         public int contextVersion=-1;
         public bool inRange;
+        public readonly Dictionary<string, RecordedMothBatch> mothBatches = new Dictionary<string, RecordedMothBatch>();
+        public void ClearMothBatches()
+        {
+            foreach (var batch in mothBatches.Values)
+                if (batch != null) { batch.renderer.gameObject.SetActive(false); Destroy(batch.renderer.gameObject); }
+            mothBatches.Clear();
+        }
+    }
+
+    private sealed class RecordedMothBatch
+    {
+        public BogongSwarmRenderer renderer;
+        public readonly List<BogongSwarmRenderer.RecordedPose> rows = new List<BogongSwarmRenderer.RecordedPose>();
+        public float clock;
     }
     private sealed class LoadedRun
     {
@@ -673,21 +687,36 @@ public partial class ReplayController : MonoBehaviour
                 foreach (var visual in population.visuals.Values)
                     if (visual != null) { visual.SetActive(false); Destroy(visual); }
                 population.visuals.Clear();
+                population.ClearMothBatches();
                 continue;
             }
             population.inRange = true;
-            if(environmentLoader.Loading){foreach(var visual in population.visuals.Values)if(visual!=null)visual.SetActive(false);continue;}
+            if (environmentLoader.Loading)
+            {
+                foreach (var visual in population.visuals.Values) if (visual != null) visual.SetActive(false);
+                foreach (var batch in population.mothBatches.Values) if (batch != null) batch.renderer.gameObject.SetActive(false);
+                continue;
+            }
             if(population.contextVersion!=environmentLoader.ContextVersion)
             {
                 foreach(var visual in population.visuals.Values)if(visual!=null){visual.SetActive(false);Destroy(visual);}
+                population.ClearMothBatches();
                 population.visuals.Clear();population.contextVersion=environmentLoader.ContextVersion;
             }
             population.active.Clear();
+            foreach (var batch in population.mothBatches.Values) if (batch != null) batch.rows.Clear();
             foreach(var pose in archive.Presentations.IsCurrentContract && environmentSample!=null ? population.stream.SampleUnityFrame(environmentSample.unityFrame) : population.stream.Sample(replayTime))
             {
+                string layerKey = pose.layer ?? "";
+                if (!population.mothBatches.TryGetValue(layerKey, out var batch))
+                {
+                    var renderer = environmentLoader.CreateRecordedBogongBatch(population.stream.Kind, pose.layer, populationRoot);
+                    batch = renderer == null ? null : new RecordedMothBatch { renderer = renderer };
+                    population.mothBatches.Add(layerKey, batch);
+                }
                 if(!population.visuals.TryGetValue(pose.id,out var visual) || visual==null)
                 {
-                    visual=environmentLoader.CreateAgentVisual(population.stream.Kind,pose.name,pose.layer,populationRoot,fallbackSize);
+                    visual=environmentLoader.CreateAgentVisual(population.stream.Kind,pose.name,pose.layer,populationRoot,fallbackSize,batch != null);
                     population.visuals[pose.id]=visual;
                 }
                 visual.SetActive(pose.visible);visual.transform.SetPositionAndRotation(pose.position,Quaternion.Euler(pose.rotation));
@@ -704,12 +733,31 @@ public partial class ReplayController : MonoBehaviour
                     if (animation.TransitionApproximation) archive.Warn("An Animator transition was recorded. State, parameters and normalized time are restored; transition blending is approximate.");
                     if (animation.Approximate && !string.IsNullOrWhiteSpace(pose.animationState)) archive.Warn("Recorded animation evidence could not be matched completely to the available model/controller hierarchy; affected animation is approximate.");
                 }
+                if (batch != null)
+                {
+                    var evidence = animation?.RecordedProcedural;
+                    if (evidence == null && archive.Presentations.IsCurrentContract)
+                    {
+                        StopForFidelityError("Missing recorded Bogong animation for " + pose.name);
+                        return;
+                    }
+                    var raw = evidence?.rotation;
+                    var rotation = raw?.Length == 4 ? new Quaternion(raw[0], raw[1], raw[2], raw[3]) : Quaternion.Euler(pose.rotation);
+                    batch.clock = evidence?.time ?? (float)replayTime;
+                    batch.rows.Add(new BogongSwarmRenderer.RecordedPose(pose.position, rotation, evidence?.phase ?? 0, pose.visible));
+                }
                 // Imported Legacy clips can animate their root transform. Logged
                 // global movement/scale remains authoritative after clip sampling.
                 visual.transform.SetPositionAndRotation(pose.position,Quaternion.Euler(pose.rotation));
                 if(population.stream.HasScale)visual.transform.localScale=pose.scale;
             }
             foreach(var pair in population.visuals)if(pair.Value!=null && !population.active.Contains(pair.Key))pair.Value.SetActive(false);
+            foreach (var batch in population.mothBatches.Values)
+            {
+                if (batch == null) continue;
+                batch.renderer.gameObject.SetActive(true);
+                batch.renderer.SetRecordedFrame(batch.clock, batch.rows);
+            }
         }
         if (selectedView < 0 && !overviewUserAdjusted && (pathsChanged || restoredContext && HighContrastOverview))
             FitOverview();
@@ -820,7 +868,7 @@ public partial class ReplayController : MonoBehaviour
         mediaPanel?.Dispose();mediaPanel=null;recordedDashboard?.CloseSession();recordedDashboard=null;
         if(previewCamera!=null){previewCamera.targetTexture=null;previewCamera=null;}
         if(animalPreviewTexture!=null){animalPreviewTexture.Release();Destroy(animalPreviewTexture);animalPreviewTexture=null;}
-        foreach(var population in populations){foreach(var visual in population.visuals.Values)if(visual!=null)Destroy(visual);population.stream.Dispose();}populations.Clear();
+        foreach(var population in populations){foreach(var visual in population.visuals.Values)if(visual!=null)Destroy(visual);population.ClearMothBatches();population.stream.Dispose();}populations.Clear();
         foreach(Transform child in generatedRoot)if(child!=populationRoot){child.gameObject.SetActive(false);Destroy(child.gameObject);}
         markerByRig.Clear();camerasByRig.Clear();pathsByRig.Clear();agentAnnotations.Clear();rigOrder.Clear();stepChanges.Clear();archive=null;
         clippingContextVersion=-1;clippingEnvironment=null;

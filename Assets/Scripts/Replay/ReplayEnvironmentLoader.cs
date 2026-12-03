@@ -593,8 +593,38 @@ public class ReplayEnvironmentLoader : MonoBehaviour
         skyMaterial=null;skyTexture=null;currentSky=null;
     }
 
-    public GameObject CreateAgentVisual(string kind,string name,string layer,Transform parent,float fallbackSize)
+    public BogongSwarmRenderer CreateRecordedBogongBatch(string kind, string layer, Transform parent)
     {
+        if (kind != "Swarm") return null;
+        var visuals = currentVisualConfig ?? currentConfig;
+        var swarm = visuals?["swarm"] as JObject ?? visuals;
+        int layerId = RecordedLayer(layer);
+        var resolved = (currentPresentation?["populationVisuals"] as JArray)?.OfType<JObject>()
+            .FirstOrDefault(v => (string)v["kind"] == kind && (string)v["family"] == "Swarm" &&
+                ((string)v["layer"] == layer || layerId >= 0 && RecordedLayer((string)v["layer"]) == layerId));
+        if (!string.Equals((string)(resolved?["agentVisual"] ?? swarm?["agentVisual"]), "Bogong", StringComparison.OrdinalIgnoreCase)) return null;
+        var config = (resolved?["bogongVisual"] ?? swarm?["bogongVisual"])?.ToObject<BogongVisualConfig>() ?? new BogongVisualConfig();
+        float units = (float?)(resolved?["worldUnitsPerMetre"] ?? swarm?["worldUnitsPerMetre"]) ?? 1;
+        var host = new GameObject("Recorded Bogong batch " + layer);
+        host.transform.SetParent(parent, false);
+        if (layerId >= 0) host.layer = layerId;
+        var renderer = host.AddComponent<BogongSwarmRenderer>();
+        renderer.ConfigureRecorded(config, units);
+        return renderer;
+    }
+
+    public GameObject CreateAgentVisual(string kind,string name,string layer,Transform parent,float fallbackSize, bool batchedBogong = false)
+    {
+        if (batchedBogong)
+        {
+            // Keep individual positions for overview annotations. The shared layer mesh draws the moths.
+            var marker = new GameObject("Recorded agent " + name);
+            marker.transform.SetParent(parent, false);
+            int markerLayer = RecordedLayer(layer);
+            if (markerLayer >= 0) marker.layer = markerLayer;
+            marker.AddComponent<ReplayAnimationDriver>();
+            return marker;
+        }
         if(kind=="Band"&&archive.Presentations.IsCurrentContract)
         {
             var original=importedScene.GetRootGameObjects().SelectMany(root=>root.GetComponentsInChildren<ChoiceController>(true)).FirstOrDefault();

@@ -1,0 +1,75 @@
+{
+  "title": "Vincent dot barrage \u00b7 6 trials \u00b7 6 min 30 s \u00b7 archive",
+  "autoStart": false,
+  "loop": false,
+  "randomise": true,
+  "randomSeedMode": "Random",
+  "sequences": [
+    {
+      "title": "Dot barrage \u00b7 L dots / R blank \u00b7 repeat 01",
+      "sceneName": "Choice",
+      "duration": 65,
+      "reloadScene": false,
+      "gain": 1,
+      "autoTrim": false,
+      "parameters": {
+        "configFile": "Examples/Vincent/dots-blank.json"
+      }
+    },
+    {
+      "title": "Dot barrage \u00b7 L blank / R dots \u00b7 repeat 01",
+      "sceneName": "Choice",
+      "duration": 65,
+      "reloadScene": false,
+      "gain": 1,
+      "autoTrim": false,
+      "parameters": {
+        "configFile": "Examples/Vincent/blank-dots.json"
+      }
+    },
+    {
+      "title": "Dot barrage \u00b7 L dots / R GA \u00b7 repeat 01",
+      "sceneName": "Choice",
+      "duration": 65,
+      "reloadScene": false,
+      "gain": 1,
+      "autoTrim": false,
+      "parameters": {
+        "configFile": "Examples/Vincent/dots-GA.json"
+      }
+    },
+    {
+      "title": "Dot barrage \u00b7 L GA / R dots \u00b7 repeat 01",
+      "sceneName": "Choice",
+      "duration": 65,
+      "reloadScene": false,
+      "gain": 1,
+      "autoTrim": false,
+      "parameters": {
+        "configFile": "Examples/Vincent/GA-dots.json"
+      }
+    },
+    {
+      "title": "Dot barrage \u00b7 L dots / R BI \u00b7 repeat 01",
+      "sceneName": "Choice",
+      "duration": 65,
+      "reloadScene": false,
+      "gain": 1,
+      "autoTrim": false,
+      "parameters": {
+        "configFile": "Examples/Vincent/dots-BI.json"
+      }
+    },
+    {
+      "title": "Dot barrage \u00b7 L BI / R dots \u00b7 repeat 01",
+      "sceneName": "Choice",
+      "duration": 65,
+      "reloadScene": false,
+      "gain": 1,
+      "autoTrim": false,
+      "parameters": {
+        "configFile": "Examples/Vincent/BI-dots.json"
+      }
+    }
+  ]
+}

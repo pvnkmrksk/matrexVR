@@ -16,7 +16,6 @@ namespace ConfigurationUI
         private bool advancedMode;
         private int activeBlock;
         private string settingsTab="Basics",activePhase="stimulus";
-        private List<ExperimentPreset> presets;
         private ListView blockList;
         private readonly List<int> blockIndices=new List<int>();
         private VisualElement modal;
@@ -52,6 +51,8 @@ namespace ConfigurationUI
             var session=StudioButton("Start","home",ShowSessionHome,homeMode?"nav-active":null);session.name="back-to-session";session.tooltip="Review and start your experiment sequence, or explore the demonstration before configuring hardware.";side.Add(session);
             var sequence=StudioButton("Sequence","sequence",()=>Select(Workspace.Sequence),!homeMode&&!experimentIndexMode&&!replayLibraryMode&&selected==Workspace.Sequence?"nav-active":null);sequence.name="open-sequence";sequence.tooltip="Arrange blocks, timing and repetitions. Open a block to change its parameters.";side.Add(sequence);
             var experiments=StudioButton("Settings","settings",ShowExperimentConfigs,experimentIndexMode||!homeMode&&!replayLibraryMode&&selected!=Workspace.Sequence&&selected!=Workspace.System?"nav-active":null);experiments.name="open-experiments";experiments.tooltip="Reusable stimulus, movement and scene parameters for the current sequence.";side.Add(experiments);
+            var savedPresets=StudioButton("Presets","file",()=>ShowExperimentLibrary(null,true));
+            savedPresets.name="open-experiment-presets";side.Add(savedPresets);
             var replay=StudioButton("Replay","play",ShowReplayLauncher,replayLibraryMode?"nav-active":null);replay.name="open-recorded-replay";replay.tooltip="Open a recorded session and inspect its timeline and overview.";side.Add(replay);
             var files=new Foldout {name="navigation-files",text="In this sequence",value=!homeMode&&!replayLibraryMode};files.AddToClassList("nav-foldout");side.Add(files);
             var linked=new HashSet<string>(BuilderSteps.OfType<JObject>().Select(BlockReference).Where(r=>!string.IsNullOrEmpty(r)).Select(r=>Path.GetFullPath(ExperimentConfigFiles.Resolve(r))));
@@ -77,6 +78,7 @@ namespace ConfigurationUI
             if(selected==Workspace.System){var title=new Label("Apparatus");title.AddToClassList("title");titles.Add(title);}
             else BuildConfigIdentity(titles);
             var subtitle=new Label(Path.GetRelativePath(RuntimePaths.ConfigRoot,selected.Path).Replace('\\','/')){tooltip=selected.Path};subtitle.AddToClassList("studio-subtitle");titles.Add(subtitle);
+            if(selected.SchemaId!="system" && selected.SchemaId!="sequence")top.Add(EditorPresetButton(selected));
             top.Add(StudioButton("Tools","more",ShowEditorTools,"quiet"));
             if(selected==Workspace.Sequence) BuildSequenceBuilder();
             else if(selected==Workspace.System) BuildSystemEditor();
@@ -306,6 +308,7 @@ namespace ConfigurationUI
                     inspector.Add(control);
                 }
                 inspector.Add(StudioButton("Edit stimulus","settings",()=>EditBlock(activeBlock),"primary"));
+                if(BlockDocument(activeBlock) is ConfigDocument document)inspector.Add(EditorPresetButton(document));
                 inspector.Add(StudioButton("Choose another config","file",()=>ShowBlockLibrary(activeBlock)));
                 inspector.Add(StudioButton("Make an independent copy","copy",()=>ShowVariation(activeBlock)));
                 inspector.Add(StudioButton("All block settings","settings",()=>{ advancedMode=true; path.Clear(); path.AddRange(new[]{"sequences",activeBlock.ToString()}); BuildContent(); },"quiet"));
@@ -404,16 +407,67 @@ namespace ConfigurationUI
             modal?.RemoveFromHierarchy();modal=null;ScheduleKeyboardFocus();
             if(topicSetupDirty){topicSetupDirty=false;RefreshTopicViews();}
         }
-        private void ShowBlockLibrary(int? replace=null)
+        private Button EditorPresetButton(ConfigDocument doc)
         {
-            RequireApplied(); presets=ExperimentBlocks.Catalog(RuntimePaths.ConfigRoot);
-            foreach(var preset in presets)
-            { string full=Path.GetFullPath(ExperimentConfigFiles.Resolve(preset.Reference)); var edited=Workspace.Documents.FirstOrDefault(d=>d.Path==full); if(edited!=null) preset.Config=(JObject)edited.Root.DeepClone(); }
-            var dialog=OpenModal(replace.HasValue?"Choose a new config":"Add an experiment block","Complete configurations become reusable blocks. No parameter-by-parameter setup.");
+            string key=ExperimentPresetLibrary.Reference(RuntimePaths.ConfigRoot,doc.Path);
+            try { return PresetMembershipButton(key,ExperimentPresetLibrary.Read(RuntimePaths.ConfigRoot).Contains(key),BuildContent); }
+            catch(Exception error)
+            {
+                var unavailable=StudioButton("Presets unavailable","file",()=>ShowExperimentLibrary(null,true),"quiet");
+                unavailable.tooltip=error.GetBaseException().Message;return unavailable;
+            }
+        }
+
+        private Button PresetMembershipButton(string reference,bool saved,Action refresh)
+        {
+            var button=StudioButton(saved?"Remove from presets":"Add to presets",saved?null:"plus",()=>{
+                ExperimentPresetLibrary.SetSaved(RuntimePaths.ConfigRoot,reference,!saved);
+                refresh();
+            },"quiet");
+            button.name=saved?"remove-experiment-preset":"add-experiment-preset";
+            button.tooltip=saved?"Remove this reference from your preset list. The file and its sequence blocks are kept."
+                :"Save a reference to this experiment in the current profile.";
+            return button;
+        }
+
+        private void ShowBlockLibrary(int? replace=null) => ShowExperimentLibrary(replace,false);
+
+        private void ShowExperimentLibrary(int? replace,bool savedOnly)
+        {
+            RequireApplied();
+            string root=RuntimePaths.ConfigRoot;
+            var saved=ExperimentPresetLibrary.Read(root);
+            var presets=ExperimentBlocks.Catalog(root);
+            var byReference=presets.ToDictionary(p=>p.Reference,ExperimentPresetLibrary.Comparer);
+            // Saved references may point outside the profile or into the on-demand archive.
+            foreach(string reference in saved.Where(r=>!byReference.ContainsKey(r)))
+            {
+                ExperimentPreset item;
+                try
+                {
+                    item=ExperimentBlocks.Read(reference,Path.Combine(root,reference));
+                    if(item.Schema=="system" || item.Schema=="sequence")throw new InvalidDataException("This file is no longer an individual experiment.");
+                }
+                catch(Exception error)
+                {
+                    item=new ExperimentPreset {Reference=reference,Title=ExperimentBlocks.Title(reference),
+                        Category="Unavailable",LoadError=error.GetBaseException().Message};
+                }
+                byReference.Add(reference,item);presets.Add(item);
+            }
+            foreach(var preset in presets.Where(p=>p.LoadError==null))
+            {
+                string full=Path.GetFullPath(ExperimentConfigFiles.Resolve(preset.Reference));
+                var edited=Workspace.Documents.FirstOrDefault(d=>ExperimentPresetLibrary.Comparer.Equals(d.Path,full));
+                if(edited!=null) preset.Config=(JObject)edited.Root.DeepClone();
+            }
+            const string myPresets="My presets";
+            var dialog=OpenModal(replace.HasValue?"Choose a new config":savedOnly?myPresets:"Add an experiment block","Choose an experiment to use in the sequence.");
             var controls=Row(); dialog.Add(controls);
             var find=new TextField("Search") { name="preset-search" }; find.style.flexGrow=1; controls.Add(find);
-            var category=new DropdownField(new List<string>{"All","Flight","Swarm","Walking","Optomotor","Choice","Terrain","Dynamic choice","Custom","Archive"},0); controls.Add(category);
-            var layout=Row("library-layout"); dialog.Add(layout); var visible=new List<ExperimentPreset>(presets); ExperimentPreset chosen=null;
+            var category=new DropdownField(new List<string>{"All",myPresets,"Flight","Swarm","Walking","Optomotor","Choice","Terrain","Dynamic choice","Custom","Archive"},savedOnly?1:0);
+            category.name="preset-category";controls.Add(category);
+            var layout=Row("library-layout"); dialog.Add(layout); var visible=new List<ExperimentPreset>(); ExperimentPreset chosen=null;
             var preview=new ScrollView(); preview.AddToClassList("library-preview");
             var scenes=new DropdownField("Environment",ScenesFor("choice"),0); scenes.name="preset-scene";
             var insert=StudioButton(replace.HasValue?"Use this config":"Add block","plus",()=>{ if(chosen!=null) AddPresetBlock(chosen,scenes.value,replace); },"primary"); insert.name="insert-preset"; insert.SetEnabled(false);
@@ -423,36 +477,71 @@ namespace ConfigurationUI
                 var location=new Label(p.Reference); location.AddToClassList("key-hint"); view.Add(location);
             }) { selectionType=SelectionType.Single,virtualizationMethod=CollectionVirtualizationMethod.FixedHeight };
             list.name="preset-list"; list.AddToClassList("preset-list"); layout.Add(list); layout.Add(preview);
-            Action update=()=>{ visible.Clear(); visible.AddRange(presets.Where(p=>(category.value=="All" || p.Category==category.value) && (p.Reference+" "+p.Title+" "+p.Description).IndexOf(find.value??"",StringComparison.OrdinalIgnoreCase)>=0)); chosen=null; list.ClearSelection(); list.Rebuild(); preview.Clear(); insert.SetEnabled(false); };
+            string Key(ExperimentPreset p) => ExperimentPresetLibrary.Reference(root,p.Reference);
+            void UpdateList()
+            {
+                visible.Clear();
+                visible.AddRange(presets.Where(p=>(category.value==myPresets?saved.Contains(Key(p)):
+                    category.value=="All"||p.Category==category.value)
+                    && (p.Reference+" "+p.Title+" "+p.Description).IndexOf(find.value??"",StringComparison.OrdinalIgnoreCase)>=0)
+                    .OrderBy(p=>p.Title).ThenBy(p=>p.Reference));
+                chosen=null;list.ClearSelection();list.Rebuild();preview.Clear();insert.SetEnabled(false);
+                if(category.value==myPresets && saved.Count==0)
+                    preview.Add(new Label("Choose Add to presets on an experiment, or browse for its JSON file."));
+            }
+            void SelectReference(string key)
+            {
+                int index=visible.FindIndex(p=>ExperimentPresetLibrary.Comparer.Equals(Key(p),key));
+                if(index>=0){list.SetSelection(index);list.ScrollToItem(index);}
+            }
             bool archivesLoaded=false;
-            find.RegisterValueChangedCallback(_=>update()); category.RegisterValueChangedCallback(_=>{
-                if(category.value=="Archive" && !archivesLoaded) { var archived=ExperimentBlocks.Catalog(RuntimePaths.ConfigRoot,true).Where(p=>p.Category=="Archive"); presets.AddRange(archived); archivesLoaded=true; } update();
+            find.RegisterValueChangedCallback(_=>UpdateList()); category.RegisterValueChangedCallback(_=>{
+                if(category.value=="Archive" && !archivesLoaded)
+                {
+                    foreach(var item in ExperimentBlocks.Catalog(root,true).Where(p=>p.Category=="Archive"))
+                    {
+                        if(byReference.TryGetValue(item.Reference,out var existing))existing.Category="Archive";
+                        else {byReference.Add(item.Reference,item);presets.Add(item);}
+                    }
+                    archivesLoaded=true;
+                }
+                UpdateList();
             });
             list.selectionChanged+=values=>{
-                chosen=values.OfType<ExperimentPreset>().FirstOrDefault(); preview.Clear(); if(chosen==null) return;
-                preview.Add(new Label(chosen.Title) { name="preset-title" }); preview.Add(Pill(chosen.Schema)); preview.Add(new Label(chosen.Description));
+                chosen=values.OfType<ExperimentPreset>().FirstOrDefault();preview.Clear();insert.SetEnabled(false);if(chosen==null)return;
+                string key=Key(chosen);
+                preview.Add(new Label(chosen.Title) {name="preset-title"});preview.Add(new Label(chosen.Reference));
+                preview.Add(PresetMembershipButton(key,saved.Contains(key),()=>{
+                    saved=ExperimentPresetLibrary.Read(root);
+                    if(!saved.Contains(key) && chosen.LoadError!=null)
+                    {presets.Remove(chosen);byReference.Remove(key);}
+                    UpdateList();SelectReference(key);BuildContent();
+                }));
+                if(chosen.LoadError!=null){preview.Add(new Label(chosen.LoadError));return;}
+                preview.Add(Pill(chosen.Schema));preview.Add(new Label(chosen.Description));
                 preview.Add(new Label(ExperimentBlocks.Time(chosen.Duration)+" suggested duration"));
-                preview.Add(new Label(chosen.Reference)); var choices=ScenesFor(chosen.Schema); if(!choices.Contains(chosen.Scene)) choices.Add(chosen.Scene); scenes.choices=choices; scenes.SetValueWithoutNotify(chosen.Scene); preview.Add(scenes);
+                var choices=ScenesFor(chosen.Schema); if(!choices.Contains(chosen.Scene)) choices.Add(chosen.Scene); scenes.choices=choices; scenes.SetValueWithoutNotify(chosen.Scene); preview.Add(scenes);
                 if(ExperimentBlocks.Phased(chosen.Config)) foreach(string phase in new[]{"preStimulus","stimulus","postStimulus"}) if(chosen.Config[phase] is JObject obj) preview.Add(Pill(Pretty(phase)+" · "+(ExperimentBlocks.Flag(obj["enabled"],phase=="stimulus")?ExperimentBlocks.Time(ExperimentBlocks.Number(obj["durationSeconds"])):"OFF")));
                 insert.SetEnabled(true);
             };
             var custom=Row(); dialog.Add(custom); var source=new TextField("Custom path") { name="custom-preset-path" }; source.style.flexGrow=1; custom.Add(source);
             void LoadCustomBlock(string reference)
             {
-                var preset=ExperimentBlocks.Read(reference,ExperimentConfigFiles.Resolve(reference));
+                string full=ExperimentConfigFiles.Resolve(reference);
+                string key=ExperimentPresetLibrary.Reference(root,full);
+                var preset=ExperimentBlocks.Read(Path.IsPathRooted(key)?reference:key,full);
                 if(preset.Schema=="system"||preset.Schema=="sequence")throw new ArgumentException("Choose an individual experiment config.");
-                if(presets.All(p=>p.Reference!=preset.Reference))presets.Add(preset);
-                category.value="All";find.SetValueWithoutNotify("");update();
-                int index=visible.FindIndex(p=>p.Reference==preset.Reference);
-                list.SetSelection(index);list.ScrollToItem(index);
+                if(byReference.TryGetValue(key,out var existing))presets.Remove(existing);
+                byReference[key]=preset;presets.Add(preset);
+                category.SetValueWithoutNotify("All");find.SetValueWithoutNotify("");UpdateList();SelectReference(key);
             }
             custom.Add(StudioButton("Load custom path","file",()=>LoadCustomBlock(source.value)));
             custom.Add(StudioButton("Browse JSON…","file",()=>BrowseFile("Open experiment block","json",path=>{
                 source.SetValueWithoutNotify(path);
                 LoadCustomBlock(path);
             }),"quiet"));
-            custom.Add(insert); source.tooltip="Optional relative StreamingAssets path or absolute JSON filename";
-            dialog.Add(new Label("Current configs, templates, examples and custom JSON are listed. Choose Archive to include historical files."));
+            custom.Add(insert);source.tooltip="Experiment JSON in the active Config folder, or an absolute path.";
+            UpdateList();
         }
         private bool nativeFilePickerPending;
         private async void BrowseFile(string title,string extension,Action<string> accept)
@@ -501,6 +590,8 @@ namespace ConfigurationUI
             dialog.AddToClassList("small-dialog");
             var role=new DropdownField("Configuration type",new List<string>{"sequence","system","choice","swarm","kannadi","optomotor","dynamic-choice","rugosity"},0);
             dialog.Add(role);
+            var folder=new Label(RuntimePaths.ConfigRoot) { tooltip="The file browser starts in this configuration folder." };
+            folder.name="open-config-directory"; folder.AddToClassList("studio-subtitle"); dialog.Add(folder);
             dialog.Add(StudioButton("Browse JSON…","file",()=>{
                 string type=role.value;
                 BrowseFile("Open "+type+" configuration","json",path=>OpenConfiguration(type,path));

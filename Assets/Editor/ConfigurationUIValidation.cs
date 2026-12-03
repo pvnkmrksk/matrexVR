@@ -72,7 +72,8 @@ public static class ConfigurationUIValidation
             byte[] bytes=File.ReadAllBytes(file); var original=LosslessJson.Parse(RunConfigArchive.Decode(bytes));
             string id=Infer(file,original); string temp=Path.Combine(scratch,Guid.NewGuid()+".json"); File.WriteAllBytes(temp,bytes);
             var doc=new ConfigDocument(temp,id); doc.Save(); Check(File.ReadAllBytes(temp).SequenceEqual(bytes),"Byte-identical no-op: "+Path.GetFileName(file));
-            Check(ConfigSchema.Validate(original,schema.Get(id)).Count==0,"Schema matches: "+Path.GetFileName(file));
+            var failures=ConfigSchema.Validate(original,schema.Get(id));
+            Check(failures.Count==0,"Schema "+id+" matches "+Path.GetFileName(file)+(failures.Count==0?"":": "+string.Join("; ",failures)));
             // Change every leaf through the same DOM path used by the form, then undo each change.
             var paths=new List<string[]>(); Leaves(original,new List<string>(),paths);
             foreach(var parts in paths)
@@ -128,16 +129,8 @@ public static class ConfigurationUIValidation
         else if(token is JArray array) for(int i=0;i<array.Count;i++) { path.Add(i.ToString()); Leaves(array[i],path,leaves); path.RemoveAt(path.Count-1); }
         else leaves.Add(path.ToArray());
     }
-    private static string Infer(string file,JToken obj)
-    {
-        if(obj["configs"]!=null) return "system"; if(obj["sequences"]!=null) return "sequence";
-        if(obj["steps"]!=null || obj["intertrial"]!=null) return "dynamic-choice";
-        JToken payload=obj["stimulus"]??obj;
-        if(payload["stimuli"]!=null) return "optomotor";
-        if(payload["vrConfigs"]!=null || file.Contains("/Swarm/") || file.Contains("swarm.template") || file.Contains("swarm-playback.template")) return "swarm";
-        if(file.Contains("kannadi") || file.Contains("kinematic")) return "kannadi";
-        return "choice";
-    }
+    private static string Infer(string file,JToken obj) =>
+        ExperimentBlocks.Schema((JObject)obj,Path.GetRelativePath(Application.streamingAssetsPath,file));
     private static void Tick()
     {
         if(Time.frameCount<frame) return;

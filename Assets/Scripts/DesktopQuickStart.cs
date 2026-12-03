@@ -19,25 +19,59 @@ public static class DesktopQuickStart
     public static string Scene(ConfigWorkspace workspace) => (string)Marker(workspace)?["scene"] ?? "night-sky";
     public static bool IsDemo(ConfigWorkspace workspace) => (bool?)Marker(workspace)?["demo"] ?? false;
 
-    // Explicitly configured players keep their GUI selection beside their own Config.
-    // Ordinary installations retain the existing user-profile behavior.
-    private static string WorkspaceRoot() => ResolveWorkspaceRoot(RuntimePaths.ConfigRoot,
-        Path.GetDirectoryName(Path.GetFullPath(Application.dataPath)), Application.isEditor);
-
-    private static string ResolveWorkspaceRoot(string userRoot, string playerDirectory, bool editor)
+    internal static void ValidateConfiguredBuild(string playerDirectory)
     {
-        if (editor || !File.Exists(Path.Combine(playerDirectory, ".matrex-configured-gui-build"))) return userRoot;
-        string configured = Path.Combine(playerDirectory, "Config");
-        if (!File.Exists(Path.Combine(configured, "system_config.json")) || !File.Exists(Path.Combine(configured, "sequenceConfig.json")))
+        if (!File.Exists(Path.Combine(playerDirectory, ".matrex-configured-gui-build"))) return;
+        string config = Path.Combine(playerDirectory, "Config");
+        if (!File.Exists(Path.Combine(config, "system_config.json")) || !File.Exists(Path.Combine(config, "sequenceConfig.json")))
             throw new InvalidOperationException("The configured player requires Config/system_config.json and Config/sequenceConfig.json beside its executable.");
-        return configured;
+    }
+
+    private static string PortableReference(string root, string path)
+    {
+        string relative = Path.GetRelativePath(root, path);
+        if (relative == ".." || relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal) || Path.IsPathRooted(relative))
+            return Path.GetFullPath(path);
+        return relative.Replace(Path.DirectorySeparatorChar, '/');
+    }
+
+    internal static void RelocateWorkspace(string root, string previousRoot)
+    {
+        string file = Path.Combine(root, "Desktop", "workspace.json");
+        if (!File.Exists(file)) return;
+        JObject state;
+        try { state = JObject.Parse(File.ReadAllText(file)); }
+        catch (Newtonsoft.Json.JsonException) { return; } // InitialSelection handles an unreadable saved choice.
+        bool changed = false;
+        foreach (string key in new[] { "systemFile", "sequenceFile" })
+        {
+            string saved = (string)state[key];
+            if (string.IsNullOrEmpty(saved) || !Path.IsPathRooted(saved)) continue;
+            string reference = PortableReference(previousRoot, saved);
+            if (reference == saved || Path.IsPathRooted(reference)) continue;
+            state[key] = reference;
+            changed = true;
+        }
+        if (changed) SaveWorkspace(file, state);
+    }
+
+    private static void SaveWorkspace(string path, JObject state)
+    {
+        string temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        try
+        {
+            File.WriteAllText(temporary, state.ToString() + "\n");
+            if (File.Exists(path)) File.Replace(temporary, path, path + ".bak");
+            else File.Move(temporary, path);
+        }
+        finally { if (File.Exists(temporary)) File.Delete(temporary); }
     }
 
     public static bool InitialSelection(out string system, out string sequence)
     {
         system = sequence = null;
         if (Application.isEditor || Array.IndexOf(Environment.GetCommandLineArgs(), "--config-dir") >= 0) return false;
-        string root = WorkspaceRoot();
+        string root = RuntimePaths.ConfigRoot;
         string state = Path.Combine(root, "Desktop", "workspace.json");
         if (File.Exists(state))
         {
@@ -45,27 +79,29 @@ public static class DesktopQuickStart
             {
                 var saved = JObject.Parse(File.ReadAllText(state));
                 string a = (string)saved["systemFile"], b = (string)saved["sequenceFile"];
-                if (!string.IsNullOrEmpty(a) && !string.IsNullOrEmpty(b) && File.Exists(a) && File.Exists(b))
-                { system = a; sequence = b; return true; }
+                if (!string.IsNullOrEmpty(a) && !string.IsNullOrEmpty(b))
+                {
+                    string systemPath = Path.GetFullPath(Path.Combine(root, a));
+                    string sequencePath = Path.GetFullPath(Path.Combine(root, b));
+                    if (File.Exists(systemPath) && File.Exists(sequencePath))
+                    { system = systemPath; sequence = sequencePath; return true; }
+                }
             }
             catch (Exception error) { Debug.LogWarning("The saved workspace could not be opened: " + error.Message); }
         }
-        if (!string.Equals(root, RuntimePaths.ConfigRoot, StringComparison.Ordinal))
-        { system = Path.Combine(root, "system_config.json"); sequence = Path.Combine(root, "sequenceConfig.json"); return true; }
-        // The old system/sequence files are still available in Advanced/Open. Never replace a calibrated apparatus.
-        string folder = EnsureProfile(root, "flying", "night-sky", true);
-        system = Path.Combine(folder, "system.json"); sequence = Path.Combine(folder, "sequence.json"); return true;
+        system = Path.Combine(root, "system_config.json");
+        sequence = Path.Combine(root, "sequenceConfig.json");
+        return true;
     }
     public static void RememberWorkspace(string system, string sequence)
     {
         if (Application.isEditor || Array.IndexOf(Environment.GetCommandLineArgs(), "--config-dir") >= 0) return;
         try
         {
-            string folder = Path.Combine(WorkspaceRoot(), "Desktop"); Directory.CreateDirectory(folder);
-            string path = Path.Combine(folder, "workspace.json");
-            var state = new JObject { ["schemaVersion"] = 1, ["systemFile"] = Path.GetFullPath(system), ["sequenceFile"] = Path.GetFullPath(sequence) };
-            File.WriteAllText(path + ".tmp", state.ToString() + "\n");
-            if (File.Exists(path)) File.Replace(path + ".tmp", path, path + ".bak"); else File.Move(path + ".tmp", path);
+            string root = RuntimePaths.ConfigRoot;
+            string folder = Path.Combine(root, "Desktop"); Directory.CreateDirectory(folder);
+            var state = new JObject { ["schemaVersion"] = 1, ["systemFile"] = PortableReference(root, system), ["sequenceFile"] = PortableReference(root, sequence) };
+            SaveWorkspace(Path.Combine(folder, "workspace.json"), state);
         }
         catch (Exception error) { Debug.LogWarning("The experiment is ready, but the last-workspace preference could not be saved: " + error.Message); }
     }

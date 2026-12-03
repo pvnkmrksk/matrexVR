@@ -44,7 +44,57 @@ namespace ConfigurationUI {
 }
 public static class Regression {
     static void Check(bool value,string message) { if(!value)throw new Exception(message); }
+    static void CheckDefault(string install, string assets, string persistent, string kind)
+    {
+        bool mac = kind != "windows-linux";
+        string data = mac ? Path.Combine(install, "MATREX VR.app", "Contents") : Path.Combine(install, "MATREX VR_Data");
+        Directory.CreateDirectory(data);
+        Directory.CreateDirectory(persistent);
+        UnityEngine.Application.dataPath = data;
+        UnityEngine.Application.persistentDataPath = persistent;
+        UnityEngine.Application.streamingAssetsPath = assets;
+        string local = Path.Combine(install, "Config");
+        string legacy = Path.Combine(persistent, "Config");
+        string external = Path.Combine(persistent, "external.json");
+        File.WriteAllText(external, "{}");
+        Directory.CreateDirectory(Path.Combine(legacy, "Desktop"));
+        File.WriteAllText(Path.Combine(legacy, "system_config.json"), "{\"legacyCalibration\":1}");
+        File.WriteAllText(Path.Combine(legacy, "sequenceConfig.json"), "{\"legacySequence\":1}");
+        File.WriteAllText(Path.Combine(legacy, "custom.json"), "{\"custom\":1}");
+        string remembered = Path.Combine(legacy, "Desktop", "workspace.json");
+        string original = new JObject { ["systemFile"] = Path.Combine(legacy, "custom.json"), ["sequenceFile"] = external }.ToString();
+        File.WriteAllText(remembered, original);
+        if (kind == "existing") {
+            Directory.CreateDirectory(local);
+            File.WriteAllText(Path.Combine(local, "system_config.json"), "{\"portableCalibration\":7}");
+        }
+        if (kind == "protected") {
+            File.WriteAllText(local, "prevent directory creation");
+            File.WriteAllText(Path.Combine(install, "RunData"), "prevent directory creation");
+        }
+        string active = RuntimePaths.ConfigRoot;
+        if (kind == "protected")
+            Check(active.StartsWith(Path.Combine(persistent,"Installations") + Path.DirectorySeparatorChar) &&
+                Path.GetDirectoryName(active) == Path.GetDirectoryName(RuntimePaths.RunDataRoot), "protected fallback must be scoped to this build");
+        else Check(active == local && RuntimePaths.RunDataRoot == Path.Combine(install,"RunData"), "wrong portable defaults");
+        Check(DesktopQuickStart.InitialSelection(out var system, out var sequence), "missing initial desktop selection");
+        if (kind == "existing") {
+            Check(File.ReadAllText(Path.Combine(active,"system_config.json")) == "{\"portableCalibration\":7}", "local calibration overwritten");
+            Check(!File.Exists(Path.Combine(active,"custom.json")), "existing local profile was mixed with shared settings");
+            Check(system == Path.Combine(active, "system_config.json") && sequence == Path.Combine(active,"sequenceConfig.json"), "existing portable defaults did not open");
+        } else {
+            Check(File.ReadAllText(Path.Combine(active,"system_config.json")) == "{\"legacyCalibration\":1}", "lost previous calibration");
+            Check(File.ReadAllText(Path.Combine(active,"sequenceConfig.json")) == "{\"legacySequence\":1}", "lost previous sequence");
+            Check(system == Path.Combine(active,"custom.json") && sequence == external, "imported workspace did not resolve correctly");
+            Check(File.ReadAllText(remembered) == original, "previous workspace changed");
+        }
+        DesktopQuickStart.RememberWorkspace(Path.Combine(active,"system_config.json"), external);
+        var saved = JObject.Parse(File.ReadAllText(Path.Combine(active,"Desktop","workspace.json")));
+        Check((string)saved["systemFile"] == "system_config.json" && (string)saved["sequenceFile"] == external, "workspace paths must survive moving the build");
+        Console.WriteLine(kind + ": native default, calibration and workspace passed");
+    }
     public static void Main(string[] args) {
+        if(args[0]=="--profile-default-test") { CheckDefault(args[1],args[2],args[3],args[4]); return; }
         string profile=args[1], assets=args[5], kind=args[6];
         string installations=Path.Combine(Path.GetDirectoryName(profile),"installations-"+kind);
         string macData=Path.Combine(installations,"first","MATREX VR.app","Contents");
@@ -140,6 +190,9 @@ def main():
             for code in ('RR', 'RS', 'SR', 'SS'):
                 shutil.copyfile(source / slug / f'{code}.json', folder / f'{code}.json')
         dll = temporary / f'bin/Debug/net{version}.0/Regression.dll'
+        for kind in ('mac', 'windows-linux', 'protected', 'existing'):
+            subprocess.run([dotnet, str(dll), '--profile-default-test', str(temporary / kind / 'Extracted Build'),
+                            str(assets), str(temporary / kind / 'UserProfile'), kind], env=env, check=True)
         for kind in ('fresh', 'sequence-only', 'system-only', 'both', 'editor', 'forest-upgrade'):
             profile = temporary / kind
             profile.mkdir()

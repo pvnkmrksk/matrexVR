@@ -34,13 +34,14 @@ In 0.4.1, use **Open tracker** (called **Initialize tracking** in earlier interf
 
 ## Configuration and data locations
 
-**0.4** keeps editable configuration in a writable user profile and recordings beside each installed player. The application seeds missing files into `Config` on first launch; updating the application never overwrites existing files. The recording library shows the actual recording root and lists its completed sessions.
+A desktop build keeps **Config/** and **RunData/** in its extracted folder beside the executable or macOS application. Configuration Browse opens the active Config folder. Replay shows the recording root and lists sessions from earlier libraries.
 
 | Environment | Configuration | Recordings |
 | --- | --- | --- |
 | Editor | `Assets/StreamingAssets` | `Assets/RunData` |
-| 0.4 standalone, writable player directory | `Application.persistentDataPath/Config` | `MATREX VR RunData` beside the app/executable |
-| 0.4 standalone, protected installation | `Application.persistentDataPath/Config` | `Application.persistentDataPath/Installations/<installation-id>/RunData` |
+| Writable desktop build | `Config/` | `RunData/` |
+| Protected desktop build | `Application.persistentDataPath/Installations/<installation-id>/Config` | `Application.persistentDataPath/Installations/<installation-id>/RunData` |
+| Earlier 0.4 standalone | `Application.persistentDataPath/Config` | `RunData` or `MATREX VR RunData` beside the app/executable |
 | Archived 0.3 standalone | `Application.persistentDataPath/Config` | `Application.persistentDataPath/RunData` |
 | 0.1 / 0.2 Windows/Linux | `<application>_Data/StreamingAssets` | `<application>_Data/RunData` |
 | 0.1 / 0.2 macOS | `<application>.app/Contents/Resources/Data/StreamingAssets` | `<application>.app/Contents/RunData` |
@@ -53,7 +54,7 @@ Unity's profile root normally lives under `%USERPROFILE%\AppData\LocalLow\<Compa
 
 `system_config.json` is the hardware file; `sequenceConfig.json` contains ordered blocks. Each block's `parameters.configFile` identifies its experiment relative to the configuration root; `parameters.design` identifies a Dynamic Choice design. Preserve referenced subdirectories and data files. [Templates](../Assets/StreamingAssets/Templates/README.md) and [examples](../Assets/StreamingAssets/Examples/README.md) provide complete files.
 
-Back up existing editable configs and run folders before switching versions. To retain 0.1/0.2 configuration, copy its complete tree to a chosen writable directory and use `--config-dir`. Use `--data-dir` to continue a previous recording root, or **Browse…** in the replay library to inspect old shared application-support recordings. The application does not move earlier runs or silently replace their files.
+On first launch, an empty portable Config imports the earlier shared profile if present, including its calibration, custom files and remembered selection. An existing portable Config keeps its own settings. The player seeds missing bundled examples and templates. Keep the entire build folder together when moving it. To retain 0.1/0.2 configuration, copy its complete tree to a chosen writable directory and use `--config-dir`. Use `--data-dir` to continue a previous recording root, or **Browse…** in the replay library to inspect old shared application-support recordings. The application does not move earlier runs or silently replace their files.
 
 ## Controls
 

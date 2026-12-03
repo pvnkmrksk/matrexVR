@@ -1,0 +1,175 @@
+{
+  "title": "Vincent \u00b7 left GI / right BI",
+  "preStimulus": {
+    "title": "Vincent \u00b7 empty arena",
+    "closedLoopPosition": true,
+    "closedLoopOrientation": true,
+    "walkingPositionGain": 1,
+    "walkingOrientationGain": 1,
+    "resetPositionOnStart": true,
+    "resetRotationOnStart": true,
+    "initialPosition": {
+      "x": 0,
+      "y": 1,
+      "z": 0
+    },
+    "initialRotation": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "randomInitialRotation": false,
+    "autopilotEnabled": false,
+    "backgroundColor": {
+      "r": 0.788235294117647,
+      "g": 0.788235294117647,
+      "b": 0.788235294117647,
+      "a": 1
+    },
+    "sun": {
+      "enabled": true,
+      "intensity": 1,
+      "color": {
+        "r": 1,
+        "g": 1,
+        "b": 1,
+        "a": 1
+      },
+      "rotation": {
+        "x": 90,
+        "y": 0,
+        "z": 0
+      }
+    },
+    "objects": [
+      {
+        "modelPath": "Models/Vincent/Sand.glb",
+        "position": {
+          "x": 0,
+          "y": 0.025,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      }
+    ],
+    "skyboxPath": "Photosphere/Vincent/GrayElevation.png",
+    "enabled": true,
+    "durationSeconds": 5
+  },
+  "stimulus": {
+    "title": "Vincent \u00b7 left GI / right BI",
+    "closedLoopPosition": true,
+    "closedLoopOrientation": true,
+    "walkingPositionGain": 1,
+    "walkingOrientationGain": 1,
+    "resetPositionOnStart": false,
+    "resetRotationOnStart": false,
+    "initialPosition": {
+      "x": 0,
+      "y": 1,
+      "z": 0
+    },
+    "initialRotation": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "randomInitialRotation": false,
+    "autopilotEnabled": false,
+    "backgroundColor": {
+      "r": 0.788235294117647,
+      "g": 0.788235294117647,
+      "b": 0.788235294117647,
+      "a": 1
+    },
+    "sun": {
+      "enabled": true,
+      "intensity": 1,
+      "color": {
+        "r": 1,
+        "g": 1,
+        "b": 1,
+        "a": 1
+      },
+      "rotation": {
+        "x": 90,
+        "y": 0,
+        "z": 0
+      }
+    },
+    "objects": [
+      {
+        "modelPath": "Models/Vincent2025/archive-GI.glb",
+        "animationClip": "March",
+        "animationSpeed": 1,
+        "lockAgentWithAnimalPosition": true,
+        "position": {
+          "x": -29.6,
+          "y": 0,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      {
+        "modelPath": "Models/Vincent2025/archive-BI.glb",
+        "animationClip": "March",
+        "animationSpeed": 1,
+        "lockAgentWithAnimalPosition": true,
+        "position": {
+          "x": 29.6,
+          "y": 0,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      {
+        "modelPath": "Models/Vincent/Sand.glb",
+        "position": {
+          "x": 0,
+          "y": 0.025,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      }
+    ],
+    "skyboxPath": "Photosphere/Vincent/GrayElevation.png",
+    "enabled": true,
+    "durationSeconds": 60
+  }
+}

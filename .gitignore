@@ -146,3 +146,10 @@ tools/__pycache__/
 # Reviewed forest-floor experiment sketch and rendered figures.
 !docs/forest-floor-evidence/*.png
 !docs/site/manual/assets/reference/docs/forest-floor-evidence/*.png
+
+# Regenerable Vincent dot barrage assets shipped in desktop builds.
+!Assets/StreamingAssets/Examples/Vincent/*.json
+!Assets/StreamingAssets/Examples/Vincent/*.json.meta
+!Assets/StreamingAssets/Sequences/VincentDots/*.json
+!Assets/StreamingAssets/Sequences/VincentDots/*.json.meta
+!Assets/StreamingAssets/Photosphere/Vincent/GrayElevation.png

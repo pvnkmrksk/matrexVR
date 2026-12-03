@@ -9,7 +9,10 @@ if [ "${1:-}" = "--show-paths" ]; then
 fi
 
 cd -- "$folder"
-export XDG_CONFIG_HOME="$folder/Preferences"
-export XDG_CACHE_HOME="$folder/Cache"
-mkdir -p -- "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME"
-exec "$folder/MATREX VR.x86_64" "$@" --config-dir "$folder/Config" --data-dir "$folder/RunData" -configure
+# Use the portable preference/cache folders when the extracted build is writable.
+# The runtime resolves Config and RunData and honors any explicit CLI overrides.
+if mkdir -p -- "$folder/Preferences" "$folder/Cache" 2>/dev/null && [ -w "$folder/Preferences" ] && [ -w "$folder/Cache" ]; then
+    export XDG_CONFIG_HOME="$folder/Preferences"
+    export XDG_CACHE_HOME="$folder/Cache"
+fi
+exec "$folder/MATREX VR.x86_64" "$@" -configure

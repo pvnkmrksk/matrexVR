@@ -60,10 +60,12 @@ def animation(source, end):
                            "parameters": []}],
             "legacy": [],
         }
-    elif kind == 2:
+    elif kind in (2, 4):
         time, phase = unpack(source, "ff")
         payload = {"version": 1, "animators": [], "legacy": [],
                    "procedural": {"time": time, "phase": phase}}
+        if kind == 4:
+            payload["procedural"]["rotation"] = list(unpack(source, "ffff"))
     elif kind == 3:
         return text(source, end)
     else:

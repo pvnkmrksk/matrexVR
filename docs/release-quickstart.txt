@@ -1,4 +1,4 @@
-MATREX VR 0.4.7 — FOREST-FLOOR EXPERIMENTS AND INDEXED REPLAY
+MATREX VR 0.4.8 — PORTABLE EXPERIMENTS, LOCUST CHOICES AND MOTH REPLAY
 Engine: Unity 6000.3.16f1
 https://github.com/pvnkmrksk/matrexVR
 https://pvnkmrksk.github.io/matrexVR/
@@ -33,6 +33,9 @@ Forest and Walking are under Demo options. Both demonstrations use keyboard
 controls and run independently of tracker input. Trackers are independent
 applications; closing Unity does not close them.
 
+VINCENT LOCUST / DOT SEQUENCE
+In Setup, select Load sequence and choose a Vincent dot barrage. All six side assignments show the empty arena for 5 seconds and the stimulus for 60 seconds. Choose 65 minutes, 58 minutes 30 seconds, or a single pass of 6 minutes 30 seconds.
+
 FOREST-FLOOR EXPERIMENTS
 In Setup, open the sequence library and choose a Forest floor experiment.
 The four blocks visit both rough, rough left / smooth right, smooth left /
@@ -42,7 +45,7 @@ eye height and tilt follow the hidden terrain while the visible plane sits
 at the layout's 1st percentile. The presets smooth the eye path across ledges
 and filter abrupt gaze changes at terrain seams. For manual exploration, use a copy of the
 experiment and turn off closed-loop position and orientation.
-  https://github.com/pvnkmrksk/matrexVR/blob/v0.4.7/docs/rugosity.md
+  https://github.com/pvnkmrksk/matrexVR/blob/v0.4.8/docs/rugosity.md
 
 Existing profiles retain their saved startup flags. If a sequence auto-starts,
 press Escape once or relaunch with -configure to enter setup. Escape from setup
@@ -51,7 +54,7 @@ quits the player. For example:
   "./Open MATREX VR.sh"
 
 Full five-minute guide and troubleshooting:
-  https://github.com/pvnkmrksk/matrexVR/blob/v0.4.7/docs/five-minute-start.md
+  https://github.com/pvnkmrksk/matrexVR/blob/v0.4.8/docs/five-minute-start.md
 
 2. CONFIGURE A REAL APPARATUS
 
@@ -84,7 +87,7 @@ shuffles a blank control, an ordered simulated swarm, and Kannadi multiplayer.
 Each condition runs for ten seconds. Choose a ground texture and independent X/Y
 repeat counts under Appearance → Ground. Add PNG or JPEG files under
 GroundTextures/ in the active configuration folder.
-  https://github.com/pvnkmrksk/matrexVR/blob/v0.4.7/docs/desert-locust-experiment.md
+  https://github.com/pvnkmrksk/matrexVR/blob/v0.4.8/docs/desert-locust-experiment.md
 
 The supplied Examples include world starters, four terrain-choice treatments,
 swarm/social sequences and custom-model sequences. Settings and Edit JSON share
@@ -96,11 +99,12 @@ Unity scene or controller requires a source build.
 
 3. WRITABLE FILES AND RECORDINGS
 
-The Linux launcher anchors its paths to the extracted folder:
+Every desktop player uses the extracted build folder by default. On macOS these
+folders sit beside MATREX VR.app. On Windows and Linux they sit beside the executable:
   Config/       Editable experiment and apparatus settings
   RunData/      Permanent timestamped recording folders
-  Cache/        Disposable replay indexes, including the animal pose cache
-  Preferences/ Local Unity preferences and logs
+  Cache/        Portable replay cache when using the Linux launcher
+  Preferences/ Portable Unity preferences and logs when using the Linux launcher
 
 Print the launcher's absolute default paths without starting the player:
   "./Open MATREX VR.sh" --show-paths
@@ -110,11 +114,13 @@ README.md in a newly created run for the meaning of its files and fields. Existi
 runs retain their original location. Replay recordings displays the active path.
 Browse opens a complete or partial recording elsewhere in place.
 
-When launching the executable or app directly, editable configuration defaults
-to <Unity persistentDataPath>/Config/ and recordings default to RunData/ beside
-that player. Protected installation folders use an installation-specific data
-path under <persistentDataPath>/Installations/<installation-id>/RunData/.
-Updates seed missing configuration files and preserve existing settings.
+Configuration Browse opens the active Config folder. A fresh portable profile
+imports an older shared Config on first launch, including its calibrated system
+and remembered selection. An existing portable profile keeps its own settings.
+Recordings stay in their original libraries. If a folder beside the player is
+read-only, its writable replacement is under the Unity user profile at
+Installations/<installation-id>/Config or RunData. Editable files inside a signed
+macOS .app would break its signature, so keep the app and these folders together.
 
 Use absolute overrides for an isolated test profile:
   "./Open MATREX VR.sh" --config-dir "/path/to/config" --data-dir "/path/to/runs"
@@ -196,7 +202,7 @@ connect through stdio with Python 3.11+ and the pinned SDK; uv run --locked --sc
 prepares it. Python is needed only for this optional adapter. The adapter may also be used from the
 matching source checkout's tools/ directory. Prepare dependencies before offline
 experiments. Full client configuration and tool reference:
-  https://github.com/pvnkmrksk/matrexVR/blob/v0.4.7/docs/ai-control.md
+  https://github.com/pvnkmrksk/matrexVR/blob/v0.4.8/docs/ai-control.md
 
 Discover -> read workspace/schema -> edit JSON with its current revision -> save
 and validate -> start -> poll status -> stop -> await finalization -> replay.
@@ -204,7 +210,7 @@ Accepted Start means preparation began, not that a scene or recorder is ready.
 Read is_error results; after timeout inspect actual status before another mutation.
 Re-read stale revisions/conflicts. Quit and relaunch without --control-dir to
 remove the endpoint. Agent/contributor context:
-  https://github.com/pvnkmrksk/matrexVR/blob/v0.4.7/AGENTS.md
+  https://github.com/pvnkmrksk/matrexVR/blob/v0.4.8/AGENTS.md
 
 7. EVERYDAY CONTROLS
 
@@ -239,4 +245,4 @@ For a problem report include OS, exact build, action/error and runtime_trace.log
 
 Detailed manuals, release evidence and limitations:
   https://pvnkmrksk.github.io/matrexVR/manual/
-  https://github.com/pvnkmrksk/matrexVR/blob/v0.4.7/docs/release-notes-0.4.7.md
+  https://github.com/pvnkmrksk/matrexVR/blob/v0.4.8/docs/release-notes-0.4.8.md

@@ -2,6 +2,10 @@
 
 [GitHub Releases](https://github.com/pvnkmrksk/matrexVR/releases) is the publication record. A local build or source change is not a published binary. The [website](https://pvnkmrksk.github.io/matrexVR/) discovers real uploaded ZIPs; it never constructs a download URL for an absent asset.
 
+## 0.4.8 — desktop profiles and walking and flight experiments
+
+Desktop players use visible Config and RunData folders in the extracted build. Setup supports a personal experiment preset list. The Vincent dot/locust barrage joins the forest-floor starters, and recorded Bogong moths use the procedural replay renderer. [Release notes](release-notes-0.4.8.md)
+
 ## 0.4.7 — forest-floor walking and indexed replay
 
 Four walking experiments visit the mirrored RR, RS, SR and SS layouts. Configurable ant-height clearance follows visible or hidden terrain as required by the experiment. Recorded trajectories, indexed replay and the run-data guide are included. [Release notes](release-notes-0.4.7.md) · [Forest-floor setup](rugosity.md)

@@ -30,6 +30,7 @@ public static class RunConfigArchive
 {
     public static string Hash(byte[] bytes) { using (var hash = SHA256.Create()) return BitConverter.ToString(hash.ComputeHash(bytes)).Replace("-", "").ToLowerInvariant(); }
 }
+public sealed class ReplaySessionArchive { public struct Sample { public string presentationId; public int unityFrame; } }
 public sealed class RecordedWorldStateWriter { public const string FileName = "world_state.jsonl"; }
 public sealed class RecordedPendingDestroy {}
 public sealed class FakeGameObject { public bool Active; public void SetActive(bool active) { Active = active; } }
@@ -78,9 +79,49 @@ public static class Regression
         return folder;
     }
     private static string Hash(string folder) => RunConfigArchive.Hash(File.ReadAllBytes(Path.Combine(folder, RecordedWorldStateWriter.FileName)));
+    private static void CheckRendererTable(JObject original)
+    {
+        var encoded = (JObject)original.DeepClone();
+        var table = new RecordedChoiceRendererTable();
+        foreach (JObject node in encoded["nodes"])
+        {
+            if ((string)node["path"] == "") continue; // Ordinary parent remains inline in a mixed target.
+            var layout = new JArray();
+            foreach (JObject renderer in node["renderers"])
+            {
+                var ids = new JArray();
+                foreach (JToken material in renderer["materials"])
+                    ids.Add(material.Type == JTokenType.Null ? JValue.CreateNull() : new JValue(table.MaterialIndex((JObject)material)));
+                layout.Add(new JObject { ["enabled"] = renderer["enabled"].DeepClone(), ["materials"] = ids });
+            }
+            node.Property("renderers").Replace(new JProperty("rendererRef", table.RendererIndex(layout)));
+        }
+        encoded["rendererTable"] = table.Entries;
+        bool shrank = encoded.ToString(Formatting.None).Length < original.ToString(Formatting.None).Length;
+        var decoded = (JObject)encoded.DeepClone();
+        foreach (JObject node in decoded["nodes"])
+        {
+            var resolved = RecordedChoiceRendererTable.Resolve(decoded, node);
+            if (node.Property("rendererRef") != null)
+                node.Property("rendererRef").Replace(new JProperty("renderers", resolved.DeepClone()));
+        }
+        decoded.Remove("rendererTable");
+        Check(original.ToString(Formatting.None) == decoded.ToString(Formatting.None),
+            "Expanding the production renderer table must recover the full original serialized target exactly.");
+        if (((JArray)original["nodes"]).Count > 30) Check(shrank, "Repeated field renderers should shrink the target checkpoint.");
+        foreach (JToken bad in new JToken[] { -1, 999999, "1", new JArray() })
+            Throws<InvalidDataException>(() => RecordedChoiceRendererTable.Resolve(encoded, new JObject { ["rendererRef"] = bad }), "Malformed renderer index was accepted.");
+        Throws<InvalidDataException>(() => RecordedChoiceRendererTable.Resolve(encoded, new JObject { ["rendererRef"] = 0, ["renderers"] = new JArray() }), "Ambiguous inline/indexed renderer evidence was accepted.");
+    }
     public static void Main(string[] args)
     {
         string root = args[0];
+        var sampleTarget = JObject.Parse(@"{'key':'choice','animation':'legacy clip evidence','nodes':[
+          {'path':'','renderers':[]},{'path':'0','renderers':[]},
+          {'path':'0/1','renderers':[{'enabled':true,'materials':[null,{'v':0.0000001}]}]},
+          {'path':'2/1','renderers':[{'enabled':true,'materials':[null,{'v':0.0000001}]}]},
+          {'path':'4/1','renderers':[{'enabled':false,'materials':[null,{'v':0.00000010000001}]}]}]}");
+        CheckRendererTable(sampleTarget);
         // Float JValues and parsed doubles have different round-trip formatting on
         // Unity Mono. Integrity must use emitted bytes, even for extreme numbers.
         object[] numbers = { 60.0312424f, .31088907312925168d, float.Epsilon, float.MaxValue,
@@ -214,9 +255,10 @@ def main():
     versions = [int(value) for value in re.findall(r'^(\d+)\.', subprocess.check_output([dotnet, '--list-sdks'], text=True), re.MULTILINE) if int(value) >= 6]
     production = (repo / 'Assets/Scripts/Replay/RecordedWorldState.cs').read_text()
     reader = production[production.index('public sealed class RecordedWorldStateReader : IDisposable'):]
+    table = production[production.index('public sealed class RecordedChoiceRendererTable'):production.index('/// <summary>Marks objects created')]
     with tempfile.TemporaryDirectory(prefix='matrix-world-reader-') as temporary:
         root = Path(temporary)
-        (root / 'Reader.cs').write_text('using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Text; using System.Threading; using Newtonsoft.Json.Linq;\n' + reader)
+        (root / 'Reader.cs').write_text('using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Text; using System.Threading; using Newtonsoft.Json; using Newtonsoft.Json.Linq;\n' + table + reader)
         (root / 'Regression.cs').write_text(REGRESSION)
         project = root / 'WorldReader.csproj'
         project.write_text(f'<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net{max(versions)}.0</TargetFramework></PropertyGroup><ItemGroup><Reference Include="Newtonsoft.Json"><HintPath>{escape(str(dll.resolve()))}</HintPath></Reference><Compile Include="{escape(str(repo / "Assets/Scripts/Replay/ReplayPresentationJournal.cs"))}"/></ItemGroup></Project>')

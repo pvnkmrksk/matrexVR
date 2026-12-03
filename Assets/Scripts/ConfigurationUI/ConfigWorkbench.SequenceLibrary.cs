@@ -15,6 +15,14 @@ namespace ConfigurationUI
             { Title=title;Reference=reference;Description=description; }
         }
         private static readonly SequenceStarter[] SequenceStarters = {
+            new SequenceStarter("Locusts · Vincent dot barrage · 65 min","Sequences/VincentDots/hour.json",
+                "Dots against blank, gregarious walking locusts and black fixed-leg locusts, with both side assignments. Ten repeats each, shuffled at run start."),
+            new SequenceStarter("Locusts · Vincent dot barrage · 58 min 30 s","Sequences/VincentDots/under-hour.json",
+                "Nine repeats of each side assignment. Every trial shows the empty arena for five seconds and the stimulus for sixty."),
+            new SequenceStarter("Locusts · Vincent dot barrage · single pass","Sequences/VincentDots/single-pass.json",
+                "Six shuffled trials, one per side assignment, in 6 min 30 s."),
+            new SequenceStarter("Locusts · Vincent full barrage · 22 min 45 s","Sequences/VincentDots/full-set.json",
+                "Locust pairs, the GI/BA cue conflict, unilateral controls and all three dot comparisons. Both side assignments plus one empty-arena trial."),
             new SequenceStarter("Kannadi · entrainment then multiplayer","Examples/Sequences/kannadi-entrainment-multiplayer.sequence.json",
                 "For 16 rigs. Each animal starts with 15 generated locusts, then sees the other 15 tracked animals. The visibility matrix starts with all peers on and self off."),
             new SequenceStarter("Kannadi · shared swarm and multiplayer","Examples/Sequences/kannadi-shared-swarm.sequence.json",

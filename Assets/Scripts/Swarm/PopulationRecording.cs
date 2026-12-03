@@ -524,7 +524,8 @@ public static class PopulationRecording
 
     private static string ReadAnimation(BinaryReader input)
     {
-        switch (input.ReadByte())
+        byte kind = input.ReadByte();
+        switch (kind)
         {
             case 0: return "";
             case 1:
@@ -535,9 +536,13 @@ public static class PopulationRecording
                 string transitioning = input.ReadBoolean() ? "true" : "false";
                 return $"{{\"version\":1,\"animators\":[{{\"path\":\"\",\"speed\":{speed},\"layers\":[{{\"state\":{state},\"time\":{time},\"weight\":{weight},\"transitioning\":{transitioning}}}],\"parameters\":[]}}],\"legacy\":[]}}";
             case 2:
+            case 4:
                 string clock = Number(input.ReadSingle());
                 string phase = Number(input.ReadSingle());
-                return $"{{\"version\":1,\"animators\":[],\"legacy\":[],\"procedural\":{{\"time\":{clock},\"phase\":{phase}}}}}";
+                var rotation = kind == 4
+                    ? $",\"rotation\":[{Number(input.ReadSingle())},{Number(input.ReadSingle())},{Number(input.ReadSingle())},{Number(input.ReadSingle())}]"
+                    : "";
+                return $"{{\"version\":1,\"animators\":[],\"legacy\":[],\"procedural\":{{\"time\":{clock},\"phase\":{phase}{rotation}}}}}";
             case 3: return input.ReadString();
             default: throw Invalid("Unknown animation payload.");
         }

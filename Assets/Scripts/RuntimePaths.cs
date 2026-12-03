@@ -30,11 +30,23 @@ public static class RuntimePaths
     private static void Initialize()
     {
         if (configRoot != null) return;
-        string configs = Argument("--config-dir") ?? (Application.isEditor ? Application.streamingAssetsPath : Path.Combine(Application.persistentDataPath, "Config"));
+        string overrideConfig = Argument("--config-dir");
+        string configs = overrideConfig ?? (Application.isEditor ? Application.streamingAssetsPath :
+            DefaultPlayerFolder(Application.dataPath, Application.persistentDataPath, "Config"));
         string data = Argument("--data-dir") ?? DefaultRecordingRoot(Application.dataPath, Application.persistentDataPath, Application.isEditor);
         string bundled = Path.GetFullPath(Application.streamingAssetsPath).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
-        if (!Application.isEditor && Path.GetFullPath(configs).StartsWith(bundled, StringComparison.OrdinalIgnoreCase))
+        if (!Application.isEditor && (SamePath(configs, Application.streamingAssetsPath) || Path.GetFullPath(configs).StartsWith(bundled, StringComparison.OrdinalIgnoreCase)))
             throw new ArgumentException("The writable configuration directory must be outside the bundled StreamingAssets folder.");
+        if (!Application.isEditor && overrideConfig == null)
+        {
+            string player = PlayerDirectory(Application.dataPath);
+            DesktopQuickStart.ValidateConfiguredBuild(player);
+            string besidePlayer = Path.Combine(player, "Config");
+            string previous = Path.Combine(Application.persistentDataPath, "Config");
+            // A protected, preconfigured build supplies its settings to the writable fallback.
+            string source = !SamePath(besidePlayer, configs) && Directory.Exists(besidePlayer) ? besidePlayer : previous;
+            ImportPreviousProfile(source, configs);
+        }
         // An incomplete existing profile can still contain an operator's sequence.
         // Only a wholly new profile gets the ready-to-run desktop defaults.
         bool freshProfile = !File.Exists(Path.Combine(configs, "system_config.json")) &&
@@ -47,14 +59,7 @@ public static class RuntimePaths
         if (!Application.isEditor && Path.GetFullPath(configs) != Path.GetFullPath(Application.streamingAssetsPath))
         {
             // Seed missing files only. An application update must never overwrite the operator's JSON.
-            foreach (string source in Directory.EnumerateFiles(Application.streamingAssetsPath, "*", SearchOption.AllDirectories))
-            {
-                if (source.EndsWith(".meta", StringComparison.OrdinalIgnoreCase)) continue;
-                string destination = Path.Combine(configs, Path.GetRelativePath(Application.streamingAssetsPath, source));
-                if (File.Exists(destination)) continue;
-                Directory.CreateDirectory(Path.GetDirectoryName(destination));
-                File.Copy(source, destination, false);
-            }
+            CopyMissingFiles(Application.streamingAssetsPath, configs);
         }
         string system = Path.Combine(configs, "system_config.json");
         string template = Path.Combine(configs, "Templates", "system_config.template.json");
@@ -62,6 +67,52 @@ public static class RuntimePaths
         runDataRoot = data;
         configRoot = configs;
         if (!Application.isEditor && freshProfile) DesktopQuickStart.SeedFreshProfile(configs);
+    }
+
+    private static bool SamePath(string first, string second) =>
+        string.Equals(Path.GetFullPath(first), Path.GetFullPath(second),
+            Path.DirectorySeparatorChar == '\\' ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
+
+    private static void CopyMissingFiles(string source, string destination)
+    {
+        var files = new EnumerationOptions {
+            RecurseSubdirectories = true, AttributesToSkip = FileAttributes.ReparsePoint, IgnoreInaccessible = false
+        };
+        foreach (string file in Directory.EnumerateFiles(source, "*", files))
+        {
+            if (file.EndsWith(".meta", StringComparison.OrdinalIgnoreCase)) continue;
+            string target = Path.Combine(destination, Path.GetRelativePath(source, file));
+            if (File.Exists(target)) continue;
+            Directory.CreateDirectory(Path.GetDirectoryName(target));
+            string temporary = target + "." + Guid.NewGuid().ToString("N") + ".tmp";
+            try
+            {
+                File.Copy(file, temporary);
+                var attributes = File.GetAttributes(temporary);
+                if ((attributes & FileAttributes.ReadOnly) != 0)
+                    File.SetAttributes(temporary, attributes & ~FileAttributes.ReadOnly);
+                try { File.Move(temporary, target); }
+                catch (IOException) when (File.Exists(target)) { /* Another player seeded this file first. */ }
+            }
+            finally { if (File.Exists(temporary)) File.Delete(temporary); }
+        }
+    }
+
+    private static void ImportPreviousProfile(string previous, string destination)
+    {
+        if (SamePath(previous, destination) || !Directory.Exists(previous)) return;
+        // A build extracted inside its old profile must never copy itself recursively.
+        string relative = Path.GetRelativePath(previous, destination);
+        if (!Path.IsPathRooted(relative) && relative != ".." && !relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal)) return;
+        Directory.CreateDirectory(destination);
+        string pending = Path.Combine(destination, ".matrex-profile-import");
+        if (!File.Exists(pending) && Directory.EnumerateFileSystemEntries(destination).Any()) return;
+        if (!Directory.EnumerateFileSystemEntries(previous).Any()) return;
+        // A failed copy can resume on the next launch without replacing completed files.
+        File.WriteAllText(pending, previous);
+        CopyMissingFiles(previous, destination);
+        DesktopQuickStart.RelocateWorkspace(destination, previous);
+        File.Delete(pending);
     }
 
     internal static void CopyRunDataReadme(string directory)
@@ -82,21 +133,31 @@ public static class RuntimePaths
     public static string DefaultRecordingRoot(string dataPath, string persistentPath, bool editor)
     {
         if (editor) return Path.Combine(dataPath, "RunData");
-        var (installation, _) = PlayerInstallation(dataPath);
-        if (installation.Parent != null)
+        return DefaultPlayerFolder(dataPath, persistentPath, "RunData");
+    }
+
+    internal static string PlayerDirectory(string dataPath)
+    {
+        var installation = PlayerInstallation(dataPath).directory;
+        return installation.Parent?.FullName ?? installation.FullName;
+    }
+
+    private static string DefaultPlayerFolder(string dataPath, string persistentPath, string name)
+    {
+        string local = Path.Combine(PlayerDirectory(dataPath), name);
+        try
         {
-            string local = Path.Combine(installation.Parent.FullName, "RunData");
-            try
-            {
-                Directory.CreateDirectory(local);
-                string probe = Path.Combine(local, ".write-check-" + Guid.NewGuid().ToString("N"));
-                using (new FileStream(probe, FileMode.CreateNew, FileAccess.Write, FileShare.None, 1, FileOptions.DeleteOnClose)) { }
-                return local;
-            }
-            catch (Exception error) when (error is IOException || error is UnauthorizedAccessException || error is System.Security.SecurityException)
-            { /* Read-only installations still need a writable, isolated library. */ }
+            Directory.CreateDirectory(local);
+            string probe = Path.Combine(local, ".write-check-" + Guid.NewGuid().ToString("N"));
+            using (new FileStream(probe, FileMode.CreateNew, FileAccess.Write, FileShare.None, 1, FileOptions.DeleteOnClose)) { }
+            return local;
         }
-        return ProtectedRecordingRoot(dataPath, persistentPath);
+        catch (Exception error) when (error is IOException || error is UnauthorizedAccessException || error is System.Security.SecurityException)
+        {
+            string fallback = ProtectedFolder(dataPath, persistentPath, name);
+            Debug.LogWarning("Cannot write to " + local + ". Using " + fallback + " for " + name + ".");
+            return fallback;
+        }
     }
 
     internal static string[] FindReplayLibraryRoots(string active, string previous, string dataPath, string persistentPath, bool editor)
@@ -126,7 +187,7 @@ public static class RuntimePaths
                 catch (IOException) { }
                 catch (UnauthorizedAccessException) { }
         }
-        AddIfPresent(ProtectedRecordingRoot(dataPath, persistentPath));
+        AddIfPresent(ProtectedFolder(dataPath, persistentPath, "RunData"));
         AddIfPresent(Path.Combine(persistentPath, "RunData"));
         return roots.Select(path => Path.GetFullPath(path).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar))
             .Distinct(comparer).ToArray();
@@ -154,13 +215,13 @@ public static class RuntimePaths
         return (directory, name);
     }
 
-    private static string ProtectedRecordingRoot(string dataPath, string persistentPath)
+    private static string ProtectedFolder(string dataPath, string persistentPath, string name)
     {
         string canonical = Path.GetFullPath(dataPath).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
         using (var hash = SHA256.Create())
         {
             string identity = BitConverter.ToString(hash.ComputeHash(Encoding.UTF8.GetBytes(canonical))).Replace("-", "").Substring(0, 16).ToLowerInvariant();
-            return Path.Combine(persistentPath, "Installations", identity, "RunData");
+            return Path.Combine(persistentPath, "Installations", identity, name);
         }
     }
 }

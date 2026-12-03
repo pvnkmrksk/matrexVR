@@ -42,12 +42,47 @@ public static class ConfigurationStudioValidation
             EditorApplication.update+=Tick; Application.logMessageReceived+=Log; SceneManager.sceneLoaded+=NoTracking;
         };
     }
+    private static void CheckExperimentPresets(ConfigWorkbench ui,string external)
+    {
+        string config=RuntimePaths.ConfigRoot;
+        var root=ui.Document.rootVisualElement;
+        string original=File.ReadAllText(external);
+        string sequence=ui.Workspace.Sequence.Root.ToString(Formatting.None);
+        string key=ExperimentPresetLibrary.Reference(config,external);
+        var document=ui.Workspace.Open(external,"optomotor");Call(ui,"Select",document);
+        Submit(root.Q<Button>("add-experiment-preset"));
+        Check(ExperimentPresetLibrary.Read(config).SetEquals(new[]{key}),"Editor saves an external experiment to this profile's presets");
+        Submit(root.Q<Button>("open-experiment-presets"));
+        var dialog=root.Q<VisualElement>(className:"studio-dialog");
+        var list=dialog.Q<ListView>("preset-list");
+        var items=(IList)list.itemsSource;
+        Check(items.Count==1 && ((ExperimentPreset)items[0]).Reference==key,"Reopened preset picker lists the saved reference once");
+        list.SetSelection(0);Submit(dialog.Q<Button>("insert-preset"));
+        var latest=(JObject)ui.Workspace.Sequence.Root["sequences"].Last;
+        Check((string)latest["parameters"]["configFile"]==key,"Saved preset adds a normal reusable experiment block");
+        string withSavedBlock=ui.Workspace.Sequence.Root.ToString(Formatting.None);
+        Submit(root.Q<Button>("open-experiment-presets"));dialog=root.Q<VisualElement>(className:"studio-dialog");
+        list=dialog.Q<ListView>("preset-list");list.SetSelection(0);Submit(dialog.Q<Button>("remove-experiment-preset"));
+        Check(list.itemsSource.Count==0 && !ExperimentPresetLibrary.Read(config).Any(),"Removing the selected preset clears the saved view");
+        Check(File.ReadAllText(external)==original && ui.Workspace.Sequence.Root.ToString(Formatting.None)==withSavedBlock,"Removing a preset preserves the experiment and sequence");
+        ui.Workspace.Sequence.Undo();
+        Check(ui.Workspace.Sequence.Root.ToString(Formatting.None)==sequence,"Using a saved preset preserves ordinary sequence undo");
+        Call(ui,"CloseModal");Call(ui,"Select",ui.Workspace.Sequence);
+        string internalPath="Examples/Optomotor/yaw.example.json";
+        ExperimentPresetLibrary.SetSaved(config,Path.Combine(config,internalPath),true);
+        ExperimentPresetLibrary.SetSaved(config,internalPath,true);
+        Check(ExperimentPresetLibrary.Read(config).SetEquals(new[]{internalPath}),"Relative and absolute paths to a profile experiment share one portable preset");
+        ExperimentPresetLibrary.SetSaved(config,internalPath,false);
+    }
     private static void Log(string message,string stack,LogType type)
     { if((type==LogType.Exception || type==LogType.Error || type==LogType.Assert) && !stack.Contains("UnityEditor.Search.SearchDatabase")) errors.Add(message); }
     private static void NoTracking(Scene scene,LoadSceneMode mode)
     { foreach(var listener in Object.FindObjectsByType<ZmqListener>(FindObjectsSortMode.None)) listener.enabled=false; }
-    public static void Run()
+    public static void Run() => Begin(false);
+    public static void RunPresets() => Begin(true);
+    private static void Begin(bool presetsOnly)
     {
+        SessionState.SetBool(Key+".presetsOnly",presetsOnly);
         if(!File.Exists(Path.Combine(Application.dataPath,"../KANNADI_VALIDATION_COPY"))) throw new Exception("Disposable validation copy only.");
         ConfigurationSchemaBuilder.Generate();
         typeof(ConfigurationUIValidation).GetMethod("UnitChecks",BindingFlags.Static|BindingFlags.NonPublic).Invoke(null,null);
@@ -65,6 +100,7 @@ public static class ConfigurationStudioValidation
         Check(!ConfigSchema.Enabled(JObject.Parse("{\"resetRotationOnStart\":false,\"randomInitialRotation\":false}"),schemas.Get("choice"),"initialRotation"),"Disabling pose reset greys its stored start rotation");
         SessionState.SetInt(Key+".unitExtra",checks.Count);
         var system=JObject.Parse(File.ReadAllText(Path.Combine(Application.streamingAssetsPath,"Templates/system_config.template.json"))); system["telemetry"]["enabled"]=false;
+        system["apparatusConfiguration"]=new JObject {["version"]=1,["configured"]=true,["presentation"]="led",["monitorCount"]=1};
         File.WriteAllText(Path.Combine(Application.streamingAssetsPath,"system_config.json"),system.ToString());
         File.WriteAllText(Path.Combine(Application.streamingAssetsPath,"ui-smoke.json"),"{\"objects\":[],\"closedLoopOrientation\":false,\"closedLoopPosition\":false}");
         File.WriteAllText(Path.Combine(Application.streamingAssetsPath,"sequenceConfig.json"),"{\"autoStart\":false,\"loop\":false,\"randomise\":false,\"sequences\":[{\"sceneName\":\"Choice\",\"duration\":0.4,\"gain\":1,\"parameters\":{\"configFile\":\"ui-smoke.json\"}}]}");
@@ -87,6 +123,20 @@ public static class ConfigurationStudioValidation
             if(stage==0)
             {
                 Check(ui!=null && ui.Document.rootVisualElement.Q<ListView>("session-plan")!=null,"Simple session setup is the default screen");
+                if(SessionState.GetBool(Key+".presetsOnly",false))
+                {
+                    string external=Path.GetFullPath(Path.Combine(Application.dataPath,"../preset-external.json"));
+                    File.Copy(Path.Combine(RuntimePaths.ConfigRoot,"Examples/Optomotor/yaw.example.json"),external,true);
+                    // Exercise the file picked by Browse rather than bypassing the block picker.
+                    Call(ui,"ShowBlockLibrary",new object[]{null});
+                    var dialog=ui.Document.rootVisualElement.Q<VisualElement>(className:"studio-dialog");
+                    dialog.Q<TextField>("custom-preset-path").value=external;
+                    Submit(dialog.Query<Button>().ToList().First(b=>b.Query<Label>().ToList().Any(l=>l.text=="Load custom path")));
+                    Submit(dialog.Q<Button>("insert-preset"));
+                    Check((string)ui.Workspace.Sequence.Root["sequences"].Last["parameters"]["configFile"]==external,"Imported experiment is inserted by reference through the workbench");
+                    CheckExperimentPresets(ui,external);
+                    Check(errors.Count==0,"Preset actions produced no runtime errors");Finish(null);return;
+                }
                 // Batchmode has no focused Game View. Route synthetic devices to the
                 // player exactly as a focused release window would, in memory only.
                 InputSystem.settings=Object.Instantiate(InputSystem.settings);
@@ -160,6 +210,7 @@ public static class ConfigurationStudioValidation
                 Submit(ui.Document.rootVisualElement.Query<Button>().ToList().First(b=>b.Query<Label>().ToList().Any(l=>l.text=="Load custom path")));
                 Submit(ui.Document.rootVisualElement.Q<Button>("insert-preset"));
                 Check((string)ui.Workspace.Sequence.Root["sequences"][3]["parameters"]["configFile"]==custom,"Custom absolute paths load and insert through the real library UI");
+                CheckExperimentPresets(ui,custom);
                 ui.Workspace.Sequence.Edit(r=>((JArray)r["sequences"]).RemoveAt(0)); Put(ui,"activeBlock",0); Call(ui,"BuildNavigation"); Call(ui,"BuildContent"); Render(ui); Later(1);
             }
             else if(stage==1)
@@ -282,7 +333,8 @@ public static class ConfigurationStudioValidation
     {
         EditorApplication.update-=Tick; Application.logMessageReceived-=Log; SceneManager.sceneLoaded-=NoTracking; SessionState.SetBool(Key,false);
         var unit=JObject.Parse(File.ReadAllText(Path.Combine(Application.dataPath,"../ui-unit-validation.json")));
-        File.WriteAllText(Path.Combine(Application.dataPath,"../config-ui-studio-validation.json"),JsonConvert.SerializeObject(new {checks=(int)unit["checks"]+checks.Count+SessionState.GetInt(Key+".unitExtra",0),failure,errors,timings,unity=Application.unityVersion,studioChecks=checks},Formatting.Indented));
+        string result=SessionState.GetBool(Key+".presetsOnly",false)?"../config-ui-presets-validation.json":"../config-ui-studio-validation.json";
+        File.WriteAllText(Path.Combine(Application.dataPath,result),JsonConvert.SerializeObject(new {checks=(int)unit["checks"]+checks.Count+SessionState.GetInt(Key+".unitExtra",0),failure,errors,timings,unity=Application.unityVersion,studioChecks=checks},Formatting.Indented));
         EditorApplication.isPlaying=false; EditorApplication.delayCall+=()=>EditorApplication.Exit(failure==null?0:1);
     }
 }

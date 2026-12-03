@@ -10,7 +10,7 @@ namespace ConfigurationUI
 {
     public sealed class ExperimentPreset
     {
-        public string Reference, Title, Schema, Scene, Category;
+        public string Reference, Title, Schema, Scene, Category, LoadError;
         public JObject Config;
         public double Duration => ExperimentBlocks.EffectiveDuration(Config,ExperimentBlocks.FlatDuration(Config));
         public string Description => ExperimentBlocks.Describe(Config);

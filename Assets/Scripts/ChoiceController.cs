@@ -247,10 +247,15 @@ public class ChoiceController : MonoBehaviour, IInSceneSequencer
     private void SpawnConfiguredObjects(SceneConfig config, ClosedLoop[] rigs)
     {
         SpawnAbsoluteObjects(config);
+        bool privateObjects = config.objects?.Any(NeedsRigInstance) == true;
+        // Configured world replay addresses children by sibling index. The
+        // disabled replay rigs can be discovered in a different engine order.
+        if (privateObjects && ReplayExecutionContext.Active)
+            rigs = rigs.OrderBy(rig => RuntimeRigRegistry.ParseIndex(rig.name)).ToArray();
         foreach (ClosedLoop rig in rigs)
         {
             var reference = ReplayExecutionContext.Active ? ReplayExecutionContext.Heading(rig) : rig.GetComponent<StimulusHeadingReference>()?.Result;
-            if ((config.objects ?? System.Array.Empty<SceneObject>()).Any(o => o.useHeadingReference))
+            if (privateObjects)
                 SpawnRelativeObjects(config, rig, reference);
             if (config.swarm == null || ReplayExecutionContext.Active) continue;
             int vrIndex = Kannadi.ParseVRIndex(rig.name);
@@ -271,11 +276,17 @@ public class ChoiceController : MonoBehaviour, IInSceneSequencer
         }
     }
 
+    private static bool FollowsRigPosition(SceneObject obj) =>
+        obj.lockAgentWithAnimalPosition && !string.IsNullOrWhiteSpace(obj.modelPath);
+
+    private static bool NeedsRigInstance(SceneObject obj) =>
+        obj != null && obj.enabled && (obj.useHeadingReference || FollowsRigPosition(obj));
+
     private void SpawnAbsoluteObjects(SceneConfig config)
     {
         foreach (var obj in config.objects ?? System.Array.Empty<SceneObject>())
         {
-            if (obj == null || !obj.enabled || obj.useHeadingReference || (string.IsNullOrEmpty(obj.type) && string.IsNullOrEmpty(obj.modelPath)))
+            if (obj == null || !obj.enabled || NeedsRigInstance(obj) || (string.IsNullOrEmpty(obj.type) && string.IsNullOrEmpty(obj.modelPath)))
             {
                 continue; // Skip objects with no type specified
             }
@@ -309,15 +320,20 @@ public class ChoiceController : MonoBehaviour, IInSceneSequencer
             camera.cullingMask = (camera.cullingMask & ~layers) | (1 << layer);
         foreach (SceneObject obj in config.objects ?? System.Array.Empty<SceneObject>())
         {
-            if (obj == null || !obj.enabled || !obj.useHeadingReference || (string.IsNullOrEmpty(obj.type) && string.IsNullOrEmpty(obj.modelPath))) continue;
+            if (!NeedsRigInstance(obj) || (string.IsNullOrEmpty(obj.type) && string.IsNullOrEmpty(obj.modelPath))) continue;
             if (string.IsNullOrEmpty(obj.modelPath) && obj.type.ToLowerInvariant().Contains("band"))
                 InstantiateBand(obj, vrIndex, reference, rig.transform.position);
             else if (ResolveObjectPrefab(obj, out GameObject prefab))
             {
                 GameObject instance = ExternalModelLibrary.InstantiatePrefab(prefab, spawnedObjectsRoot);
                 ApplyResolvedTransform(instance.transform, obj);
-                // Authored coordinates are relative to the animal's location at onset.
-                if (reference != null)
+                if (FollowsRigPosition(obj))
+                {
+                    if (obj.useHeadingReference)
+                        StimulusHeadingReference.RotateStimulus(instance.transform, Vector3.zero, reference);
+                    ChoicePlanarAnchor.Place(instance.transform, rig.transform);
+                }
+                else if (reference != null)
                 {
                     instance.transform.position += rig.transform.position;
                     StimulusHeadingReference.RotateStimulus(instance.transform, rig.transform.position, reference);
@@ -359,6 +375,8 @@ public class ChoiceController : MonoBehaviour, IInSceneSequencer
             old.GetComponent<LocustSpawner>()?.PrepareObservation();
             old.SetActive(false);
             old.AddComponent<RecordedPendingDestroy>();
+            // Destroy is deferred. New phase animations use sibling paths on this frame.
+            old.transform.SetParent(null, false);
             Destroy(old);
         }
     }

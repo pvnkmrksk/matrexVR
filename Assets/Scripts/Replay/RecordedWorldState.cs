@@ -18,6 +18,60 @@ public interface IReplayStateParticipant
     void RestoreReplayState(JToken state);
 }
 
+/// <summary>Self-contained renderer checkpoints for the many copies of one private Choice field.</summary>
+public sealed class RecordedChoiceRendererTable
+{
+    private readonly Dictionary<string,int> materialIds = new Dictionary<string,int>(StringComparer.Ordinal);
+    private readonly List<JObject> materials = new List<JObject>();
+    private readonly Dictionary<string,int> layoutIds = new Dictionary<string,int>(StringComparer.Ordinal);
+    public readonly JArray Entries = new JArray();
+
+    public int MaterialIndex(JObject material)
+    {
+        // The serialized capture is authoritative. Approximate float comparisons could
+        // otherwise merge distinct material properties with very small differences.
+        string key = material.ToString(Formatting.None);
+        if (materialIds.TryGetValue(key, out int index)) return index;
+        index = materials.Count;
+        materials.Add(material);
+        materialIds.Add(key, index);
+        return index;
+    }
+
+    public int RendererIndex(JArray layout)
+    {
+        // The layout contains only enabled flags and material indices/nulls. Build its
+        // full payload once, independently of any other frame or presentation.
+        string key = layout.ToString(Formatting.None);
+        if (layoutIds.TryGetValue(key, out int index)) return index;
+        var payload = new JArray();
+        foreach (JObject renderer in layout)
+        {
+            var slots = new JArray();
+            foreach (JToken slot in (JArray)renderer["materials"])
+                slots.Add(slot.Type == JTokenType.Null ? JValue.CreateNull() : (JToken)materials[(int)slot]);
+            payload.Add(new JObject { ["enabled"] = (bool)renderer["enabled"], ["materials"] = slots });
+        }
+        index = Entries.Count;
+        Entries.Add(payload);
+        layoutIds.Add(key, index);
+        return index;
+    }
+
+    public static JArray Resolve(JObject target, JToken node)
+    {
+        JToken reference = node["rendererRef"];
+        if (reference == null) return node["renderers"] as JArray ?? new JArray();
+        var table = target["rendererTable"] as JArray;
+        if (node["renderers"] != null || reference.Type != JTokenType.Integer || table == null)
+            throw new InvalidDataException("Malformed renderer table reference on " + (string)node["path"]);
+        long index = (long)reference;
+        if (index < 0 || index >= table.Count || !(table[(int)index] is JArray renderers))
+            throw new InvalidDataException("Missing renderer table entry on " + (string)node["path"]);
+        return renderers;
+    }
+}
+
 /// <summary>Marks objects created by the original controllers, separate from recorded animal populations.</summary>
 public sealed class RecordedWorldStateTarget : MonoBehaviour
 {
@@ -45,12 +99,31 @@ public sealed class RecordedWorldStateTarget : MonoBehaviour
         output.Sort((left, right) => StringComparer.Ordinal.Compare(left.Key, right.Key));
     }
 
+    private sealed class SharedMaterialCapture
+    {
+        public int Index;
+        public List<KeyValuePair<string, Texture>> Textures;
+    }
+    private void ObserveTexture(int rendererId, int slot, string name, Texture texture, bool hasParticipant)
+    {
+        string textureKey = rendererId + ":" + slot + ":" + name;
+        bool changed = textureReferences.TryGetValue(textureKey,out var previousTexture) && previousTexture != texture;
+        if (texture != null && previousTexture == texture && textureVersions.TryGetValue(textureKey,out uint version) && version != texture.updateCount) changed = true;
+        if (changed && !hasParticipant)
+            throw new InvalidDataException("Dynamic texture changes require IReplayStateParticipant evidence: " + Key + "/" + name);
+        textureReferences[textureKey] = texture;
+        if (texture != null) textureVersions[textureKey] = texture.updateCount;
+    }
     public void Invalidate() { animation = null; previous = null; textureReferences.Clear(); textureVersions.Clear(); }
     public JObject Capture(bool force = false)
     {
         var scripts = GetComponentsInChildren<MonoBehaviour>(true);
         var transforms = GetComponentsInChildren<Transform>(true);
-        if(GetComponentsInChildren<ParticleSystem>(true).Length>0 && !scripts.Any(script=>script is IReplayStateParticipant))
+        bool hasParticipant = scripts.Any(script => script is IReplayStateParticipant);
+        bool hasPrivateModel = Key == "choice" && scripts.Any(script => script is ChoicePlanarAnchor);
+        var rendererTable = hasPrivateModel ? new RecordedChoiceRendererTable() : null;
+        var sharedMaterials = hasPrivateModel && !hasParticipant ? new Dictionary<Material, SharedMaterialCapture>() : null;
+        if(GetComponentsInChildren<ParticleSystem>(true).Length>0 && !hasParticipant)
             throw new InvalidDataException("Particle systems require a seek-state IReplayStateParticipant to record faithful replay: "+Key);
         var nodes = new JArray();
         foreach (var node in transforms)
@@ -58,6 +131,7 @@ public sealed class RecordedWorldStateTarget : MonoBehaviour
             if (node.GetComponentInParent<LocustSpawner>(true) != null || node.GetComponentInParent<BandSpawner>(true) != null || node.GetComponentInParent<RecordedPendingDestroy>(true) != null) continue;
             var value = new JObject { ["path"] = PathOf(transform, node), ["active"] = node.gameObject.activeSelf,["layer"]=node.gameObject.layer,
                 ["p"] = V(node.localPosition), ["r"] = Q(node.localRotation), ["s"] = V(node.localScale) };
+            bool privateNode = hasPrivateModel && node.GetComponentInParent<ChoicePlanarAnchor>(true) != null;
             var renderers = new JArray();
             foreach (var renderer in node.GetComponents<Renderer>())
             {
@@ -68,6 +142,15 @@ public sealed class RecordedWorldStateTarget : MonoBehaviour
                     var material = slots[slot];
                     if (material == null) { materials.Add(JValue.CreateNull()); continue; }
                     var indexed = new MaterialPropertyBlock(); renderer.GetPropertyBlock(indexed, slot);
+                    bool cacheShared = privateNode && sharedMaterials != null && indexed.isEmpty && block.isEmpty;
+                    if (cacheShared && sharedMaterials.TryGetValue(material, out var cached))
+                    {
+                        foreach (var observed in cached.Textures)
+                            ObserveTexture(renderer.GetInstanceID(), slot, observed.Key, observed.Value, hasParticipant);
+                        materials.Add(cached.Index);
+                        continue;
+                    }
+                    var observedTextures = cacheShared ? new List<KeyValuePair<string, Texture>>() : null;
                     var properties = new JObject(); Shader shader = material.shader;
                     if (shader != null) for (int i = 0; i < shader.GetPropertyCount(); i++)
                     {
@@ -82,12 +165,8 @@ public sealed class RecordedWorldStateTarget : MonoBehaviour
                             case ShaderPropertyType.Int: properties[name] = new JObject { ["i"] = effective != null ? effective.GetInteger(id) : material.GetInteger(id) }; break;
                             case ShaderPropertyType.Texture:
                                 Texture texture = effective != null ? effective.GetTexture(id) : material.GetTexture(id);
-                                string textureKey = renderer.GetInstanceID()+":"+slot+":"+name;
-                                bool changed = textureReferences.TryGetValue(textureKey,out var previousTexture) && previousTexture != texture;
-                                if(texture != null && textureVersions.TryGetValue(textureKey,out uint version) && previousTexture == texture && version != texture.updateCount) changed = true;
-                                if(changed && !scripts.Any(script=>script is IReplayStateParticipant))
-                                    throw new InvalidDataException("Dynamic texture changes require IReplayStateParticipant evidence: "+Key+"/"+name);
-                                textureReferences[textureKey] = texture; if(texture!=null)textureVersions[textureKey]=texture.updateCount;
+                                ObserveTexture(renderer.GetInstanceID(), slot, name, texture, hasParticipant);
+                                observedTextures?.Add(new KeyValuePair<string, Texture>(name, texture));
                                 int stId=Shader.PropertyToID(name+"_ST");
                                 var stBlock=effectiveBlock.HasProperty(stId)?effectiveBlock:null;
                                 Vector2 scale=material.GetTextureScale(name), offset=material.GetTextureOffset(name);
@@ -95,22 +174,33 @@ public sealed class RecordedWorldStateTarget : MonoBehaviour
                                 properties[name]=new JObject { ["t"]=TextureIdentity(texture),["st"]=new JArray(st.x,st.y,st.z,st.w) }; break;
                         }
                     }
-                    materials.Add(new JObject { ["shader"]=shader!=null?shader.name:null,["properties"] = properties, ["keywords"] = new JArray(material.shaderKeywords), ["renderQueue"] = material.renderQueue });
+                    var snapshot = new JObject { ["shader"]=shader!=null?shader.name:null,["properties"] = properties, ["keywords"] = new JArray(material.shaderKeywords), ["renderQueue"] = material.renderQueue };
+                    if (privateNode)
+                    {
+                        int index = rendererTable.MaterialIndex(snapshot);
+                        materials.Add(index);
+                        if (cacheShared) sharedMaterials.Add(material, new SharedMaterialCapture { Index = index, Textures = observedTextures });
+                    }
+                    else materials.Add(snapshot);
                 }
                 renderers.Add(new JObject { ["enabled"] = renderer.enabled, ["materials"] = materials });
             }
-            value["renderers"] = renderers;
+            if (privateNode) value["rendererRef"] = rendererTable.RendererIndex(renderers);
+            else value["renderers"] = renderers;
             var participants = new JArray();
             var ordinals = new Dictionary<string,int>(StringComparer.Ordinal);
             foreach (var script in node.GetComponents<MonoBehaviour>().Where(script => script is IReplayStateParticipant))
             {
                 string type=script.GetType().FullName;ordinals.TryGetValue(type,out int ordinal);ordinals[type]=ordinal+1;
-                participants.Add(new JObject { ["type"] = type,["ordinal"]=ordinal,["state"] = ((IReplayStateParticipant)script).CaptureReplayState() });
+                // Participants may reuse a mutable token between captures. Freeze their state
+                // before the complete frame is handed exclusively to the JSON worker.
+                participants.Add(new JObject { ["type"] = type,["ordinal"]=ordinal,["state"] = ((IReplayStateParticipant)script).CaptureReplayState()?.DeepClone() });
             }
             value["participants"] = participants; nodes.Add(value);
         }
         if (animation == null) animation = new RecordedAnimationCapture(gameObject);
         var state = new JObject { ["key"] = Key, ["configuration"] = Configuration?.DeepClone(), ["nodes"] = nodes, ["animation"] = animation.Capture() };
+        if (rendererTable != null && rendererTable.Entries.Count > 0) state["rendererTable"] = rendererTable.Entries;
         string serialized = state.ToString(Formatting.None);
         if (!force && serialized == previous) return null;
         previous = serialized; return state;
@@ -143,7 +233,7 @@ public sealed class RecordedWorldStateTarget : MonoBehaviour
             node.localPosition = ReadV(token["p"]); node.localRotation = ReadQ(token["r"]); node.localScale = ReadV(token["s"]);
             node.gameObject.layer=(int)token["layer"];
             node.gameObject.SetActive((bool)token["active"]);
-            var renderers = node.GetComponents<Renderer>(); var recorded = token["renderers"] as JArray ?? new JArray();
+            var renderers = node.GetComponents<Renderer>(); var recorded = RecordedChoiceRendererTable.Resolve(state, token);
             if (renderers.Length != recorded.Count) throw new InvalidDataException("Recorded renderer hierarchy differs from this build: " + Key);
             for (int i = 0; i < renderers.Length; i++)
             {
@@ -223,6 +313,37 @@ public sealed class RecordedWorldStateWriter : MonoBehaviour
     public double CaptureMilliseconds { get; private set; }
     private readonly List<RecordedWorldStateTarget> liveTargets = new List<RecordedWorldStateTarget>();
     private ReplayRenderClock.Acquisition acquisitionClock;
+    private readonly List<KeyValuePair<string, Camera>> fieldCameras = new List<KeyValuePair<string, Camera>>();
+    private string cameraPresentation;
+
+    private void CaptureFieldCameraMasks(JObject frame)
+    {
+        string presentation = ReplayPresentationRecorder.CurrentPresentationId;
+        if (cameraPresentation != presentation)
+        {
+            cameraPresentation = presentation;
+            fieldCameras.Clear();
+            if (liveTargets.Any(target => target.Key == "choice" && target.GetComponentInChildren<ChoicePlanarAnchor>() != null))
+            {
+                foreach (var rig in RuntimeRigRegistry.Rigs(UnityEngine.SceneManagement.SceneManager.GetActiveScene()))
+                {
+                    string id = "VR" + RuntimeRigRegistry.ParseIndex(rig.name);
+                    foreach (var camera in rig.GetComponentsInChildren<Camera>(true))
+                        fieldCameras.Add(new KeyValuePair<string, Camera>(id, camera));
+                }
+            }
+        }
+        if (fieldCameras.Count == 0) return;
+        var cameras = new JArray();
+        foreach (var field in fieldCameras)
+        {
+            var camera = field.Value;
+            if (camera != null && camera.isActiveAndEnabled)
+                cameras.Add(new JObject { ["rig"] = field.Key, ["camera"] = camera.name, ["cullingMask"] = camera.cullingMask });
+        }
+        frame["renderEnvironment"] = new JObject { ["cameras"] = cameras };
+    }
+
     private StreamWriter writer;
     private string directory;
     private void LateUpdate()
@@ -269,6 +390,7 @@ public sealed class RecordedWorldStateWriter : MonoBehaviour
         {
             var entry=new JObject { ["presentationId"]=ReplayPresentationRecorder.CurrentPresentationId,["frame"]=Time.frameCount,
                 ["unityTime"]=Time.timeAsDouble,["shaderTime"]=shaderTime,["shaderGlobals"]=ReplayRenderClock.Clock(shaderGlobals),["activeTargets"]=activeTargets,["deltaTime"]=deltaTime,["smoothDeltaTime"]=smoothDeltaTime,["targets"]=targets };
+            CaptureFieldCameraMasks(entry);
             ReplayPresentationJournal.WriteEntry(writer,entry);
         }
     }

@@ -28,7 +28,7 @@ open &quot;/path/to/MATREX VR.app&quot; --args -configure</code></pre>
 <p>Install the tracker independently. In <strong>Configure</strong>, choose the rig, then check <strong>Tracker launcher</strong>. MATREX shows a detected executable from standard install locations or <code>PATH</code>. If the field is blank, choose <strong>Browse</strong> and select the installed executable or complete macOS app. Select that rig's calibration file separately. <a href="https://github.com/pvnkmrksk/hejjetrac/releases">HejjéTrac releases</a> · <a href="https://github.com/pvnkmrksk/rekkefly/releases">Rekkefly releases</a></p>
 <p>In 0.4.1, use <strong>Open tracker</strong> (called <strong>Initialize tracking</strong> in earlier interfaces) to open the independent tracker and inspect input/calibration while setup remains open. This does not start an experiment or create its pose recording. Review <strong>Save tracker video</strong> and recorder-control mode before acquisition, then use <strong>Save setup</strong> and <strong>Start experiment</strong>. Recorder behavior depends on the build and companion capabilities: archived 0.4 trackers can record continuously from preflight; 0.4.1 supports acknowledged experiment-owned takes on compatible companions. See <a href="https://github.com/pvnkmrksk/matrexVR/blob/main/docs/native-recording-control.md">native recording control</a>. Auto start controls the next launch. Escape returns from a run to Control; Escape from Control exits the standalone player. Each studio-started experiment gets a separate recording directory.</p>
 <h2 id="configuration-and-data-locations">Configuration and data locations</h2>
-<p><strong>0.4</strong> keeps editable configuration in a writable user profile and recordings beside each installed player. The application seeds missing files into <code>Config</code> on first launch; updating the application never overwrites existing files. The recording library shows the actual recording root and lists its completed sessions.</p>
+<p>A desktop build keeps <strong>Config/</strong> and <strong>RunData/</strong> in its extracted folder beside the executable or macOS application. Configuration Browse opens the active Config folder. Replay shows the recording root and lists sessions from earlier libraries.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -44,14 +44,19 @@ open &quot;/path/to/MATREX VR.app&quot; --args -configure</code></pre>
 <td><code>Assets/RunData</code></td>
 </tr>
 <tr>
-<td>0.4 standalone, writable player directory</td>
-<td><code>Application.persistentDataPath/Config</code></td>
-<td><code>MATREX VR RunData</code> beside the app/executable</td>
+<td>Writable desktop build</td>
+<td><code>Config/</code></td>
+<td><code>RunData/</code></td>
 </tr>
 <tr>
-<td>0.4 standalone, protected installation</td>
-<td><code>Application.persistentDataPath/Config</code></td>
+<td>Protected desktop build</td>
+<td><code>Application.persistentDataPath/Installations/&lt;installation-id&gt;/Config</code></td>
 <td><code>Application.persistentDataPath/Installations/&lt;installation-id&gt;/RunData</code></td>
+</tr>
+<tr>
+<td>Earlier 0.4 standalone</td>
+<td><code>Application.persistentDataPath/Config</code></td>
+<td><code>RunData</code> or <code>MATREX VR RunData</code> beside the app/executable</td>
 </tr>
 <tr>
 <td>Archived 0.3 standalone</td>
@@ -73,7 +78,7 @@ open &quot;/path/to/MATREX VR.app&quot; --args -configure</code></pre>
 <p>Unity's profile root normally lives under <code>%USERPROFILE%\AppData\LocalLow\&lt;Company&gt;\&lt;Product&gt;</code> on Windows, <code>~/Library/Application Support/&lt;Company&gt;/&lt;Product&gt;</code> on macOS, or <code>$XDG_CONFIG_HOME/unity3d/&lt;Company&gt;/&lt;Product&gt;</code> on Linux (usually <code>~/.config/unity3d/...</code>). Company/product names come from the build's Player Settings. The application can also use explicit absolute roots:</p>
 <pre class="sh"><code>&quot;./MATREX VR.x86_64&quot; -configure --config-dir &quot;/path/to/my-config&quot; --data-dir &quot;/path/to/my-runs&quot;</code></pre>
 <p><code>system_config.json</code> is the hardware file; <code>sequenceConfig.json</code> contains ordered blocks. Each block's <code>parameters.configFile</code> identifies its experiment relative to the configuration root; <code>parameters.design</code> identifies a Dynamic Choice design. Preserve referenced subdirectories and data files. <a href="https://github.com/pvnkmrksk/matrexVR/blob/main/Assets/StreamingAssets/Templates/README.md">Templates</a> and <a href="https://github.com/pvnkmrksk/matrexVR/blob/main/Assets/StreamingAssets/Examples/README.md">examples</a> provide complete files.</p>
-<p>Back up existing editable configs and run folders before switching versions. To retain 0.1/0.2 configuration, copy its complete tree to a chosen writable directory and use <code>--config-dir</code>. Use <code>--data-dir</code> to continue a previous recording root, or <strong>Browse…</strong> in the replay library to inspect old shared application-support recordings. The application does not move earlier runs or silently replace their files.</p>
+<p>On first launch, an empty portable Config imports the earlier shared profile if present, including its calibration, custom files and remembered selection. An existing portable Config keeps its own settings. The player seeds missing bundled examples and templates. Keep the entire build folder together when moving it. To retain 0.1/0.2 configuration, copy its complete tree to a chosen writable directory and use <code>--config-dir</code>. Use <code>--data-dir</code> to continue a previous recording root, or <strong>Browse…</strong> in the replay library to inspect old shared application-support recordings. The application does not move earlier runs or silently replace their files.</p>
 <h2 id="controls">Controls</h2>
 <p>Focus Game/the player. Metadata text entry suppresses experiment hotkeys.</p>
 <div class="table-scroll"><table>

@@ -48,6 +48,7 @@ public sealed class RecordedAnimationState
     [Serializable] public sealed class ProceduralPose
     {
         public float time, phase;
+        public float[] rotation; // Original quaternion submitted to the moth shader.
     }
     [Serializable] public sealed class LegacyPose
     {
@@ -89,7 +90,7 @@ public sealed class RecordedAnimationSnapshot : AsyncSwarmWriter.IPackedAnimatio
     private static readonly bool steadySchema=PlainFields(typeof(RecordedAnimationState),"version,animators,legacy,procedural,realizedPose,blendShapes")&&
         PlainFields(typeof(RecordedAnimationState.AnimatorPose),"path,speed,layers,parameters")&&
         PlainFields(typeof(RecordedAnimationState.LayerPose),"state,time,weight,transitioning")&&
-        PlainFields(typeof(RecordedAnimationState.ProceduralPose),"time,phase");
+        PlainFields(typeof(RecordedAnimationState.ProceduralPose),"time,phase,rotation");
     private static bool PlainFields(Type type,string names)
     {
         if(type.BaseType!=typeof(object)||type.GetProperties(System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.Public).Length!=0)return false;
@@ -239,7 +240,8 @@ public sealed class RecordedAnimationSnapshot : AsyncSwarmWriter.IPackedAnimatio
         else
         {
             if(procedural==null)procedural=new RecordedAnimationState.ProceduralPose();
-            procedural.time=source.procedural.time;procedural.phase=source.procedural.phase;state.procedural=procedural;
+            procedural.time=source.procedural.time;procedural.phase=source.procedural.phase;
+            procedural.rotation=Copy(source.procedural.rotation,procedural.rotation);state.procedural=procedural;
         }
     }
     public void WritePacked(BinaryWriter output)
@@ -263,9 +265,12 @@ public sealed class RecordedAnimationSnapshot : AsyncSwarmWriter.IPackedAnimatio
             state.realizedPose == null && state.blendShapes == null && state.procedural != null &&
             Finite(state.procedural.time) && Finite(state.procedural.phase))
         {
-            output.Write((byte)2);
+            float[] rotation = state.procedural.rotation;
+            if (rotation != null && rotation.Length != 4) throw new InvalidDataException("A recorded moth rotation requires four components.");
+            output.Write(rotation == null ? (byte)2 : (byte)4);
             output.Write(state.procedural.time);
             output.Write(state.procedural.phase);
+            if (rotation != null) foreach (float component in rotation) output.Write(component);
             return;
         }
 
@@ -478,6 +483,13 @@ public sealed class RecordedAnimationCapture
         {
             if(proceduralPose==null)proceduralPose=new RecordedAnimationState.ProceduralPose();
             proceduralPose.time=procedural.AnimationClock;proceduralPose.phase=procedural.AnimationPhase(batch!=null?index:0);
+            if (batch != null && batch.UsesMothMesh)
+            {
+                var rotation = root.transform.rotation;
+                var raw = proceduralPose.rotation ?? (proceduralPose.rotation = new float[4]);
+                raw[0] = rotation.x; raw[1] = rotation.y; raw[2] = rotation.z; raw[3] = rotation.w;
+            }
+            else proceduralPose.rotation = null;
             evidence.procedural=proceduralPose;
         }
         return evidence;
@@ -496,6 +508,7 @@ public sealed class ReplayAnimationDriver : MonoBehaviour
     private RecordedAnimationState.LegacyPose[] initialLegacy;
     private string previousEvidence;
     private RecordedAnimationState parsed;
+    public RecordedAnimationState.ProceduralPose RecordedProcedural => parsed?.procedural;
     public bool Approximate { get; private set; }
     public bool TransitionApproximation { get; private set; }
     private void Initialize()

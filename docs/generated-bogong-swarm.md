@@ -50,6 +50,18 @@ See [data formats](data-formats.md) for the unchanged nine data columns and worl
 
 On Apple M2 Pro / Unity 6000.3.16f1, median motion/upload/camera submission is 2.29 ms without recording and 2.45 ms with it; recording capture itself takes 0.104 ms median for all four swarms. Recording-on p95 is 5.27 ms. All 71,680 submitted coordinate rows are present, without drops or worker errors, and final saved positions match every agent. Warmed movement/upload/capture allocates zero managed bytes per frame on the main thread. Your 120 FPS target and hardware layout remain unchanged. Existing recorded playback and five-scene phase suites also pass on the original controllers.
 
+### Checking saved Bogong swarms
+
+The creating player restores a recorded Bogong population with one mesh per recorded layer. The packed population stream stores the shader clock and individual flap or flicker phase. For moth geometry it also stores the original four quaternion components used to draw each animal. Replay submits these poses in recorded row order.
+
+The native check runs the packaged 64-agent generated recipe in a private one-rig configuration with two short blank intervals, a moth presentation and a dot presentation. It opens the finalized run in a fresh player, seeks through the presentations forwards and backwards, and checks population counts and source-file hashes. Run it on macOS with a built player and a new output directory.
+
+```sh
+python3 tools/test_bogong_replay_player.py --app "/path/to/MATREX VR.app" --output .local/bogong-replay-check
+```
+
+For the raw shader pose and draw order checks, run `BogongReplayBatchValidation.Run` in a disposable Unity project using the [runtime validation guide](agents/runtime.md).
+
 The transferred `heading-aligned.example.json` removes only the accidental duplicate enabled heading assessment inside `stimulus`; its existing `preStimulus` assessment and other edited settings remain. All current templates/examples validate without an exclusion:
 
 ```sh
