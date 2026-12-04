@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Bogong moths under the Milky Way</title>
+<style>
+:root {
+  color-scheme: dark;
+  color: #f5f0e7;
+  background: #10131a;
+  font: 16px/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --ivory: #f5f0e7;
+  --muted: #b6bccb;
+  --rule: #384051;
+  --dim: #111720;
+  --sky: #adbfff;
+  --swarm: #f6b56f;
+  --serif: "STIX Two Text", "STIXGeneral", Georgia, serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+a { color: var(--sky); text-underline-offset: .23em; }
+a:hover { color: var(--ivory); }
+:focus-visible { outline: 2px solid var(--swarm); outline-offset: 4px; }
+h1, h2, h3, p { margin: 0; }
+h1, h2 { font-family: var(--serif); font-weight: 400; line-height: 1.04; }
+h1 { font-size: clamp(2.65rem, 5.2vw, 5rem); letter-spacing: -.033em; }
+h2 { font-size: clamp(2rem, 3.8vw, 3.1rem); letter-spacing: -.023em; }
+h3 { font-size: 1rem; line-height: 1.3; }
+video { display: block; width: 100%; background: #06070b; }
+button, select { font: inherit; color: var(--ivory); }
+button { cursor: pointer; }
+button:disabled { cursor: default; opacity: .65; }
+.hero { min-height: 100vh; min-height: 100svh; display: grid; align-content: center; gap: clamp(.85rem, 2.45vh, 1.4rem); padding: 1.3rem clamp(1rem, 5vw, 4.2rem); }
+.hero-heading, .film-wrap, .hero-links { width: min(100%, max(41rem, calc((100svh - 15rem) * 16 / 9)), 75rem); margin-inline: auto; }
+.hero-heading { display: grid; gap: .3rem; }
+.hero-heading p { max-width: 62ch; color: var(--muted); font-size: clamp(.96rem, 1.38vw, 1.14rem); }
+.film-frame { position: relative; border: 1px solid var(--rule); background: #070810; }
+#film { aspect-ratio: 16 / 9; object-fit: contain; }
+#launch {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  display: inline-flex; gap: .64rem; align-items: center; white-space: nowrap;
+  min-height: 3.5rem; border: 1px solid #e4d9c1; border-radius: 999px;
+  padding: .65rem 1.3rem; background: #10131aec; font-size: 1.02rem;
+}
+#launch:hover { background: var(--ivory); color: #10131a; }
+#launch svg { width: .9rem; height: .9rem; fill: currentColor; }
+.hero-links { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem max(1.05rem, 2vw); }
+.hero-links a, .hero-links button { min-height: 2rem; display: inline-flex; align-items: center; }
+.hero-links a:last-child { margin-left: auto; }
+.utility { border: 0; padding: 0; color: var(--sky); text-decoration: underline; text-underline-offset: .23em; background: transparent; }
+.utility:hover { color: var(--ivory); }
+#film-status { color: var(--swarm); margin-top: .5rem; }
+#film-caption { white-space: pre-line; min-height: 3.25rem; text-align: center; padding: .35rem .7rem; color: var(--ivory); }
+.archive { max-width: 75rem; margin-inline: auto; padding: 0 clamp(1rem, 3vw, 2rem) 4rem; }
+.archive > details { border-top: 1px solid var(--rule); }
+summary { cursor: pointer; }
+.archive > details > summary { padding: clamp(1.1rem, 3vw, 1.8rem) 0; }
+.archive > details > summary h2 { display: inline; vertical-align: middle; margin-left: .3rem; }
+.detail-count { display: inline-block; margin: .25rem 0 0 .75rem; color: var(--muted); font: .9rem "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: 0; }
+.reveal { padding: 0 0 2.3rem; }
+.reveal > p { max-width: 76ch; }
+.small, .media-description { color: var(--muted); font-size: .95rem; }
+.immersive-links { display: flex; flex-wrap: wrap; gap: .55rem 1.35rem; padding: .55rem 0 1.35rem; }
+.immersive-links a:first-child { color: var(--swarm); }
+.media-head { display: flex; justify-content: space-between; gap: .8rem 1.4rem; align-items: baseline; flex-wrap: wrap; margin-top: 1.6rem; }
+.media-head p { max-width: 69ch; }
+.controls { display: grid; grid-template-columns: minmax(0, 1.3fr) auto minmax(0, 1fr); align-items: end; gap: .7rem 1.1rem; margin-bottom: .85rem; }
+.controls label { display: block; color: var(--muted); font-size: .9rem; margin-bottom: .22rem; }
+.controls button, select { border: 1px solid #5b6275; background: var(--dim); border-radius: 4px; min-height: 2.7rem; }
+.controls button { padding: .42rem .8rem; }
+.controls button:hover, select:hover { border-color: var(--sky); }
+select { width: 100%; padding: .35rem; }
+input[type="range"] { display: block; margin: 0; width: 100%; height: 2.7rem; accent-color: var(--sky); }
+#source { margin: .45rem 0 1.1rem; overflow-wrap: anywhere; }
+#replay-status { color: var(--swarm); margin: .5rem 0; }
+#human { aspect-ratio: 16 / 9; object-fit: contain; border: 1px solid var(--rule); margin-top: .65rem; }
+#native { object-fit: contain; image-rendering: pixelated; margin-top: .65rem; border: 1px solid var(--rule); }
+#video-links { display: flex; gap: .65rem 1.45rem; flex-wrap: wrap; margin-top: .9rem; }
+.methods { border-top: 1px solid var(--rule); margin-top: 1.6rem; padding-top: .8rem; }
+.methods p { margin-top: .75rem; max-width: 80ch; }
+.slides { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); gap: 1.05rem .8rem; }
+.slides a { display: block; text-decoration: none; }
+.slides img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain; background: var(--dim); border: 1px solid var(--rule); }
+.slides a:hover img { border-color: var(--sky); }
+.slides span { display: block; padding-top: .26rem; font-size: .88rem; }
+@media (max-width: 750px) {
+  .hero { gap: 1rem; }
+  .hero-heading, .film-wrap, .hero-links { width: 100%; }
+  .hero-links { gap: .4rem 1.05rem; }
+  .hero-links a:last-child { margin-left: 0; }
+  .controls { grid-template-columns: minmax(0, 1fr) auto; }
+  .timeline { grid-column: span 2; }
+}
+@media (max-width: 400px) {
+  h1 { font-size: 2.65rem; }
+  .controls { grid-template-columns: minmax(0, 1fr); }
+  .timeline { grid-column: auto; }
+  .detail-count { display: block; margin-left: 1.2rem; }
+}
+</style>
+</head>
+<body>
+<main>
+  <section class="hero" aria-labelledby="page-title">
+    <header class="hero-heading">
+      <h1 id="page-title">Bogong moths under the Milky Way</h1>
+      <p>Does a passing swarm bend a moth’s stellar bearing?</p>
+    </header>
+    <div class="film-wrap">
+      <div class="film-frame">
+        <video id="film" controls playsinline preload="metadata" poster="cinema/flap-right.png" aria-label="Narrated Bogong flight film">
+          <source src="cinema/Bogong%20flight.mp4" type="video/mp4">
+          <track id="film-track" kind="captions" label="English" srclang="en">
+          <a href="cinema/Bogong%20flight.mp4">Open the narrated MP4</a>
+        </video>
+        <button id="launch" type="button" hidden>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1l12 7-12 7z"/></svg>
+          Play the film
+        </button>
+      </div>
+      <p id="film-caption" aria-label="English film captions" hidden></p>
+      <p id="film-status" role="status" hidden></p>
+    </div>
+    <nav class="hero-links" aria-label="Flight study files">
+      <!-- trajectory-presentation -->
+      <a id="film-file" href="cinema/Bogong%20flight.mp4" download>Film MP4</a>
+      <button id="captions-toggle" class="utility" type="button" aria-pressed="false" hidden>English captions</button>
+      <a id="caption-file" href="cinema/Bogong%20flight.vtt" download>Caption file</a>
+      <a id="deck-file" href="deck/Bogong%20flight%20reconstruction.pptx" download>PowerPoint</a>
+      <a href="#slides" data-reveal>Slides</a>
+      <a href="../index.html">Study index</a>
+      <a href="#replay" data-reveal>Replay archive ↓</a>
+    </nav>
+    <noscript><p class="hero-links small">Open the film with the MP4 link. The synchronized replay controls use JavaScript.</p></noscript>
+  </section>
+
+  <div class="archive">
+    <details id="replay">
+      <summary><h2>Replay archive<span class="detail-count" id="case-count"></span></h2></summary>
+      <div class="reveal">
+        <p>Compare the same moth under the Milky Way alone and during the crossing swarm. These are the corrected immersive reconstructions used in the film.</p>
+        <nav class="immersive-links" aria-label="Corrected immersive excerpts">
+          <a href="cinema/flap-right.mp4">Milky Way and flapping swarm</a>
+          <a href="cinema/sky-matched.mp4">Matched Milky Way only</a>
+          <a href="cinema/overhead-motion.mp4">Overhead course</a>
+        </nav>
+        <div class="controls">
+          <div><label for="case">Treatment or recorded bout</label><select id="case"></select></div>
+          <button id="play" type="button">Play views</button>
+          <div class="timeline"><label for="time" id="clock">Recorded phase time</label><input id="time" type="range" min="0" max="1" step=".01" value="0"></div>
+        </div>
+        <p class="small" id="source" role="status"></p>
+        <p id="replay-status" role="status" hidden></p>
+        <div class="media-head">
+          <h3>Diagrammatic view</h3>
+          <p class="media-description">The brighter colours, terrain and wider camera support visual analysis of the pose and geometry. Original lighting is documented by the archived settings used in the corrected immersive render.</p>
+        </div>
+        <video id="human" muted playsinline preload="none" aria-label="Diagrammatic reconstruction with overhead course and recorded bearing"></video>
+        <div id="native-panel">
+          <div class="media-head">
+            <h3>Native LED panel strip</h3>
+            <p class="media-description" id="native-format"></p>
+          </div>
+          <video id="native" muted playsinline preload="none" aria-label="Archived-order native LED face reconstruction"></video>
+        </div>
+        <nav class="small" id="video-links" aria-label="Selected replay MP4 files"></nav>
+        <details class="methods">
+          <summary>Sources and reconstruction methods</summary>
+          <p>Photographs of the resting moth and aggregation were cropped from CSIRO Entomology’s ScienceImage collection. The narration was generated locally. <a href="https://commons.wikimedia.org/wiki/File:CSIRO_ScienceImage_2_Agrotis_infusa_the_Bogong_Moth.jpg">Moth photograph</a> · <a href="https://commons.wikimedia.org/wiki/File:CSIRO_ScienceImage_6_Migrating_Bogong_Moths.jpg">Aggregation photograph</a> · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> · <a href="https://doi.org/10.1038/s41586-025-09135-3">Dreyer et al., Nature (2025)</a></p>
+          <p>The case label distinguishes archived position frames, periodic motion from a saved spawn snapshot, configuration illustrations, and field-tracks replay. “No stimulus” refers to the swarm population. Headings and sky images are archived inputs. Wing phases are illustrative.</p>
+          <p>The archived ABCD player is Linux x86-64, Unity 6000.3.25f1. An isolated macOS Unity 6000.3.16f1 renderer reconstructs the surviving frames and assets in the Selwyn scene. The native strip shows configured face order and pixel dimensions. The behavioral endpoint is the moth’s recorded flight response.</p>
+          <p><a href="figures/verified-configurations.csv">Configuration results CSV</a> · <a href="../results/research-report/index.html">Research report</a></p>
+        </details>
+      </div>
+    </details>
+
+    <details id="slides">
+      <summary><h2>Rendered slides<span class="detail-count" id="slide-count"></span></h2></summary>
+      <div class="reveal slides" id="slide-list"></div>
+    </details>
+  </div>
+</main>
+<script src="atlas-data.js"></script>
+<script>
+'use strict';
+const by = (id) => document.getElementById(id);
+const state = window.bogongAtlas;
+const film = by('film'), launch = by('launch'), track = by('film-track'), captions = by('captions-toggle');
+const archive = by('replay'), choice = by('case'), slider = by('time'), play = by('play');
+const human = by('human'), native = by('native');
+let active = null;
+
+function showMessage(id, message) {
+  const element = by(id);
+  element.textContent = message;
+  element.hidden = !message;
+}
+
+function setupFilm(data) {
+  film.poster = data.poster;
+  by('film-file').href = data.video;
+  by('caption-file').href = data.captions;
+  by('deck-file').href = data.deck;
+  // file:// pages have an opaque origin in some browsers. A local blob keeps the cues available offline.
+  track.src = location.protocol === 'file:'
+    ? URL.createObjectURL(new Blob([data.captionsText], {type: 'text/vtt'}))
+    : data.captions;
+  const captionLine = by('film-caption');
+  function showCues() {
+    // Keep the atlas toggle’s captions below the film so they leave the figures clear.
+    captionLine.hidden = track.track.mode !== 'hidden';
+    captionLine.textContent = Array.from(track.track.activeCues ?? [], (cue) => cue.text).join('\n');
+  }
+  captions.hidden = false;
+  launch.hidden = false;
+  film.addEventListener('play', () => { launch.hidden = true; });
+  film.addEventListener('ended', () => { launch.hidden = false; });
+  film.addEventListener('error', () => showMessage('film-status', 'Open the film using the MP4 link below.'));
+  launch.addEventListener('click', async () => {
+    try {
+      await film.play();
+      showMessage('film-status', '');
+      film.focus();
+    } catch {
+      showMessage('film-status', 'Open the film using the MP4 link below.');
+    }
+  });
+  captions.addEventListener('click', () => {
+    track.track.mode = track.track.mode === 'disabled' ? 'hidden' : 'disabled';
+    showCues();
+  });
+  film.textTracks.addEventListener('change', () => {
+    captions.setAttribute('aria-pressed', String(track.track.mode !== 'disabled'));
+    showCues();
+  });
+  track.track.addEventListener('cuechange', showCues);
+}
+
+function makeLink(container, label, href) {
+  const element = document.createElement('a');
+  element.href = href;
+  element.textContent = label;
+  container.append(element);
+}
+
+function formatTime() {
+  if (!active) return;
+  const seconds = active.start + human.currentTime * active.speed;
+  by('clock').textContent = `${seconds.toFixed(2)} s from phase onset`;
+  slider.value = String(human.currentTime);
+  slider.setAttribute('aria-valuetext', `${seconds.toFixed(2)} seconds from phase onset`);
+}
+
+function pause() {
+  human.pause();
+  native.pause();
+  play.textContent = active?.native ? 'Play both views' : 'Play replay';
+}
+
+function pick() {
+  pause();
+  active = state.cases[Number(choice.value)];
+  play.textContent = active.native ? 'Play both views' : 'Play replay';
+  human.src = active.human;
+  human.poster = active.poster;
+  by('native-panel').hidden = !active.native;
+  if (active.native) {
+    native.src = active.native;
+    native.poster = active.nativePoster;
+    native.style.aspectRatio = `${active.nativeWidth} / ${active.nativeHeight}`;
+    by('native-format').textContent = `${active.nativeWidth} × ${active.nativeHeight} px shown enlarged · face order ${active.faceOrder.split('').join(' / ')}`;
+  } else {
+    native.removeAttribute('src');
+    native.load();
+  }
+  by('source').textContent = `${active.mode} · ${active.run} · ${active.rig} · presentation ${active.id} · config ${active.configuration_id} · ${active.speed}× playback`;
+  const links = by('video-links');
+  links.replaceChildren();
+  makeLink(links, 'Diagrammatic MP4', active.human);
+  if (active.native) makeLink(links, 'Native LED MP4', active.native);
+  slider.value = '0';
+  slider.max = String(active.seconds / active.speed);
+  slider.disabled = true;
+  human.preload = 'metadata';
+  if (active.native) native.preload = 'metadata';
+  showMessage('replay-status', '');
+  formatTime();
+}
+
+function sync(force = false) {
+  if (active?.native && native.readyState > 0 && Number.isFinite(native.duration) &&
+      (force || Math.abs(native.currentTime - human.currentTime) > .18)) {
+    native.currentTime = Math.min(human.currentTime, native.duration);
+  }
+}
+
+function setupReplay(cases) {
+  by('case-count').textContent = `${cases.length} cases`;
+  const curated = document.createElement('optgroup');
+  const additional = document.createElement('optgroup');
+  curated.label = 'Curated comparisons';
+  additional.label = 'Additional recordings';
+  for (const [i, item] of cases.entries()) {
+    const option = new Option(item.title, String(i));
+    (item.curated ? curated : additional).append(option);
+  }
+  if (curated.children.length) choice.append(curated);
+  if (additional.children.length) choice.append(additional);
+  choice.addEventListener('change', pick);
+  archive.addEventListener('toggle', () => {
+    if (!archive.open) pause();
+    else if (!active) pick();
+  });
+  slider.addEventListener('input', () => {
+    human.currentTime = Number(slider.value);
+    sync(true);
+    formatTime();
+  });
+  play.addEventListener('click', async () => {
+    if (!human.paused) { pause(); return; }
+    if (human.ended) { human.currentTime = 0; sync(true); }
+    const selected = active;
+    try {
+      await Promise.all([human.play(), ...(active.native ? [native.play()] : [])]);
+      if (selected === active && !human.paused) play.textContent = 'Pause';
+    } catch (error) {
+      if (selected !== active || error.name === 'AbortError') return;
+      pause();
+      showMessage('replay-status', 'Open the selected replay using the MP4 links below.');
+    }
+  });
+  human.addEventListener('timeupdate', () => { formatTime(); sync(); });
+  human.addEventListener('ended', pause);
+  human.addEventListener('loadedmetadata', () => {
+    slider.max = String(human.duration);
+    slider.disabled = false;
+    formatTime();
+    sync(true);
+  });
+  native.addEventListener('loadedmetadata', () => sync(true));
+  if (archive.open) pick();
+}
+
+function setupSlides(slides) {
+  by('slide-count').textContent = `${slides.length} slides`;
+  const list = by('slide-list');
+  by('slides').addEventListener('toggle', () => {
+    if (!by('slides').open || list.children.length) return;
+    for (const [i, file] of slides.entries()) {
+      const link = document.createElement('a');
+      link.href = file;
+      const img = document.createElement('img');
+      img.src = file;
+      img.alt = '';
+      img.loading = 'lazy';
+      const label = document.createElement('span');
+      label.textContent = `Slide ${i + 1}`;
+      link.append(img, label);
+      list.append(link);
+    }
+  });
+}
+
+if (state?.film) {
+  setupFilm(state.film);
+  setupReplay(state.cases);
+  setupSlides(state.slides);
+  for (const link of document.querySelectorAll('[data-reveal]')) {
+    link.addEventListener('click', () => { document.querySelector(link.hash).open = true; });
+  }
+  if (location.hash === '#replay' || location.hash === '#slides') document.querySelector(location.hash).open = true;
+} else {
+  showMessage('film-status', 'The replay catalog could not be loaded. The film, captions and PowerPoint are available as files below.');
+}
+</script>
+</body>
+</html>

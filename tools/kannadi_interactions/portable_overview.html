@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MATREX replay dashboard</title>
+<style>
+:root { font: 16px/1.45 system-ui,sans-serif; color:#182c3d; background:#f0f5f4 }
+* { box-sizing:border-box }
+body { margin:0 }
+main { max-width:1200px; padding:24px clamp(16px,4vw,55px) 40px; margin:auto }
+header { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap }
+h1 { margin:0; font-size:clamp(1.65rem,4vw,2.55rem); line-height:1.15; letter-spacing:-.04em }
+h2 { margin:27px 0 10px; font-size:1.28rem }
+p { color:#466071; margin:8px 0 14px }
+a { color:#076e63; text-underline-offset:3px }
+.open { display:inline-block; padding:8px 12px; background:#08786c; color:white; font-weight:650; border-radius:7px; text-decoration:none }
+a:focus-visible { outline:2px solid #08786c; outline-offset:3px }
+.summary, .table { overflow:auto; background:white; border:1px solid #d0dfdd; border-radius:10px }
+img { display:block; width:100%; height:auto }
+table { border-collapse:collapse; width:100%; text-align:left; font-variant-numeric:tabular-nums }
+th, td { padding:8px 12px; vertical-align:top; border-bottom:1px solid #e1ecea }
+thead th { color:#466071; font-size:.83rem; background:#f7faf9 }
+tbody tr:last-child > * { border-bottom:0 }
+td:last-child a { display:inline-block; margin-right:8px }
+figure { margin:0; background:white; border:1px solid #d0dfdd; border-radius:10px; overflow:hidden }
+figcaption { padding:8px 14px; border-top:1px solid #e1ecea; color:#466071; font-size:.86rem }
+.gallery { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,410px),1fr)); gap:12px }
+footer { border-top:1px solid #d0dfdd; margin-top:28px; padding-top:12px; font-size:.87rem }
+</style>
+<main>
+  <header><h1>MATREX replay dashboard</h1><a class="open" href="replay.html">Open interactive replay</a></header>
+  <p>{{dates}} · {{runs}} runs with replay data · {{analyzed}} matched-run analyses · {{excluded}} short recordings excluded</p>
+  <section aria-label="Walking agreement summary"><div class="summary">{{summary}}</div>{{interactive}}</section>
+  <h2>Recordings</h2>
+  <div class="table"><table><thead><tr><th>Run</th><th>Recorded time</th><th>Blocks</th><th>Walking agreement test</th><th>Open</th></tr></thead><tbody>{{rows}}</tbody></table></div>
+  <h2>{{gallery_title}}</h2>
+  <div class="gallery">{{figures}}</div>
+  <footer><p>This folder includes 5 Hz replay positions and headings, available recorded swarm overlays, and the paired-trial results. Keep the files together and open this page in a current browser.</p><a href="run-inventory.csv">Download the run inventory</a></footer>
+</main>
+</html>

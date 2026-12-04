@@ -1,0 +1,748 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kannadi · Recording viewer</title>
+<style>
+:root {
+  font: 16px/1.45 system-ui, -apple-system, sans-serif;
+  color: #172635;
+  background: #f3f5f4;
+  --ink: #172635;
+  --muted: #526371;
+  --line: #dce4e4;
+  --focus: #00765f;
+  --source: #6546ab;
+  --copy: #a64b12;
+}
+* { box-sizing: border-box }
+body { margin: 0 }
+[hidden] { display: none !important }
+main { max-width: 1376px; margin: auto; padding: 0 clamp(16px, 4vw, 56px) 42px }
+h1, h2, p { margin: 0 }
+h1 { font-size: clamp(2.15rem, 4.7vw, 3.9rem); font-weight: 720; line-height: 1.04; letter-spacing: -.065em }
+h2 { font-size: 1.14rem; letter-spacing: -.025em }
+small, .muted { color: var(--muted) }
+button, select, input { font: inherit; color: inherit }
+button, select {
+  border: 1px solid #c9d4d7; border-radius: 8px; background: #fff;
+  min-height: 38px; padding: 7px 12px; font-size: .875rem; font-weight: 620;
+}
+button { cursor: pointer; white-space: nowrap }
+button:hover { background: #eaf2ef }
+button:disabled, select:disabled { opacity: .48; cursor: default }
+button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-visible, canvas:focus-visible {
+  outline: 2px solid #007560; outline-offset: 3px;
+}
+label { min-width: 0; font-size: .875rem; font-weight: 660; display: grid; gap: 5px }
+select {
+  min-width: 0; width: 100%; appearance: none; padding-right: 28px; text-overflow: ellipsis;
+  background: linear-gradient(45deg, transparent 50%, #526371 50%) calc(100% - 13px) 52% / 5px 5px no-repeat,
+              linear-gradient(135deg, #526371 50%, transparent 50%) calc(100% - 8px) 52% / 5px 5px no-repeat #fff;
+}
+.topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 15px 0; border-bottom: 1px solid var(--line) }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 750; letter-spacing: -.02em }
+.brand i { width: 14px; height: 14px; border: 2px solid #11836a; border-radius: 50%; box-shadow: inset 0 0 0 3px #f3f5f4; background: #11836a }
+.recording { display: flex; justify-content: space-between; align-items: end; gap: 12px 20px; margin: 20px 0 14px }
+#context { margin-top: 6px; color: var(--muted); font-size: .91rem }
+#load-status { color: var(--muted); margin: 4px 0 10px; font-size: .9rem }
+.workspace { display: grid; grid-template-columns: minmax(0, 3.1fr) minmax(266px, 1fr); gap: 14px }
+.stage { background: #102430; color: #eff8f7; border-radius: 15px; min-width: 0; overflow: hidden }
+.stage-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 15px 0 }
+.stage-head h2 { font-weight: 630; font-size: .94rem }
+.stage-head button { background: #173442; color: #e1efee; border-color: #3a5660; min-height: 32px; padding: 4px 10px }
+.stage-head button:hover { background: #244955 }
+#arena { width: 100%; height: clamp(290px, 26vw, 372px); display: block }
+.stage-foot { border-top: 1px solid #2c4752; color: #b6cdd0; padding: 8px 15px; font-size: .81rem; min-height: 36px }
+.card { border: 1px solid var(--line); background: #fff; border-radius: 15px; min-width: 0 }
+.moment { display: flex; flex-direction: column; padding: clamp(14px, 1.8vw, 24px) }
+#pair-title { font-size: 1.21rem; font-weight: 720; letter-spacing: -.025em }
+#copy-readout { margin: 15px 0 12px }
+#copy-gap { display: block; font-size: clamp(2.65rem, 4.4vw, 4.05rem); line-height: 1.02; letter-spacing: -.07em; font-weight: 740; color: var(--copy); font-variant-numeric: tabular-nums }
+#copy-detail { display: block; color: var(--muted); font-size: .875rem; margin-top: 4px }
+#motion { padding: 9px 10px; background: #eaf5f1; border-radius: 8px; color: #175b4e; font-weight: 680; font-size: .9rem }
+#motion[data-direction="away"] { background: #f6eee8; color: #853b16 }
+#motion[data-direction="neutral"] { background: #eef2f4; color: #465e6a }
+#gap-change { margin: 6px 0 0; color: var(--muted); font-size: .84rem; min-height: 1.22em }
+#peer-readout { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1px 8px; padding-top: 11px; margin: 11px 0 13px; border-top: 1px solid var(--line); color: var(--muted); font-size: .875rem }
+#peer-readout strong { color: var(--source); font-weight: 730; font-variant-numeric: tabular-nums }
+#pair-open { align-self: flex-start; margin-top: auto }
+.transport { display: grid; grid-template-columns: auto auto auto minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 10px 13px; margin: 12px 0 14px }
+#play { background: #076753; color: #fff; border-color: #076753; min-width: 76px }
+#play:hover { background: #075646 }
+#back, #forward { color: var(--muted); min-width: 45px }
+.scrubber { min-width: 0 }
+#slider, #replay-block-slider { display: block; width: 100%; min-width: 0; cursor: pointer; accent-color: #087c62; margin: 0 }
+.time-label { padding-left: 8px; display: flex; align-items: baseline; gap: 5px; font-variant-numeric: tabular-nums; white-space: nowrap }
+#tick { font-weight: 750; font-size: 1.03rem }
+#duration { color: var(--muted); font-size: .83rem }
+.chart { padding: 13px 15px 7px }
+.section-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px }
+.controls { display: flex; align-items: end; flex-wrap: wrap; gap: 8px }
+.chart .controls button { min-height: 32px; padding: 4px 9px }
+#timeline { display: block; width: 100%; height: 173px; cursor: crosshair; touch-action: pan-y }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 17px; margin: 4px 0 1px; color: var(--muted); font-size: .81rem }
+.legend i { display: inline-block; vertical-align: middle; width: 13px; height: 3px; margin-right: 6px; border-radius: 2px; background: var(--legend) }
+.legend .dashed { height: 0; background: none; border-top: 2px dashed var(--legend); border-radius: 0 }
+#chart-note { color: var(--muted); font-size: .8rem; margin: 0 0 2px }
+.rows { padding: 12px 15px; margin-top: 13px }
+.rows > summary { font-size: .94rem; font-weight: 720 }
+summary { cursor: pointer }
+.row-content { margin-top: 8px }
+.row-content p { margin: 5px 0; font-size: .85rem; color: var(--muted) }
+.scroll { overflow: auto; margin: 9px 0 }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: .875rem; white-space: nowrap }
+td, th { padding: 5px 8px; border-bottom: 1px solid #e3eaea; text-align: right }
+th { color: var(--muted); background: #edf2f2 }
+th:first-child, td:first-child { text-align: left }
+tr.current td { background: #e0f2ec; font-weight: 650 }
+td button { padding: 0 2px; min-height: 24px; border: 0; background: transparent; text-decoration: underline; text-underline-offset: 2px }
+a { color: #006754; text-underline-offset: 2px }
+#originals a { display: inline-block; margin-right: 12px }
+dialog { width: min(94vw, 510px); padding: 21px; border: 1px solid var(--line); border-radius: 13px; color: var(--ink); box-shadow: 0 18px 70px #11273552 }
+dialog::backdrop { background: #172b377a }
+dialog .section-head { margin-bottom: 12px }
+dialog .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 11px }
+dialog .span { grid-column: 1 / -1 }
+dialog p, dialog small { color: var(--muted); font-size: .84rem }
+dialog p { margin: 9px 0 0 }
+dialog .foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 15px }
+#peer-response, #neighbor-distance, #stage-comparison { width: min(94vw, 940px) }
+#virtual-kannadi { width: min(94vw, 1240px) }
+#blank-peer-arenas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 12px; margin-top: 12px }
+#blank-peer-arenas h3 { margin: 0 0 5px }
+#blank-peer-arenas canvas { width: 100%; aspect-ratio: 1.15; display: block; border-radius: 8px; background: #102430 }
+#blank-peer-time { flex: 1; min-width: 90px }
+#blank-peer-replay .controls { align-items: center; margin-top: 12px }
+#blank-peer-replay summary { margin-top: 10px }
+#ego-peer-report { margin-top: 12px }
+#ego-peer-report .controls { align-items: end }
+#ego-peer-report .controls label:has(input) { display: flex; align-items: center; padding-bottom: 6px }
+#ego-peer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; margin-top: 12px }
+#ego-peer-grid h3 { font-size: .9rem; margin: 0 0 3px }
+#ego-peer-grid canvas { display: block; width: 100%; aspect-ratio: 1.04 }
+#ego-peer-scale { width: 160px; height: 10px; border-radius: 2px }
+#ego-peer-colorbar { align-items: center !important; margin-top: 10px; color: var(--muted); font-size: .8rem }
+#peer-response-plot, .analysis-plot { display: block; width: 100%; height: auto }
+#peer-response-examples { display: grid; gap: .65rem; padding-left: 1.4rem }
+#peer-response-examples small { display: block }
+#turning-moment { margin: 10px 0; padding: 9px 10px; border-left: 2px solid #08786c; background: #edf6f3 }
+#turning-moment p { margin: 0 0 8px }
+.check { display: flex; align-items: center; gap: 8px; align-self: center }
+@media (max-width: 830px) {
+  main { padding-inline: 16px }
+  .workspace { grid-template-columns: minmax(0, 2fr) minmax(215px, 1fr); gap: 10px }
+  .moment { padding: 14px }
+}
+@media (max-width: 640px) {
+  .workspace { grid-template-columns: 1fr }
+  .stage { grid-row: 2 }
+  .moment { display: grid; grid-template-columns: 1fr auto; gap: 5px 10px; align-items: start }
+  #pair-title { grid-column: 1 / -1 }
+  #copy-readout { margin: 2px 0 0 }
+  #motion { align-self: center; justify-self: end; max-width: 160px }
+  #gap-change { margin-top: 0 }
+  #peer-readout { border: 0; margin: 0; padding: 0; grid-column: 1 }
+  #pair-open { justify-self: end; grid-column: 2; grid-row: 4 }
+  #arena { height: 285px }
+  .recording { margin-top: 15px }
+  .transport { padding: 8px; gap: 5px }
+  #duration { display: none }
+}
+@media (max-width: 390px) {
+  .topbar button { padding-inline: 8px }
+  .chart .section-head { align-items: start }
+  .stage-head { padding-inline: 10px }
+  .moment { padding: 10px }
+  dialog .fields { grid-template-columns: 1fr }
+}
+.view-tabs { display:flex; gap:5px; padding:3px; border:1px solid var(--line); background:#e9efed; border-radius:10px }
+.view-tabs button { border-color:transparent; min-height:32px; padding:4px 10px; background:transparent }
+.view-tabs [aria-pressed="true"] { border-color:#cdd8d8; background:white }
+.all-tools { display:flex; align-items:end; flex-wrap:wrap; gap:8px 18px; margin:0 0 9px }
+.all-tools label { display:grid; gap:2px }
+.all-tools select { min-height:34px }
+.all-tools output { font-size:.84rem; color:var(--muted); align-self:center }
+.rig-key { display:flex; flex-wrap:wrap; gap:5px 13px; font-size:.8rem; color:var(--muted); margin:9px 0 }
+.rig-key span { white-space:nowrap }
+.rig-dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:4px }
+.grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px }
+.rig-view { display:block; min-width:0; border:1px solid #2e4653; padding:0; text-align:left; background:#102430; color:#e7f6f7; border-radius:9px; overflow:hidden }
+.rig-view:hover { background:#153444 }
+.rig-view[aria-pressed="true"] { border-color:#00775e; outline:2px solid #00775e; outline-offset:0 }
+.rig-view header { display:flex; justify-content:space-between; padding:5px 8px; gap:4px; font-size:.78rem }
+.rig-view header span { color:#b9cdd1; font-weight:420 }
+.rig-view canvas { width:100%; display:block; height:clamp(104px,calc((100vh - 498px)/4),170px) }
+.recording:has(~ #all-focals:not([hidden])) h1 { font-size:clamp(1.8rem,3.8vw,2.65rem) }
+.grid-note, #collective-status { color:var(--muted); font-size:.84rem; margin:8px 0 }
+.collective { margin-top:17px }
+#collective-chart { width:100%; height:240px; display:block; cursor:crosshair }
+#radius-plots { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:7px; margin:8px 0 }
+#radius-plots canvas { width:100%; height:150px; display:block; background:#f7faf9; border-radius:7px; cursor:crosshair }
+#collective-focal { width:auto }
+.collective details { margin:8px 0; color:var(--muted); font-size:.83rem }
+.collective details p { margin:5px 0 }
+#focal-grid[data-enlarged] .rig-view:not(.enlarged) { display:none }
+.rig-view.enlarged { grid-column:1/-1 }
+.rig-view.enlarged header { padding:9px 13px; font-size:.96rem }
+.rig-view.enlarged canvas { height:clamp(290px,48vh,580px) }
+#findings { width:min(94vw,900px); max-height:88vh; overflow:auto }
+.findings-list { display:grid; gap:7px; margin:12px 0 0 }
+.finding {
+  display:grid; gap:3px; white-space:normal; text-align:left; border:1px solid var(--line); padding:9px 11px;
+}
+.finding span { font-size:.85rem; color:var(--muted); font-weight:420 }
+.finding-context { background:#e9f2ee; border-left:3px solid #087c62; padding:8px 11px; margin:0 0 10px; font-size:.9rem }
+.topbar .controls { justify-content:flex-end }
+.browse-links { display:flex; flex-wrap:wrap; gap:9px 16px; margin:9px 0 }
+.browse-links a, #source-links a { color:#117865 }
+#source-links { display:flex; flex-wrap:wrap; gap:7px 12px; margin:8px 0 }
+#browse-open { background:#08745c; color:white; border-color:#08745c }
+main:has(#global-replay:not([hidden])) {
+  display:flex; flex-direction:column; max-width:none; height:100dvh; min-height:560px;
+  padding:0 clamp(10px,1.15vw,24px) 12px;
+}
+main:has(#global-replay:not([hidden])) .topbar { padding:7px 0 }
+main:has(#global-replay:not([hidden])) .recording { margin:9px 0 }
+main:has(#global-replay:not([hidden])) .recording h1 { font-size:clamp(1.35rem,2vw,2rem); letter-spacing:-.04em }
+main:has(#global-replay:not([hidden])) #context { margin-top:3px }
+main:has(#global-replay:not([hidden])) #findings-open { display:none }
+#playback-workspace:has(:where(#global-replay:not([hidden]))) {
+  position:relative; flex:1; min-height:0; isolation:isolate; overflow:hidden;
+  background:#0b1c27; border-radius:12px;
+}
+#playback-workspace:fullscreen, #playback-workspace.replay-expanded {
+  width:100%; height:100%; border-radius:0;
+}
+#playback-workspace.replay-expanded { position:fixed; inset:0; z-index:10 }
+body:has(#playback-workspace.replay-expanded) { overflow:hidden }
+#global-replay { position:absolute; inset:0 }
+.swarm-heading {
+  position:absolute; top:10px; left:10px; display:flex; align-items:center; gap:7px;
+  padding:4px 8px; border:1px solid #42606d; border-radius:7px;
+  background:#102934e8; color:#e4eff0; font-size:.8rem; pointer-events:none;
+}
+.swarm-heading i { color:#e8c67d; display:inline-block; font:700 1.2rem/1 system-ui }
+#playback-workspace.replay-controls-hidden .swarm-heading { display:none }
+@media(max-width:720px) { .swarm-heading { top:84px } }
+.replay-stimulus {
+  position:absolute; top:48px; left:10px; color:#e4eff0; display:grid;
+  gap:4px; padding:6px 9px; max-width:245px; background:#102934e8;
+  border:1px solid #42606d; border-radius:7px; font-size:.75rem;
+}
+.replay-stimulus label { font-size:.78rem }
+.replay-stimulus :is(select,button) {
+  min-height:28px; padding-block:4px; font-size:.75rem;
+  background-color:#102934; color:#e4eff0; border-color:#42606d;
+}
+.replay-stimulus button:hover { background:#234552 }
+#replay-stimulus-note { color:#b9cdd1 }
+#playback-workspace.replay-controls-hidden .replay-stimulus { display:none }
+@media(max-width:720px) { .replay-stimulus { top:121px; left:7px; max-width:205px } }
+#replay-canvas { display:block; width:100%; height:100%; touch-action:none; cursor:grab }
+#replay-canvas[data-animal-hover] { cursor:pointer }
+#replay-canvas:active { cursor:grabbing }
+#replay-canvas:focus-visible { outline-offset:-3px; outline-color:#65efc5 }
+#replay-focus-status {
+  position:absolute; right:12px; bottom:calc(var(--transport-height, 68px) + 52px); padding:4px 8px;
+  border:1px solid #42606d; border-radius:7px; background:#102934e8; color:#e4eff0;
+  font-size:.8rem; pointer-events:none;
+}
+.replay-actions {
+  position:absolute; inset:10px 10px 108px auto; z-index:1; display:flex; align-items:start;
+  justify-content:flex-end; gap:6px; color:#e4eff0; pointer-events:none;
+}
+.replay-actions > * { pointer-events:auto }
+.replay-actions button, .replay-actions summary, .replay-actions select {
+  color:#e4eff0; background-color:#102934; border:1px solid #42606d;
+  border-radius:7px; min-height:32px; padding:5px 9px; font-size:.8rem; font-weight:620;
+}
+.replay-actions summary { display:list-item; list-style-position:inside; white-space:nowrap }
+.replay-actions select { padding-right:25px }
+.replay-actions button:hover, .replay-actions summary:hover { background:#234552 }
+.replay-options {
+  position:absolute; right:0; top:76px; width:min(340px,calc(100vw - 42px));
+  max-height:calc(100% - 76px); overflow:auto;
+  padding:12px; background:#102934f7; border:1px solid #42606d; border-radius:9px;
+}
+.replay-tools { display:grid; grid-template-columns:1fr 1fr; gap:8px 12px }
+.replay-tools label { gap:3px; font-size:.8rem }
+.replay-tools #replay-copies-label { display:flex; align-items:center; gap:4px }
+.replay-fit { position:absolute; right:0; top:38px; gap:4px }
+.replay-fit button[aria-label] { min-width:32px }
+#playback-workspace.replay-controls-hidden .replay-fit { display:none }
+#replay-status, #replay-history-status { color:#b9cdd1; font-size:.79rem; margin-top:9px }
+#replay-legend { display:flex; flex-wrap:wrap; gap:4px 5px; margin-top:10px }
+#replay-legend button { display:flex; align-items:center; gap:5px; min-height:27px; padding:3px 6px; font-size:.76rem }
+#replay-legend button[aria-pressed="true"] { border-color:#cfe4e9; background:#244653 }
+#replay-legend i { width:8px; height:8px; border-radius:50% }
+#replay-legend button:disabled { opacity:.32 }
+#playback-speed { width:auto; min-width:67px }
+#playback-workspace:has(#global-replay:not([hidden])) .transport {
+  position:absolute; z-index:2; inset:auto 10px 10px; margin:0; padding:7px 9px;
+  grid-template-columns:auto auto auto auto minmax(0,1fr) auto; gap:7px;
+  color:#e4eff0; background:#102934f5; border-color:#42606d; border-radius:9px;
+}
+#playback-workspace:has(:where(#global-replay:not([hidden]))) .transport :is(button,select):not(:where(#play)) {
+  background-color:#152e3b; border-color:#42606d; color:#e4eff0;
+}
+#playback-workspace:has(#global-replay:not([hidden])) .transport > :is(button,select) { min-height:34px; padding-block:4px }
+#playback-workspace:has(#global-replay:not([hidden])) #slider { accent-color:#66e8be }
+#playback-workspace:has(#global-replay:not([hidden])) #duration { color:#b9cdd1 }
+#replay-block-scrubber {
+  grid-column:1/-1; display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center;
+  column-gap:9px; border-top:1px solid #42606d; padding-top:5px; font-size:.8rem;
+}
+#replay-block-scrubber label { color:#d5e5e9; font-size:inherit; font-weight:650 }
+#replay-block-slider { accent-color:#a6cafa }
+#replay-block-time { color:#d5e5e9; font-variant-numeric:tabular-nums; white-space:nowrap }
+#playback-workspace:has(#global-replay[hidden]) :is(#replay-markers,#replay-current-block,#replay-block-scrubber) { display:none }
+#playback-workspace.replay-controls-hidden:has(#global-replay:not([hidden])) .transport { display:none }
+#replay-current-block { color:#9cf2d8; font-size:.78rem; font-weight:700 }
+.folder-drop { border:1px dashed #9ab4b1; border-radius:10px; padding:16px; margin:9px 0; background:#f3f9f7 }
+.folder-drop input { max-width:100%; margin-top:8px }
+main[data-dropping] { outline:3px dashed #087c62; outline-offset:-5px }
+#interaction-summary { width:min(96vw,1120px); max-height:92dvh; overflow:auto }
+.summary-plots { display:grid; gap:12px; margin-top:10px }
+.summary-plots canvas { display:block; min-width:0; width:100%; height:245px; background:#f7faf9; border-radius:8px }
+.peer-control-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr)); gap:16px }
+.peer-control-grid h3 { margin:0 0 5px }
+.peer-control-grid canvas { height:180px }
+.peer-control-grid:has(> :only-child) canvas { height:275px }
+.peer-control-grid.pooled-contrast { grid-template-columns:minmax(0,2fr) minmax(220px,1fr) }
+.peer-control-grid.pooled-contrast canvas { height:260px }
+@media(max-width:720px) { .peer-control-grid.pooled-contrast { grid-template-columns:1fr } }
+.peer-control-conditions { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:5px; padding:0 15px 0 48px; margin:4px 0 12px; text-align:center; font-size:.8rem }
+.peer-control-conditions span { overflow-wrap:anywhere }
+.peer-control-tests { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr)); gap:3px 20px; margin:10px 0 }
+.peer-control-tests p { margin:4px 0 }
+#summary-distribution-frame { overflow-x:auto }
+.summary-controls { align-items:end; gap:8px }
+.summary-controls label { flex:1 1 192px }
+:is(#summary-movement-controls,#peer-control-focal) input[type="number"] {
+  min-height:38px; width:100%; padding:0 10px; border:1px solid #c9d8db;
+  border-radius:8px; background:white; color:inherit; font:inherit;
+}
+#summary-donor-details { margin-top:8px; color:var(--muted); font-size:.84rem }
+#summary-donors, #summary-example-draw { white-space:pre-line; max-height:135px; overflow:auto }
+#summary-time { cursor:crosshair }
+#replay-markers { position:relative; padding:6px 7px 0 }
+#replay-boundaries { position:absolute; top:0; height:5px; inset-inline:7px; pointer-events:none }
+#replay-boundaries i { position:absolute; width:1px; height:5px; background:#95aeb7 }
+#replay-blocks { position:relative; display:flex; gap:2px; min-width:0 }
+#replay-blocks[data-crowded] { overflow:auto hidden; padding-bottom:2px }
+#replay-blocks button {
+  flex:var(--block-length) 1 0; min-width:0; min-height:24px; padding:2px 3px;
+  font-size:.76rem; font-variant-numeric:tabular-nums; border-radius:4px;
+  overflow:hidden; text-overflow:ellipsis;
+}
+#replay-blocks[data-crowded] button { flex:1 0 auto; min-width:75px }
+#replay-blocks button span { display:block; line-height:1.15; font-size:.70rem; opacity:.87 }
+#playback-workspace .transport #replay-blocks [aria-current="true"] {
+  color:#adfbe2; background:#205a4e; border-color:#6be0ba;
+}
+#playback-workspace:has(:where(#global-replay:not([hidden]))) :is(button,select,summary,input):focus-visible {
+  outline:2px solid #91f1d2; outline-offset:1px;
+}
+@media(max-width:720px) {
+  .recording { flex-wrap:wrap }
+  .grid { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  #radius-plots { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .rig-view canvas { height:clamp(105px,26vw,160px) }
+  #playback-workspace:has(#global-replay:not([hidden])) .transport { grid-template-columns:auto auto auto auto minmax(0,1fr) }
+  #playback-workspace .transport:has(#playback-speed:not([hidden])) > :is(button,select) { padding-inline:7px; min-width:0 }
+  #playback-workspace .transport:has(#playback-speed:not([hidden])) #playback-speed { padding-right:24px }
+  #playback-workspace .transport:has(#playback-speed:not([hidden])) .scrubber { grid-column:1/-1; grid-row:2 }
+  #playback-workspace .transport:has(#playback-speed:not([hidden])) .time-label { justify-self:end; padding:0; gap:4px }
+  #replay-current-block { font-size:.72rem }
+}
+@media(max-width:480px) {
+  #playback-workspace:has(#global-replay:not([hidden])) .time-label { min-width:0; max-width:100%; overflow:hidden }
+  #playback-workspace:has(#global-replay:not([hidden])) #replay-current-block { display:none }
+  #playback-workspace:has(#global-replay:not([hidden])) #duration { overflow:hidden; text-overflow:ellipsis }
+}
+</style>
+</head>
+<body>
+<main>
+<header class="topbar">
+  <div class="brand"><i aria-hidden="true"></i> Kannadi recordings</div>
+  <div class="controls"><a id="offline-overview" class="button" href="index.html" hidden>Overview</a><button type="button" id="virtual-kannadi-open" hidden>Virtual Kannadi</button><button type="button" id="stage-comparison-open" hidden>Compare stages</button><button type="button" id="neighbor-distance-open" hidden>Neighbor distance</button><button type="button" id="peer-response-open" hidden>Turning responses</button><button type="button" data-dialog="interaction-summary" id="summary-open">Interaction stats</button><button type="button" data-dialog="import-recordings">Import folder</button><button type="button" data-dialog="findings" id="findings-open">Flagged windows</button><button type="button" data-dialog="recordings">Browse recordings</button></div>
+</header>
+<section class="recording" aria-label="Selected recording">
+  <div><h1 id="recording-title">Recording viewer</h1><p id="context"></p></div>
+  <div class="view-tabs" role="group" aria-label="Viewer">
+    <button id="replay-tab" type="button" aria-pressed="true">Replay</button>
+    <button id="grid-tab" type="button" aria-pressed="false">16 focal views</button>
+    <button id="pair-tab" type="button" aria-pressed="false">Pair detail</button>
+  </div>
+</section>
+<p id="load-status" role="status" hidden></p>
+<p id="import-progress" role="status" hidden></p>
+<div id="playback-workspace">
+<section class="card transport" id="replay-transport" aria-label="Playback">
+  <button id="play" type="button">Play</button>
+  <button id="back" type="button" aria-label="Step back one second">−1 s</button>
+  <button id="forward" type="button" aria-label="Step forward one second">+1 s</button>
+  <select id="playback-speed" aria-label="Playback speed"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+  <div class="scrubber">
+    <input id="slider" type="range" min="0" max="0" value="0" aria-label="Elapsed time from block start">
+    <div id="replay-markers" hidden>
+      <div id="replay-boundaries" aria-hidden="true"></div>
+      <div id="replay-blocks" role="group" aria-label="Jump to block"></div>
+    </div>
+  </div>
+  <div class="time-label"><span id="replay-current-block" hidden></span><output id="tick" for="slider">0:00.0</output><span id="duration"></span></div>
+  <div id="replay-block-scrubber" hidden>
+    <label for="replay-block-slider">Block time</label>
+    <input id="replay-block-slider" type="range" min="0" max="0" value="0">
+    <output id="replay-block-time" for="replay-block-slider">0:00.0</output>
+  </div>
+</section>
+<section id="global-replay" aria-label="Full arena recording replay">
+  <canvas id="replay-canvas" tabindex="0" role="img" aria-label="Recorded animal trajectories and avatar copies. Click an animal to follow it, drag to pan, or click empty space to clear the highlight."></canvas>
+  <output id="replay-focus-status" aria-live="polite" hidden></output>
+  <div id="swarm-heading" class="swarm-heading" hidden><i aria-hidden="true">↑</i><span id="swarm-heading-label"></span></div>
+  <div id="replay-stimulus" class="replay-stimulus" hidden>
+    <label class="check" id="replay-copies-label"><input id="replay-copies" type="checkbox" checked> Kannadi avatars</label>
+    <label class="check" id="replay-swarm-label"><input id="replay-swarm" type="checkbox" checked disabled> Recorded swarm</label>
+    <label class="check" id="replay-preview-label" hidden><input id="replay-preview" type="checkbox"> Config-only swarm preview</label>
+    <button id="replay-fit-swarm" type="button" hidden>Fit swarm view</button>
+    <p id="replay-stimulus-note"></p>
+  </div>
+  <div class="replay-actions">
+    <details id="replay-settings">
+      <summary>View options</summary>
+      <div class="replay-options">
+        <div class="replay-tools">
+          <label>Trails<select id="replay-history"><option value="12">Last 12 s</option><option value="30" selected>Last 30 s</option><option value="60">Last 60 s</option><option value="all">Whole block</option><option value="trial">Whole trial</option></select></label>
+          <label>Timeline<select id="replay-span"><option value="block">This block</option><option value="trial">This trial</option><option value="run">Whole run</option></select></label>
+          <label>Coordinates<select id="replay-coordinates"><option value="tiled">Across arena edges</option><option value="unwrapped">Unwrapped tracks</option><option value="recorded">Recorded X/Z</option></select></label>
+          <label class="check"><input id="replay-swarm-heading" type="checkbox" checked disabled> Configured swarm heading</label>
+        </div>
+        <div id="replay-legend" aria-label="Follow an animal" role="group"></div>
+        <p id="replay-status"></p>
+        <p id="replay-history-status" role="status" hidden></p>
+      </div>
+    </details>
+    <button id="replay-visibility" type="button" aria-controls="replay-transport replay-settings replay-zoom" aria-expanded="true">Hide controls</button>
+    <button id="replay-fullscreen" type="button" aria-pressed="false">Full screen</button>
+    <div class="controls replay-fit" id="replay-zoom" aria-label="Arena zoom" role="group"><button type="button" id="replay-out" aria-label="Zoom out">−</button><button type="button" id="replay-in" aria-label="Zoom in">+</button><button type="button" id="replay-fit">Fit view</button></div>
+  </div>
+</section>
+</div>
+<div id="all-focals" hidden>
+  <p id="finding-context" class="finding-context" hidden></p>
+  <div class="all-tools">
+    <button id="focal-stats-open" type="button">Interaction stats for focal VR</button>
+    <button id="grid-back" type="button" hidden>Back to all 16</button>
+    <label id="grid-zoom-control" hidden>Camera scale<select id="grid-zoom"><option value="auto">Fit tracks</option><option value="12">±12 cm</option><option value="25">±25 cm</option><option value="50">±50 cm</option></select></label>
+    <label>Trajectory history<select id="grid-trail"><option value="all">Whole block</option><option value="12">Last 12 seconds</option><option value="3">Last 3 seconds</option></select></label>
+    <label>Axes<select id="grid-axes"><option value="arena">Arena axes</option><option value="heading">Focal heading up</option></select></label>
+    <output>White = focal · Circle = avatar · Square = recorded-center fallback</output>
+  </div>
+  <div id="rig-key" class="rig-key" aria-label="Peer colors"></div>
+  <p id="grid-inspect" class="grid-note">Point at a peer to see its cube, copy and distance.</p>
+  <section class="grid" id="focal-grid" aria-label="Sixteen egocentric trajectory panels"></section>
+  <p class="grid-note">Pale trails are later in the block. Gaps mark copy changes or tracking discontinuities. Click a focal panel to enlarge it and see its neighborhood.</p>
+  <section id="archived-neighborhood" class="card chart collective" aria-labelledby="collective-title" hidden>
+    <div class="section-head">
+      <h2 id="collective-title">Neighborhood metrics</h2>
+      <label>Focal cube<select id="collective-focal"></select></label>
+    </div>
+    <div class="all-tools">
+      <label>Metric<select id="collective-metric"></select></label>
+      <label>Reference<select id="collective-reference"><option value="none">Observed only</option><option value="trials">Other matching trials</option><option value="days">Matching trials on other days</option></select></label>
+      <label>Neighborhood<select id="collective-neighborhood"><option value="radius">Distance from focal</option><option value="rings">Voronoi rings</option></select></label>
+      <label>Extent<select id="collective-radius"></select></label>
+      <label>Rolling average<select id="collective-smooth"><option value="30">30 seconds</option><option value="10">10 seconds</option><option value="60">60 seconds</option><option value="1">Off</option></select></label>
+      <label>Recorded curves<select id="collective-overlay"><option value="focal">Selected focal</option><option value="all">Overlay all focal cubes</option></select></label>
+      <label>Time range<select id="collective-time"><option value="all">Whole block</option><option value="90">90 s around cursor</option></select></label>
+    </div>
+    <p id="collective-status" aria-live="polite"></p>
+    <div id="collective-legend" class="legend"></div>
+    <output id="collective-value" class="grid-note"></output>
+    <canvas id="collective-chart" role="img" aria-label="Observed neighborhood metric and matched cross-trial reference over time"></canvas>
+    <div id="radius-plots" aria-label="Distance-dependent time series"></div>
+    <details><summary>Measurements and the cross-trial reference</summary>
+      <p>At each time, every peer contributes its nearest eligible avatar or its recorded center. Radius is distance from the focal cube. Yaw alignment uses the recorded yaw of the cubes driving those positions. Movement polarization uses unit walking directions, including the focal cube when it is walking.</p>
+      <p>Each reference draw uses one trajectory per distinct donor trial and excludes the selected trial. Donors match archived treatment and phase, aligned by seconds from block start. A smaller comparison uses the same smaller set of cubes on the recorded side. Each drawn trace and recorded trace is smoothed before comparison.</p>
+      <p>The light band spans the middle 95% of reference draws at each second. Compare the size-matched recorded line with this band. The darker band estimates how much the reference mean would change if the random draws were repeated with the same donor recordings. Repeated recordings may include the same animals.</p>
+      <p id="collective-donors"></p>
+      <p>Metrics use screened 1 Hz positions, while playback uses recorded 5 Hz samples. Rolling windows require valid measurements in at least one third of the window. The 5 s mean square displacement uses neighbors selected at the start of the interval and follows their recorded centers. Voronoi rings are cumulative steps through shared cell edges among displayed centers. Camera visibility is unverified.</p>
+    </details>
+  </section>
+</div>
+<div id="pair-view" hidden>
+<div class="workspace">
+  <section class="stage" aria-labelledby="arena-title">
+    <div class="stage-head">
+      <h2 id="arena-title">Arena playback</h2>
+      <div class="controls"><button id="zoom" type="button" aria-pressed="false">Close-up</button><button type="button" data-dialog="arena-options">View options</button></div>
+    </div>
+    <canvas id="arena" role="img" aria-label="Recorded focal and source tracks and reconstructed avatar copy"></canvas>
+    <p class="stage-foot" id="arena-note">Trails show the previous 8 seconds.</p>
+  </section>
+  <section class="card moment" aria-label="At the selected time">
+    <h2 id="pair-title"></h2>
+    <div id="turning-moment" hidden>
+      <p id="turning-label"></p>
+      <p id="turning-heading"></p>
+      <div class="controls"><button id="turning-start" type="button">Before turn</button><button id="turning-end" type="button">After turn</button></div>
+    </div>
+    <div id="copy-readout"><strong id="copy-gap">—</strong><span id="copy-detail">Distance to the copy</span></div>
+    <p id="motion" data-direction="neutral">Waiting for samples</p>
+    <p id="gap-change"></p>
+    <p id="peer-readout"><strong id="source-gap">—</strong><span id="source-detail">to the recorded source</span></p>
+    <button id="pair-open" type="button" data-dialog="pair-options">Change pair</button>
+  </section>
+</div>
+<section class="card chart" aria-labelledby="timeline-title">
+  <div class="section-head">
+    <h2 id="timeline-title">Distance over time</h2>
+    <div class="controls"><button id="range" type="button">Whole block</button><button type="button" data-dialog="plot-options">Plot options</button></div>
+  </div>
+  <div class="legend" id="timeline-legend"></div>
+  <canvas id="timeline" tabindex="0" role="img" aria-label="Selected pair over elapsed time. Click or use the arrow keys to move the cursor."></canvas>
+  <p id="chart-note"></p>
+</section>
+<details class="card rows" id="tracker-rows">
+  <summary>Show sampled tracker rows</summary>
+  <div class="row-content">
+    <div class="section-head"><p>X, Z and yaw are logged Unity values. Gaps are calculated in centimetres.</p><button id="download" type="button">Download pair samples</button></div>
+    <div class="scroll"><table><thead id="sample-head"></thead><tbody id="sample-rows"></tbody></table></div>
+    <details>
+      <summary>Original recordings and display notes</summary>
+      <p id="originals"></p>
+      <p>The display keeps the final logged row in each 0.2 s cache bin. “Fresh” means a tracker update was applied and the receive sequence advanced in that bin. Faded samples repeat an older tracker state. Blank values indicate a missing reading.</p>
+      <p>Copy positions use the archived offsets and the closest periodic image where configured. Walking-only eligibility uses measured motion. Camera field of view, occlusion and exact screen appearance are unavailable here.</p>
+    </details>
+  </div>
+</details>
+</div>
+</main>
+<dialog id="findings" aria-labelledby="findings-title">
+  <form method="dialog" class="section-head"><h2 id="findings-title">Flagged windows</h2><button>Done</button></form>
+  <p id="findings-summary"></p>
+  <div class="fields">
+    <label>Show<select id="finding-kind"><option value="joint">Spacing and ordering signals</option><option value="cohesion">Closer and more ordered</option><option value="separation">Farther and less ordered</option><option value="all">Include single-signal windows</option><option value="coverage">All recordings and coverage</option></select></label>
+    <label>Date<select id="finding-day"></select></label>
+  </div>
+  <div id="findings-list" class="findings-list"></div>
+</dialog>
+<dialog id="recordings" aria-labelledby="recordings-title">
+  <form method="dialog" class="section-head"><h2 id="recordings-title">Browse recordings</h2><button>Close</button></form>
+  <div class="fields">
+    <label class="span" id="dataset-row" hidden>Dataset<select id="dataset"></select></label>
+    <label class="span">Open an example<select id="example"></select></label>
+    <label>Date<select id="day"></select></label>
+    <label>Run<select id="run"></select></label>
+    <label>Trial<select id="browse-trial"></select></label>
+    <label>Block / phase<select id="block"></select></label>
+  </div>
+  <p id="recording-details"></p>
+  <nav class="browse-links" aria-label="Atlas and original data">
+    <a id="browse-index">Atlas index</a>
+    <a id="browse-atlas">PDF atlas</a>
+  </nav>
+  <details id="browse-sources"><summary>Pose files for the selected run</summary>
+    <p id="source-summary"></p>
+    <div id="source-links"></div>
+    <button id="browse-export" type="button">Export selected trial’s 5 Hz samples</button>
+    <p id="browse-export-status" role="status"></p>
+  </details>
+  <p id="count"></p>
+  <div class="foot">
+    <button id="browse-open" type="button">Open block</button>
+    <button id="browse-open-trial" type="button">Open whole trial</button>
+  </div>
+</dialog>
+<dialog id="import-recordings" aria-labelledby="import-title">
+  <form method="dialog" class="section-head"><h2 id="import-title">Import MATREX run folders</h2><button>Close</button></form>
+  <div class="folder-drop">Drop a run folder or a folder of dated runs anywhere in the viewer.
+    <label>Or choose a folder<input type="file" id="import-folder" webkitdirectory multiple></label>
+  </div>
+  <p id="import-status" role="status">The browser copies selected files locally. For large folders, the operator guide shows how to import directly from disk.</p>
+</dialog>
+<dialog id="interaction-summary" aria-labelledby="summary-title">
+  <form method="dialog" class="section-head"><h2 id="summary-title">Interaction stats</h2><button>Close</button></form>
+  <div class="controls summary-controls"><label>View<select id="summary-view"><option value="traces">Traces and summaries</option><option value="peer-controls">Wrapped peer controls</option></select></label></div>
+  <div id="summary-traces">
+  <div class="controls summary-controls">
+    <label>Metric<select id="summary-metric"><option value="nearest">Nearest neighbor distance (cm)</option><option value="order">Local movement order</option><option value="headingOrder">Local heading order</option><option value="alignment">Nearest peer heading cosine</option><option value="velocity">Nearest peer movement cosine</option><option value="towardNearest">Movement toward nearest target (cosine)</option><option value="spacing">Mean neighbor distance (cm)</option><option value="count">Neighbor count</option><option value="msd">Local mean 5-second squared displacement (cm²)</option><option value="swarmAlignment">Movement cosine to swarm heading</option><option value="towardSwarm">Walking along swarm (within 45°)</option><option value="againstSwarm">Walking against swarm (within 45°)</option></select></label>
+    <label>Focal<select id="summary-focal"></select></label>
+    <label>Time series<select id="summary-series-scope"><option value="block">Selected block</option><option value="run">Same stage · this run</option><option value="day">Same stage · this day</option><option value="dataset">Same stage · this dataset</option></select></label>
+    <label id="summary-reference-label">Reference<select id="summary-scramble"><option value="none">Observed only</option><option value="blank">Blank · recorded trials</option><option value="comparison">Other recorded stage</option><option value="recorded">Same stage · intact other trials</option><option value="trials">Same stage · resampled other trials</option><option value="blankMix">Blank · resampled trials</option><option value="blocks">Matching blocks · this run</option><option value="dataset">Matching trials · this dataset</option><option value="shift">Within block · time shifts</option><option value="rotate">Within block · rotate headings</option></select></label>
+    <label id="summary-blank-label" hidden>Reference stage<select id="summary-blank"></select></label>
+    <label>Rolling window<select id="summary-window"><option value="1">Off</option><option value="10" selected>10 seconds</option><option value="30">30 seconds</option><option value="60">60 seconds</option></select></label>
+    <label id="summary-target-label">Neighbor target<select id="summary-target"><option value="auto">Recorded scene target</option><option value="centers">Recorded peers</option><option value="avatars">Kannadi avatars</option><option value="swarm">Recorded swarm agents</option></select></label>
+    <label id="summary-neighborhood-label">Neighborhood<select id="summary-neighborhood"><option value="radius">Distance from focal</option><option value="rings">Voronoi rings</option></select></label>
+    <label id="summary-radius-label">Extent<select id="summary-radius"></select></label>
+    <label>Recorded band<select id="summary-band"><option value="none">Off</option><option value="sd">±1 standard deviation</option><option value="ci">95% confidence interval</option></select></label>
+    <label id="summary-overlay-label" class="check" hidden><input id="summary-overlay" type="checkbox"> Overlay trial traces</label>
+  </div>
+  <details id="summary-movement-controls">
+    <summary>Movement filter</summary>
+    <div class="controls summary-controls">
+      <label>Include seconds<select id="summary-moving"><option value="all">All screened samples</option><option value="focal">Focal moving</option><option value="neighbors">Focal and peer animals moving</option></select></label>
+      <label>Minimum speed (cm/s)<input id="summary-speed" type="number" min="0" max="100" step="0.1" value="0.5"></label>
+      <label>Minimum moving time per VR (%)<input id="summary-active" type="number" min="0" max="100" step="1" value="0"></label>
+    </div>
+    <p>Speed uses adjacent screened 1 Hz poses. The moving-time percentage applies separately to each VR in each block. Swarm filters apply to tracked animals.</p>
+  </details>
+  <p id="summary-target-note" hidden></p>
+  <div class="summary-plots">
+    <section aria-label="Pooled time series">
+      <h2 id="summary-block">Selected block</h2><p id="summary-status" role="status"></p>
+      <div id="summary-legend" class="legend"><span><i style="--legend:#08765f"></i><span id="summary-observed-legend">Recorded</span></span>
+        <span data-reference hidden><i style="--legend:#617990"></i><span id="summary-reference-legend">Reference mean and middle 95%</span></span>
+        <span id="summary-band-legend" hidden><i style="--legend:#9ccbbc"></i><span></span></span>
+        <span id="summary-matched" hidden><i style="--legend:#a14b1d"></i>Size-matched recording</span></div>
+      <canvas id="summary-time" role="img" aria-label="Observed time series with optional uncertainty or reference bands"></canvas>
+      <output id="summary-value"></output>
+      <details id="summary-donor-details" hidden><summary id="summary-donor-title">Donor recordings</summary><p id="summary-donors"></p><p id="summary-example-draw"></p></details>
+      <details>
+        <summary>What the bands show</summary>
+        <p>For a selected block, SD shows variation across focal VR curves. For matching stages, each trial contributes one curve per second, after averaging matching blocks within it. SD shows variation across trials. The 95% interval uses a pointwise t interval for the trial mean and assumes independent trials.</p>
+        <p>The reference band shows the middle 95% of the reference values at each second. Resampled references assemble one tracked trajectory from each distinct donor trial per draw. Blank comparisons use recorded peer centers. For Kannadi avatars, the resulting contrast includes stimulus geometry.</p>
+      </details>
+    </section>
+    <section aria-label="Summaries and trial comparison">
+      <h2>Trace summaries</h2>
+      <p id="summary-trace-stats"></p>
+      <p id="summary-distribution-status" role="status"></p>
+      <output id="summary-test" aria-live="polite"></output>
+      <div id="summary-distribution-frame" hidden><canvas id="summary-violin" role="img" aria-label="Distributions of recorded trial medians"></canvas></div>
+      <div class="scroll"><table id="summary-groups" hidden><thead><tr><th>Group</th><th>Trials</th><th>Median</th><th>Sample SD</th></tr></thead><tbody></tbody></table></div>
+      <details><summary>Trial distribution test</summary>
+        <p>Each trial contributes the median of its plotted curve when at least five seconds are supported. The permutation test compares the distributions of those medians using the Kolmogorov–Smirnov distance D. When trial IDs overlap, the test swaps labels within matched trials. For disjoint groups, it shuffles labels across trials. The test assumes the trial units can be exchanged under the null. Treat p-values as exploratory when checking several metrics or when animals are reused across trials.</p>
+      </details>
+    </section>
+  </div>
+  </div>
+  <section id="peer-control-stats" data-src="{{BLANK_PEER_CONTROLS_DATA}}" hidden aria-label="Wrapped peer controls">
+    <p id="peer-control-status" role="status"></p>
+    <div id="peer-control-content" hidden>
+      <div class="controls summary-controls">
+        <label>Population run<select id="peer-control-run"></select></label>
+        <label>Y-axis metric<select id="peer-control-metric"></select></label>
+        <label>Observations<select id="peer-control-aggregation"><option value="population">Population · one value per trial</option><option value="individual">Individual animals · per VR</option></select></label>
+        <label>Arena samples<select id="peer-control-domain"><option value="wrapped">All wrapped positions</option><option value="shared-in-bounds">Originally inside the arena</option></select></label>
+      </div>
+      <div id="peer-control-focal" hidden>
+        <div class="controls summary-controls">
+          <label>Walking distance percentile<input id="peer-control-percentile" type="number" min="0" max="99" step="1" value="5"></label>
+          <label>Minimum walking time (%)<input id="peer-control-minimum" type="number" min="0" max="100" step="1" value="5"></label>
+          <label class="check"><input id="peer-control-walking-only" type="checkbox"> Only focal walking seconds</label>
+        </div>
+        <p>Walking is at least 1 cm/s. The focal screen uses the lower distance and walking time across Kannadi and Blank. All peer tracks stay available, with 16 distinct source trials in every mixed group.</p>
+      </div>
+      <p id="peer-control-context"></p>
+      <div id="peer-control-charts" class="summary-plots peer-control-grid"></div>
+      <div id="peer-control-tests" class="peer-control-tests"></div>
+      <details><summary>How to read the controls and paired tests</summary>
+        <p>Within a recording, each dot is a trial. The population view pools eligible observations across animals within each trial. The individual view keeps each focal animal’s trial values in its own panel. The pooled views use one dot per animal within a run or one dot per run. Lines on the violins mark medians.</p>
+        <p>All Blank controls share the same focal tracks and Kannadi arena. The paired population tests use full groups reassigned across trials. The mixed-donor comparison uses a paired sign test. Its p-value is exploratory because donor tracks are reused. In the adjustable view, walking agreement recalculates the four Holm-adjusted tests and the other metrics show paired differences.</p>
+      </details>
+    </div>
+  </section>
+</dialog>
+<dialog id="pair-options" aria-labelledby="pair-title-dialog">
+  <form method="dialog" class="section-head"><h2 id="pair-title-dialog">Change pair</h2><button>Done</button></form>
+  <div class="fields">
+    <label>Focal cube<select id="focal"></select></label>
+    <label>Cube driving the copy<select id="peer"></select></label>
+    <label class="span">Avatar copy<select id="copy"></select></label>
+  </div>
+  <div class="foot"><button id="closest" type="button">Jump to smallest gap</button></div>
+</dialog>
+<dialog id="arena-options" aria-labelledby="arena-options-title">
+  <form method="dialog" class="section-head"><h2 id="arena-options-title">Arena view</h2><button>Done</button></form>
+  <div class="fields">
+    <label>Coordinates<select id="arena-mode"><option value="focal">Follow selected tracks</option><option value="world">Full arena coordinates</option></select></label>
+    <label class="check"><input id="rings" type="checkbox"> Show other copies</label>
+  </div>
+</dialog>
+<dialog id="plot-options" aria-labelledby="plot-options-title">
+  <form method="dialog" class="section-head"><h2 id="plot-options-title">Plot options</h2><button>Done</button></form>
+  <div class="fields">
+    <label>Measurement<select id="measure"><option value="gap">Distance</option><option value="bearing">Movement direction</option></select></label>
+    <label>Reference<select id="compare"><option value="raw">Recorded samples · 5 Hz</option><option value="whole">Whole-block swaps · 1 Hz</option><option value="local">60 s swaps · 1 Hz</option></select></label>
+  </div>
+  <p>Toward and away refer to the direction of recorded movement within 45° of the bearing to the copy or directly away from it.</p>
+  <p>Swaps shift each cube’s positions independently within the selected time span and keep its walking and paused bins fixed.</p>
+</dialog>
+<dialog id="peer-response" aria-labelledby="peer-response-title">
+  <form method="dialog" class="section-head"><h2 id="peer-response-title">Turning responses</h2><button>Close</button></form>
+  <img id="peer-response-plot" width="1750" alt="Violin and swarm plots comparing Kannadi and its baseline.">
+  <p id="peer-response-method"></p>
+  <h3>Replay examples</h3>
+  <p id="peer-response-example-note"></p>
+  <ol id="peer-response-examples"></ol>
+</dialog>
+<dialog id="neighbor-distance" aria-labelledby="neighbor-distance-title">
+  <form method="dialog" class="section-head"><h2 id="neighbor-distance-title">Neighbor distance</h2><button>Close</button></form>
+  <img id="neighbor-distance-plot" class="analysis-plot" data-src="{{NEIGHBOR_PLOT}}" alt="Trial violins and points comparing nearest peer avatar and nearest tracked animal distances in Kannadi and Blank.">
+</dialog>
+<dialog id="stage-comparison" aria-labelledby="stage-comparison-title">
+  <form method="dialog" class="section-head"><h2 id="stage-comparison-title">Compare stages</h2><button>Close</button></form>
+  <img id="stage-comparison-plot" class="analysis-plot" data-src="{{STAGE_PLOT}}" alt="Trial violins and points comparing speed, movement in the programmed swarm direction, and distance to the nearest tracked animal across Blank, Swarm and Kannadi stages.">
+</dialog>
+<dialog id="virtual-kannadi" aria-labelledby="virtual-kannadi-title">
+  <form method="dialog" class="section-head"><h2 id="virtual-kannadi-title">Virtual Kannadi</h2><button>Close</button></form>
+  <div class="controls" id="virtual-kannadi-views" hidden>
+    <label for="virtual-kannadi-view">Plot</label><select id="virtual-kannadi-view"></select>
+  </div>
+  <img id="virtual-kannadi-plot" class="analysis-plot" data-trial="{{VIRTUAL_PLOT}}" data-traces="{{VIRTUAL_TRACES}}" data-median="{{VIRTUAL_MEDIANS}}" data-mean="{{VIRTUAL_MEANS}}" data-blank="{{BLANK_PEER_PLOT}}" data-blanktraces="{{BLANK_PEER_TRACES}}" data-blankreplay="{{BLANK_PEER_REPLAY}}" data-ego="{{EGO_PEERS}}" data-stoptest="{{STOP_FRONT_PLOT}}" data-stopmap="{{STOP_FRONT_MAP}}" data-starttest="{{START_FRONT_PLOT}}" data-startmap="{{START_FRONT_MAP}}" data-validation="{{INTERACTION_VALIDATION_PLOT}}" data-direction="{{INTERACTION_DIRECTION_PLOT}}" data-blankcontrols="{{BLANK_PEER_CONTROLS_PLOT}}" alt="">
+  <section id="blank-peer-replay" hidden>
+    <p id="blank-peer-context" aria-live="polite"></p>
+    <p>Both panels use the same mixed set of Kannadi peer tracks. The left panel places the recorded Blank path into that scene. The amber line points to the nearest avatar copy.</p>
+    <div id="blank-peer-arenas">
+      <div><h3>Blank focal path</h3><canvas id="blank-peer-left" role="img" aria-label="Recorded Blank trajectory among reconstructed Kannadi peers"></canvas></div>
+      <div><h3>Kannadi focal path</h3><canvas id="blank-peer-right" role="img" aria-label="Matched Kannadi trajectory among the same reconstructed peers"></canvas></div>
+    </div>
+    <div class="controls">
+      <button id="blank-peer-play" type="button" disabled>Play</button>
+      <input id="blank-peer-time" type="range" min="0" max="0" value="0" aria-label="Seconds into the reconstructed scene" disabled>
+      <output id="blank-peer-readout" for="blank-peer-time"></output>
+    </div>
+    <details><summary>Which recordings supplied the peers?</summary><p id="blank-peer-donors"></p></details>
+  </section>
+  <section id="ego-peer-report" hidden>
+    <div class="controls">
+      <label>Focal animal<select id="ego-peer-rig"></select></label>
+      <label>Samples<select id="ego-peer-event"><option value="all">All seconds</option><option value="start">Walking starts</option><option value="stop">Walking stops</option></select></label>
+      <label id="ego-peer-lag-label" hidden>Time from transition<select id="ego-peer-lag"></select></label>
+      <label><input id="ego-peer-in-bounds" type="checkbox"> Shared in-bounds samples</label>
+      <label><input id="ego-peer-difference" type="checkbox"> Same trial minus mixed</label>
+    </div>
+    <p id="ego-peer-context" aria-live="polite"></p>
+    <p id="ego-peer-near"></p>
+    <div id="ego-peer-grid">
+      <div id="ego-pane-0"><h3 id="ego-title-0">Kannadi · same-trial peers</h3><canvas id="ego-map-0" role="img"></canvas></div>
+      <div id="ego-pane-1"><h3 id="ego-title-1">Kannadi · mixed peers</h3><canvas id="ego-map-1" role="img"></canvas></div>
+      <div id="ego-pane-2"><h3 id="ego-title-2">Blank focal · same-trial peers</h3><canvas id="ego-map-2" role="img"></canvas></div>
+      <div id="ego-pane-3"><h3 id="ego-title-3">Blank focal · mixed peers</h3><canvas id="ego-map-3" role="img"></canvas></div>
+    </div>
+    <div class="controls" id="ego-peer-colorbar"><span id="ego-peer-min"></span><span id="ego-peer-scale" aria-hidden="true"></span><span id="ego-peer-max"></span><span>copies per bin per 100 focal-seconds</span></div>
+    <p id="ego-peer-method">The arrow marks the focal animal and points along its recorded body heading. Blank paths are shown with reconstructed Kannadi avatars.</p>
+    <p id="ego-peer-examples" hidden>Recorded examples <a id="ego-example-kannadi" target="_blank" rel="noopener">Kannadi</a> · <a id="ego-example-blank" target="_blank" rel="noopener">Blank</a></p>
+  </section>
+</dialog>
+<script type="application/json" id="catalog">{{CATALOG}}</script>
+<script type="application/json" id="events-data">{{EVENTS}}</script>
+<script type="application/json" id="peer-response-data">{{PEER_DATA}}</script>
+<script type="text/plain" id="collective-worker">{{METRIC_WORKER}}</script>
+<script>{{JS}}</script>
+<script>{{COLLECTIVE}}</script>
+<script>{{GLOBAL_REPLAY}}</script>
+<script>{{IMPORT}}</script>
+<script>{{SUMMARY}}</script>
+<script>{{PEER_CONTROL_STATS}}</script>
+<script>{{FOCAL_CONTROL_STATS}}</script>
+<script>{{BLANK_REPLAY_JS}}</script>
+<script>{{EGO_PEER_JS}}</script>
+<script>{{PEER_REVIEW}}</script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+{
+  "headingReference": {
+    "enabled": false,
+    "windowSeconds": 180,
+    "startOffsetSeconds": 0
+  },
+  "objects": [],
+  "initialPosition": {
+    "x": 0,
+    "y": 1250,
+    "z": 0
+  },
+  "initialRotation": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+  },
+  "randomInitialRotation": false,
+  "closedLoopOrientation": true,
+  "closedLoopPosition": false,
+  "backgroundColor": {
+    "r": 0.5,
+    "g": 0.5,
+    "b": 0.5,
+    "a": 1.0
+  },
+  "skyboxPath": "",
+  "windSpeed": 0,
+  "windDirection": 0,
+  "aglHeight": 100,
+  "groundLayerMask": 1,
+  "autopilotEnabled": true,
+  "autopilotSpeed": 7,
+  "nightSky": {
+    "enabled": true,
+    "latitude": 45.9237,
+    "longitude": 6.8694,
+    "timeZoneId": "Europe/Berlin",
+    "utcOffsetHours": 2,
+    "utcOffsetMinutes": null,
+    "date": null,
+    "localTime": "now",
+    "advanceWithRealTime": true,
+    "updateIntervalMinutes": 30,
+    "roundToInterval": false,
+    "northYawDegrees": 0,
+    "exposure": 0.5,
+    "faintDetailCutoff": 0.15,
+    "maskBelowHorizon": true,
+    "imageWidth": 4096
+  },
+  "resetPositionOnStart": true,
+  "resetRotationOnStart": true,
+  "uniformSkyColor": null,
+  "swarm": null,
+  "title": "Death's-head hawkmoth \u00b7 Chamonix Alpine valley night sky"
+}

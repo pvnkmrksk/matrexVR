@@ -10,6 +10,7 @@ agent processes or an MCP client configuration.
 | README, onboarding, manual, website | [Documentation](documentation.md) | Accurate instructions, generated pages where applicable, link/search checks |
 | MCP adapter or Unity command endpoint | [MCP](mcp.md) | Shared-workspace behavior, protocol checks, clear async completion evidence |
 | Experiments, GUI, tracking, recording, replay | [Runtime](runtime.md) | Production change, focused regressions, appropriate Unity/player evidence |
+| Kannadi archive, local browser replay, interaction references | [Kannadi replay](kannadi-replay.md) | Reproducible archive or import, exact replay links, traceable donor selection |
 | Preparing an experiment for acquisition | [Experiment contributions](experiments.md) | Documented source commit, runnable build, finalized runs backed up with their player |
 | Stable integration, versioning, packages, publication | [Release](release.md) | Reviewed revision, checks, immutable tag, truthful notes and asset inventory |
 

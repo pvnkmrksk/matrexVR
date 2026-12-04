@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark">
+<title>A passing swarm · Bogong trajectories</title>
+<style>
+:root{color-scheme:dark;--ivory:#f4f0e7;--muted:#a9b0c1;--bg:#0e1118;--rule:#303747;--amber:#f6bf80;font:16px/1.45 "Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ivory)}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0}button,select{font:inherit;color:inherit}button,select,a{touch-action:manipulation}button:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--amber);outline-offset:3px}a{color:inherit;text-underline-offset:.2em}
+main{width:100%;margin:auto}.stage{height:calc(100svh - 68px);min-height:320px;position:relative;background:#0a0c12;display:grid;place-items:center;overflow:hidden}.stage img,.stage video{display:block;width:100%;height:100%;position:absolute;inset:0;object-fit:contain;max-height:100%}.stage img{pointer-events:none}
+#captions{position:absolute;bottom:3.3rem;left:50%;transform:translateX(-50%);white-space:pre-line;text-align:center;background:#10131aee;color:#fff4df;max-width:min(86vw,56rem);padding:.25em .6em;border-radius:3px;pointer-events:none;font-size:clamp(16px,1.45vw,25px)}
+nav{min-height:68px;padding:8px clamp(12px,2.1vw,36px);display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.45rem 1rem;border-block:1px solid var(--rule);background:#10131a}
+button,.button,select{background:transparent;border:0;text-decoration:none;padding:.46em .5em;color:var(--ivory);cursor:pointer}button:disabled{opacity:.35;cursor:default}#play{border-radius:4px;background:var(--ivory);color:var(--bg);padding:.48em .92em}button:hover,.button:hover{color:var(--amber)}#play:hover{background:#ffcf91;color:#151722}
+select{max-width:min(42vw,31rem);text-overflow:ellipsis;border-bottom:1px solid #384051;border-radius:0}
+#count{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.85em}#back,#next{font-size:1.55rem;padding:.1em .33em;line-height:1.2}
+aside{max-width:1000px;padding:1.3rem 1.6rem 3rem;margin:auto}summary{cursor:pointer;color:var(--muted)}aside div{display:flex;gap:.7rem 1.5rem;flex-wrap:wrap;padding:1rem 0}#sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}#warn{margin:8px auto;text-align:center}
+@media(max-width:720px){.stage{height:auto;min-height:0;aspect-ratio:16/9}nav{justify-content:flex-start;gap:.2rem .55rem}select{max-width:62vw}aside{font-size:.92em}}@media(max-height:500px) and (orientation:landscape){.stage{height:calc(100svh - 46px);min-height:0}nav{min-height:46px;padding:2px 6px;font-size:14px}}
+</style></head>
+<body><main id="viewer" aria-label="Bogong moth trajectory presentation">
+<div class="stage">
+  <img id="image" src="slides/slide-01.png" alt="A passing swarm. Bogong flight under the Milky Way.">
+  <video id="shot" muted playsinline controls hidden preload="none"></video>
+  <video id="film" playsinline controls hidden preload="metadata" src="Bogong%20trajectories.mp4" poster="slides/slide-01.png"></video>
+  <span id="captions" hidden></span>
+</div>
+<nav aria-label="Presentation controls">
+<button id="play" type="button">▶ Play narrated film</button>
+<button id="manual" type="button" aria-pressed="false">Present slides</button>
+<button id="back" type="button" aria-label="Previous chapter">‹</button>
+<select id="chapter" aria-label="Jump to a chapter"></select>
+<button id="next" type="button" aria-label="Next chapter">›</button>
+<span id="count"></span>
+<button id="cc" type="button" aria-pressed="false">Captions</button>
+<button id="full" type="button">Full screen</button>
+<a class="button" href="Bogong%20trajectories.pptx" download>PowerPoint ↓</a>
+</nav><div id="sr" aria-live="polite"></div><p id="warn" hidden></p>
+</main>
+<aside><details><summary>Recordings, figures and tables</summary><div>
+<a href="assets/id261-phase-summary.csv">All 22 phases of ID261</a><a href="assets/id261-evidence.json">ID261 recorded paths</a>
+<a href="assets/population-moth-endpoints.csv">311 moth endpoints</a><a href="assets/population-trajectories-cohort.csv">Matched path pairs</a>
+<a href="assets/population-trajectories.json">Population methods and means</a><a href="assets/chronology.json">Experimental chronology</a>
+<a href="../../results/research-report/index.html">Research report</a><a href="../index.html">Original replay atlas</a><a href="Bogong%20trajectories.mp4" download>Narrated MP4</a>
+</div></details><noscript><p><a href="Bogong%20trajectories.mp4">Watch the narrated film</a> or download the PowerPoint above.</p></noscript></aside>
+<script src="chapters.js"></script>
+<script>
+'use strict';
+const by=id=>document.getElementById(id), film=by('film'),shot=by('shot'),pic=by('image'),menu=by('chapter'),counter=by('count'),play=by('play'),manual=by('manual'),captions=by('captions');
+const {chapters,cues}=window.trajectoryStudy;
+let idx=0,mode='intro',cc=false,token=0;
+const clock=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+chapters.forEach((c,i)=>menu.add(new Option(clock(c.start)+'   '+c.title,String(i))));
+function paint(){menu.value=String(idx);counter.textContent=(idx+1)+' / '+chapters.length;by('back').disabled=idx===0;by('next').disabled=idx===chapters.length-1;manual.setAttribute('aria-pressed',mode==='slides');play.textContent=mode==='film'&&!film.paused?'Pause narration':(mode==='intro'?'▶ Play narrated film':'▶ Play narration');by('cc').disabled=mode!=='film';}
+function note(msg){by('warn').textContent=msg;by('warn').hidden=!msg}
+async function slide(i){idx=Math.max(0,Math.min(i,chapters.length-1));const current=++token;mode='slides';const c=chapters[idx];film.pause();film.hidden=true;captions.hidden=true;shot.pause();pic.src=c.poster;pic.alt=c.title;pic.hidden=false;shot.hidden=true;by('sr').textContent=c.title;note('');if(c.movie){shot.poster=c.poster;shot.src=c.movie;shot.hidden=false;try{await shot.play()}catch{if(current===token)note('Press play on this slide to run its animation.')}}if(current===token)paint();}
+async function watch(i=idx,seek=true){++token;mode='film';shot.pause();shot.hidden=true;pic.hidden=true;film.hidden=false;note('');if(seek){idx=i;film.currentTime=chapters[i].start;}try{await film.play()}catch{note('Press play on the video to start the narration.')}paint();}
+function go(i){i=Math.max(0,Math.min(i,chapters.length-1));if(mode==='film'){idx=i;film.currentTime=chapters[i].start;paint()}else slide(i);}
+play.onclick=()=>{if(mode==='film'&&!film.paused)film.pause();else watch(film.ended?0:idx,mode!=='film'||film.ended)};
+manual.onclick=()=>slide(idx);by('back').onclick=()=>go(idx-1);by('next').onclick=()=>go(idx+1);menu.onchange=()=>go(Number(menu.value));
+by('cc').onclick=()=>{cc=!cc;by('cc').setAttribute('aria-pressed',String(cc));sync()};
+function sync(){if(mode!=='film')return;const t=film.currentTime;let i=0;while(i+1<chapters.length&&chapters[i+1].start<=t+.001)i++;if(i!==idx){idx=i;paint()}const cue=cc&&cues.find(c=>c[0]<=t&&t<c[1]);captions.textContent=cue?cue[2]:'';captions.hidden=!cue;}
+film.addEventListener('timeupdate',sync);film.addEventListener('play',paint);film.addEventListener('pause',paint);film.addEventListener('seeked',sync);
+film.addEventListener('ended',()=>{paint();captions.hidden=true});
+by('full').onclick=async()=>{if(document.fullscreenElement)await document.exitFullscreen();else if(by('viewer').requestFullscreen)await by('viewer').requestFullscreen();else if(mode==='film'&&film.webkitEnterFullscreen)film.webkitEnterFullscreen();};
+document.addEventListener('keydown',e=>{if(['SELECT','INPUT','VIDEO'].includes(e.target.tagName)||e.metaKey||e.ctrlKey||e.altKey)return;if(e.key==='ArrowRight'){e.preventDefault();go(idx+1)}else if(e.key==='ArrowLeft'){e.preventDefault();go(idx-1)}});
+shot.addEventListener('error',()=>{if(mode==='slides'){shot.hidden=true;pic.hidden=false;note('The still frame is shown. The same sequence is embedded in the PowerPoint.')}});
+paint();
+</script></body></html>

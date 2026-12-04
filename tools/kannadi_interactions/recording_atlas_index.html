@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kannadi · Atlas index</title>
+<style>
+:root { font:16px/1.45 system-ui,sans-serif; color:#172635; background:#f3f5f4; --line:#dae3e3; --muted:#526371 }
+* { box-sizing:border-box }
+body { margin:0 }
+main { max-width:1376px; margin:auto; padding:24px clamp(14px,4vw,48px) 42px }
+header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:start; gap:8px 24px }
+h1 { margin:0; font-size:clamp(2rem,4vw,3rem); letter-spacing:-.05em }
+p { margin:4px 0 12px; color:var(--muted) }
+nav { display:flex; flex-wrap:wrap; gap:12px }
+nav a { padding:8px 12px; background:white; border:1px solid var(--line); border-radius:8px }
+a { color:#087259; font-weight:650; text-underline-offset:2px }
+.filters { margin:8px 0; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px }
+label { min-width:0; display:grid; gap:3px; font-size:.86rem; font-weight:680 }
+input,select { width:100%; min-width:0; color:inherit; font:inherit; padding:7px; border:1px solid #c8d6d6; border-radius:7px; background:white }
+.scroll { overflow:auto; background:white; border:1px solid var(--line); border-radius:10px }
+table { width:100%; border-collapse:collapse; text-align:left }
+td,th { font-size:.85rem; padding:9px 10px; border-bottom:1px solid var(--line); font-variant-numeric:tabular-nums }
+thead { background:#e9efed }
+tbody tr:last-child td { border-bottom:0 }
+td:not(:nth-child(5)), th { white-space:nowrap; }
+td small { display:block; font-size:.78rem; color:var(--muted) }
+td:last-child a { margin-right:12px }
+.unavailable { color:var(--muted); background:#f7f9f8 }
+#summary { font-size:.85rem; margin-top:10px }
+@media(max-width:670px) { .filters { grid-template-columns:repeat(2,minmax(0,1fr)) } }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><h1>Atlas index</h1><p>Find a recording and open its exact block in replay.</p></div>
+  <nav><a id="open-replay">Replay</a><a id="open-pdf">PDF atlas</a></nav>
+</header>
+<div class="filters">
+  <label>Date<select id="day"></select></label>
+  <label>Run<select id="run"></select></label>
+  <label>Trial<select id="trial"></select></label>
+  <label>Search<input id="search" type="search" placeholder="Run ID, block, or phase"></label>
+</div>
+<p id="summary" role="status"></p>
+<div class="scroll"><table>
+  <thead><tr><th>Date</th><th>Run</th><th>Trial</th><th>Block</th><th>Phase / tracking</th><th>Open</th></tr></thead>
+  <tbody id="results"></tbody>
+</table></div>
+</main>
+<script type="application/json" id="data">{{INDEX}}</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const {atlas,replay,runs,blocks}=JSON.parse($("data").textContent);
+const date=d=>new Date(+d.slice(0,4),+d.slice(4,6)-1,+d.slice(6,8)).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
+const clock=run=>run.slice(9).match(/../g).join(":");
+const trialName=n=>n>0 ? "Trial "+n : "Unnumbered";
+const phaseName=p=>({preStimulus:"Pre-stimulus",stimulus:"Stimulus",postStimulus:"Post-stimulus"})[p] ?? p;
+const elapsed=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
+const runIndex=new Map(runs.map(r=>[r.run,r]));
+const rows=[...blocks,...runs.filter(r=>!r.cached)].sort((a,b)=>a.run.localeCompare(b.run)||
+  (a.start ?? 0)-(b.start ?? 0));
+const initial=new URLSearchParams(location.hash.slice(1));
+$("open-pdf").href=atlas;
+$("open-pdf").hidden=!atlas;
+$("open-replay").href=replay;
+
+function choices(id,items,selected) {
+  $(id).replaceChildren(...items.map(([value,label])=>new Option(label,value)));
+  if(items.some(([value])=>String(value)===selected)) $(id).value=selected;
+}
+function selectedDayRuns() {
+  const d=$("day").value;
+  return runs.filter(r=>!d || r.day===d);
+}
+function pickRuns(selected) {
+  choices("run",[["","All runs"],...selectedDayRuns().map(r=>[r.run,clock(r.run)+" · "+r.build+
+    (r.cached ? "" : r.poses ? " · Not cached" : " · No pose CSV")])],selected);
+}
+function pickTrials(selected) {
+  const ids=new Set(selectedDayRuns().map(r=>r.run));
+  const run=$("run").value;
+  const trials=[...new Set(blocks.filter(b=>ids.has(b.run) && (!run || b.run===run)).map(b=>b.trial))]
+    .sort((a,b)=>a-b);
+  choices("trial",[["","All trials"],...trials.map(t=>[t,trialName(t)])],selected);
+}
+function anchor(label,href) {
+  const a=document.createElement("a");a.textContent=label;a.href=href;return a;
+}
+function render() {
+  const ids=new Set(selectedDayRuns().map(r=>r.run));
+  const run=$("run").value, trial=$("trial").value;
+  const query=$("search").value.trim().toLowerCase();
+  const shown=rows.filter(b=>ids.has(b.run) && (!run || b.run===run) &&
+    (!trial || +trial===b.trial) && (!query || [b.run,clock(b.run),"B"+b.block,trialName(b.trial),
+      b.phase,phaseName(b.phase),b.condition,b.settings,runIndex.get(b.run).build]
+      .some(value=>String(value ?? "").toLowerCase().includes(query))));
+  const replayable=shown.filter(b=>b.block!=null).length;
+  $("summary").textContent=shown.length ? `${replayable} replayable blocks · ${shown.length-replayable} run folders without a replay` :
+    "No recordings match these filters.";
+  const fragment=document.createDocumentFragment();
+  for(const item of shown) {
+    const row=document.createElement("tr"), available=item.block!=null;
+    const runLabel=clock(item.run)+" · "+runIndex.get(item.run).build;
+    row.className=available ? "" : "unavailable";
+    for(const value of [date(item.day),runLabel,available ? trialName(item.trial) : "—",
+      available ? "B"+item.block : "—"]) row.insertCell().textContent=value;
+    const phase=row.insertCell();
+    if(available) {
+      phase.textContent=`${phaseName(item.phase)} · ${item.condition} · ${elapsed(item.start)} into run`;
+      const quality=document.createElement("small");
+      quality.textContent=`${item.duration.toFixed(1)} s · ${item.freshRigs} rigs with fresh tracking · ${item.coverage}`;
+      phase.append(quality);
+    } else phase.textContent=item.poses ? "Replay cache unavailable" : "No per-rig pose CSV in the scanned run folder";
+    const cell=row.insertCell();
+    if(available) {
+      const hash=new URLSearchParams({run:item.run,block:String(item.block)});
+      cell.append(anchor("Replay",replay+"#"+hash));
+      if (atlas && item.atlasPage) cell.append(anchor("Atlas p. "+item.atlasPage,atlas+"#page="+item.atlasPage));
+    } else cell.textContent="—";
+    fragment.append(row);
+  }
+  $("results").replaceChildren(fragment);
+}
+choices("day",[["","All dates"],...[...new Set(runs.map(r=>r.day))].map(d=>[d,date(d)])],initial.get("day"));
+pickRuns(initial.get("run"));pickTrials(initial.get("trial"));
+$("day").addEventListener("change",()=>{pickRuns();pickTrials();render();});
+$("run").addEventListener("change",()=>{pickTrials();render();});
+$("trial").addEventListener("change",render);
+$("search").addEventListener("input",render);
+render();
+</script>
+</body>
+</html>
