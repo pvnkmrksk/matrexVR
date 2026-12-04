@@ -2,8 +2,8 @@
   "generator": "tools/build_docs_site.py",
   "format": "Pre-rendered static HTML with browser-local section search",
   "pages": 53,
-  "searchSections": 5636,
-  "schemaPropertyPaths": 5012,
+  "searchSections": 5648,
+  "schemaPropertyPaths": 5022,
   "schemaFamilies": {
     "system": 80,
     "sequence": 54,
@@ -12,7 +12,7 @@
     "kannadi": 1515,
     "optomotor": 589,
     "rugosity": 16,
-    "dynamic-choice": 176
+    "dynamic-choice": 186
   },
   "sourceSha256": {
     "docs/manual/index.md": "ba2f26b55ecaa720b78672970f9106176734e7341c2e4ef883be58b07d39dc78",
@@ -32,7 +32,7 @@
     "docs/animal-agent-compatibility.md": "3db2a43270b48cc307a454104d2dfb56cff1a99c26c7bad498c445d38724c82d",
     "docs/experiment-phases.md": "283adadae54a74200640abdb653b506f3e7b363e9cb297a4b43a4b75bf93774e",
     "docs/kinefly-auto-trim.md": "ea70276807fab67d2c63070abd0fc0d1b2581e5f46b0dafed46b4940357c1302",
-    "docs/manual/generated/schema-index.md": "d6c9e03732da2154ac619d7c9d7831d6945b42eafebada90e3726000462cfac1",
+    "docs/manual/generated/schema-index.md": "3d9fea0164b60e01bee73d6336a28b6f72e70a4d1857b0386be25fc0393cc171",
     "docs/manual/generated/schema-system.md": "da568b862f591cf5186cc0ec2c4d7a8a757538683871c82e070bca6a24d96845",
     "docs/manual/generated/schema-sequence.md": "710ed1287d36a3ab69f0ed9cc7c8f7a0cb7ff55ea5f0397b923d9b3f6e74a9c7",
     "docs/manual/generated/schema-choice.md": "e2a4e2ec835ad3a6386951ce155a10d104481672e33d426700371de6842ab4b5",
@@ -40,7 +40,7 @@
     "docs/manual/generated/schema-kannadi.md": "57c2bd15739abd8d823b97c960c2e129ffc6300cb1b92777cbb101b99a0f3ef9",
     "docs/manual/generated/schema-optomotor.md": "d5cf3525f4d40fa9760f8ac3f474cc3423411579d03a560cd9b81fa746f9e51f",
     "docs/manual/generated/schema-rugosity.md": "95bfd30cc4873421e9d353602cd9c52476b054462f4f73bb78a7885602e89ace",
-    "docs/manual/generated/schema-dynamic-choice.md": "007e428b7f1771940522a38781371b214c693001a3dd9f72281002c15c20cc57",
+    "docs/manual/generated/schema-dynamic-choice.md": "246c0d2246d3e1a0881452201c583f402701bceb66e0a41f1f7887d66a0ff60d",
     "docs/night-sky.md": "aa4237c3b7e1563cd524db88884a866efb11821ca8f75b714f8068b1c2a3d19e",
     "docs/generated-bogong-swarm.md": "8943bf4b22e6033212d0435ad7021cef9e3a25171099a814f7a5937dd3a754ab",
     "docs/swarm-playback.md": "4d8e89a612ecc7cd4f67b935b52a32afbed9b268cf9bfcf3279b56812da96a6a",
@@ -55,7 +55,7 @@
     "docs/manual/live-monitoring.md": "3b89770ae0c74ed28edefc999b78344fd1c92d31de4c5e02566813c324fd48ef",
     "docs/replay.md": "6254a1983adcc8446b2ad41ad4268b83ef7b3aeef3832084fb0d1e2d083a2b69",
     "docs/ai-control.md": "9548356461187082f9ac5750415a0e40dc03d29fe675f34f0c35db0108527b5e",
-    "docs/agents/README.md": "cea86f17d506fb964e74f647721c1b4b6a9c9479a2511f3036399ec76a11e5fc",
+    "docs/agents/README.md": "143560d25e09d7f76a10edd141d88bbeed5ef73289c5e35cbc9647541d985f8a",
     "docs/manual/extending.md": "853b70d679a1d5168863d9b97f5adaa0c269b3f738f6cf556dda37a7a1df21e7",
     "docs/experiment-workflow.md": "9be5782e010784abcd8394ad5a5c208c992ba1344a97b717b4ecbcd360320d35",
     "docs/scene-lifecycle.md": "b41d63026403adcc0097bed929a3a2c6268fd187e776d6b0a9c21ca3123ff6a7",

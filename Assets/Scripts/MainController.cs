@@ -18,6 +18,8 @@ public class MainController : MonoBehaviour
     public static MainController Instance { get; private set; }
     public static event System.Action SystemConfigurationChanged;
     public bool SequenceRunning => sequenceStarted;
+    private readonly System.Diagnostics.Stopwatch sessionClock = new System.Diagnostics.Stopwatch();
+    public double SessionElapsedSeconds => sessionClock.Elapsed.TotalSeconds;
     public bool SceneTransitionPending { get; private set; }
     public string InputKind { get; private set; } = "tracker";
     public float RemainingStepSeconds => phaseRunner != null && phaseRunner.Active ? (float)phaseRunner.RemainingSeconds : Mathf.Max(0,timer);
@@ -552,6 +554,9 @@ public class MainController : MonoBehaviour
         }
         EndPreExperiment();
         ClearStartFrameCapture();
+        foreach (var dynamicSequence in FindObjectsByType<DynamicSequenceController>(FindObjectsSortMode.None))
+            dynamicSequence.EndPilotSession(endReason);
+        sessionClock.Stop();
         ExperimentRandom.End();
         preparationGeneration++;
         preparationCancellation?.Cancel();
@@ -649,6 +654,7 @@ public class MainController : MonoBehaviour
             return;
         }
 
+        sessionClock.Restart();
         var currentLogger = MasterDataLogger.Instance;
         if (recordingDirectory != currentLogger.directoryPath || string.IsNullOrEmpty(recordingRunId))
         {

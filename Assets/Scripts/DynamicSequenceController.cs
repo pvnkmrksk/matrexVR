@@ -8,11 +8,13 @@ using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
 
-public class DynamicSequenceController : MonoBehaviour, IInSceneSequencer
+public partial class DynamicSequenceController : MonoBehaviour, IInSceneSequencer
 {
     [Serializable]
     private class DesignFile
     {
+        public double sessionSeconds = 0;
+        public string groundAppearance;
         public int seed = -1;
         public int repetitions = 1;
         public bool sync = true;
@@ -38,6 +40,7 @@ public class DynamicSequenceController : MonoBehaviour, IInSceneSequencer
     {
         public bool resetPositionOnStart = true;
         public bool resetRotationOnStart = true;
+        public PathGroundConfig pathGround;
         public string name = "";
         public Trigger trigger;
         public SceneObjectSpec[] objects;
@@ -182,6 +185,7 @@ public class DynamicSequenceController : MonoBehaviour, IInSceneSequencer
             orderedSteps = IsAdaptiveDecisionEnabled() ? new List<Step>() : BuildOrdered(designFile, null);
         }
         else LoadDesign(design);
+        InitializePilotSession();
         CachePlayers();
         InitRigStates();
 
@@ -191,6 +195,9 @@ public class DynamicSequenceController : MonoBehaviour, IInSceneSequencer
 
     public void CleanupScene()
     {
+        EndPilotSession("scene-cleanup");
+        pilotRandom = null;
+        pilotAppearance = null;
         StopAllCoroutines();
         foreach (var state in rigStates.Values)
             if (state.container != null) { state.container.gameObject.SetActive(false); Destroy(state.container.gameObject); }
@@ -219,7 +226,7 @@ public class DynamicSequenceController : MonoBehaviour, IInSceneSequencer
 
     private List<Step> BuildOrdered(DesignFile design, int? seedOverride)
     {
-        int seed = seedOverride ?? design.seed;
+        int seed = pilotRandom != null ? pilotRandom.Next() : seedOverride ?? design.seed;
         var rng = new System.Random(seed < 0 ? ExperimentRandom.NextSeed("dynamic-choice-order") : seed);
         var list = new List<Step>();
 
@@ -299,6 +306,7 @@ public class DynamicSequenceController : MonoBehaviour, IInSceneSequencer
             }
 
             var step = state.steps[state.index];
+            if (pilotActive && state.index == 0) PilotBlockStarted(state);
             yield return RunSingleStep(state, step, null, null);
         }
     }
@@ -357,17 +365,21 @@ public class DynamicSequenceController : MonoBehaviour, IInSceneSequencer
         if(clearedTarget!=null){clearedTarget.Configuration=null;clearedTarget.Invalidate();}
         yield return null;
 
+        if (TickPilotSession()) yield break;
         ResetVR(state.id, step);
         var stateTarget = state.container.GetComponent<RecordedWorldStateTarget>();
-        if (stateTarget != null) { stateTarget.Configuration = ReplayConfigurationJson.Capture(step); stateTarget.Invalidate(); }
+        if (stateTarget != null) { stateTarget.Configuration = CaptureStepConfiguration(step); stateTarget.Invalidate(); }
         float stepStartTime = Time.time;
         var spawned = SpawnObjects(state.id, step.objects, state.container);
+        if (step.pathGround != null)
+            PathGround.Create(state.container, ResolveChoiceLayer(state.id), step.pathGround, pilotAppearance);
 
         ApplyCameraSettings(state.id, step.camera);
         ApplySkybox(step.skybox);
         ApplyClosedLoopFlags(state.id, step);
 
         state.rig.GetComponent<DataLogger>()?.SetStep(state.index, step.name, state.loopCount, state.cumulativeStep);
+        PilotStepStarted(state, step);
         onStepStarted?.Invoke();
 
         if (step.swapAfterSeconds > 0f && spawned.Count > 0)
@@ -379,7 +391,14 @@ public class DynamicSequenceController : MonoBehaviour, IInSceneSequencer
         }
         else if (step.trigger.type == "time")
         {
-            yield return new WaitForSeconds(step.trigger.seconds);
+            if (pilotActive)
+            {
+                // Unity's frame clock predates ground/texture setup in this frame.
+                // Start pilot durations after setup on the same monotonic clock as events.
+                double end = PilotNow + step.trigger.seconds;
+                while (PilotNow < end) yield return null;
+            }
+            else yield return new WaitForSeconds(step.trigger.seconds);
         }
         else
         {
@@ -388,7 +407,17 @@ public class DynamicSequenceController : MonoBehaviour, IInSceneSequencer
             yield return WaitForArea(state, step, areaResult);
         }
 
+        if (TickPilotSession()) yield break;
+        PilotStepEnded(state, step, areaResult);
         state.cumulativeStep++;
+    }
+
+    private JObject CaptureStepConfiguration(Step step)
+    {
+        var configuration = ReplayConfigurationJson.Capture(step);
+        if (step.pathGround != null)
+            configuration["pathGroundAppearance"] = ReplayConfigurationJson.Capture(pilotAppearance);
+        return configuration;
     }
 
     public Transform RecreateRecordedStep(string vrId, JObject recordedStep, Transform parent, Transform trackedRig)
@@ -399,6 +428,12 @@ public class DynamicSequenceController : MonoBehaviour, IInSceneSequencer
         container.SetParent(parent,false);
         var target=container.gameObject.AddComponent<RecordedWorldStateTarget>();target.Key="dynamic:"+vrId;target.Configuration=(JObject)recordedStep.DeepClone();
         SpawnObjects(vrId,step.objects,container);
+        if (step.pathGround != null)
+        {
+            var appearance = recordedStep["pathGroundAppearance"]?.ToObject<PathGroundAppearance>()
+                ?? throw new InvalidDataException("Recorded pilot ground appearance is missing.");
+            PathGround.Create(container, ResolveChoiceLayer(vrId), step.pathGround, appearance);
+        }
         ApplyCameraSettings(vrId,step.camera);
         return container;
     }
@@ -423,8 +458,7 @@ public class DynamicSequenceController : MonoBehaviour, IInSceneSequencer
 
             int vrIndex = RuntimeRigRegistry.ParseIndex(vrId);
             string layerName = $"ChoiceVR{vrIndex}";
-            int layerId = LayerMask.NameToLayer(layerName);
-            if(layerId<0)layerId=RuntimeRigRegistry.StimulusLayer(vrIndex);
+            int layerId = ResolveChoiceLayer(vrId);
             if(layerId<0)throw new InvalidOperationException("No isolated stimulus layer is allocated for "+vrId);
 
             Vector3 position = obj.polar != null ? PolarToXZ(obj.polar) : ToVector3(obj.pos);
@@ -486,6 +520,13 @@ public class DynamicSequenceController : MonoBehaviour, IInSceneSequencer
         return spawned;
     }
 
+    private static int ResolveChoiceLayer(string vrId)
+    {
+        int index = RuntimeRigRegistry.ParseIndex(vrId);
+        int layer = LayerMask.NameToLayer("ChoiceVR" + index);
+        return layer >= 0 ? layer : RuntimeRigRegistry.StimulusLayer(index);
+    }
+
     private static void SetLayerRecursively(GameObject root, int layer)
     {
         root.layer = layer;
@@ -495,24 +536,33 @@ public class DynamicSequenceController : MonoBehaviour, IInSceneSequencer
 
     private void ApplyCameraSettings(string vrId, CameraSpec[] specs)
     {
-        if (specs == null)
+        if (specs == null || !players.TryGetValue(vrId, out var rig))
             return;
 
-        foreach (var spec in specs)
-        {
-            if (spec.vrId != vrId)
-                continue;
-            if (!players.TryGetValue(spec.vrId, out var rig))
-                continue;
+        var selected = specs.Where(spec => spec != null && spec.vrId == vrId).ToArray();
+        // Original designs repeat one shared appearance for VR1–VR4. Preserve
+        // saved files while extending that uniform appearance to additional rigs.
+        // Mixed or partial per-rig lists remain explicit; never guess their intent.
+        if (selected.Length == 0 && UniformLegacyCameraSettings(specs))
+            selected = new[] { specs[0] };
 
-            Camera[] cams = rig.GetComponentsInChildren<Camera>(true);
-            foreach (var cam in cams)
+        foreach (var spec in selected)
+            foreach (var cam in rig.GetComponentsInChildren<Camera>(true))
             {
                 cam.clearFlags = spec.clearFlags;
                 if (spec.bgColor != null && spec.bgColor.Length >= 3)
                     cam.backgroundColor = ToColor(spec.bgColor);
             }
-        }
+    }
+
+    private static bool UniformLegacyCameraSettings(CameraSpec[] specs)
+    {
+        if (specs.Length != 4 || specs.Any(spec => spec == null)) return false;
+        if (!Enumerable.Range(1, 4).All(index => specs.Count(spec => spec.vrId == "VR" + index) == 1)) return false;
+        var first = specs[0];
+        return specs.All(spec => spec.clearFlags == first.clearFlags &&
+            (spec.bgColor == null ? first.bgColor == null :
+                first.bgColor != null && spec.bgColor.SequenceEqual(first.bgColor)));
     }
 
     private void ApplyClosedLoopFlags(string vrId, Step s)
@@ -661,10 +711,13 @@ public class DynamicSequenceController : MonoBehaviour, IInSceneSequencer
         float deadline = step.trigger.timeoutSeconds > 0
             ? Time.time + step.trigger.timeoutSeconds
             : float.PositiveInfinity;
+        bool pilotTiming = pilotActive;
+        double pilotDeadline = pilotTiming && step.trigger.timeoutSeconds > 0
+            ? PilotNow + step.trigger.timeoutSeconds : double.PositiveInfinity;
 
         while (!done)
         {
-            if (Time.time >= deadline)
+            if (pilotTiming ? PilotNow >= pilotDeadline : Time.time >= deadline)
             {
                 result.TimedOut = true;
                 break;
@@ -865,13 +918,10 @@ public class DynamicSequenceController : MonoBehaviour, IInSceneSequencer
 
     private CameraSpec[] BuildDefaultCameraSpecs()
     {
-        return new[]
-        {
-            new CameraSpec { vrId = "VR1", clearFlags = CameraClearFlags.SolidColor, bgColor = new[] { 0.8f, 0.8f, 0.8f, 1f } },
-            new CameraSpec { vrId = "VR2", clearFlags = CameraClearFlags.SolidColor, bgColor = new[] { 0.8f, 0.8f, 0.8f, 1f } },
-            new CameraSpec { vrId = "VR3", clearFlags = CameraClearFlags.SolidColor, bgColor = new[] { 0.8f, 0.8f, 0.8f, 1f } },
-            new CameraSpec { vrId = "VR4", clearFlags = CameraClearFlags.SolidColor, bgColor = new[] { 0.8f, 0.8f, 0.8f, 1f } }
-        };
+        return players.Keys.Select(id => new CameraSpec {
+            vrId = id, clearFlags = CameraClearFlags.SolidColor,
+            bgColor = new[] { 0.8f, 0.8f, 0.8f, 1f }
+        }).ToArray();
     }
 
     private float ResolveTemplateRadius(SceneObjectSpec[] objects)
