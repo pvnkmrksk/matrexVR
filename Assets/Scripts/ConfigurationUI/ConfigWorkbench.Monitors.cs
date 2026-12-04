@@ -1,0 +1,156 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Newtonsoft.Json.Linq;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace ConfigurationUI
+{
+    public sealed partial class ConfigWorkbench
+    {
+        private void BuildMonitorCalibration(VisualElement parent, JObject original, int index)
+        {
+            string id = (string)original["vrId"] ?? "VR" + (index + 1);
+            JObject Rig() => (JObject)Workspace.System.Root["configs"][index];
+            var section = new Foldout { name = "monitor-calibration-" + id, text = "Monitor calibration", value = false };
+            section.AddToClassList("apparatus-advanced"); parent.Add(section);
+            BindViewState(section, () => section.SetEnabled(DesktopApparatusProfile.Presentation(Workspace.System.Root) == "monitors"));
+            section.Add(SessionLabel("One camera per full-screen output. Set native resolution and rotation in the operating system, then save the corresponding mapping here.", "apparatus-copy"));
+            var shape = new DropdownField("Arrangement", new List<string> { "Triangular prism · 3 faces", "Cuboid · 4 faces" }, MonitorCalibrationProfile.Shape(original) == "triangle" ? 0 : 1) {
+                name = "monitor-shape-" + id,
+                tooltip = "A centered triangular prism uses three 120° horizontal views; a centered cuboid uses four 90° horizontal views. Vertical field of view follows each output’s aspect ratio."
+            };
+            shape.AddToClassList("apparatus-input"); section.Add(shape);
+            shape.RegisterValueChangedCallback(e => StudioEdit(Workspace.System, r => MonitorCalibrationProfile.SetShape((JObject)r, (JObject)r["configs"][index], e.newValue.StartsWith("Triangular") ? "triangle" : "cuboid"), false));
+            BindViewState(shape, () => shape.SetValueWithoutNotify(MonitorCalibrationProfile.Shape(Rig()) == "triangle" ? "Triangular prism · 3 faces" : "Cuboid · 4 faces"));
+            var plan = new MonitorCalibrationDiagram { name = "monitor-plan-" + id }; section.Add(plan);
+            BindViewState(plan, () => plan.SetLayout(MonitorCalibrationProfile.Shape(Rig()), MonitorCalibrationProfile.Faces(Rig())));
+            foreach (string faceName in new[] { "F", "L", "R", "B" })
+            {
+                string face = faceName;
+                JObject Current() => MonitorCalibrationProfile.Faces(Rig()).FirstOrDefault(f => (string)f["face"] == face);
+                void Edit(Action<JObject> update)
+                {
+                    StudioEdit(Workspace.System, r => {
+                        var rig = (JObject)r["configs"][index];
+                        var current = MonitorCalibrationProfile.Faces(rig).FirstOrDefault(f => (string)f["face"] == face);
+                        if (current == null) return;
+                        var value = (JObject)current.DeepClone(); update(value);
+                        MonitorCalibrationProfile.SetFace(rig, face, DesktopApparatusProfile.Integer(value["targetDisplay"], 0),
+                            DesktopApparatusProfile.Integer(value["width"], 1920), DesktopApparatusProfile.Integer(value["height"], 1080),
+                            (string)value["orientation"] ?? "landscape", (string)value["displayName"] ?? "");
+                    }, false);
+                }
+                var row = new VisualElement { name = "monitor-face-" + id + "-" + face }; row.AddToClassList("monitor-face-card"); section.Add(row);
+                BindViewState(row, () => row.SetEnabled(Current() != null));
+                row.Add(SessionHeading(DesktopApparatusProfile.FaceName(face[0]), "monitor-array"));
+                var controls = Row("apparatus-grid"); row.Add(controls);
+                var currentFace = Current();
+                var display = ApparatusInteger("Display", "monitor-display-" + id + "-" + face,
+                    DesktopApparatusProfile.Integer(currentFace?["targetDisplay"], 0) + 1,
+                    value => Edit(v => { v["targetDisplay"] = value - 1; v["displayName"] = ""; }),
+                    "Output number shown by Unity, starting at 1 here. JSON stores zero-based targetDisplay. Check the actual screen mapping before an experiment.", 1, 8);
+                controls.Add(display);
+                var width = ApparatusInteger("Width (px)", "monitor-width-" + id + "-" + face,
+                    DesktopApparatusProfile.Integer(currentFace?["width"], 1920), value => Edit(v => v["width"] = value),
+                    "Expected full output width reported by Unity after OS resolution and rotation are set. A mismatch is warned about; stimulus is never silently moved to another display.", 1, 32768);
+                controls.Add(width);
+                var height = ApparatusInteger("Height (px)", "monitor-height-" + id + "-" + face,
+                    DesktopApparatusProfile.Integer(currentFace?["height"], 1080), value => Edit(v => v["height"] = value),
+                    "Expected full output height in pixels. For portrait, use the portrait dimensions reported by the OS.", 1, 32768);
+                controls.Add(height);
+                var orientation = new DropdownField("Orientation", new List<string> { "Landscape", "Portrait" }, (string)currentFace?["orientation"] == "portrait" ? 1 : 0) {
+                    name = "monitor-orientation-" + id + "-" + face,
+                    tooltip = "The OS rotates the output. This saves the expected orientation; it does not rotate the animal’s world or alter system display settings. Swap width/height to match your OS output."
+                };
+                orientation.AddToClassList("apparatus-input"); controls.Add(orientation);
+                orientation.RegisterValueChangedCallback(e => Edit(v => {
+                    string value = e.newValue == "Portrait" ? "portrait" : "landscape";
+                    int w = DesktopApparatusProfile.Integer(v["width"], 1920), h = DesktopApparatusProfile.Integer(v["height"], 1080);
+                    if ((value == "portrait" && w > h) || (value == "landscape" && h > w)) { v["width"] = h; v["height"] = w; }
+                    v["orientation"] = value;
+                }));
+                var state = SessionLabel("", "apparatus-note"); state.name = "monitor-state-" + id + "-" + face; row.Add(state);
+                var adopt = StudioButton("Use connected display", "monitor-array", () => {
+                    var value = Current(); if (value == null) return;
+                    int output = DesktopApparatusProfile.Integer(value["targetDisplay"], -1);
+                    if (output < 0 || output >= Display.displays.Length) throw new InvalidOperationException("That output is not connected. You can still save a planned calibration.");
+                    var attached = Display.displays[output]; int w = attached.systemWidth, h = attached.systemHeight;
+                    if (w <= 0 || h <= 0) throw new InvalidOperationException("The operating system has not reported usable output dimensions.");
+                    Edit(v => { v["width"] = w; v["height"] = h; v["orientation"] = h > w ? "portrait" : "landscape"; v["displayName"] = MonitorOutputName(output); });
+                }, "quiet");
+                adopt.name = "monitor-adopt-" + id + "-" + face;
+                adopt.tooltip = "Explicitly copy this connected output’s current OS/Unity pixel dimensions, orientation and available name into the saved calibration. No system settings are changed.";
+                row.Add(adopt);
+                BindViewState(display, () => { var v = Current(); if (v != null && display.panel?.focusController.focusedElement != display && !display.Contains(display.panel?.focusController.focusedElement as VisualElement)) display.SetValueWithoutNotify(DesktopApparatusProfile.Integer(v["targetDisplay"], 0) + 1); });
+                BindViewState(width, () => RefreshMonitorInteger(width, Current()?["width"]));
+                BindViewState(height, () => RefreshMonitorInteger(height, Current()?["height"]));
+                BindViewState(orientation, () => orientation.SetValueWithoutNotify((string)Current()?["orientation"] == "portrait" ? "Portrait" : "Landscape"));
+                BindViewState(state, () => {
+                    var value = Current();
+                    if (value == null) { state.text = "Unused in the triangular arrangement. Saved Back calibration is retained."; adopt.SetEnabled(false); return; }
+                    int output = DesktopApparatusProfile.Integer(value["targetDisplay"], -1);
+                    bool connected = output >= 0 && output < Display.displays.Length;
+                    adopt.SetEnabled(connected);
+                    if (!connected) { state.text = "Planned output · not connected. This face will stay off until its saved output is available."; return; }
+                    var attached = Display.displays[output];
+                    bool same = attached.systemWidth == DesktopApparatusProfile.Integer(value["width"], 0) && attached.systemHeight == DesktopApparatusProfile.Integer(value["height"], 0);
+                    state.text = "Connected · " + attached.systemWidth + " × " + attached.systemHeight + " px" + (same ? " · matches calibration" : " · differs from saved calibration") + " · " + MonitorOutputName(output);
+                });
+            }
+            section.Add(SessionLabel("Save configuration retains this mapping with the system JSON and each recording. Display numbering may change after reconnecting hardware; review the connected status before Start. Unity exposes up to eight native outputs. Physical screen dimensions, viewing position and bezel alignment need apparatus calibration.", "apparatus-note"));
+        }
+        private static string MonitorOutputName(int output)
+        {
+            return "Unity output " + (output + 1) + " (verify physical identity)";
+        }
+        private static void RefreshMonitorInteger(IntegerField field, JToken token)
+        {
+            if (token == null) return;
+            var focused = field.panel?.focusController.focusedElement as VisualElement;
+            if (focused == field || focused != null && field.Contains(focused)) return;
+            field.SetValueWithoutNotify(DesktopApparatusProfile.Integer(token, field.value));
+        }
+    }
+
+    /// <summary>Top-view calibration diagram; it never creates cameras or activates native outputs.</summary>
+    internal sealed class MonitorCalibrationDiagram : VisualElement
+    {
+        private string shape = "cuboid";
+        private readonly Dictionary<string, Label> labels = new Dictionary<string, Label>();
+        public MonitorCalibrationDiagram()
+        {
+            AddToClassList("monitor-plan");
+            foreach (string face in new[] { "F", "L", "R", "B" }) {
+                var label = new Label { name = "monitor-plan-face-" + face }; label.AddToClassList("monitor-plan-label"); labels[face] = label; Add(label);
+            }
+            var animal = new Label("↑\nAnimal"); animal.AddToClassList("monitor-plan-animal"); Add(animal);
+            generateVisualContent += context => {
+                float w = contentRect.width, h = contentRect.height;
+                if (w <= 0 || h <= 0) return;
+                var painter = context.painter2D; painter.strokeColor = new Color(.34f, .68f, .79f); painter.lineWidth = 3;
+                painter.BeginPath();
+                if (shape == "triangle") {
+                    painter.MoveTo(new Vector2(w * .27f, h * .18f)); painter.LineTo(new Vector2(w * .73f, h * .18f)); painter.LineTo(new Vector2(w * .5f, h * .82f));
+                } else {
+                    painter.MoveTo(new Vector2(w * .28f, h * .2f)); painter.LineTo(new Vector2(w * .72f, h * .2f)); painter.LineTo(new Vector2(w * .72f, h * .8f)); painter.LineTo(new Vector2(w * .28f, h * .8f));
+                }
+                painter.ClosePath(); painter.Stroke();
+            };
+        }
+        public void SetLayout(string arrangement, IEnumerable<JObject> faces)
+        {
+            shape = arrangement; var active = faces.GroupBy(f => (string)f["face"]).ToDictionary(g => g.Key, g => g.First());
+            foreach (var entry in labels) {
+                bool used = active.TryGetValue(entry.Key, out var face);
+                entry.Value.style.visibility = used ? Visibility.Visible : Visibility.Hidden;
+                if (used) entry.Value.text = DesktopApparatusProfile.FaceName(entry.Key[0]) + " · " + (DesktopApparatusProfile.Integer(face["targetDisplay"], 0) + 1) + "\n" + face["width"] + " × " + face["height"];
+                float left = entry.Key == "L" ? 0 : entry.Key == "R" ? 76 : 38;
+                float top = entry.Key == "F" ? 0 : entry.Key == "B" ? 82 : 43;
+                entry.Value.style.left = Length.Percent(left); entry.Value.style.top = Length.Percent(top);
+            }
+            MarkDirtyRepaint();
+        }
+    }
+}

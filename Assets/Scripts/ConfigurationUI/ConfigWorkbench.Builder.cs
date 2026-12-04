@@ -340,9 +340,14 @@ namespace ConfigurationUI
         { int sync=(int)ExperimentBlocks.Number(Workspace.System.Root["vSyncCount"]); return sync>0?"vSync /"+sync+" · software FPS target overridden":"Software FPS target: "+(Workspace.System.Root["targetFrameRate"]?.ToString()??"60"); }
         private string SystemDisplaySummary()
         {
-            var displays=DesktopApparatusProfile.Rigs(Workspace.System.Root).GroupBy(ApparatusOutputDisplay).OrderBy(group=>group.Key).ToList();
-            if(displays.Count==0)return "Display "+(ApparatusDisplayFallback+1)+" · no configured camera faces";
-            return string.Join("\n",displays.Select(group=>"Display "+(group.Key+1)+" · "+group.Sum(r=>(r["displayOrder"]?.ToString()??"").Length)+" configured camera faces"));
+            var counts=new Dictionary<int,int>();
+            foreach(var rig in DesktopApparatusProfile.Rigs(Workspace.System.Root)) {
+                if(MonitorCalibrationProfile.Enabled(rig))foreach(var face in MonitorCalibrationProfile.Faces(rig)) {
+                    int display=DesktopApparatusProfile.Integer(face["targetDisplay"],0);counts[display]=(counts.TryGetValue(display,out var n)?n:0)+1;
+                } else {int display=ApparatusOutputDisplay(rig);counts[display]=(counts.TryGetValue(display,out var n)?n:0)+(rig["displayOrder"]?.ToString()??"").Length;}
+            }
+            if(counts.Count==0)return "Display "+(ApparatusDisplayFallback+1)+" · no configured camera faces";
+            return string.Join("\n",counts.OrderBy(p=>p.Key).Select(p=>"Display "+(p.Key+1)+" · "+p.Value+" configured camera faces"));
         }
         private List<string> ScenesFor(string schema)
         {

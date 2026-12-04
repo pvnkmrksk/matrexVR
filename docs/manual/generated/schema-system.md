@@ -1,6 +1,6 @@
 # System schema fields
 
-This atlas lists **80 emitted property paths** from the current `system` runtime/UI schema. It is generated from the actual bundled JSON rather than a second handwritten parameter list.
+This atlas lists **90 emitted property paths** from the current `system` runtime/UI schema. It is generated from the actual bundled JSON rather than a second handwritten parameter list.
 
 The schema default is a serialized type default, not a guarantee that it overrides an authored scene/prefab or a field retained by an in-place controller. Production loaders also enforce cross-field rules. A UI slider is a convenience range, not a runtime clamp. See [parameter semantics](../../configuration-reference.md) and [the exact emitted schema](schema-source.json).
 
@@ -152,6 +152,103 @@ Array of per-rig entries. Use one entry for every rig that should render.
 | `minItems` | `1` |
 
 ## configs[] group
+
+### `configs[].monitorLayout`
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `object or null` |
+| Required by parent schema | No |
+| Default | `null` |
+| `additionalProperties` | `true` |
+
+### `configs[].monitorLayout.enabled`
+
+Enable this feature. Its saved parameters remain in the JSON when disabled.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `boolean` |
+| Required by parent schema | No |
+| Default | `false` |
+
+### `configs[].monitorLayout.shape`
+
+box or cylinder (capsule collider).
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `string or null` |
+| Required by parent schema | No |
+| Default | `"cuboid"` |
+
+### `configs[].monitorLayout.faces`
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `array or null` |
+| Required by parent schema | No |
+| Default | No default emitted at this path. |
+
+### `configs[].monitorLayout.faces[].face`
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `string or null` |
+| Required by parent schema | No |
+| Default | `"F"` |
+
+### `configs[].monitorLayout.faces[].targetDisplay`
+
+Zero-based physical display for stimulus cameras. 0 is the primary monitor. The top-level setting overrides legacy per-rig values.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `integer` |
+| Required by parent schema | No |
+| Default | `0` |
+| `minimum` | `-2147483648` |
+| `maximum` | `2147483647` |
+
+### `configs[].monitorLayout.faces[].width`
+
+Fraction of display width/height.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `integer` |
+| Required by parent schema | No |
+| Default | `1920` |
+| `minimum` | `-2147483648` |
+| `maximum` | `2147483647` |
+
+### `configs[].monitorLayout.faces[].height`
+
+Fraction of display width/height.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `integer` |
+| Required by parent schema | No |
+| Default | `1080` |
+| `minimum` | `-2147483648` |
+| `maximum` | `2147483647` |
+
+### `configs[].monitorLayout.faces[].orientation`
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `string or null` |
+| Required by parent schema | No |
+| Default | `"landscape"` |
+
+### `configs[].monitorLayout.faces[].displayName`
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `string or null` |
+| Required by parent schema | No |
+| Default | `""` |
 
 ### `configs[].desktopPreview`
 

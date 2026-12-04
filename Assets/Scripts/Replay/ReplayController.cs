@@ -794,7 +794,7 @@ public partial class ReplayController : MonoBehaviour
         if(id==null || !camerasByRig.TryGetValue(id,out var camera))return;
         if(previewCamera!=null && previewCamera!=camera){previewCamera.targetTexture=null;previewCamera.enabled=false;}
         var saved=SavedReplayRig(id);
-        bool desktop=(bool?)saved?["desktopPreview"]==true;
+        bool desktop=(bool?)saved?["desktopPreview"]==true || ConfigurationUI.MonitorCalibrationProfile.Enabled(saved);
         int width=desktop?(mainPixelView?Mathf.Clamp(Screen.width,128,4096):512):Mathf.Clamp((int?)saved?["ledPanelWidth"]??128,1,4096);
         int height=desktop?Mathf.Max(1,Mathf.RoundToInt(width/Mathf.Max(.01f,camera.aspect))):Mathf.Clamp((int?)saved?["ledPanelHeight"]??128,1,1024);
         height=Mathf.Clamp(height,1,4096);

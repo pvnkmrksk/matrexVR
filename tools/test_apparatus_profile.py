@@ -12,6 +12,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 PROGRAM = r'''
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using ConfigurationUI;
 using Newtonsoft.Json.Linq;
@@ -130,12 +131,16 @@ static class Regression {
 
 
 def main():
-    dotnet = shutil.which('dotnet')
+    dotnet = shutil.which('dotnet') or ('/usr/local/share/dotnet/dotnet' if Path('/usr/local/share/dotnet/dotnet').is_file() else None)
     if not dotnet:
         raise SystemExit('A local .NET SDK is required.')
     sdk = subprocess.check_output([dotnet, '--list-sdks'], text=True)
     version = max(map(int, re.findall(r'^(\d+)\.', sdk, re.M)))
-    newtonsoft = next((ROOT / 'Library/PackageCache').glob('com.unity.nuget.newtonsoft-json@*/Runtime/Newtonsoft.Json.dll'))
+    common = Path(subprocess.check_output(['git', '-C', str(ROOT), 'rev-parse', '--path-format=absolute', '--git-common-dir'], text=True).strip()).parent
+    candidates = [ROOT / 'Library/PackageCache', common / 'Library/PackageCache', ROOT / '.local/monitor-project/Library/PackageCache']
+    newtonsoft = next((dll for base in candidates if base.is_dir() for dll in base.glob('com.unity.nuget.newtonsoft-json@*/Runtime/Newtonsoft.Json.dll')), None)
+    if newtonsoft is None:
+        raise SystemExit('Open the project in Unity once so Library/PackageCache contains Newtonsoft.Json.dll.')
     with tempfile.TemporaryDirectory(prefix='matrex-apparatus-model-') as folder:
         temporary = Path(folder)
         environment = dict(os.environ, DOTNET_CLI_HOME=folder, DOTNET_CLI_TELEMETRY_OPTOUT='1', DOTNET_SKIP_FIRST_TIME_EXPERIENCE='1')
@@ -148,7 +153,7 @@ def main():
         (temporary / 'Program.cs').write_text(PROGRAM+summary)
         project = temporary / 'Regression.csproj'
         production = ROOT / 'Assets/Scripts/ConfigurationUI/DesktopApparatusProfile.cs'
-        project.write_text(f'<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net{version}.0</TargetFramework></PropertyGroup><ItemGroup><Reference Include="Newtonsoft.Json"><HintPath>{escape(str(newtonsoft))}</HintPath></Reference><Compile Include="{escape(str(production))}" /><Compile Include="{escape(str(ROOT / "Assets/Scripts/ConfigurationUI/ApparatusStarterFiles.cs"))}" /><Compile Include="{escape(str(ROOT / "Assets/Scripts/ConfigurationUI/LosslessJson.cs"))}" /></ItemGroup></Project>')
+        project.write_text(f'<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net{version}.0</TargetFramework></PropertyGroup><ItemGroup><Reference Include="Newtonsoft.Json"><HintPath>{escape(str(newtonsoft))}</HintPath></Reference><Compile Include="{escape(str(production))}" /><Compile Include="{escape(str(ROOT / "Assets/Scripts/NativeMonitorLayout.cs"))}" /><Compile Include="{escape(str(ROOT / "Assets/Scripts/ConfigurationUI/MonitorCalibrationProfile.cs"))}" /><Compile Include="{escape(str(ROOT / "Assets/Scripts/ConfigurationUI/ApparatusStarterFiles.cs"))}" /><Compile Include="{escape(str(ROOT / "Assets/Scripts/ConfigurationUI/LosslessJson.cs"))}" /></ItemGroup></Project>')
         result = subprocess.run([dotnet, 'build', str(project), '--configfile', str(temporary / 'NuGet.Config'), '-p:UseSharedCompilation=false', '-v:q'], env=environment, capture_output=True, text=True)
         if result.returncode:
             raise SystemExit(result.stdout + result.stderr)

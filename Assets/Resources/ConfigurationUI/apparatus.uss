@@ -106,3 +106,8 @@ Button.apparatus-face > .apparatus-face-slot { font-size: 9px; color: rgb(179, 1
 .apparatus-rig { padding: 8px 12px; }
 .apparatus-rig .editor-disclosure { margin-bottom: 4px; }
 .apparatus-rig > .unity-foldout__content { padding-top: 6px; }
+
+.monitor-face-card { margin-top: 8px; margin-bottom: 8px; padding: 12px; border-width: 1px; border-color: rgb(57, 66, 78); border-radius: 8px; background-color: rgb(26, 32, 41); }
+.monitor-plan { height: 220px; min-height: 220px; max-height: 220px; margin: 8px; background-color: rgb(20, 26, 34); border-radius: 8px; }
+.monitor-plan-label { position: absolute; width: 24%; height: 40px; font-size: 12px; -unity-text-align: middle-center; white-space: normal; color: rgb(221, 230, 239); background-color: rgb(34, 44, 56); border-radius: 5px; }
+.monitor-plan-animal { position: absolute; left: 40%; top: 40%; width: 20%; height: 42px; -unity-text-align: middle-center; color: rgb(130, 212, 220); }

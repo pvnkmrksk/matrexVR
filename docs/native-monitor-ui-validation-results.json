@@ -1,0 +1,21 @@
+{
+  "checks": 13,
+  "passed": [
+    "Monitor editor enabled after output selection",
+    "Cuboid defaults to four mapped faces",
+    "Shape editor selects three faces",
+    "Unused Back row disabled in place",
+    "Shape switch retains Front row geometry",
+    "Orientation control swaps expected pixel dimensions",
+    "Pixel width control follows saved orientation",
+    "Calibration changes enable Save",
+    "Save writes selected arrangement and three face mappings",
+    "Save writes portrait calibration",
+    "Save retains LED calibration and extension fields",
+    "Saved calibration leaves clean disabled Save",
+    "Undo restores prior calibration"
+  ],
+  "failure": null,
+  "unity": "6000.3.16f1",
+  "scope": "Actual monitor editor UI Toolkit callbacks: shape, stable rows, portrait, Save and Undo, with real document serialization and synthetic input. No OS pointer or physical display acceptance."
+}

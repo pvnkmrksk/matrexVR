@@ -506,6 +506,14 @@ namespace ConfigurationUI
         {
             foreach(var rig in DesktopApparatusProfile.Rigs(workspace.System.Root))
             {
+                if(MonitorCalibrationProfile.Enabled(rig)) {
+                    foreach(var face in MonitorCalibrationProfile.Faces(rig)) {
+                        int output=DesktopApparatusProfile.Integer(face["targetDisplay"],-1);
+                        if(output<0||output>=Display.displays.Length)yield return (string)rig["vrId"]+" "+face["face"]+": monitor output "+(output+1)+" is not connected.";
+                        else if(Display.displays[output].systemWidth!=DesktopApparatusProfile.Integer(face["width"],0)||Display.displays[output].systemHeight!=DesktopApparatusProfile.Integer(face["height"],0))yield return (string)rig["vrId"]+" "+face["face"]+": output dimensions differ from saved monitor calibration.";
+                    }
+                    continue;
+                }
                 int display=DesktopApparatusProfile.OutputDisplay(workspace.System.Root,rig,ApparatusDisplayFallback);
                 string id=(string)rig["vrId"];
                 if(display<0||display>=Display.displays.Length)

@@ -285,7 +285,7 @@ public class MainController : MonoBehaviour
     // Activate requested outputs without overwriting per-rig or operator cameras.
     private void HandleDisplaySetup()
     {
-        foreach (int display in systemConfigs.Values.Select(config => config.targetDisplay).Distinct())
+        foreach (int display in systemConfigs.Values.Where(config => config.monitorLayout == null || !config.monitorLayout.enabled).Select(config => config.targetDisplay).Distinct())
         {
             if (display <= 0 || display >= Display.displays.Length) continue;
             Display.displays[display].Activate();
@@ -1524,6 +1524,7 @@ public sealed class StimulusResolutionConfig
 [System.Serializable]
 public class SystemConfig
 {
+    public MonitorLayoutConfig monitorLayout;
     public bool desktopPreview = false; // One camera face fills the rig's assigned monitor output.
     public ClosedLoopMode closedLoopMode = ClosedLoopMode.FicTrac;
     public ManualControlConfig manualControls;
