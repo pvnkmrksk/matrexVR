@@ -1,0 +1,28 @@
+name: Verify Linux startup recovery
+on:
+  push:
+    branches: [codex/linux-launch-reproduction]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the two extra Ubuntu test packages
+        run: |
+          sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=15 install -y --no-install-recommends mesa-vulkan-drivers xdotool
+      - name: Download the published Linux player
+        run: |
+          mkdir -p "$RUNNER_TEMP/players"
+          cd "$RUNNER_TEMP/players"
+          name=MATREX-VR-0.4.7-Linux.zip
+          curl --fail --silent --show-error --location --retry 3 -O "https://github.com/pvnkmrksk/matrexVR/releases/download/v0.4.7/$name"
+          curl --fail --silent --show-error --location --retry 3 -O "https://github.com/pvnkmrksk/matrexVR/releases/download/v0.4.7/$name.sha256"
+          sha256sum --check "$name.sha256"
+          unzip -q "$name"
+      - name: Test the recovery launcher against the released Linux engine
+        run: |
+          python3 tools/test_linux_startup.py
+          xvfb-run -a -s '-screen 0 1280x720x24' bash tools/linux-startup-check/verify.sh
