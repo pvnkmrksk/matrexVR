@@ -9,7 +9,7 @@ if project.exists() and any(project.iterdir()) and not (project/'MATREX_WIRE_PRO
 for name in ['Assets/Editor','Assets/Plugins','Packages','ProjectSettings']:(project/name).mkdir(parents=True,exist_ok=True)
 (project/'MATREX_WIRE_PROBE').write_text('Disposable isolated transport probe\n');(project/'Packages/manifest.json').write_text('{"dependencies":{"com.unity.modules.jsonserialize":"1.0.0","com.unity.modules.terrain":"1.0.0"}}\n');shutil.copy2(repo/'ProjectSettings/ProjectVersion.txt',project/'ProjectSettings/ProjectVersion.txt')
 for name in ['NetMQ','AsyncIO','NaCl']:shutil.copy2(repo/f'Assets/Plugins/{name}.dll',project/f'Assets/Plugins/{name}.dll')
-shutil.copy2(next((repo/'Library/PackageCache').glob('com.unity.nuget.newtonsoft-json@*/Runtime/Newtonsoft.Json.dll')),project/'Assets/Plugins/Newtonsoft.Json.dll')
+shutil.copy2(__import__("_dotnet_test_env").find_newtonsoft(repo),project/'Assets/Plugins/Newtonsoft.Json.dll')
 for name in ['ZmqListener','TrackerBackend','TrackerWireDecoder','ExperimentTelemetry','KineflyAutoTrim']:shutil.copy2(repo/f'Assets/Scripts/{name}.cs',project/f'Assets/{name}.cs')
 shutil.copy2(repo/'Assets/Scripts/Loggers/AnimalMetadata.cs',project/'Assets/AnimalMetadata.cs')
 for name in ['NativeWireProbe.cs','HeartbeatProbe.cs']:shutil.copy2(repo/'tools/native_tracker_probe'/name,project/'Assets/Editor'/name)

@@ -180,6 +180,3 @@ third-party scripts or a different engine build identical. Recorded positions,
 stimulus events, animation states and saved model/configuration bytes remain
 the authority for replay. The new animation evidence supports faithful seeking
 without asking a second independent simulation to reproduce an unsaved history.
-
-The [overhaul plan](overhaul-0.5-plan.md) tracks the remaining terrain/world
-catalog, previews, visibility matrix and automation-interface work separately.

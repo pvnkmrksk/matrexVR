@@ -88,11 +88,11 @@ static class Regression {
 
 
 def main():
-    dotnet = shutil.which('dotnet')
+    dotnet = (shutil.which("dotnet") or ("/usr/local/share/dotnet/dotnet" if Path("/usr/local/share/dotnet/dotnet").is_file() else None))
     if not dotnet:
         raise SystemExit('A local .NET SDK is required.')
     version = max(map(int, re.findall(r'^(\d+)\.', subprocess.check_output([dotnet, '--list-sdks'], text=True), re.M)))
-    newtonsoft = next((ROOT / 'Library/PackageCache').glob('com.unity.nuget.newtonsoft-json@*/Runtime/Newtonsoft.Json.dll'))
+    newtonsoft = __import__("_dotnet_test_env").find_newtonsoft(ROOT)
     source = (ROOT / 'Assets/Scripts/ConfigurationUI/ConfigWorkspace.cs').read_text()
     guard = '\n'.join(declaration(source, signature) for signature in (
         'private void ValidateTerrainSceneCompatibility(', 'private static string TerrainSurfaceCompatibilityError(',

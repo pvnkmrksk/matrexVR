@@ -154,12 +154,12 @@ public static class Regression {
 
 
 def main():
-    dotnet = shutil.which('dotnet')
+    dotnet = (shutil.which("dotnet") or ("/usr/local/share/dotnet/dotnet" if Path("/usr/local/share/dotnet/dotnet").is_file() else None))
     if not dotnet:
         raise SystemExit('A local .NET SDK is required.')
     sdk = subprocess.check_output([dotnet, '--list-sdks'], text=True)
     version = max(map(int, re.findall(r'^(\d+)\.', sdk, re.M)))
-    newtonsoft = next((ROOT / 'Library/PackageCache').glob('com.unity.nuget.newtonsoft-json@*/Runtime/Newtonsoft.Json.dll'))
+    newtonsoft = __import__("_dotnet_test_env").find_newtonsoft(ROOT)
     with tempfile.TemporaryDirectory(prefix='matrex-desktop-profile-') as folder:
         temporary = Path(folder)
         env = dict(os.environ, DOTNET_CLI_HOME=folder, DOTNET_CLI_TELEMETRY_OPTOUT='1', DOTNET_SKIP_FIRST_TIME_EXPERIENCE='1')

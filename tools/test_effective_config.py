@@ -74,12 +74,12 @@ static void Main(){
 '''
 
 def main():
-    dotnet = shutil.which('dotnet')
+    dotnet = (shutil.which("dotnet") or ("/usr/local/share/dotnet/dotnet" if Path("/usr/local/share/dotnet/dotnet").is_file() else None))
     if not dotnet:
         raise SystemExit('A local .NET SDK is required.')
     versions = re.findall(r'^(\d+)\.', subprocess.check_output([dotnet, '--list-sdks'], text=True), re.M)
     version = max(map(int, versions))
-    dll = next((ROOT/'Library/PackageCache').glob('com.unity.nuget.newtonsoft-json@*/Runtime/Newtonsoft.Json.dll'))
+    dll = __import__("_dotnet_test_env").find_newtonsoft(ROOT)
     with tempfile.TemporaryDirectory(prefix='matrex-effective-config-') as temporary:
         folder = Path(temporary)
         (folder/'Program.cs').write_text(STUBS)

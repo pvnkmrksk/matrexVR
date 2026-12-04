@@ -14,7 +14,7 @@ from pathlib import Path
 
 from build_locust_cue_pilot import ROOT, preview_system, scene, step, vec, write_json
 
-ARCHIVE = ROOT / 'Assets/StreamingAssets/Archive'
+ARCHIVE = ROOT / 'tests/fixtures/legacy-configs' if (ROOT / 'tests/fixtures/legacy-configs').is_dir() else ROOT / 'Assets/StreamingAssets/Archive'
 STUDY = ARCHIVE / 'LegacyLocustInputs/archive'
 BLANK_FILE = ARCHIVE / 'Legacy/bilateral_bandM_empty.json'
 PREFIX = 'bilateral_bandH0_constant_distance_'

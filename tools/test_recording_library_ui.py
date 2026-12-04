@@ -53,7 +53,7 @@ TESTS=r'''
 }
 '''
 def main():
- dotnet=shutil.which('dotnet')
+ dotnet=(shutil.which("dotnet") or ("/usr/local/share/dotnet/dotnet" if Path("/usr/local/share/dotnet/dotnet").is_file() else None))
  if not dotnet:raise SystemExit('A local .NET SDK is required.')
  version=max(map(int,re.findall(r'^(\d+)\.',subprocess.check_output([dotnet,'--list-sdks'],text=True),re.M)))
  ui=(ROOT/'Assets/Scripts/ConfigurationUI/ConfigWorkbench.ReplayLibrary.cs').read_text()

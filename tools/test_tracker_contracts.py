@@ -4,10 +4,12 @@ from pathlib import Path
 from xml.sax.saxutils import escape
 import os,re,shutil,subprocess,tempfile
 root=Path(__file__).resolve().parents[1]
-dotnet=shutil.which('dotnet')
+from _dotnet_test_env import find_dotnet, find_newtonsoft
+dotnet=find_dotnet()
 if not dotnet:raise SystemExit('A local .NET SDK is required.')
 version=max(map(int,re.findall(r'^(\d+)\.',subprocess.check_output([dotnet,'--list-sdks'],text=True),re.M)))
-newtonsoft=next((root/'Library/PackageCache').glob('com.unity.nuget.newtonsoft-json@*/Runtime/Newtonsoft.Json.dll'))
+newtonsoft=find_newtonsoft(root)
+if not newtonsoft:raise SystemExit('Open the project in Unity once so Library/PackageCache contains Newtonsoft.Json.dll.')
 with tempfile.TemporaryDirectory(prefix='matrex-tracker-contracts-') as folder:
     tmp=Path(folder);mock=tmp/'mock';mock.mkdir();test=tmp/'test';test.mkdir()
     env=dict(os.environ,DOTNET_CLI_HOME=folder,DOTNET_CLI_TELEMETRY_OPTOUT='1',DOTNET_SKIP_FIRST_TIME_EXPERIENCE='1')
@@ -16,7 +18,7 @@ with tempfile.TemporaryDirectory(prefix='matrex-tracker-contracts-') as folder:
     shutil.copy2(root/'tools/tracker_contracts/Mock.cs',mock/'Program.cs')
     main=(root/'Assets/Scripts/MainController.cs').read_text();enum=re.search(r'\[JsonConverter\(typeof\(TrackerBackendConverter\)\)\]\s*public enum ClosedLoopMode[^}]+}',main)[0];model=re.search(r'public class SystemConfig\s*\{[^}]+}',main)[0]
     (test/'Models.cs').write_text('using Newtonsoft.Json;\n'+enum+'\n'+model)
-    sources=['Assets/Scripts/TrackerBackend.cs','Assets/Scripts/TrackerWireDecoder.cs','Assets/Scripts/MacAppLauncher.cs','Assets/Scripts/TrackerInstallation.cs','Assets/Scripts/TrackerProcessManager.cs','Assets/Scripts/TrackerProcessManager.Recording.cs','Assets/Scripts/NativeRecorderClient.cs','Assets/Scripts/CompanionCatalog.cs','tools/tracker_contracts/Stubs.cs','tools/tracker_contracts/Regression.cs']
+    sources=['Assets/Scripts/NativeMonitorLayout.cs','Assets/Scripts/TrackerBackend.cs','Assets/Scripts/TrackerWireDecoder.cs','Assets/Scripts/MacAppLauncher.cs','Assets/Scripts/TrackerInstallation.cs','Assets/Scripts/TrackerProcessManager.cs','Assets/Scripts/TrackerProcessManager.Recording.cs','Assets/Scripts/NativeRecorderClient.cs','Assets/Scripts/CompanionCatalog.cs','tools/tracker_contracts/Stubs.cs','tools/tracker_contracts/Regression.cs']
     items=''.join(f'<Compile Include="{escape(str(root/p))}" />' for p in sources)
     (test/'Test.csproj').write_text(f'<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net{version}.0</TargetFramework></PropertyGroup><ItemGroup><Reference Include="Newtonsoft.Json"><HintPath>{escape(str(newtonsoft))}</HintPath></Reference>{items}</ItemGroup></Project>')
     for project in [mock/'Mock.csproj',test/'Test.csproj']:

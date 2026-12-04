@@ -20,10 +20,11 @@ def main():
     parser.add_argument('--report',type=Path,help='Optional JSON summary path for --inspect-run.')
     args=parser.parse_args()
     repo = Path(__file__).resolve().parents[1]
-    dotnet = shutil.which('dotnet')
+    from _dotnet_test_env import find_dotnet, find_newtonsoft
+    dotnet = find_dotnet()
     if not dotnet:
         raise SystemExit('Install .NET SDK 6 or newer for this optional regression check.')
-    dll = next(iter((repo / 'Library/PackageCache').glob('com.unity.nuget.newtonsoft-json@*/Runtime/Newtonsoft.Json.dll')), None)
+    dll = find_newtonsoft(repo)
     if dll is None:
         raise SystemExit('Open this project in Unity once to import the pinned Newtonsoft dependency.')
     versions = [int(v) for v in re.findall(r'^(\d+)\.', subprocess.check_output([dotnet, '--list-sdks'], text=True), re.MULTILINE) if int(v) >= 6]

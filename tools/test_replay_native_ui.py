@@ -141,7 +141,7 @@ def main():
     assert not re.search(r'GUI\.(?:Button|TextField|HorizontalSlider|VerticalScrollbar|Toggle)\(',read_only),'Only read-only text may enter the fidelity clip.'
     assert 'rigMarkerPrefab: {fileID: 0}' in (ROOT/'Assets/Scenes/ReplayScene.unity').read_text(),'Default replay marker must not be the Lemon prefab.'
     production=''.join(declaration(source,signature) for signature in ('private static float ReplayUiScale(','private static Rect ReplayToolbarRect(','private static bool UsesModernMousePosition(','private static Vector2 ReplayMousePosition(','private static void NormalizeReplayPointer(','private static Rect ReplayControlRect(','private static float TimelinePointerValue(','private bool UpdateTimelineScrub(','private static void ReplayPathRange(','private sealed class RecordedPath','private bool UpdateRecordedPath(','private void ApplyRecordedDashboardCommands('))
-    dotnet=shutil.which('dotnet')
+    dotnet=(shutil.which("dotnet") or ("/usr/local/share/dotnet/dotnet" if Path("/usr/local/share/dotnet/dotnet").is_file() else None))
     if not dotnet:raise SystemExit('A local .NET SDK is required.')
     version=max(map(int,re.findall(r'^(\d+)\.',subprocess.check_output([dotnet,'--list-sdks'],text=True),re.M)))
     with tempfile.TemporaryDirectory(prefix='matrex-replay-native-ui-') as temporary:

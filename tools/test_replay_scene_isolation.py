@@ -71,7 +71,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--baseline-ref', help='Optional historical ref whose FreezeVisual must reproduce the missing-script failure.')
     args = parser.parse_args()
-    dotnet = shutil.which('dotnet')
+    dotnet = (shutil.which("dotnet") or ("/usr/local/share/dotnet/dotnet" if Path("/usr/local/share/dotnet/dotnet").is_file() else None))
     if not dotnet:
         raise SystemExit('A local .NET SDK is required.')
     version = max(map(int, re.findall(r'^(\d+)\.', subprocess.check_output([dotnet, '--list-sdks'], text=True), re.M)))

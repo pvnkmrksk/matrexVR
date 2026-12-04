@@ -63,7 +63,7 @@ class Regression {
 
 
 def main():
-    dotnet = shutil.which('dotnet')
+    dotnet = (shutil.which("dotnet") or ("/usr/local/share/dotnet/dotnet" if Path("/usr/local/share/dotnet/dotnet").is_file() else None))
     if not dotnet:
         raise SystemExit('A local .NET SDK is required.')
     sdk = subprocess.check_output([dotnet, '--list-sdks'], text=True)

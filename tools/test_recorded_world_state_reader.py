@@ -246,10 +246,10 @@ public static class Regression
 
 def main():
     repo = Path(__file__).resolve().parents[1]
-    dotnet = shutil.which('dotnet')
+    dotnet = (shutil.which("dotnet") or ("/usr/local/share/dotnet/dotnet" if Path("/usr/local/share/dotnet/dotnet").is_file() else None))
     if not dotnet:
         raise SystemExit('Install .NET SDK 6 or newer for this offline regression.')
-    dll = next(iter((repo / 'Library/PackageCache').glob('com.unity.nuget.newtonsoft-json@*/Runtime/Newtonsoft.Json.dll')), None)
+    dll = __import__("_dotnet_test_env").find_newtonsoft(repo)
     if dll is None:
         raise SystemExit('Open this project in Unity once to import the pinned Newtonsoft dependency.')
     versions = [int(value) for value in re.findall(r'^(\d+)\.', subprocess.check_output([dotnet, '--list-sdks'], text=True), re.MULTILINE) if int(value) >= 6]

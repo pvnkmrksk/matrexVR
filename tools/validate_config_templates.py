@@ -177,7 +177,7 @@ for sequence_path in [SA / 'sequenceConfig.json', SA / 'Kannadi' / 'sequenceConf
         for key in ('configFile', 'design'):
             reference = step.get('parameters', {}).get(key)
             if reference:
-                assert (SA / reference).is_file() or (SA / 'Archive/Legacy' / reference).is_file(), (sequence_path, reference)
+                assert (SA / reference).is_file() or (SA / 'Archive/Legacy' / reference).is_file() or (ROOT / 'tests/fixtures/legacy-configs/Legacy' / reference).is_file(), (sequence_path, reference)
         params = step.get('parameters', {})
         is_swarm = step.get('sceneName') == 'Swarm' or (step.get('sceneName') == 'Kannadi' and params.get('populationMode') == 'Swarm')
         if not is_swarm:
@@ -196,7 +196,7 @@ print(f'PASS: {count} JSON templates/examples, scene/file references, ranges and
 # The archive preserves original contents, including historical invalid/unsupported configs.
 manifest = json.loads((ROOT / 'docs/config-archive-manifest.json').read_text())
 for record in manifest['archived']:
-    archived = SA / record['archive']
+    archived = ROOT / record['archive'] if record['archive'].startswith('tests/') else SA / record['archive']
     assert archived.is_file(), archived
     assert hashlib.sha256(archived.read_bytes()).hexdigest() == record['sha256'], archived
     if record['operation'] == 'move':

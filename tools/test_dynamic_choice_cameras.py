@@ -69,7 +69,8 @@ TESTS = r'''
 
 
 def main():
-    dotnet = shutil.which('dotnet')
+    from _dotnet_test_env import find_dotnet, find_newtonsoft
+    dotnet = find_dotnet()
     if not dotnet:
         raise SystemExit('A local .NET SDK is required.')
     version = max(map(int, re.findall(r'^(\d+)\.', subprocess.check_output([dotnet, '--list-sdks'], text=True), re.M)))
@@ -80,7 +81,9 @@ def main():
     if helper in source:
         signatures.append(helper)
     production = '\n'.join(declaration(source, signature) for signature in signatures)
-    dll = next((ROOT / 'Library/PackageCache').glob('com.unity.nuget.newtonsoft-json@*/Runtime/Newtonsoft.Json.dll'))
+    dll = find_newtonsoft(ROOT)
+    if not dll:
+        raise SystemExit('Open the project in Unity once so Library/PackageCache contains Newtonsoft.Json.dll.')
     with tempfile.TemporaryDirectory(prefix='matrex-dynamic-cameras-') as folder:
         temporary = Path(folder)
         env = dict(os.environ, DOTNET_CLI_HOME=folder, DOTNET_CLI_TELEMETRY_OPTOUT='1', DOTNET_SKIP_FIRST_TIME_EXPERIENCE='1')

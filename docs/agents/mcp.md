@@ -13,7 +13,7 @@ the same production C# code used by the GUI.
 | `Assets/Scripts/ExperimentControlEndpoint*.cs` | Unity-thread command handling, discovery, status, shared workspace and runtime operations |
 | `Assets/Scripts/ConfigurationUI/ConfigWorkbench.Control.cs` | GUI document selection, draft/revision/history/save and normal Start integration |
 | `Assets/Scripts/ConfigurationUI/ConfigWorkspace.cs`, `ConfigDocument.cs` | Authoritative configuration documents and validation |
-| `Assets/Editor/ExperimentControlValidation.cs` | Real Unity endpoint and GUI integration checks |
+| `Assets/Editor/Validation/ExperimentControlValidation.cs` | Real Unity endpoint and GUI integration checks |
 | `tools/test_matrex_control_mcp.py` | Official SDK tools/resources and mailbox regressions |
 
 ## Rules and checks

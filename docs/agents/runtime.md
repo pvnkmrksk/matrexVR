@@ -25,7 +25,7 @@ guards, while others execute production methods with stubs. Their scope matters.
 | Scene/terrain contracts | `python3 tools/test_terrain_scene_compatibility.py`; `python3 tools/test_terrain_treatments.py`; `python3 tools/test_world_starters.py` |
 
 Use `rg --files tools -g 'test_*'` to find additional targeted regressions for the
-specific component. Read the related `Assets/Editor/*Validation.cs` runner for
+specific component. Read the related `Assets/Editor/Validation/*Validation.cs` runner for
 real Unity behavior/rendering coverage.
 
 ## Disposable Unity work

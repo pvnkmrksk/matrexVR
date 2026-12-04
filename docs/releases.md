@@ -58,7 +58,7 @@ Release: [`v0.4.1`](https://github.com/pvnkmrksk/matrexVR/releases/tag/v0.4.1). 
 
 The 0.4.1 package manifests list **13 compiled scenes**. The legacy `Swarm` scene is disabled in this build; supported swarm populations remain available in the current Choice/Kannadi workflows. Discovery reports the scenes actually compiled into each player.
 
-Existing standalone evidence covers [same-build replay](same-build-validation-20261029.md), [desktop/recorder acceptance](gui-recording-performance-followup.md), [startup/model availability](availability-and-model-workflow-20261030.md), and [MCP control](mcp-control-validation-20261031.json). Release manifests and the attached validation report identify the exact package source, fresh checks and their scope.
+Existing standalone evidence covers [same-build replay](same-build-validation-20261029.md), [startup/model availability](availability-and-model-workflow-20261030.md), and [MCP control](mcp-control-validation-20261031.json). Release manifests and the attached validation report identify the exact package source, fresh checks and their scope.
 
 Windows/Linux packages are cross-built; their native execution and physical apparatus calibration are separate checks. macOS packages are ad hoc signed and not notarized. Uniform LED presentation timing, camera exposure synchronization and long-run acquisition remain apparatus-dependent. The [0.4.0 limits below](#04-verification-and-known-limits) describe that historical release; its lack of acknowledged recorder control does not describe a capability-enabled 0.4.1 companion.
 

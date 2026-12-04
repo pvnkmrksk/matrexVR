@@ -20,12 +20,11 @@ def main():
     parser.add_argument("--newtonsoft", type=Path)
     args = parser.parse_args()
     repo = Path(__file__).resolve().parents[1]
-    dotnet = shutil.which("dotnet")
+    from _dotnet_test_env import find_dotnet, find_newtonsoft
+    dotnet = find_dotnet()
     if not dotnet:
         parser.error("Install a .NET SDK (6 or newer) to run this optional regression check.")
-    dll = args.newtonsoft
-    if dll is None:
-        dll = next(iter((repo / "Library/PackageCache").glob("com.unity.nuget.newtonsoft-json@*/Runtime/Newtonsoft.Json.dll")), None)
+    dll = args.newtonsoft or find_newtonsoft(repo)
     if dll is None or not dll.is_file():
         parser.error("Open the project in Unity once, or supply --newtonsoft PATH.")
     sdks = subprocess.check_output([dotnet, "--list-sdks"], text=True)

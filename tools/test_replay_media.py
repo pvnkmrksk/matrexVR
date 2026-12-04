@@ -115,11 +115,11 @@ class Regression {
 
 
 def main():
-    dotnet = shutil.which("dotnet")
+    dotnet = (shutil.which("dotnet") or ("/usr/local/share/dotnet/dotnet" if Path("/usr/local/share/dotnet/dotnet").is_file() else None))
     if not dotnet:
         raise SystemExit("A local .NET SDK is required.")
     version = max(map(int, re.findall(r"^(\d+)\.", subprocess.check_output([dotnet, "--list-sdks"], text=True), re.M)))
-    dll = next((ROOT / "Library/PackageCache").glob("com.unity.nuget.newtonsoft-json@*/Runtime/Newtonsoft.Json.dll"))
+    dll = __import__("_dotnet_test_env").find_newtonsoft(ROOT)
     sources = ["Assets/Scripts/Replay/ReplayMediaArchive.cs", "Assets/Scripts/Swarm/AsyncSwarmWriter.cs", "Assets/Scripts/Swarm/PopulationRecording.cs", "Assets/Scripts/Replay/CompanionMediaArchive.cs", "Assets/Scripts/Replay/ReplayAviFrameSource.cs", "Assets/Scripts/Replay/ReplaySessionArchive.cs", "Assets/Scripts/Replay/ReplayPoseCache.cs", "Assets/Scripts/Replay/ReplayPoseCacheCodec.cs", "Assets/Scripts/Replay/RecordingLibrary.cs", "Assets/Scripts/Replay/ReplayPresentationJournal.cs", "Assets/Scripts/Replay/RecordedPosePolicy.cs", "Assets/Scripts/Loggers/RecordingSummary.cs", "Assets/Scripts/Loggers/RunConfigArchive.cs", "Assets/Scripts/TrackerWireDecoder.cs", "tools/replay_compatibility/Stubs.cs"]
     with tempfile.TemporaryDirectory(prefix="matrex-media-regression-") as folder:
         temporary = Path(folder)

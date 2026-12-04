@@ -18,7 +18,7 @@ def main():
     repo = Path(__file__).resolve().parents[1]
     dotnet = shutil.which('dotnet') or '/usr/local/share/dotnet/dotnet'
     versions = [int(v) for v in re.findall(r'^(\d+)\.', subprocess.check_output([dotnet, '--list-sdks'], text=True), re.MULTILINE) if int(v) >= 6]
-    dll = next((repo / 'Library/PackageCache').glob('com.unity.nuget.newtonsoft-json@*/Runtime/Newtonsoft.Json.dll'))
+    dll = __import__("_dotnet_test_env").find_newtonsoft(repo)
     paths = ['Assets/Scripts/Replay/ReplayPresentationJournal.cs', 'Assets/Scripts/Replay/ReplaySessionArchive.cs', 'Assets/Scripts/Replay/ReplayPoseCache.cs', 'Assets/Scripts/Replay/ReplayPoseCacheCodec.cs', 'Assets/Scripts/Replay/RecordingLibrary.cs', 'Assets/Scripts/Replay/RecordedPosePolicy.cs',
              'Assets/Scripts/Loggers/RunConfigArchive.cs', 'Assets/Scripts/Loggers/RecordedCsv.cs',
              'Assets/Scripts/Loggers/RecordingSummary.cs', 'tools/replay_compatibility/Stubs.cs',

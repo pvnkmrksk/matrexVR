@@ -102,7 +102,7 @@ Actual Unity renders with synthetic inputs. The forest capture is an optional **
 | [Native trackers and dashboard](docs/bundled-companions.md) | [Add an experiment](docs/experiment-workflow.md) | [Saved-run replay](docs/replay.md) |
 | [Release history](docs/releases.md) | [Parameter reference](docs/configuration-reference.md) | [Full searchable manual](https://pvnkmrksk.github.io/matrexVR/manual/) |
 
-For contributors and coding agents, begin with **[AGENTS.md](AGENTS.md)** for repository context, ownership and validation commands, then [JSON/MCP control](docs/ai-control.md) for the optional local experiment interface. [Installation and storage paths](docs/getting-started.md) cover player setup; [current development plans](docs/overhaul-0.5-plan.md) and the [GUI/recorder follow-up](docs/gui-recording-performance-followup.md) describe ongoing work rather than released features.
+For contributors and coding agents, begin with **[AGENTS.md](AGENTS.md)** for repository context, ownership and validation commands, then [JSON/MCP control](docs/ai-control.md) for the optional local experiment interface. [Installation and storage paths](docs/getting-started.md) cover player setup.
 
 ## Tracking & analysis ecosystem
 
