@@ -14,6 +14,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -25,6 +26,7 @@ TARGETS = {
 MCP_SOURCE_FILES = ('tools/matrex_control_mcp.py', 'tools/matrex_control_mcp.py.lock')
 RUN_DATA_GUIDE = 'Assets/StreamingAssets/RunData_README.md'
 LINUX_LAUNCHER = 'tools/Open MATREX VR.sh'
+LINUX_STARTUP = ('tools/linux_startup/launch.c', 'tools/linux_startup/launch.sh')
 
 def git(*args):
     return subprocess.check_output(['git', *args], cwd=ROOT)
@@ -139,6 +141,38 @@ def stage_desktop_entrypoints(stage, platform, revision, project):
     return [dict(path=name, sha256=hashlib.sha256(payload).hexdigest()) for name, payload, _ in payloads]
 
 
+def stage_linux_startup(stage, revision):
+    """Replace the package's click target with a native launcher built from the pinned source."""
+    if not git('ls-tree', '-r', '--name-only', revision, '--', LINUX_STARTUP[0]).strip():
+        return []
+    source, script = (git('show', revision + ':' + name) for name in LINUX_STARTUP)
+    entry = stage / TARGETS['Linux'][2]
+    engine = stage / 'MATREX VR.player'
+    bootstrap = stage / '.matrex-startup'
+    if host_platform.system() == 'Linux' and host_platform.machine() == 'x86_64':
+        cc = ['cc']
+    elif zig := shutil.which('zig'):
+        cc = [zig, 'cc', '-target', 'x86_64-linux-musl']
+    else:
+        raise RuntimeError('Building the Linux launcher from another OS requires Zig on PATH.')
+    with tempfile.TemporaryDirectory() as temporary:
+        code = Path(temporary) / 'launch.c'
+        binary = Path(temporary) / 'launcher'
+        code.write_bytes(source)
+        subprocess.run(cc + ['-Os', '-Wall', '-Wextra', '-Werror', '-static', '-fno-pie', '-no-pie',
+                             '-s', str(code), '-o', str(binary)], check=True)
+        entry.rename(engine)
+        shutil.copyfile(binary, entry)
+    bootstrap.write_bytes(script)
+    entry.chmod(0o755)
+    bootstrap.chmod(0o644)
+    return [
+        dict(path=entry.name, sha256=hashlib.sha256(entry.read_bytes()).hexdigest(),
+             sourcePath=LINUX_STARTUP[0], sourceSha256=hashlib.sha256(source).hexdigest()),
+        dict(path=bootstrap.name, sha256=hashlib.sha256(script).hexdigest(), sourcePath=LINUX_STARTUP[1]),
+    ]
+
+
 def package(build, output, version, platform, revision, project, quickstart, with_companions=False, with_dashboard=True,
             local_native_camera_fix=False, local_dashboard_archive=None,
             verified_native_binary=None, native_binary_provenance=None):
@@ -159,6 +193,8 @@ def package(build, output, version, platform, revision, project, quickstart, wit
     if platform == 'Linux':
         (stage / 'MATREX VR.x86_64').chmod(0o755)
     desktop_files = stage_desktop_entrypoints(stage, platform, revision, project)
+    if platform == "Linux":
+        desktop_files.extend(stage_linux_startup(stage, revision))
     mcp_adapter = stage_mcp_adapter(stage, platform, revision)
     companion_root = stage / 'MATREX VR.app' / 'Contents' / 'Companions' if platform == 'macOS' else stage / 'Companions'
     companion_catalog = {}

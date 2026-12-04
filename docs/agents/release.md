@@ -53,6 +53,8 @@ python3 tools/build_release.py --ref COMMIT --version X.Y.Z --platform all \
 
 Linux packaging refreshes the stock locust walk-cycle asset for its target in the disposable project when the pinned source includes the baker. The step writes `Linux-locust-bake.log` beside the build log.
 
+The Linux package builds its native launch executable with `cc` on x86-64 Linux or Zig on another build host. The released player needs neither compiler. For a launcher regression, run `python3 tools/test_linux_startup.py` and launch the staged package on Linux with no renderer arguments. Verify that Setup opens, the startup recovery works after an early renderer failure, and closing an open player exits normally.
+
 The reviewed dashboard archive and Rust/native prerequisites are explained in
 the companion guide. Choose a fresh `--workspace` for a rebuild; the helper
 refuses to reuse an output directory. It emits ZIPs, release manifests, and
