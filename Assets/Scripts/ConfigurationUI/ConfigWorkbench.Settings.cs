@@ -171,7 +171,7 @@ namespace ConfigurationUI
             nav.AddToClassList("step-context-nav");
             bar.Add(nav);
 
-            var backBtn = StudioButton("← Steps (②)", null, OpenSequenceSteps, "quiet");
+            var backBtn = StudioButton("← Steps ②", null, OpenSequenceSteps, "quiet");
             backBtn.name = "step-back-to-sequence";
             backBtn.tooltip = "Return to Experiment Level ② (Sequence Steps).";
             nav.Add(backBtn);
@@ -326,7 +326,7 @@ namespace ConfigurationUI
             useSingleBtn.tooltip = "Replace the active sequence with a 1-step protocol running this stimulus file.";
             banner.Add(useSingleBtn);
 
-            var appendBtn = StudioButton("+ Append to Steps", "plus", () =>
+            var appendBtn = StudioButton("Append to Steps", "plus", () =>
             {
                 RequireApplied();
                 var preset = BuildCurrentPreset();
@@ -365,7 +365,7 @@ namespace ConfigurationUI
                 hint.style.flexGrow = 1;
                 bar.Add(hint);
 
-                var addPhases = StudioButton("+ Enable Phases", "sequence", () =>
+                var addPhases = StudioButton("Enable Phases", "plus", () =>
                 {
                     double seconds = BuilderSteps.OfType<JObject>()
                         .Where(s => BlockReference(s) != null && Path.GetFullPath(ExperimentConfigFiles.Resolve(BlockReference(s))) == selected.Path)
@@ -981,7 +981,8 @@ namespace ConfigurationUI
             string[] yawParts = skyParts.Concat(new[] { "northYawDegrees" }).ToArray();
             var expSchema = ConfigSchema.Child(skySchema, "exposure");
             var yawSchema = ConfigSchema.Child(skySchema, "northYawDegrees");
-            var expCtrl = SliderNumericInput(ConfigSchema.EffectiveValue(skyObj["exposure"], expSchema) ?? new JRaw("1"), expSchema, "exposure", 0.1, 5.0, 0.05, "×",
+            double expStep = (double?)expSchema["x-ui"]?["slider"]?["step"] ?? 0.1;
+            var expCtrl = SliderNumericInput(ConfigSchema.EffectiveValue(skyObj["exposure"], expSchema) ?? new JRaw("1"), expSchema, "exposure", 0.1, 5.0, expStep, "×",
                 v => StudioEdit(selected, r => AssignAt(r, expParts, v), false), 68f);
             var yawCtrl = NumericInput(ConfigSchema.EffectiveValue(skyObj["northYawDegrees"], yawSchema) ?? new JRaw("0"), yawSchema, "northYawDegrees", "°",
                 v => StudioEdit(selected, r => AssignAt(r, yawParts, v), false), 74f);
@@ -1248,9 +1249,10 @@ namespace ConfigurationUI
             {
                 string[] intParts = sunParts.Concat(new[] { "intensity" }).ToArray();
                 var intSchema = ConfigSchema.Child(sunSchema, "intensity");
+                double intStep = (double?)intSchema["x-ui"]?["slider"]?["step"] ?? 0.1;
                 card.Body.Add(WorkbenchComponents.FormRow(
                     "Sunlight intensity",
-                    SliderNumericInput(ConfigSchema.EffectiveValue(sunObj["intensity"], intSchema) ?? new JRaw("1"), intSchema, "intensity", 0, 4, 0.05, "×",
+                    SliderNumericInput(ConfigSchema.EffectiveValue(sunObj["intensity"], intSchema) ?? new JRaw("1"), intSchema, "intensity", 0, 4, intStep, "×",
                         v => StudioEdit(selected, r => AssignAt(r, intParts, v), false)),
                     "Directional light multiplier (0 disables direct sun illumination).",
                     intParts,
@@ -1500,13 +1502,14 @@ namespace ConfigurationUI
                 {
                     string[] apSpdPath = prefix.Concat(new[] { "autopilotSpeed" }).ToArray();
                     var apSpdSchema = ConfigSchema.Child(schema, "autopilotSpeed");
+                    double apStep = (double?)apSpdSchema["x-ui"]?["slider"]?["step"] ?? 0.1;
                     var apSpdCtrl = SliderNumericInput(
                         ConfigSchema.EffectiveValue(payload["autopilotSpeed"], apSpdSchema) ?? new JRaw("5"),
                         apSpdSchema,
                         "autopilotSpeed",
                         0,
                         25,
-                        0.25,
+                        apStep,
                         unitShort + "/s",
                         v => StudioEdit(selected, r => AssignAt(r, apSpdPath, v), false));
                     card.Body.Add(WorkbenchComponents.FormRow(
@@ -1551,7 +1554,7 @@ namespace ConfigurationUI
                 var trimSchema = ConfigSchema.Child(schema, "autoTrimSettings");
                 string[] trimParts = prefix.Concat(new[] { "autoTrimSettings" }).ToArray();
                 var curTrim = payload["autoTrimSettings"] as JObject ?? (ConfigSchema.NewValue(trimSchema) as JObject ?? new JObject());
-                poseDisc.Add(WorkbenchComponents.GroupEyebrow("Flight Auto-Trim Algorithm (autoTrimSettings)"));
+                poseDisc.Add(WorkbenchComponents.GroupEyebrow("Flight Auto-Trim Algorithm"));
                 foreach (string tk in new[] { "windowSeconds", "maxWindowSeconds", "centerStatistic", "noiseAware", "aggressiveness", "settleSeconds" })
                 {
                     if (curTrim[tk] != null || trimSchema["properties"]?[tk] != null)
@@ -1583,7 +1586,7 @@ namespace ConfigurationUI
                 var hrObj = payload["headingReference"] as JObject;
                 bool hrOn = hrObj != null && ExperimentBlocks.Flag(hrObj["enabled"]);
 
-                container.Add(WorkbenchComponents.GroupEyebrow("Heading Observation & Alignment (headingReference)"));
+                container.Add(WorkbenchComponents.GroupEyebrow("Heading Observation & Alignment"));
                 var hrSwitch = StateSwitch(hrOn, next => StudioEdit(selected, r =>
                 {
                     if (!(ConfigDocument.At(r, hrParts) is JObject h))
@@ -1709,8 +1712,9 @@ namespace ConfigurationUI
                 name: "advanced-visibility",
                 tooltip: ConfigParameterHelp.Description(ExperimentVisibility.Field, visParts, visSchema));
 
-            if (TryVisibilityControl(selected, visParts, out var matrixControl))
-                card.Body.Add(matrixControl);
+            if (card.EnableSwitch != null)
+                card.EnableSwitch.name = "visibility-matrix-enabled";
+            card.Body.Add(BuildVisibilityMatrixControl(selected, visParts, includeEnableToggle: false));
 
             BindViewState(card.Root, () =>
             {
@@ -1730,7 +1734,7 @@ namespace ConfigurationUI
             var vrArray = payload["vrConfigs"] as JArray ?? new JArray();
 
             var headerActions = Row();
-            var addBtn = StudioButton("+ Add Rig Override", "plus", () => StudioEdit(selected, r =>
+            var addBtn = StudioButton("Add Rig Override", "plus", () => StudioEdit(selected, r =>
             {
                 if (!(ConfigDocument.At(r, vrParts) is JArray arr))
                 {
@@ -1836,7 +1840,7 @@ namespace ConfigurationUI
             showOmittedToggle.style.marginRight = 12;
             toolbar.Add(showOmittedToggle);
 
-            var addParamBtn = StudioButton("+ Add Custom Key…", "plus", () => ShowParameterDialog(selected, prefix), "quiet");
+            var addParamBtn = StudioButton("Add Custom Key…", "plus", () => ShowParameterDialog(selected, prefix), "quiet");
             addParamBtn.name = "add-custom-schema-key";
             addParamBtn.tooltip = "Add a custom JSON extension key to this configuration (preserved losslessly).";
             toolbar.Add(addParamBtn);
@@ -1994,9 +1998,7 @@ namespace ConfigurationUI
             JToken rawVal = ConfigDocument.At(doc.Root, parts);
             JToken shown = ConfigSchema.EffectiveValue(rawVal, propSchema);
             string unit = (string)propSchema?["x-ui"]?["unit"];
-            string title = labelOverride ?? (key == "mirrorSpawn" ? "Tracked start layout" : key == "seamlessPeriodicView" ? "See-through boundaries" : Pretty(key));
-            if (!string.IsNullOrEmpty(unit) && !title.Contains("("))
-                title += $" ({unit})";
+            string title = labelOverride ?? ResolveCleanFieldTitle(key, unit);
 
             var control = BuildScalarControlForSchemaRow(doc, parts, key, rawVal, shown, propSchema, owner);
             var row = WorkbenchComponents.FormRow(
@@ -2197,6 +2199,41 @@ namespace ConfigurationUI
         }
 
         private static bool HasValue(JObject payload, string key) => payload[key] != null && payload[key].Type != JTokenType.Null;
+
+        private static string ResolveCleanFieldTitle(string key, string rawUnit)
+        {
+            switch (key)
+            {
+                case "mirrorSpawn": return "Tracked start layout";
+                case "seamlessPeriodicView": return "See-through boundaries";
+                case "windowSeconds": return "Observation window (s)";
+                case "startOffsetSeconds": return "Start delay (s)";
+                case "maxWindowSeconds": return "Max observation window (s)";
+                case "settleSeconds": return "Settle time (s)";
+                case "timeoutSeconds": return "Decision timeout (s)";
+                case "swapAfterSeconds": return "Swap colors after (s)";
+                case "preRollSeconds": return "Incoming pre-roll (s)";
+                case "despawnDistanceMetres": return "Despawn distance (m)";
+                case "volumeHalfExtentMetres": return "Arena half-extent (m)";
+                case "bodyLengthMetres": return "Body length (m)";
+                case "bodyDiameterMetres": return "Body diameter (m)";
+                case "wingSpanMetres": return "Wing span (m)";
+                case "flapFrequencyHz": return "Wing flap rate (Hz)";
+                case "flickerFrequencyHz": return "Flicker rate (Hz)";
+            }
+            string baseTitle = Pretty(key);
+            if (string.IsNullOrWhiteSpace(rawUnit) || baseTitle.Contains("("))
+                return baseTitle;
+            string shortUnit = rawUnit == "seconds" ? "s"
+                : rawUnit == "degrees" ? "°"
+                : rawUnit == "metres" || rawUnit == "meters" ? "m"
+                : rawUnit == "centimetres" || rawUnit == "centimeters" ? "cm"
+                : rawUnit;
+            if (baseTitle.IndexOf(rawUnit, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                baseTitle.EndsWith(" " + shortUnit, StringComparison.OrdinalIgnoreCase))
+                return baseTitle;
+            return $"{baseTitle} ({shortUnit})";
+        }
         private static string AgentCountKey(JObject payload) => HasValue(payload, "agentCount") ? "agentCount" : HasValue(payload, "numberOfLocusts") ? "numberOfLocusts" : "agentCount";
         private static string AgentSpeedKey(JObject payload) => HasValue(payload, "agentSpeed") ? "agentSpeed" : HasValue(payload, "locustSpeed") ? "locustSpeed" : HasValue(payload, "locoSpeed") ? "locoSpeed" : "agentSpeed";
 
@@ -2437,7 +2474,7 @@ namespace ConfigurationUI
 
             var toolbar = Row("swarm-group-toolbar");
             setting.Add(toolbar);
-            var add = StudioButton("+ Add Group", "plus", () => StudioEdit(document, root =>
+            var add = StudioButton("Add Group", "plus", () => StudioEdit(document, root =>
             {
                 if (Groups(root) == null) AssignAt(root, groupPath, new JArray());
                 Groups(root).Add(ConfigSchema.NewValue(itemSchema));

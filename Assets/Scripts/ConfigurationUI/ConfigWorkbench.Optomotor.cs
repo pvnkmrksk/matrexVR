@@ -157,7 +157,7 @@ namespace ConfigurationUI
             sweepBtn.tooltip = "Generate logarithmic or linear spatial-frequency, speed, or contrast sweeps with optional CW/CCW counterbalancing and baseline pauses.";
             headerActions.Add(sweepBtn);
 
-            var addBtn = StudioButton("+ Add Grating", "plus", () => StudioEdit(selected, root =>
+            var addBtn = StudioButton("Add Grating", "plus", () => StudioEdit(selected, root =>
             {
                 if (!(ConfigDocument.At(root, stimuliPath) is JArray))
                     AssignAt(root, stimuliPath, new JArray());

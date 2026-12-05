@@ -14,9 +14,13 @@ namespace ConfigurationUI
         {
             control = null;
             if (path.Last() != ExperimentVisibility.Field) return false;
+            control = BuildVisibilityMatrixControl(document, path, includeEnableToggle: true);
+            return true;
+        }
 
+        internal VisualElement BuildVisibilityMatrixControl(ConfigDocument document, string[] path, bool includeEnableToggle)
+        {
             var panel = new VisualElement { name = "visibility-matrix-editor" };
-            control = panel;
 
             var defaults = ExperimentVisibility.Default();
             JObject Value() => ConfigDocument.At(document.Root, path) as JObject ?? defaults;
@@ -38,10 +42,23 @@ namespace ConfigurationUI
             topBar.style.marginBottom = 8;
             panel.Add(topBar);
 
-            var enabled = StateSwitch(Enabled(), value => Edit(matrix => matrix["enabled"] = value), "visibility-matrix-enabled");
-            enabled.text = "Enable custom visibility matrix";
-            topBar.Add(enabled);
-            BindViewState(enabled, () => enabled.SetValueWithoutNotify(Enabled()));
+            var description = new Label("Rows are observer rigs; columns are visible VR population layers. Ground, sky, and private Choice objects keep normal visibility.");
+            description.AddToClassList("quiet-hint");
+            description.style.flexGrow = 1;
+            description.style.flexBasis = 260;
+            description.style.marginRight = 12;
+
+            if (includeEnableToggle)
+            {
+                var enabled = StateSwitch(Enabled(), value => Edit(matrix => matrix["enabled"] = value), "visibility-matrix-enabled");
+                enabled.text = "Enable custom visibility matrix";
+                topBar.Add(enabled);
+                BindViewState(enabled, () => enabled.SetValueWithoutNotify(Enabled()));
+            }
+            else
+            {
+                topBar.Add(description);
+            }
 
             var showAllSwitch = StateSwitch(showAll16VisibilityRigs, next =>
             {
@@ -52,9 +69,8 @@ namespace ConfigurationUI
             showAllSwitch.tooltip = "By default the matrix shows your configured VR count. Enable to view all 16 rig slots.";
             topBar.Add(showAllSwitch);
 
-            var description = new Label("Rows are observer rigs; columns are visible VR population layers. Ground, sky, and private Choice objects keep normal visibility.");
-            description.AddToClassList("quiet-hint");
-            panel.Add(description);
+            if (includeEnableToggle)
+                panel.Add(description);
 
             var actions = Row();
             actions.style.flexWrap = Wrap.Wrap;
@@ -174,7 +190,7 @@ namespace ConfigurationUI
             BindViewState(note, () => note.text = (Rows()?.Count ?? 0) < required
                 ? $"Click 'Match Configured VRs ({required}×{required})' to include VR{required} before starting."
                 : $"Showing {visibleDimension}×{visibleDimension} matrix for {required} active VR {(required == 1 ? "rig" : "rigs")}.");
-            return true;
+            return panel;
         }
     }
 }

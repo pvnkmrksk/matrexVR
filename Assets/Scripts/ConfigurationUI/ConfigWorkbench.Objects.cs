@@ -63,7 +63,7 @@ namespace ConfigurationUI
             }
 
             var headerActions = Row();
-            var addBar = StudioButton("+ Bar", "plus", () => AppendObjectPreset(
+            var addBar = StudioButton("Bar", "plus", () => AppendObjectPreset(
                 "Cylinder",
                 new JObject { ["x"] = new JRaw("2"), ["y"] = new JRaw("20"), ["z"] = new JRaw("2") },
                 new JObject { ["radius"] = new JRaw("20"), ["angle"] = new JRaw("0"), ["height"] = new JRaw("0"), ["x"] = JValue.CreateNull(), ["y"] = JValue.CreateNull(), ["z"] = JValue.CreateNull() }),
@@ -71,7 +71,7 @@ namespace ConfigurationUI
             addBar.tooltip = "Add a vertical bar / cylinder target ahead of the animal (0° North).";
             headerActions.Add(addBar);
 
-            var addDot = StudioButton("+ Sphere", "plus", () => AppendObjectPreset(
+            var addDot = StudioButton("Sphere", "plus", () => AppendObjectPreset(
                 "Sphere",
                 new JObject { ["x"] = new JRaw("2"), ["y"] = new JRaw("2"), ["z"] = new JRaw("2") },
                 new JObject { ["radius"] = new JRaw("20"), ["angle"] = new JRaw("0"), ["height"] = new JRaw("2"), ["x"] = JValue.CreateNull(), ["y"] = JValue.CreateNull(), ["z"] = JValue.CreateNull() }),
@@ -79,7 +79,7 @@ namespace ConfigurationUI
             addDot.tooltip = "Add a spherical target ahead of the animal (0° North).";
             headerActions.Add(addDot);
 
-            var add = StudioButton("+ Add Object", "plus", () => AppendObjectPreset("Cube"), "primary");
+            var add = StudioButton("Add Object", "plus", () => AppendObjectPreset("Cube"), "primary");
             add.name = "add-scene-object";
             add.tooltip = "Append a configurable 3D object or custom .glb model to objects[].";
             headerActions.Add(add);
