@@ -186,8 +186,8 @@ namespace ConfigurationUI
             if(DesktopApparatusProfile.Rigs(system).Select(RigMode).Distinct().Count()>1)scroll.Add(SessionLabel("Mixed input contracts: review motion settings in each experiment block. A shared block can apply different walking/flight gains, but its movement options are not guessed from one rig.","apparatus-validation"));
             var errors=DesktopApparatusProfile.Validate(system,ApparatusDisplayFallback);
             if(errors.Count>0){var validation=SessionLabel(string.Join("\n",errors),"apparatus-validation");validation.AddToClassList("error");scroll.Add(validation);}
-            var complete=StudioButton(ApparatusConfigured?"Save configuration":"Use this configuration","system",FinishApparatusConfiguration,"primary");complete.name="apparatus-complete";if(!ApparatusConfigured)scroll.Add(complete);
-            complete.tooltip="Validate and save this system JSON, then return to the experiment workspace. Unknown JSON fields and untouched calibration settings are retained.";
+            var complete=StudioButton(ApparatusConfigured?"Save & return to Run":"Use this configuration","system",FinishApparatusConfiguration,ApparatusConfigured?"quiet":"primary");complete.name="apparatus-complete";scroll.Add(complete);
+            complete.tooltip="Validate and save this system JSON, then return to Run & Session without starting an experiment. Unknown JSON fields and untouched calibration settings are retained.";
             scroll.Add(SessionLabel("Panel cells start at row 0 / column 0. Letters match the runtime cameras: D Down, R Right, B Back, L Left, F Front, U Up.","apparatus-note"));
         }
         private void ShowCommonRigSettings()

@@ -58,12 +58,14 @@ namespace ConfigurationUI
             var plots=ActionButton("Live plots",DesktopDashboard.Open);plots.name="desktop-live-plots";plots.tooltip="Open optional external plots. This does not affect the experiment.";bar.Add(plots);
             var keys=ActionButton("Controls",()=>help.style.display=help.style.display==DisplayStyle.None?DisplayStyle.Flex:DisplayStyle.None);keys.tooltip=walkingDemo?WalkingDemoTooltip:"Show movement keys and what is being recorded.";bar.Add(keys);
             var back=ActionButton("Back to setup · Esc",()=>MainController.Instance.HandleEscape());back.name="desktop-back-to-setup";
+            back.tooltip="Stop the current run, save recorded data, and return to Setup. Shortcut: Esc.";
             back.AddToClassList("desktop-back-button");bar.Add(back);
             help=new VisualElement();help.AddToClassList("desktop-control-help");help.style.display=DisplayStyle.None;root.Add(help);
             help.Add(new Label("Arrow keys  Move    ·    A / D  Turn    ·    Z / C  Down / up (flight)"));
             help.Add(new Label("Ctrl+Space  Auto forward    ·    R  Reset pose    ·    Esc  Stop and save"));
             help.Add(new Label("1–9  Select VR    ·    Shift+1–7  Select VR10–16    ·    0  Control all    ·    Tab  Toggle overlays"));
             help.Add(new Label(walkingDemo?WalkingDemoHelp:demo?"Demo movement comes from the keyboard and simulation and is labeled in the recording.":"Tracker input is connected over the configured transport. Verify camera source, calibration and tracking quality in its window."));
+            WorkbenchTooltips.Attach(root);
             OperatorOverlayVisibility.Changed+=Refresh;
             DesktopDisplay.PresentationChanged+=ResetWindowInput;
             root.schedule.Execute(Refresh).Every(500);Refresh();

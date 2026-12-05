@@ -510,6 +510,8 @@ Optional embedded .glb model path relative to StreamingAssets. Overrides the bui
 
 ### `swarm.targetSizeMeters`
 
+Automatic physical bounding-box size in metres: scales imported .glb models or prefabs uniformly so their largest dimension matches this physical size regardless of authoring units.
+
 | Contract | Emitted value |
 | --- | --- |
 | Type | `number or null` |
@@ -519,6 +521,8 @@ Optional embedded .glb model path relative to StreamingAssets. Overrides the bui
 | `maximum` | `3.4028235e+38` |
 
 ### `swarm.modelAppearance`
+
+Non-destructive visual material override applied to tracked Kannadi mirror replicas and population models.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -1048,7 +1052,7 @@ Width and length of the initial square in scene units. In 3D this is also its he
 
 ### `swarm.mu`
 
-Mean/explicit yaw in degrees.
+Mean heading or object yaw angle in degrees (0° = +Z / North, +90° = +X / East, clockwise from above).
 
 | Contract | Emitted value |
 | --- | --- |
@@ -1062,7 +1066,7 @@ Mean/explicit yaw in degrees.
 
 ### `swarm.kappa`
 
-Dimensionless heading concentration: 0 uniform, 10 concentrated, 100000 aligned.
+Circular concentration parameter (κ ≥ 0) of the von Mises heading distribution: 0 gives uniform random directions, 2–5 moderate alignment, 10 strong alignment, and ≥1000 near-parallel marching/flight.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -1576,7 +1580,7 @@ Physical distance scaling, or Angular for constant apparent nominal body length.
 
 ### `swarm.bogongVisual.size`
 
-Legacy fields not consulted by trigger construction; use trigger fields.
+Legacy scalar size field retained for compatibility; prefer explicit trigger.size or trigger.boxSize for spatial trigger zones, or bogongVisual.size for dot diameter.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -1916,6 +1920,8 @@ Model animation playback multiplier. 1 uses the model's authored timing; 0 freez
 
 ### `objects[].targetSizeMeters`
 
+Automatic physical bounding-box size in metres: scales imported .glb models or prefabs uniformly so their largest dimension matches this physical size regardless of authoring units.
+
 | Contract | Emitted value |
 | --- | --- |
 | Type | `number or null` |
@@ -1926,6 +1932,8 @@ Model animation playback multiplier. 1 uses the model's authored timing; 0 freez
 | `exclusiveMinimum` | `0` |
 
 ### `objects[].enableCollider`
+
+Generate or keep physics colliders on this stimulus object so walking/flying collision and spatial triggers interact with its geometry.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -1967,7 +1975,7 @@ UI `enabledWhen`: `{"property":"useHeadingReference","oneOf":[true]}`. This gove
 
 ### `objects[].type`
 
-Required prefab name, e.g. tree01 or LocustBand_black.
+Built-in scene object or catalog prefab (for example VerticalBar, Sphere, Cylinder, tree01, or LocustBand_black). Overridden when a custom modelPath (.glb) is set.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -1977,7 +1985,7 @@ Required prefab name, e.g. tree01 or LocustBand_black.
 
 ### `objects[].position`
 
-World zero if absent; position object described below.
+Cartesian 3D world coordinates {x, y, z} in scene units (cm in walking arenas, m on terrain). +Z is forward/North (0°), +X is right/East (+90°), +Y is up.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -1988,7 +1996,7 @@ World zero if absent; position object described below.
 
 ### `objects[].position.radius`
 
-Cylinder dimensions in world units; controller applies fallback/minimum geometry.
+Horizontal radius (in scene units: cm for walking arenas) of a cylindrical spatial decision zone, or radial distance in polar coordinates.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -2012,7 +2020,7 @@ Polar angle in degrees. Zero points along Unity +Z/north; positive 90 points +X/
 
 ### `objects[].position.height`
 
-Fraction of display width/height.
+Vertical height in scene units (for cylindrical zones or polar object elevation).
 
 | Contract | Emitted value |
 | --- | --- |
@@ -2060,7 +2068,7 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 
 ### `objects[].material`
 
-Registered material name; empty keeps prefab material.
+Optional registered Unity material name from the scene catalog (leave blank to keep the object's default material or use appearance overrides).
 
 | Contract | Emitted value |
 | --- | --- |
@@ -2069,6 +2077,8 @@ Registered material name; empty keeps prefab material.
 | Default | `null` |
 
 ### `objects[].appearance`
+
+Non-destructive visual material override (albedo color tint, unlit shading, brightness) applied on top of built-in prefabs or imported .glb assets.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -2236,7 +2246,7 @@ Select a named base-color texture. An empty selection retains the original textu
 
 ### `objects[].scale`
 
-Omitted object resolves to (1,1,1); scalar fields in a supplied object default to 0. Use {x:1,y:1,z:1} for unit scale.
+3D object scale {x, y, z}. For a built-in Cylinder or VerticalBar in a walking Choice arena, x/z set width (cm) and y sets height. Omitted scale defaults to (1, 1, 1).
 
 | Contract | Emitted value |
 | --- | --- |
@@ -2283,7 +2293,7 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 
 ### `objects[].rotation`
 
-Nullable Euler x/y/z degrees; all three present overrides mu.
+Explicit 3D orientation {x, y, z} in Euler degrees. When all three axes are provided, overrides scalar yaw (mu).
 
 | Contract | Emitted value |
 | --- | --- |
@@ -2330,7 +2340,7 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 
 ### `objects[].flip`
 
-Negate X scale.
+Mirror the object horizontally by negating its local X scale.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -2353,7 +2363,7 @@ cm/s on LocustMover/band movement components; example 2.
 
 ### `objects[].mu`
 
-Mean/explicit yaw in degrees.
+Mean heading or object yaw angle in degrees (0° = +Z / North, +90° = +X / East, clockwise from above).
 
 | Contract | Emitted value |
 | --- | --- |
@@ -2452,7 +2462,7 @@ Band spawn extent in world units; example 100 each.
 
 ### `objects[].gridType`
 
-0 Hexagonal, 1 Manhattan, 2 Random.
+Spatial arrangement for locust band instances: 0 = Hexagonal lattice, 1 = Rectangular (Manhattan) grid, 2 = Uniform random placement.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -2463,7 +2473,7 @@ Band spawn extent in world units; example 100 each.
 
 ### `objects[].kappa`
 
-Dimensionless heading concentration: 0 uniform, 10 concentrated, 100000 aligned.
+Circular concentration parameter (κ ≥ 0) of the von Mises heading distribution: 0 gives uniform random directions, 2–5 moderate alignment, 10 strong alignment, and ≥1000 near-parallel marching/flight.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -2630,7 +2640,7 @@ Use the animal’s measured translation to move its virtual rig. Orientation rem
 
 ### `initialPosition`
 
-World x/y/z, cm. Template ground-eye height 0.5; migration example 100.
+Starting world coordinates {x, y, z} in scene units (centimetres in walking arenas such as Choice, metres on outdoor terrain such as Choice_Selwyn). Typical walking eye height is y = 0.5 cm; terrain flight examples use 10–100 m.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -2686,7 +2696,7 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 
 ### `initialRotation`
 
-Euler x/y/z degrees.
+Starting orientation as Euler angles {x: pitch, y: yaw, z: roll} in degrees. Yaw 0° faces +Z (North); +90° faces +X (East).
 
 | Contract | Emitted value |
 | --- | --- |
@@ -2742,7 +2752,7 @@ Initial Euler roll about Unity +Z, in degrees.
 
 ### `randomInitialRotation`
 
-Random starting yaw; Choice shares that sampled yaw across its rigs.
+Sample a random starting yaw at the start of the trial so directional preferences are not confounded with arena coordinates.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -2782,6 +2792,8 @@ Optional signed multiplier for walking heading changes. 1 keeps the measured tur
 
 ### `nearClipPlane`
 
+Stimulus camera near clipping plane in scene units. Lower values (e.g. 0.01) keep close objects and ground texture visible right in front of the animal.
+
 | Contract | Emitted value |
 | --- | --- |
 | Type | `number or null` |
@@ -2794,6 +2806,8 @@ Optional signed multiplier for walking heading changes. 1 keeps the measured tur
 ## farClipPlane group
 
 ### `farClipPlane`
+
+Stimulus camera far clipping plane in scene units. Increase on large outdoor/satellite terrains so distant mountains and landmarks remain visible.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -2808,7 +2822,7 @@ Optional signed multiplier for walking heading changes. 1 keeps the measured tur
 
 ### `backgroundColor`
 
-{r,g,b,a} (0–1); null keeps existing camera background.
+Solid camera background color {r, g, b, a} with normalized 0–1 channels. Null retains the scene camera's default background.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -2873,7 +2887,7 @@ Alpha channel, from 0 (transparent) to 1 (opaque).
 
 ### `skyboxPath`
 
-Panorama path under StreamingAssets; takes precedence over nightSky. Uses Choice's legacy image loader.
+Equirectangular 360° panorama image path (2:1 aspect ratio, PNG/JPG/EXR/HDR) relative to StreamingAssets or imported into Skyboxes/. Takes precedence over nightSky when set.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -3045,6 +3059,8 @@ false: exact starting instant, then start+30 minutes, start+60 minutes, etc. Opt
 
 ### `nightSky.skyEulerOffset`
 
+3D celestial orientation offset {x, y, z} in degrees applied to the rendered sky sphere (for tilted arenas or custom celestial pole experiments).
+
 | Contract | Emitted value |
 | --- | --- |
 | Type | `object or null` |
@@ -3125,6 +3141,8 @@ true: black below zero altitude. False shows the whole celestial sphere. Scene g
 | Default | `true` |
 
 ### `nightSky.horizonMaskDegrees`
+
+Elevation cutoff angle in degrees for sky masking (0° masks below the mathematical horizon; positive values mask higher above the horizon, negative values reveal below).
 
 | Contract | Emitted value |
 | --- | --- |
@@ -4237,6 +4255,8 @@ Optional embedded .glb model path relative to StreamingAssets. Overrides the bui
 
 ### `preStimulus.swarm.targetSizeMeters`
 
+Automatic physical bounding-box size in metres: scales imported .glb models or prefabs uniformly so their largest dimension matches this physical size regardless of authoring units.
+
 | Contract | Emitted value |
 | --- | --- |
 | Type | `number or null` |
@@ -4246,6 +4266,8 @@ Optional embedded .glb model path relative to StreamingAssets. Overrides the bui
 | `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.swarm.modelAppearance`
+
+Non-destructive visual material override applied to tracked Kannadi mirror replicas and population models.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -4775,7 +4797,7 @@ Width and length of the initial square in scene units. In 3D this is also its he
 
 ### `preStimulus.swarm.mu`
 
-Mean/explicit yaw in degrees.
+Mean heading or object yaw angle in degrees (0° = +Z / North, +90° = +X / East, clockwise from above).
 
 | Contract | Emitted value |
 | --- | --- |
@@ -4789,7 +4811,7 @@ Mean/explicit yaw in degrees.
 
 ### `preStimulus.swarm.kappa`
 
-Dimensionless heading concentration: 0 uniform, 10 concentrated, 100000 aligned.
+Circular concentration parameter (κ ≥ 0) of the von Mises heading distribution: 0 gives uniform random directions, 2–5 moderate alignment, 10 strong alignment, and ≥1000 near-parallel marching/flight.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -5303,7 +5325,7 @@ Physical distance scaling, or Angular for constant apparent nominal body length.
 
 ### `preStimulus.swarm.bogongVisual.size`
 
-Legacy fields not consulted by trigger construction; use trigger fields.
+Legacy scalar size field retained for compatibility; prefer explicit trigger.size or trigger.boxSize for spatial trigger zones, or bogongVisual.size for dot diameter.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -5637,6 +5659,8 @@ Model animation playback multiplier. 1 uses the model's authored timing; 0 freez
 
 ### `preStimulus.objects[].targetSizeMeters`
 
+Automatic physical bounding-box size in metres: scales imported .glb models or prefabs uniformly so their largest dimension matches this physical size regardless of authoring units.
+
 | Contract | Emitted value |
 | --- | --- |
 | Type | `number or null` |
@@ -5647,6 +5671,8 @@ Model animation playback multiplier. 1 uses the model's authored timing; 0 freez
 | `exclusiveMinimum` | `0` |
 
 ### `preStimulus.objects[].enableCollider`
+
+Generate or keep physics colliders on this stimulus object so walking/flying collision and spatial triggers interact with its geometry.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -5688,7 +5714,7 @@ UI `enabledWhen`: `{"property":"useHeadingReference","oneOf":[true]}`. This gove
 
 ### `preStimulus.objects[].type`
 
-Required prefab name, e.g. tree01 or LocustBand_black.
+Built-in scene object or catalog prefab (for example VerticalBar, Sphere, Cylinder, tree01, or LocustBand_black). Overridden when a custom modelPath (.glb) is set.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -5698,7 +5724,7 @@ Required prefab name, e.g. tree01 or LocustBand_black.
 
 ### `preStimulus.objects[].position`
 
-World zero if absent; position object described below.
+Cartesian 3D world coordinates {x, y, z} in scene units (cm in walking arenas, m on terrain). +Z is forward/North (0°), +X is right/East (+90°), +Y is up.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -5709,7 +5735,7 @@ World zero if absent; position object described below.
 
 ### `preStimulus.objects[].position.radius`
 
-Cylinder dimensions in world units; controller applies fallback/minimum geometry.
+Horizontal radius (in scene units: cm for walking arenas) of a cylindrical spatial decision zone, or radial distance in polar coordinates.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -5733,7 +5759,7 @@ Polar angle in degrees. Zero points along Unity +Z/north; positive 90 points +X/
 
 ### `preStimulus.objects[].position.height`
 
-Fraction of display width/height.
+Vertical height in scene units (for cylindrical zones or polar object elevation).
 
 | Contract | Emitted value |
 | --- | --- |
@@ -5781,7 +5807,7 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 
 ### `preStimulus.objects[].material`
 
-Registered material name; empty keeps prefab material.
+Optional registered Unity material name from the scene catalog (leave blank to keep the object's default material or use appearance overrides).
 
 | Contract | Emitted value |
 | --- | --- |
@@ -5790,6 +5816,8 @@ Registered material name; empty keeps prefab material.
 | Default | `null` |
 
 ### `preStimulus.objects[].appearance`
+
+Non-destructive visual material override (albedo color tint, unlit shading, brightness) applied on top of built-in prefabs or imported .glb assets.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -5957,7 +5985,7 @@ Select a named base-color texture. An empty selection retains the original textu
 
 ### `preStimulus.objects[].scale`
 
-Omitted object resolves to (1,1,1); scalar fields in a supplied object default to 0. Use {x:1,y:1,z:1} for unit scale.
+3D object scale {x, y, z}. For a built-in Cylinder or VerticalBar in a walking Choice arena, x/z set width (cm) and y sets height. Omitted scale defaults to (1, 1, 1).
 
 | Contract | Emitted value |
 | --- | --- |
@@ -6004,7 +6032,7 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 
 ### `preStimulus.objects[].rotation`
 
-Nullable Euler x/y/z degrees; all three present overrides mu.
+Explicit 3D orientation {x, y, z} in Euler degrees. When all three axes are provided, overrides scalar yaw (mu).
 
 | Contract | Emitted value |
 | --- | --- |
@@ -6051,7 +6079,7 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 
 ### `preStimulus.objects[].flip`
 
-Negate X scale.
+Mirror the object horizontally by negating its local X scale.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -6074,7 +6102,7 @@ cm/s on LocustMover/band movement components; example 2.
 
 ### `preStimulus.objects[].mu`
 
-Mean/explicit yaw in degrees.
+Mean heading or object yaw angle in degrees (0° = +Z / North, +90° = +X / East, clockwise from above).
 
 | Contract | Emitted value |
 | --- | --- |
@@ -6173,7 +6201,7 @@ Band spawn extent in world units; example 100 each.
 
 ### `preStimulus.objects[].gridType`
 
-0 Hexagonal, 1 Manhattan, 2 Random.
+Spatial arrangement for locust band instances: 0 = Hexagonal lattice, 1 = Rectangular (Manhattan) grid, 2 = Uniform random placement.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -6184,7 +6212,7 @@ Band spawn extent in world units; example 100 each.
 
 ### `preStimulus.objects[].kappa`
 
-Dimensionless heading concentration: 0 uniform, 10 concentrated, 100000 aligned.
+Circular concentration parameter (κ ≥ 0) of the von Mises heading distribution: 0 gives uniform random directions, 2–5 moderate alignment, 10 strong alignment, and ≥1000 near-parallel marching/flight.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -6345,7 +6373,7 @@ Use the animal’s measured translation to move its virtual rig. Orientation rem
 
 ### `preStimulus.initialPosition`
 
-World x/y/z, cm. Template ground-eye height 0.5; migration example 100.
+Starting world coordinates {x, y, z} in scene units (centimetres in walking arenas such as Choice, metres on outdoor terrain such as Choice_Selwyn). Typical walking eye height is y = 0.5 cm; terrain flight examples use 10–100 m.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -6399,7 +6427,7 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 
 ### `preStimulus.initialRotation`
 
-Euler x/y/z degrees.
+Starting orientation as Euler angles {x: pitch, y: yaw, z: roll} in degrees. Yaw 0° faces +Z (North); +90° faces +X (East).
 
 | Contract | Emitted value |
 | --- | --- |
@@ -6453,7 +6481,7 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 
 ### `preStimulus.randomInitialRotation`
 
-Random starting yaw; Choice shares that sampled yaw across its rigs.
+Sample a random starting yaw at the start of the trial so directional preferences are not confounded with arena coordinates.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -6487,6 +6515,8 @@ Optional signed multiplier for walking heading changes. 1 keeps the measured tur
 
 ### `preStimulus.nearClipPlane`
 
+Stimulus camera near clipping plane in scene units. Lower values (e.g. 0.01) keep close objects and ground texture visible right in front of the animal.
+
 | Contract | Emitted value |
 | --- | --- |
 | Type | `number or null` |
@@ -6497,6 +6527,8 @@ Optional signed multiplier for walking heading changes. 1 keeps the measured tur
 | `exclusiveMinimum` | `0` |
 
 ### `preStimulus.farClipPlane`
+
+Stimulus camera far clipping plane in scene units. Increase on large outdoor/satellite terrains so distant mountains and landmarks remain visible.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -6509,7 +6541,7 @@ Optional signed multiplier for walking heading changes. 1 keeps the measured tur
 
 ### `preStimulus.backgroundColor`
 
-{r,g,b,a} (0–1); null keeps existing camera background.
+Solid camera background color {r, g, b, a} with normalized 0–1 channels. Null retains the scene camera's default background.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -6572,7 +6604,7 @@ Alpha channel, from 0 (transparent) to 1 (opaque).
 
 ### `preStimulus.skyboxPath`
 
-Panorama path under StreamingAssets; takes precedence over nightSky. Uses Choice's legacy image loader.
+Equirectangular 360° panorama image path (2:1 aspect ratio, PNG/JPG/EXR/HDR) relative to StreamingAssets or imported into Skyboxes/. Takes precedence over nightSky when set.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -6740,6 +6772,8 @@ false: exact starting instant, then start+30 minutes, start+60 minutes, etc. Opt
 
 ### `preStimulus.nightSky.skyEulerOffset`
 
+3D celestial orientation offset {x, y, z} in degrees applied to the rendered sky sphere (for tilted arenas or custom celestial pole experiments).
+
 | Contract | Emitted value |
 | --- | --- |
 | Type | `object or null` |
@@ -6820,6 +6854,8 @@ true: black below zero altitude. False shows the whole celestial sphere. Scene g
 | Default | `true` |
 
 ### `preStimulus.nightSky.horizonMaskDegrees`
+
+Elevation cutoff angle in degrees for sky masking (0° masks below the mathematical horizon; positive values mask higher above the horizon, negative values reveal below).
 
 | Contract | Emitted value |
 | --- | --- |
@@ -7939,6 +7975,8 @@ Optional embedded .glb model path relative to StreamingAssets. Overrides the bui
 
 ### `stimulus.swarm.targetSizeMeters`
 
+Automatic physical bounding-box size in metres: scales imported .glb models or prefabs uniformly so their largest dimension matches this physical size regardless of authoring units.
+
 | Contract | Emitted value |
 | --- | --- |
 | Type | `number or null` |
@@ -7948,6 +7986,8 @@ Optional embedded .glb model path relative to StreamingAssets. Overrides the bui
 | `maximum` | `3.4028235e+38` |
 
 ### `stimulus.swarm.modelAppearance`
+
+Non-destructive visual material override applied to tracked Kannadi mirror replicas and population models.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -8477,7 +8517,7 @@ Width and length of the initial square in scene units. In 3D this is also its he
 
 ### `stimulus.swarm.mu`
 
-Mean/explicit yaw in degrees.
+Mean heading or object yaw angle in degrees (0° = +Z / North, +90° = +X / East, clockwise from above).
 
 | Contract | Emitted value |
 | --- | --- |
@@ -8491,7 +8531,7 @@ Mean/explicit yaw in degrees.
 
 ### `stimulus.swarm.kappa`
 
-Dimensionless heading concentration: 0 uniform, 10 concentrated, 100000 aligned.
+Circular concentration parameter (κ ≥ 0) of the von Mises heading distribution: 0 gives uniform random directions, 2–5 moderate alignment, 10 strong alignment, and ≥1000 near-parallel marching/flight.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -9005,7 +9045,7 @@ Physical distance scaling, or Angular for constant apparent nominal body length.
 
 ### `stimulus.swarm.bogongVisual.size`
 
-Legacy fields not consulted by trigger construction; use trigger fields.
+Legacy scalar size field retained for compatibility; prefer explicit trigger.size or trigger.boxSize for spatial trigger zones, or bogongVisual.size for dot diameter.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -9339,6 +9379,8 @@ Model animation playback multiplier. 1 uses the model's authored timing; 0 freez
 
 ### `stimulus.objects[].targetSizeMeters`
 
+Automatic physical bounding-box size in metres: scales imported .glb models or prefabs uniformly so their largest dimension matches this physical size regardless of authoring units.
+
 | Contract | Emitted value |
 | --- | --- |
 | Type | `number or null` |
@@ -9349,6 +9391,8 @@ Model animation playback multiplier. 1 uses the model's authored timing; 0 freez
 | `exclusiveMinimum` | `0` |
 
 ### `stimulus.objects[].enableCollider`
+
+Generate or keep physics colliders on this stimulus object so walking/flying collision and spatial triggers interact with its geometry.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -9390,7 +9434,7 @@ UI `enabledWhen`: `{"property":"useHeadingReference","oneOf":[true]}`. This gove
 
 ### `stimulus.objects[].type`
 
-Required prefab name, e.g. tree01 or LocustBand_black.
+Built-in scene object or catalog prefab (for example VerticalBar, Sphere, Cylinder, tree01, or LocustBand_black). Overridden when a custom modelPath (.glb) is set.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -9400,7 +9444,7 @@ Required prefab name, e.g. tree01 or LocustBand_black.
 
 ### `stimulus.objects[].position`
 
-World zero if absent; position object described below.
+Cartesian 3D world coordinates {x, y, z} in scene units (cm in walking arenas, m on terrain). +Z is forward/North (0°), +X is right/East (+90°), +Y is up.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -9411,7 +9455,7 @@ World zero if absent; position object described below.
 
 ### `stimulus.objects[].position.radius`
 
-Cylinder dimensions in world units; controller applies fallback/minimum geometry.
+Horizontal radius (in scene units: cm for walking arenas) of a cylindrical spatial decision zone, or radial distance in polar coordinates.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -9435,7 +9479,7 @@ Polar angle in degrees. Zero points along Unity +Z/north; positive 90 points +X/
 
 ### `stimulus.objects[].position.height`
 
-Fraction of display width/height.
+Vertical height in scene units (for cylindrical zones or polar object elevation).
 
 | Contract | Emitted value |
 | --- | --- |
@@ -9483,7 +9527,7 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 
 ### `stimulus.objects[].material`
 
-Registered material name; empty keeps prefab material.
+Optional registered Unity material name from the scene catalog (leave blank to keep the object's default material or use appearance overrides).
 
 | Contract | Emitted value |
 | --- | --- |
@@ -9492,6 +9536,8 @@ Registered material name; empty keeps prefab material.
 | Default | `null` |
 
 ### `stimulus.objects[].appearance`
+
+Non-destructive visual material override (albedo color tint, unlit shading, brightness) applied on top of built-in prefabs or imported .glb assets.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -9659,7 +9705,7 @@ Select a named base-color texture. An empty selection retains the original textu
 
 ### `stimulus.objects[].scale`
 
-Omitted object resolves to (1,1,1); scalar fields in a supplied object default to 0. Use {x:1,y:1,z:1} for unit scale.
+3D object scale {x, y, z}. For a built-in Cylinder or VerticalBar in a walking Choice arena, x/z set width (cm) and y sets height. Omitted scale defaults to (1, 1, 1).
 
 | Contract | Emitted value |
 | --- | --- |
@@ -9706,7 +9752,7 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 
 ### `stimulus.objects[].rotation`
 
-Nullable Euler x/y/z degrees; all three present overrides mu.
+Explicit 3D orientation {x, y, z} in Euler degrees. When all three axes are provided, overrides scalar yaw (mu).
 
 | Contract | Emitted value |
 | --- | --- |
@@ -9753,7 +9799,7 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 
 ### `stimulus.objects[].flip`
 
-Negate X scale.
+Mirror the object horizontally by negating its local X scale.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -9776,7 +9822,7 @@ cm/s on LocustMover/band movement components; example 2.
 
 ### `stimulus.objects[].mu`
 
-Mean/explicit yaw in degrees.
+Mean heading or object yaw angle in degrees (0° = +Z / North, +90° = +X / East, clockwise from above).
 
 | Contract | Emitted value |
 | --- | --- |
@@ -9875,7 +9921,7 @@ Band spawn extent in world units; example 100 each.
 
 ### `stimulus.objects[].gridType`
 
-0 Hexagonal, 1 Manhattan, 2 Random.
+Spatial arrangement for locust band instances: 0 = Hexagonal lattice, 1 = Rectangular (Manhattan) grid, 2 = Uniform random placement.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -9886,7 +9932,7 @@ Band spawn extent in world units; example 100 each.
 
 ### `stimulus.objects[].kappa`
 
-Dimensionless heading concentration: 0 uniform, 10 concentrated, 100000 aligned.
+Circular concentration parameter (κ ≥ 0) of the von Mises heading distribution: 0 gives uniform random directions, 2–5 moderate alignment, 10 strong alignment, and ≥1000 near-parallel marching/flight.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -10047,7 +10093,7 @@ Use the animal’s measured translation to move its virtual rig. Orientation rem
 
 ### `stimulus.initialPosition`
 
-World x/y/z, cm. Template ground-eye height 0.5; migration example 100.
+Starting world coordinates {x, y, z} in scene units (centimetres in walking arenas such as Choice, metres on outdoor terrain such as Choice_Selwyn). Typical walking eye height is y = 0.5 cm; terrain flight examples use 10–100 m.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -10101,7 +10147,7 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 
 ### `stimulus.initialRotation`
 
-Euler x/y/z degrees.
+Starting orientation as Euler angles {x: pitch, y: yaw, z: roll} in degrees. Yaw 0° faces +Z (North); +90° faces +X (East).
 
 | Contract | Emitted value |
 | --- | --- |
@@ -10155,7 +10201,7 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 
 ### `stimulus.randomInitialRotation`
 
-Random starting yaw; Choice shares that sampled yaw across its rigs.
+Sample a random starting yaw at the start of the trial so directional preferences are not confounded with arena coordinates.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -10189,6 +10235,8 @@ Optional signed multiplier for walking heading changes. 1 keeps the measured tur
 
 ### `stimulus.nearClipPlane`
 
+Stimulus camera near clipping plane in scene units. Lower values (e.g. 0.01) keep close objects and ground texture visible right in front of the animal.
+
 | Contract | Emitted value |
 | --- | --- |
 | Type | `number or null` |
@@ -10199,6 +10247,8 @@ Optional signed multiplier for walking heading changes. 1 keeps the measured tur
 | `exclusiveMinimum` | `0` |
 
 ### `stimulus.farClipPlane`
+
+Stimulus camera far clipping plane in scene units. Increase on large outdoor/satellite terrains so distant mountains and landmarks remain visible.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -10211,7 +10261,7 @@ Optional signed multiplier for walking heading changes. 1 keeps the measured tur
 
 ### `stimulus.backgroundColor`
 
-{r,g,b,a} (0–1); null keeps existing camera background.
+Solid camera background color {r, g, b, a} with normalized 0–1 channels. Null retains the scene camera's default background.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -10274,7 +10324,7 @@ Alpha channel, from 0 (transparent) to 1 (opaque).
 
 ### `stimulus.skyboxPath`
 
-Panorama path under StreamingAssets; takes precedence over nightSky. Uses Choice's legacy image loader.
+Equirectangular 360° panorama image path (2:1 aspect ratio, PNG/JPG/EXR/HDR) relative to StreamingAssets or imported into Skyboxes/. Takes precedence over nightSky when set.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -10442,6 +10492,8 @@ false: exact starting instant, then start+30 minutes, start+60 minutes, etc. Opt
 
 ### `stimulus.nightSky.skyEulerOffset`
 
+3D celestial orientation offset {x, y, z} in degrees applied to the rendered sky sphere (for tilted arenas or custom celestial pole experiments).
+
 | Contract | Emitted value |
 | --- | --- |
 | Type | `object or null` |
@@ -10522,6 +10574,8 @@ true: black below zero altitude. False shows the whole celestial sphere. Scene g
 | Default | `true` |
 
 ### `stimulus.nightSky.horizonMaskDegrees`
+
+Elevation cutoff angle in degrees for sky masking (0° masks below the mathematical horizon; positive values mask higher above the horizon, negative values reveal below).
 
 | Contract | Emitted value |
 | --- | --- |
@@ -11641,6 +11695,8 @@ Optional embedded .glb model path relative to StreamingAssets. Overrides the bui
 
 ### `postStimulus.swarm.targetSizeMeters`
 
+Automatic physical bounding-box size in metres: scales imported .glb models or prefabs uniformly so their largest dimension matches this physical size regardless of authoring units.
+
 | Contract | Emitted value |
 | --- | --- |
 | Type | `number or null` |
@@ -11650,6 +11706,8 @@ Optional embedded .glb model path relative to StreamingAssets. Overrides the bui
 | `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.swarm.modelAppearance`
+
+Non-destructive visual material override applied to tracked Kannadi mirror replicas and population models.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -12179,7 +12237,7 @@ Width and length of the initial square in scene units. In 3D this is also its he
 
 ### `postStimulus.swarm.mu`
 
-Mean/explicit yaw in degrees.
+Mean heading or object yaw angle in degrees (0° = +Z / North, +90° = +X / East, clockwise from above).
 
 | Contract | Emitted value |
 | --- | --- |
@@ -12193,7 +12251,7 @@ Mean/explicit yaw in degrees.
 
 ### `postStimulus.swarm.kappa`
 
-Dimensionless heading concentration: 0 uniform, 10 concentrated, 100000 aligned.
+Circular concentration parameter (κ ≥ 0) of the von Mises heading distribution: 0 gives uniform random directions, 2–5 moderate alignment, 10 strong alignment, and ≥1000 near-parallel marching/flight.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -12707,7 +12765,7 @@ Physical distance scaling, or Angular for constant apparent nominal body length.
 
 ### `postStimulus.swarm.bogongVisual.size`
 
-Legacy fields not consulted by trigger construction; use trigger fields.
+Legacy scalar size field retained for compatibility; prefer explicit trigger.size or trigger.boxSize for spatial trigger zones, or bogongVisual.size for dot diameter.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -13041,6 +13099,8 @@ Model animation playback multiplier. 1 uses the model's authored timing; 0 freez
 
 ### `postStimulus.objects[].targetSizeMeters`
 
+Automatic physical bounding-box size in metres: scales imported .glb models or prefabs uniformly so their largest dimension matches this physical size regardless of authoring units.
+
 | Contract | Emitted value |
 | --- | --- |
 | Type | `number or null` |
@@ -13051,6 +13111,8 @@ Model animation playback multiplier. 1 uses the model's authored timing; 0 freez
 | `exclusiveMinimum` | `0` |
 
 ### `postStimulus.objects[].enableCollider`
+
+Generate or keep physics colliders on this stimulus object so walking/flying collision and spatial triggers interact with its geometry.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -13092,7 +13154,7 @@ UI `enabledWhen`: `{"property":"useHeadingReference","oneOf":[true]}`. This gove
 
 ### `postStimulus.objects[].type`
 
-Required prefab name, e.g. tree01 or LocustBand_black.
+Built-in scene object or catalog prefab (for example VerticalBar, Sphere, Cylinder, tree01, or LocustBand_black). Overridden when a custom modelPath (.glb) is set.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -13102,7 +13164,7 @@ Required prefab name, e.g. tree01 or LocustBand_black.
 
 ### `postStimulus.objects[].position`
 
-World zero if absent; position object described below.
+Cartesian 3D world coordinates {x, y, z} in scene units (cm in walking arenas, m on terrain). +Z is forward/North (0°), +X is right/East (+90°), +Y is up.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -13113,7 +13175,7 @@ World zero if absent; position object described below.
 
 ### `postStimulus.objects[].position.radius`
 
-Cylinder dimensions in world units; controller applies fallback/minimum geometry.
+Horizontal radius (in scene units: cm for walking arenas) of a cylindrical spatial decision zone, or radial distance in polar coordinates.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -13137,7 +13199,7 @@ Polar angle in degrees. Zero points along Unity +Z/north; positive 90 points +X/
 
 ### `postStimulus.objects[].position.height`
 
-Fraction of display width/height.
+Vertical height in scene units (for cylindrical zones or polar object elevation).
 
 | Contract | Emitted value |
 | --- | --- |
@@ -13185,7 +13247,7 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 
 ### `postStimulus.objects[].material`
 
-Registered material name; empty keeps prefab material.
+Optional registered Unity material name from the scene catalog (leave blank to keep the object's default material or use appearance overrides).
 
 | Contract | Emitted value |
 | --- | --- |
@@ -13194,6 +13256,8 @@ Registered material name; empty keeps prefab material.
 | Default | `null` |
 
 ### `postStimulus.objects[].appearance`
+
+Non-destructive visual material override (albedo color tint, unlit shading, brightness) applied on top of built-in prefabs or imported .glb assets.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -13361,7 +13425,7 @@ Select a named base-color texture. An empty selection retains the original textu
 
 ### `postStimulus.objects[].scale`
 
-Omitted object resolves to (1,1,1); scalar fields in a supplied object default to 0. Use {x:1,y:1,z:1} for unit scale.
+3D object scale {x, y, z}. For a built-in Cylinder or VerticalBar in a walking Choice arena, x/z set width (cm) and y sets height. Omitted scale defaults to (1, 1, 1).
 
 | Contract | Emitted value |
 | --- | --- |
@@ -13408,7 +13472,7 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 
 ### `postStimulus.objects[].rotation`
 
-Nullable Euler x/y/z degrees; all three present overrides mu.
+Explicit 3D orientation {x, y, z} in Euler degrees. When all three axes are provided, overrides scalar yaw (mu).
 
 | Contract | Emitted value |
 | --- | --- |
@@ -13455,7 +13519,7 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 
 ### `postStimulus.objects[].flip`
 
-Negate X scale.
+Mirror the object horizontally by negating its local X scale.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -13478,7 +13542,7 @@ cm/s on LocustMover/band movement components; example 2.
 
 ### `postStimulus.objects[].mu`
 
-Mean/explicit yaw in degrees.
+Mean heading or object yaw angle in degrees (0° = +Z / North, +90° = +X / East, clockwise from above).
 
 | Contract | Emitted value |
 | --- | --- |
@@ -13577,7 +13641,7 @@ Band spawn extent in world units; example 100 each.
 
 ### `postStimulus.objects[].gridType`
 
-0 Hexagonal, 1 Manhattan, 2 Random.
+Spatial arrangement for locust band instances: 0 = Hexagonal lattice, 1 = Rectangular (Manhattan) grid, 2 = Uniform random placement.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -13588,7 +13652,7 @@ Band spawn extent in world units; example 100 each.
 
 ### `postStimulus.objects[].kappa`
 
-Dimensionless heading concentration: 0 uniform, 10 concentrated, 100000 aligned.
+Circular concentration parameter (κ ≥ 0) of the von Mises heading distribution: 0 gives uniform random directions, 2–5 moderate alignment, 10 strong alignment, and ≥1000 near-parallel marching/flight.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -13749,7 +13813,7 @@ Use the animal’s measured translation to move its virtual rig. Orientation rem
 
 ### `postStimulus.initialPosition`
 
-World x/y/z, cm. Template ground-eye height 0.5; migration example 100.
+Starting world coordinates {x, y, z} in scene units (centimetres in walking arenas such as Choice, metres on outdoor terrain such as Choice_Selwyn). Typical walking eye height is y = 0.5 cm; terrain flight examples use 10–100 m.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -13803,7 +13867,7 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 
 ### `postStimulus.initialRotation`
 
-Euler x/y/z degrees.
+Starting orientation as Euler angles {x: pitch, y: yaw, z: roll} in degrees. Yaw 0° faces +Z (North); +90° faces +X (East).
 
 | Contract | Emitted value |
 | --- | --- |
@@ -13857,7 +13921,7 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 
 ### `postStimulus.randomInitialRotation`
 
-Random starting yaw; Choice shares that sampled yaw across its rigs.
+Sample a random starting yaw at the start of the trial so directional preferences are not confounded with arena coordinates.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -13891,6 +13955,8 @@ Optional signed multiplier for walking heading changes. 1 keeps the measured tur
 
 ### `postStimulus.nearClipPlane`
 
+Stimulus camera near clipping plane in scene units. Lower values (e.g. 0.01) keep close objects and ground texture visible right in front of the animal.
+
 | Contract | Emitted value |
 | --- | --- |
 | Type | `number or null` |
@@ -13901,6 +13967,8 @@ Optional signed multiplier for walking heading changes. 1 keeps the measured tur
 | `exclusiveMinimum` | `0` |
 
 ### `postStimulus.farClipPlane`
+
+Stimulus camera far clipping plane in scene units. Increase on large outdoor/satellite terrains so distant mountains and landmarks remain visible.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -13913,7 +13981,7 @@ Optional signed multiplier for walking heading changes. 1 keeps the measured tur
 
 ### `postStimulus.backgroundColor`
 
-{r,g,b,a} (0–1); null keeps existing camera background.
+Solid camera background color {r, g, b, a} with normalized 0–1 channels. Null retains the scene camera's default background.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -13976,7 +14044,7 @@ Alpha channel, from 0 (transparent) to 1 (opaque).
 
 ### `postStimulus.skyboxPath`
 
-Panorama path under StreamingAssets; takes precedence over nightSky. Uses Choice's legacy image loader.
+Equirectangular 360° panorama image path (2:1 aspect ratio, PNG/JPG/EXR/HDR) relative to StreamingAssets or imported into Skyboxes/. Takes precedence over nightSky when set.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -14144,6 +14212,8 @@ false: exact starting instant, then start+30 minutes, start+60 minutes, etc. Opt
 
 ### `postStimulus.nightSky.skyEulerOffset`
 
+3D celestial orientation offset {x, y, z} in degrees applied to the rendered sky sphere (for tilted arenas or custom celestial pole experiments).
+
 | Contract | Emitted value |
 | --- | --- |
 | Type | `object or null` |
@@ -14224,6 +14294,8 @@ true: black below zero altitude. False shows the whole celestial sphere. Scene g
 | Default | `true` |
 
 ### `postStimulus.nightSky.horizonMaskDegrees`
+
+Elevation cutoff angle in degrees for sky masking (0° masks below the mathematical horizon; positive values mask higher above the horizon, negative values reveal below).
 
 | Contract | Emitted value |
 | --- | --- |

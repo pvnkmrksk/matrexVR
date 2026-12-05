@@ -68,52 +68,84 @@ namespace ConfigurationUI
             AddSequenceOverrideNotice(body);
             string category=SettingsCategory(settingsTab);
             var tabs=Row("settings-tabs"); body.Add(tabs);
-            foreach(string name in new[]{"Basics","Appearance","Motion","Advanced"})
-            { string key=name;tabs.Add(StudioButton(name,name=="Basics"?"home":name=="Appearance"?"palette":name=="Motion"?"motion":"settings",()=>{settingsTab=key;BuildContent();},category==name?"tab-active":"quiet")); }
+            foreach(var (key,labelText,iconName,tip) in new[]{
+                ("Basics","Stimulus & World","overview","Configure the primary world, stimulus protocol, arena layout, or population spawn."),
+                ("Appearance","Objects & Sky","palette","Configure 3D objects, custom .glb models, surface textures, and astronomical or panorama sky."),
+                ("Motion","Motion","motion","Motion"),
+                ("Advanced","Phases & Advanced","settings","Configure peer visibility matrices, phase timelines, behavioral tuning, and full schema parameters.")
+            })
+            {
+                string tabKey=key;
+                var tabBtn=StudioButton(labelText,iconName,()=>{settingsTab=tabKey;BuildContent();},category==tabKey?"tab-active":"quiet");
+                tabBtn.tooltip=tip;
+                tabs.Add(tabBtn);
+            }
             var scroll=new ScrollView {name="settings-editor-scroll",horizontalScrollerVisibility=ScrollerVisibility.Hidden};scroll.AddToClassList("settings-scroll");body.Add(scroll);
             AddTimingWarnings(scroll,selected);
             var present=DisplayKeys(payload,schema).Where(key=>key!="enabled"&&!new[]{"preStimulus","stimulus","postStimulus"}.Contains(key)).ToList();
             if(category=="Basics")
             {
-                bool mixed = selected.SchemaId=="kannadi" &&
-                    string.Equals(payload["populationMode"]?.ToString(),"Mixed",StringComparison.OrdinalIgnoreCase);
-                bool swarm = selected.SchemaId=="swarm" || selected.SchemaId=="kannadi" &&
-                    string.Equals(payload["populationMode"]?.ToString(),"Swarm",StringComparison.OrdinalIgnoreCase);
-                Section(scroll,"Experiment","sequence",payload,schema,prefix,selected.SchemaId=="kannadi"
-                    ? new[]{"durationSeconds","populationMode"} : new[]{"durationSeconds"});
-                if(mixed)
+                string linkedScene=ChoiceCatalogScene();
+                bool terrainUnits=ExperimentBlocks.Number(payload["worldUnitsPerMetre"])>0 && ExperimentBlocks.Number(payload["worldUnitsPerMetre"])<50
+                    || ExperimentBlocks.Number(payload["worldUnitsPerMetre"])<=0 && (linkedScene=="Choice_Selwyn" || linkedScene.StartsWith("Terrain",StringComparison.OrdinalIgnoreCase));
+                string unitShort=terrainUnits?"m":"cm";
+                var contextBar=Row(); contextBar.style.marginBottom=8; contextBar.style.flexWrap=Wrap.Wrap;
+                contextBar.Add(Pill("Scene: "+SceneCaption(linkedScene),"accent"));
+                contextBar.Add(Pill(selected.SchemaId=="optomotor"?"Angular visual drum (° & Hz)":terrainUnits?"Scale: 1 unit = 1 m (terrain)":"Scale: 1 unit = 1 cm (walking arena)","muted-pill"));
+                scroll.Add(contextBar);
+
+                if(selected.SchemaId=="optomotor")
                 {
-                    Section(scroll,"Shared swarm","swarm",payload,schema,prefix,new[]{"agentCount","spawnType","spawnAreaSize","spawnVolumeSize","spawnCenter"});
-                    Section(scroll,"Tracked locusts","swarm",payload,schema,prefix,new[]{"mirrorSpawn","avatarCopyOffsets"});
-                    Section(scroll,"Periodic arena","navigation",payload,schema,prefix,new[]{"seamlessPeriodicView","boundaryLengthX","boundaryLengthZ"});
-                    Section(scroll,"Camera distance","visibility",payload,schema,prefix,new[]{"farClipMetres","nearClipMetres"});
+                    BuildOptomotorStudio(scroll,payload,schema,prefix);
                 }
-                else if(swarm && payload["swarm"]?.Type!=JTokenType.Null)
+                else if(selected.SchemaId=="dynamic-choice")
                 {
-                    bool nested=payload["swarm"] is JObject;
-                    JObject population=nested?(JObject)payload["swarm"]:payload;
-                    JObject populationSchema=nested?ConfigSchema.Child(schema,"swarm"):schema;
-                    string[] populationPath=nested?prefix.Concat(new[]{"swarm"}).ToArray():prefix;
-                    var populationFields=new List<string>{"dimension","spawnType","spawnRelativeToAnimal","spawnAreaSize","spawnVolumeSize","spawnCenter","agentGroups"};
-                    if(!(population["agentGroups"] is JArray groups) || groups.Count==0)
-                        populationFields.Insert(0,AgentCountKey(population));
-                    Section(scroll,"Generated swarm and spawn","swarm",population,populationSchema,populationPath,populationFields);
-                    Section(scroll,"Periodic arena","navigation",population,populationSchema,populationPath,
-                        new[]{"periodicBoundary","boundaryLengthX","boundaryLengthZ","followAnimalPosition","wrapY","boundaryHeight","volumeHalfExtentMetres"});
-                    Section(scroll,"Camera distance","visibility",population,populationSchema,populationPath,new[]{"farClipMetres","nearClipMetres"});
+                    BuildDynamicChoiceStudio(scroll,(JObject)selected.Root,schema);
                 }
-                else if(selected.SchemaId=="kannadi")
+                else if(selected.SchemaId=="choice" || selected.SchemaId=="rugosity")
                 {
-                    Section(scroll,"Kannadi multiplayer","swarm",payload,schema,prefix,new[]{"mirrorSpawn","numberOfRings","hexRadius"});
-                    var peers=new Foldout {name="multiplayer-visibility",text="Peer visibility · all other rigs by default",value=false};
-                    peers.AddToClassList("editor-disclosure");scroll.Add(peers);
-                    Section(peers,"Visibility","visibility",payload,schema,prefix,new[]{ExperimentVisibility.Field});
-                    Section(scroll,"Periodic arena","navigation",payload,schema,prefix,new[]{"periodicBoundary","boundaryLengthX","boundaryLengthZ"});
+                    Section(scroll,"Experiment timing","sequence",payload,schema,prefix,new[]{"durationSeconds"});
+                    BuildChoiceArenaMap(scroll,payload,prefix,unitShort,idx=>JumpToObjectCard(idx));
+                    BuildInlineTerrainCueCard(scroll,payload,schema,prefix,linkedScene);
                 }
-                Section(scroll,"Tracking","navigation",payload,schema,prefix,new[]{"closedLoopOrientation","closedLoopPosition"});
-                var shortcuts=Row("editor-shortcuts");scroll.Add(shortcuts);
-                shortcuts.Add(StudioButton("Objects & sky","palette",()=>{settingsTab="Appearance";BuildContent();},"quiet"));
-                shortcuts.Add(StudioButton("Motion & resets","motion",()=>{settingsTab="Motion";BuildContent();},"quiet"));
+                else
+                {
+                    bool mixed = selected.SchemaId=="kannadi" &&
+                        string.Equals(payload["populationMode"]?.ToString(),"Mixed",StringComparison.OrdinalIgnoreCase);
+                    bool swarm = selected.SchemaId=="swarm" || selected.SchemaId=="kannadi" &&
+                        string.Equals(payload["populationMode"]?.ToString(),"Swarm",StringComparison.OrdinalIgnoreCase);
+                    Section(scroll,"Experiment","sequence",payload,schema,prefix,selected.SchemaId=="kannadi"
+                        ? new[]{"durationSeconds","populationMode"} : new[]{"durationSeconds"});
+                    if(mixed)
+                    {
+                        Section(scroll,"Shared swarm","swarm",payload,schema,prefix,new[]{"agentCount","spawnType","spawnAreaSize","spawnVolumeSize","spawnCenter","agentGroups"});
+                        Section(scroll,"Tracked locusts","swarm",payload,schema,prefix,new[]{"mirrorSpawn","avatarCopyOffsets"});
+                        Section(scroll,"Periodic arena","navigation",payload,schema,prefix,new[]{"seamlessPeriodicView","boundaryLengthX","boundaryLengthZ"});
+                        Section(scroll,"Camera distance","visibility",payload,schema,prefix,new[]{"farClipMetres","nearClipMetres","nearClipPlane","farClipPlane"});
+                    }
+                    else if(swarm && payload["swarm"]?.Type!=JTokenType.Null)
+                    {
+                        bool nested=payload["swarm"] is JObject;
+                        JObject population=nested?(JObject)payload["swarm"]:payload;
+                        JObject populationSchema=nested?ConfigSchema.Child(schema,"swarm"):schema;
+                        string[] populationPath=nested?prefix.Concat(new[]{"swarm"}).ToArray():prefix;
+                        var populationFields=new List<string>{"dimension","spawnType","spawnRelativeToAnimal","spawnAreaSize","spawnVolumeSize","spawnCenter","agentGroups"};
+                        if(!(population["agentGroups"] is JArray groups) || groups.Count==0)
+                            populationFields.Insert(0,AgentCountKey(population));
+                        Section(scroll,"Generated swarm and spawn","swarm",population,populationSchema,populationPath,populationFields);
+                        Section(scroll,"Periodic arena","navigation",population,populationSchema,populationPath,
+                            new[]{"periodicBoundary","boundaryLengthX","boundaryLengthZ","followAnimalPosition","wrapY","boundaryHeight","volumeHalfExtentMetres"});
+                        Section(scroll,"Camera distance","visibility",population,populationSchema,populationPath,new[]{"farClipMetres","nearClipMetres","nearClipPlane","farClipPlane"});
+                    }
+                    else if(selected.SchemaId=="kannadi")
+                    {
+                        Section(scroll,"Kannadi multiplayer","swarm",payload,schema,prefix,new[]{"mirrorSpawn","numberOfRings","hexRadius"});
+                        var peers=new Foldout {name="multiplayer-visibility",text="Peer visibility · all other rigs by default",value=false};
+                        peers.AddToClassList("editor-disclosure");scroll.Add(peers);
+                        Section(peers,"Visibility","visibility",payload,schema,prefix,new[]{ExperimentVisibility.Field});
+                        Section(scroll,"Periodic arena","navigation",payload,schema,prefix,new[]{"periodicBoundary","boundaryLengthX","boundaryLengthZ"});
+                    }
+                }
             }
             else if(category=="Appearance")
             {
@@ -138,10 +170,11 @@ namespace ConfigurationUI
             }
             else if(category=="Motion")
             {
-                Section(scroll,"Tracking","navigation",payload,schema,prefix,present.Where(key=>key.StartsWith("closedLoop")||key.StartsWith("walking")));
-                Section(scroll,"Movement","motion",payload,schema,prefix,present.Where(key=>key.StartsWith("autopilot")||new[]{"aglHeight",AgentSpeedKey(payload),"animateOnMove"}.Contains(key)));
+                Section(scroll,"Closed-loop tracking","navigation",payload,schema,prefix,present.Where(key=>key.StartsWith("closedLoop")||key.StartsWith("walking")));
+                Section(scroll,"Movement & altitude","motion",payload,schema,prefix,present.Where(key=>key.StartsWith("autopilot")||new[]{"aglHeight","nearClipPlane","farClipPlane",AgentSpeedKey(payload),"animateOnMove"}.Contains(key)));
                 if(payload["rugosity"] is JObject ground && ExperimentBlocks.Flag(ground["enabled"],true))
                     Section(scroll,"Terrain clearance","motion",ground,ConfigSchema.Child(schema,"rugosity"),prefix.Concat(new[]{"rugosity"}).ToArray(),new[]{"clearanceCm","heightSmoothingCm","normalRadiusCm","tiltResponse"});
+                BuildHeadingAndAutoTrimSection(scroll,payload,schema,prefix,present);
                 var pose=new Foldout {name="motion-pose-details",text="Starting pose & resets",value=false};pose.AddToClassList("editor-disclosure");scroll.Add(pose);
                 var poseKeys=present.Where(key=>key.StartsWith("initial")||key.StartsWith("reset")||key=="randomInitialRotation");
                 if(selected.SchemaId=="kannadi") poseKeys=poseKeys.Concat(new[]{"vrConfigs"});
@@ -209,6 +242,7 @@ namespace ConfigurationUI
             if(schema["default"]!=null && schema["default"].Type!=JTokenType.Null)
             { var inherited=Pill("Inherited","muted-pill"); inherited.tooltip="Not explicitly set in this file. The displayed value comes from the runtime/schema default."; inherited.AddToClassList("inherited-indicator"); label.Add(inherited); BindViewState(inherited,()=>inherited.style.visibility=ConfigDocument.At(doc.Root,parts)==null?Visibility.Visible:Visibility.Hidden); }
             setting.tooltip=ConfigParameterHelp.Description(key,parts,schema); caption.tooltip=setting.tooltip;
+            if(WorkbenchTooltips.NeedsHelpBadge(key)) label.Add(WorkbenchTooltips.CreateHelpBadge(setting.tooltip));
             Action<JToken,bool> assign=(v,rebuild)=>StudioEdit(doc,root=>{
                 AssignAt(root,parts,v);
                 if(v?.Type==JTokenType.String&&!string.IsNullOrWhiteSpace(v.ToString())&&
@@ -272,7 +306,7 @@ namespace ConfigurationUI
                     var field=NumberControl(obj[axis],axisSchema,axis,v=>StudioEdit(doc,r=>{
                         if(!(ConfigDocument.At(r,parts) is JObject)) AssignAt(r,parts,obj.DeepClone());
                         ConfigDocument.At(r,parts)[axis]=v;
-                    },false),false);
+                    },false),false,80);
                     field.tooltip=ConfigParameterHelp.Description(axis,parts.Concat(new[]{axis}).ToArray(),axisSchema);
                     component.Add(new Label(axis.ToUpperInvariant())); component.Add(field);
                 }
@@ -302,6 +336,7 @@ namespace ConfigurationUI
                     fold.Clear();
                     if(key=="nightSky")
                     {
+                        BuildNightSkyLocationPresets(fold,doc,parts);
                         var currentTime=Row("night-sky-current-time");currentTime.Add(new Label("Use current time"));
                         bool now=string.IsNullOrWhiteSpace((string)nested["localTime"])||string.Equals((string)nested["localTime"],"now",StringComparison.OrdinalIgnoreCase);
                         var timeSwitch=StateSwitch(now,on=>StudioEdit(doc,r=>AssignAt(r,parts.Concat(new[]{"localTime"}).ToArray(),new JValue(on?"now":"22:00:00")),false),"night-sky-use-current-time");
@@ -591,11 +626,16 @@ namespace ConfigurationUI
         private void BuildSkyChoices(VisualElement target,JObject payload,JObject schema,string[] prefix)
         {
             var choices=new List<string>{"Default sky","Solid color","Custom panorama","Starry night sky"};
+            var tileCaptions=new[]{"Scene Default","Solid Color","360° Panorama","Milky Way Sky"};
+            var tileSubtitles=new[]{"Authored sky","Uniform RGB","Equirectangular","Lat / Lon & UTC"};
             int mode=payload["uniformSkyColor"] is JObject?1:!string.IsNullOrWhiteSpace((string)payload["skyboxPath"])?2:ExperimentBlocks.Flag(payload["nightSky"]?["enabled"])?3:0;
             selectedSkyMode=mode;
-            var chooser=new DropdownField("Sky background",choices,mode){name="sky-background-mode",tooltip="Choose the sky shown by this phase. Default uses the scene's sky. A panorama uses a local image; starry night uses location and time."};target.Add(chooser);
+
+            var tileRow=Row("sky-mode-grid"); target.Add(tileRow);
+            var chooser=new DropdownField("Sky background",choices,mode){name="sky-background-mode",tooltip="Choose the sky shown by this phase. Default uses the scene's sky. A panorama uses a local image; starry night uses location and time."};
             Action<int,string> apply=(next,path)=>{
                 selectedSkyMode=next;
+                chooser.SetValueWithoutNotify(choices[next]);
                 StudioEdit(selected,r=>{
                 var owner=prefix.Length==0?(JObject)r:(JObject)ConfigDocument.At(r,prefix);
                 owner["uniformSkyColor"]=next==1?(owner["uniformSkyColor"] is JObject old?old.DeepClone():new JObject{["r"]=.12,["g"]=.12,["b"]=.12,["a"]=1}):JValue.CreateNull();
@@ -605,12 +645,12 @@ namespace ConfigurationUI
                 if(sky!=null)sky["enabled"]=next==3;
                 },false);
             };
-            chooser.RegisterValueChangedCallback(e=>Guard(()=>{
-                RequireApplied();int next=choices.IndexOf(e.newValue);
-                if(next!=2){apply(next,null);return;}
-                var dialog=OpenModal("Choose panorama","Select a 2:1 PNG or JPEG image. MATREX archives the image with the run.");
+            void OpenPanoramaModal()
+            {
+                var dialog=OpenModal("Choose 360° Panorama","Select a 2:1 equirectangular PNG or JPEG image. MATREX archives the image with the run.");
                 dialog.AddToClassList("small-dialog");
-                var input=new TextField("Image path"){name="panorama-path",value=(string)payload["skyboxPath"]??"",isDelayed=true};
+                var curOwner=prefix.Length==0?(JObject)selected.Root:ConfigDocument.At(selected.Root,prefix) as JObject;
+                var input=new TextField("Image path"){name="panorama-path",value=(string)curOwner?["skyboxPath"]??"",isDelayed=true};
                 dialog.Add(input);
                 var formats=new List<string>{"png","jpg","jpeg"};
                 int formatIndex=formats.IndexOf(System.IO.Path.GetExtension(input.value).TrimStart('.').ToLowerInvariant());
@@ -622,7 +662,159 @@ namespace ConfigurationUI
                     RequireApplied();string reference=input.value.Trim();if(string.IsNullOrEmpty(reference)||!System.IO.File.Exists(ExperimentConfigFiles.Resolve(reference)))throw new ArgumentException("Choose an existing panorama image.");
                     apply(2,reference);CloseModal();
                 },"primary"));
+            }
+            for(int t=0;t<4;t++)
+            {
+                int tileMode=t;
+                var tile=Button("",()=>{
+                    RequireApplied();
+                    if(tileMode==2)OpenPanoramaModal();
+                    else apply(tileMode,null);
+                },"sky-mode-tile");
+                tile.name="sky-tile-"+tileMode;
+                tile.tooltip=choices[tileMode]+" — "+tileSubtitles[tileMode];
+                var cap=new Label(tileCaptions[tileMode]); cap.AddToClassList("sky-mode-tile-title"); tile.Add(cap);
+                var sub=new Label(tileSubtitles[tileMode]); sub.AddToClassList("sky-mode-tile-sub"); tile.Add(sub);
+                BindViewState(tile,()=>tile.EnableInClassList("is-active",selectedSkyMode==tileMode));
+                tileRow.Add(tile);
+            }
+            target.Add(chooser);
+            chooser.RegisterValueChangedCallback(e=>Guard(()=>{
+                RequireApplied();int next=choices.IndexOf(e.newValue);
+                if(next!=2){apply(next,null);return;}
+                OpenPanoramaModal();
             }));
+        }
+
+        private void BuildNightSkyLocationPresets(VisualElement parent,ConfigDocument doc,string[] skyParts)
+        {
+            var presets=new (string label,double lat,double lon,double utc)[]{
+                ("Custom / saved coordinates",0,0,0),
+                ("Selwyn / Adaminaby, NSW (−35.89°, 148.45°, UTC+11)",-35.89,148.45,11),
+                ("Col de Jaman, Swiss Alps (46.45°, 6.99°, UTC+2)",46.452,6.994,2),
+                ("Chamonix, French Alps (45.92°, 6.87°, UTC+2)",45.9237,6.8694,2),
+                ("Konstanz, Germany (47.69°, 9.19°, UTC+1)",47.6896,9.1881,1),
+                ("Lund, Sweden (55.70°, 13.19°, UTC+1)",55.7047,13.191,1)
+            };
+            int MatchPreset(JObject skyObj)
+            {
+                if(skyObj==null)return 0;
+                double lat=ExperimentBlocks.Number(skyObj["latitude"],999),lon=ExperimentBlocks.Number(skyObj["longitude"],999);
+                for(int i=1;i<presets.Length;i++)
+                    if(Math.Abs(lat-presets[i].lat)<0.15 && Math.Abs(lon-presets[i].lon)<0.15)return i;
+                return 0;
+            }
+            var initialSky=ConfigDocument.At(doc.Root,skyParts) as JObject;
+            var labels=presets.Select(p=>p.label).ToList();
+            var picker=new DropdownField("Field site preset",labels,MatchPreset(initialSky)){
+                name="night-sky-site-preset",
+                tooltip="Quick-fill astronomical coordinates and UTC offset for common research field stations, or keep custom coordinates."
+            };
+            picker.RegisterValueChangedCallback(e=>Guard(()=>{
+                RequireApplied();
+                int idx=labels.IndexOf(e.newValue);
+                if(idx<=0)return;
+                var chosen=presets[idx];
+                StudioEdit(doc,r=>{
+                    if(!(ConfigDocument.At(r,skyParts) is JObject skyObj))
+                    {
+                        skyObj=new JObject();
+                        AssignAt(r,skyParts,skyObj);
+                    }
+                    skyObj["latitude"]=new JRaw(chosen.lat.ToString("0.######",CultureInfo.InvariantCulture));
+                    skyObj["longitude"]=new JRaw(chosen.lon.ToString("0.######",CultureInfo.InvariantCulture));
+                    skyObj["utcOffsetHours"]=new JRaw(chosen.utc.ToString("0.##",CultureInfo.InvariantCulture));
+                    skyObj.Remove("utcOffsetMinutes");
+                },false);
+            }));
+            BindViewState(picker,()=>picker.SetValueWithoutNotify(labels[MatchPreset(ConfigDocument.At(doc.Root,skyParts) as JObject)]));
+            parent.Add(picker);
+        }
+
+        private void BuildInlineTerrainCueCard(VisualElement parent,JObject payload,JObject schema,string[] prefix,string linkedScene)
+        {
+            int layoutIdx=ForestFloorTreatment.LayoutIndex(linkedScene);
+            if(layoutIdx<0 && payload["rugosity"]==null)return;
+            var card=new VisualElement{name="inline-terrain-cue-card"};
+            card.AddToClassList("property-card");
+            parent.Add(card);
+            var head=Row("property-card-header");card.Add(head);
+            head.Add(new WorkbenchIcon("forest"));
+            var title=new Label("Terrain & Surface Cues (Rugosity)");
+            title.AddToClassList("property-card-title");head.Add(title);
+            if(layoutIdx>=0)head.Add(Pill(SceneCaption(linkedScene),"accent"));
+
+            var linkedMatch=BuilderSteps.OfType<JObject>().Select((step,index)=>new{step,index})
+                .FirstOrDefault(item=>BlockDocument(item.index)?.Path==selected.Path);
+            if(linkedMatch!=null && ForestFloorTreatment.LayoutIndex((string)linkedMatch.step["sceneName"])>=0)
+            {
+                var conditionBtn=StudioButton("Choose Forest-Floor Condition…","settings",()=>ShowForestFloorTreatment(linkedMatch.index),"quiet");
+                conditionBtn.tooltip="Select Rough/Smooth layout and cue isolation condition (Terrain-following, Flat walk, Level gaze, or Tilt over flat) for this sequence block.";
+                head.Add(conditionBtn);
+            }
+            if(payload["rugosity"] is JObject || schema["properties"]?["rugosity"]!=null)
+            {
+                var grid=new VisualElement();grid.AddToClassList("settings-grid");card.Add(grid);
+                grid.Add(Setting(selected,prefix.Concat(new[]{"rugosity"}).ToArray(),ConfigSchema.Child(schema,"rugosity"),payload,schema));
+            }
+        }
+
+        private void BuildHeadingAndAutoTrimSection(VisualElement parent,JObject payload,JObject schema,string[] prefix,List<string> present)
+        {
+            var headingKeys=new List<string>();
+            foreach(string k in new[]{"headingReference","useHeadingReference","headingReferenceId"})
+                if(payload[k]!=null || schema["properties"]?[k]!=null && present.Contains(k))headingKeys.Add(k);
+            if(payload["swarm"] is JObject nestedSwarm)
+            {
+                var swarmSchema=ConfigSchema.Child(schema,"swarm");
+                string[] swarmPrefix=prefix.Concat(new[]{"swarm"}).ToArray();
+                var swarmHeading=new[]{"useHeadingReference","headingReferenceId"}.Where(k=>nestedSwarm[k]!=null||swarmSchema["properties"]?[k]!=null).ToList();
+                if(swarmHeading.Count>0)Section(parent,"Swarm heading alignment","navigation",nestedSwarm,swarmSchema,swarmPrefix,swarmHeading);
+            }
+            if(headingKeys.Count>0)
+                Section(parent,"Heading assessment & alignment","navigation",payload,schema,prefix,headingKeys);
+
+            // Saved headingReferenceId quick-pick helper when useHeadingReference is available
+            var savedIds=new List<string>();
+            foreach(var step in BuilderSteps.OfType<JObject>())
+            {
+                string refPath=BlockReference(step);if(string.IsNullOrEmpty(refPath))continue;
+                var doc=Workspace.Documents.FirstOrDefault(d=>d.Path==System.IO.Path.GetFullPath(ExperimentConfigFiles.Resolve(refPath)));
+                if(doc?.Root is JObject rootObj)
+                {
+                    foreach(var phaseObj in new[]{rootObj,rootObj["preStimulus"] as JObject,rootObj["stimulus"] as JObject,rootObj["postStimulus"] as JObject})
+                    {
+                        string saveAs=(string)phaseObj?["headingReference"]?["saveAs"];
+                        if(!string.IsNullOrWhiteSpace(saveAs)&&!savedIds.Contains(saveAs))savedIds.Add(saveAs);
+                    }
+                }
+            }
+            if(savedIds.Count>0 && (schema["properties"]?["headingReferenceId"]!=null || (payload["swarm"] is JObject && ConfigSchema.Child(schema,"swarm")?["properties"]?["headingReferenceId"]!=null)))
+            {
+                bool inSwarm=payload["swarm"] is JObject && schema["properties"]?["headingReferenceId"]==null;
+                string[] idPath=(inSwarm?prefix.Concat(new[]{"swarm"}):prefix).Concat(new[]{"headingReferenceId"}).ToArray();
+                var pickRow=Row();pickRow.style.marginBottom=8;
+                pickRow.Add(Pill("Saved heading IDs in sequence: "+string.Join(", ",savedIds),"accent"));
+                foreach(string savedId in savedIds)
+                {
+                    string chosenId=savedId;
+                    var useBtn=StudioButton("Use '"+chosenId+"'","next",()=>StudioEdit(selected,r=>{
+                        AssignAt(r,idPath,new JValue(chosenId));
+                        string[] flagPath=idPath.Take(idPath.Length-1).Concat(new[]{"useHeadingReference"}).ToArray();
+                        AssignAt(r,flagPath,new JValue(true));
+                    },false),"quiet");
+                    useBtn.tooltip=$"Set headingReferenceId = \"{chosenId}\" and enable useHeadingReference.";
+                    pickRow.Add(useBtn);
+                }
+                parent.Add(pickRow);
+            }
+
+            if(payload["autoTrimSettings"]!=null || (schema["properties"]?["autoTrimSettings"]!=null && ExperimentBlocks.Flag(Context["flight"])))
+            {
+                var trimFold=new Foldout{name="motion-autotrim-details",text="Flight auto-trim tuning (Kinefly / Rekkefly)",value=payload["autoTrimSettings"]!=null};
+                trimFold.AddToClassList("editor-disclosure");parent.Add(trimFold);
+                Section(trimFold,"Auto-trim parameters","auto",payload,schema,prefix,new[]{"autoTrimSettings"});
+            }
         }
         private VisualElement NumberControl(JToken value,JObject schema,string key,Action<JToken> commit,bool allowSlider=true,float inputWidth=112)
         {

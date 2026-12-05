@@ -12,6 +12,7 @@
 <p>Every field has a deep link and is indexed by the manual search. Array items use <code>[]</code> in their path. Nested pre/stimulus/post fields are listed where the schema emits them; repeated names in different phases are distinct paths.</p>
 <h2 id="sessionseconds-group">sessionSeconds group</h2>
 <h3 id="sessionseconds"><code>sessionSeconds</code></h3>
+<p>Optional hard-stop session duration limit in seconds for Dynamic Choice runs. When elapsed, ends the session cleanly even if repetitions remain.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -40,6 +41,7 @@
 </table></div>
 <h2 id="groundappearance-group">groundAppearance group</h2>
 <h3 id="groundappearance"><code>groundAppearance</code></h3>
+<p>Ground surface preset (Sand or Grass) or custom texture material settings for open-arena walking locust and ant experiments.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -97,7 +99,7 @@
 </table></div>
 <h2 id="repetitions-group">repetitions group</h2>
 <h3 id="repetitions"><code>repetitions</code></h3>
-<p>Number of shuffled repetitions before reaching the end.</p>
+<p>Number of complete shuffled trial blocks to run before finishing the Dynamic Choice session.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -130,7 +132,7 @@
 </table></div>
 <h2 id="sync-group">sync group</h2>
 <h3 id="sync"><code>sync</code></h3>
-<p>Legacy serialized field; currently not consulted by execution. Do not infer rig synchronization from it.</p>
+<p>Legacy serialized flag retained for file compatibility; Dynamic Choice trials advance per rig according to each rig's active trigger.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -155,7 +157,7 @@
 </table></div>
 <h2 id="intertrial-group">intertrial group</h2>
 <h3 id="intertrial"><code>intertrial</code></h3>
-<p>Optional step inserted before each trial. Same schema as a step.</p>
+<p>Optional baseline/inter-trial interval inserted automatically before every trial step (uses the same object and trigger structure as a trial step).</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -231,6 +233,7 @@
 </tbody>
 </table></div>
 <h3 id="intertrialpathground"><code>intertrial.pathGround</code></h3>
+<p>Narrow elevated or textured walking-corridor surface settings for ant/walking path-integration and choice pilots.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -387,7 +390,7 @@
 </tbody>
 </table></div>
 <h3 id="intertrialtriggertype"><code>intertrial.trigger.type</code></h3>
-<p>Required prefab name, e.g. tree01 or LocustBand_black.</p>
+<p>Built-in scene object or catalog prefab (for example VerticalBar, Sphere, Cylinder, tree01, or LocustBand_black). Overridden when a custom modelPath (.glb) is set.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -415,7 +418,7 @@
 </tbody>
 </table></div>
 <h3 id="intertrialtriggerseconds"><code>intertrial.trigger.seconds</code></h3>
-<p>Time trigger duration.</p>
+<p>Duration in seconds before a time-based trial step automatically advances.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -523,7 +526,7 @@
 </table></div>
 <p>UI <code>visibleWhen</code>: <code>{"property":"type","oneOf":["area"]}</code>. This governs the form, not removal of stored values.</p>
 <h3 id="intertrialtriggersize"><code>intertrial.trigger.size</code></h3>
-<p>Legacy fields not consulted by trigger construction; use trigger fields.</p>
+<p>Legacy scalar size field retained for compatibility; prefer explicit trigger.size or trigger.boxSize for spatial trigger zones, or bogongVisual.size for dot diameter.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -560,7 +563,7 @@
 </table></div>
 <p>UI <code>visibleWhen</code>: <code>{"property":"type","oneOf":["area"]}</code>. This governs the form, not removal of stored values.</p>
 <h3 id="intertrialtriggerboxsize"><code>intertrial.trigger.boxSize</code></h3>
-<p>Legacy fields not consulted by trigger construction; use trigger fields.</p>
+<p>Explicit [x, y, z] dimensions of a rectangular spatial trigger zone in scene units.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -585,7 +588,7 @@
 </table></div>
 <p>UI <code>visibleWhen</code>: <code>{"property":"type","oneOf":["area"]}</code>. This governs the form, not removal of stored values.</p>
 <h3 id="intertrialtriggerradius"><code>intertrial.trigger.radius</code></h3>
-<p>Cylinder dimensions in world units; controller applies fallback/minimum geometry.</p>
+<p>Horizontal radius (in scene units: cm for walking arenas) of a cylindrical spatial decision zone, or radial distance in polar coordinates.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -618,7 +621,7 @@
 </table></div>
 <p>UI <code>visibleWhen</code>: <code>{"property":"type","oneOf":["area"]}</code>. This governs the form, not removal of stored values.</p>
 <h3 id="intertrialtriggerheight"><code>intertrial.trigger.height</code></h3>
-<p>Fraction of display width/height.</p>
+<p>Vertical height in scene units (for cylindrical zones or polar object elevation).</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -865,6 +868,7 @@
 </tbody>
 </table></div>
 <h3 id="intertrialobjectstargetsizemeters"><code>intertrial.objects[].targetSizeMeters</code></h3>
+<p>Automatic physical bounding-box size in metres: scales imported .glb models or prefabs uniformly so their largest dimension matches this physical size regardless of authoring units.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -896,6 +900,7 @@
 </tbody>
 </table></div>
 <h3 id="intertrialobjectsenablecollider"><code>intertrial.objects[].enableCollider</code></h3>
+<p>Generate or keep physics colliders on this stimulus object so walking/flying collision and spatial triggers interact with its geometry.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -1016,6 +1021,7 @@
 </table></div>
 <p>UI <code>enabledWhen</code>: <code>{"property":"useHeadingReference","oneOf":[true]}</code>. This governs the form, not removal of stored values.</p>
 <h3 id="intertrialobjectsappearance"><code>intertrial.objects[].appearance</code></h3>
+<p>Non-destructive visual material override (albedo color tint, unlit shading, brightness) applied on top of built-in prefabs or imported .glb assets.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -1428,7 +1434,7 @@
 </tbody>
 </table></div>
 <h3 id="intertrialobjectstype"><code>intertrial.objects[].type</code></h3>
-<p>Required prefab name, e.g. tree01 or LocustBand_black.</p>
+<p>Built-in scene object or catalog prefab (for example VerticalBar, Sphere, Cylinder, tree01, or LocustBand_black). Overridden when a custom modelPath (.glb) is set.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -1452,7 +1458,7 @@
 </tbody>
 </table></div>
 <h3 id="intertrialobjectspolar"><code>intertrial.objects[].polar</code></h3>
-<p>{radius,angle,height} as above, defaults zero for each scalar. Takes precedence over Cartesian pos.</p>
+<p>Cylindrical coordinates {radius, angle, height} around the arena origin. Angle is in degrees clockwise from +Z (North = 0°, East = +90°, West = −90°); radius and height use scene units. Takes precedence over Cartesian pos in Dynamic Choice.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -1480,7 +1486,7 @@
 </tbody>
 </table></div>
 <h3 id="intertrialobjectspolarradius"><code>intertrial.objects[].polar.radius</code></h3>
-<p>Cylinder dimensions in world units; controller applies fallback/minimum geometry.</p>
+<p>Horizontal radius (in scene units: cm for walking arenas) of a cylindrical spatial decision zone, or radial distance in polar coordinates.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -1544,7 +1550,7 @@
 </tbody>
 </table></div>
 <h3 id="intertrialobjectspolarheight"><code>intertrial.objects[].polar.height</code></h3>
-<p>Fraction of display width/height.</p>
+<p>Vertical height in scene units (for cylindrical zones or polar object elevation).</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -1576,7 +1582,7 @@
 </tbody>
 </table></div>
 <h3 id="intertrialobjectsscale"><code>intertrial.objects[].scale</code></h3>
-<p>Omitted object resolves to (1,1,1); scalar fields in a supplied object default to 0. Use {x:1,y:1,z:1} for unit scale.</p>
+<p>3D object scale {x, y, z}. For a built-in Cylinder or VerticalBar in a walking Choice arena, x/z set width (cm) and y sets height. Omitted scale defaults to (1, 1, 1).</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -1700,7 +1706,7 @@
 </tbody>
 </table></div>
 <h3 id="intertrialobjectsmaterial"><code>intertrial.objects[].material</code></h3>
-<p>Registered material name; empty keeps prefab material.</p>
+<p>Optional registered Unity material name from the scene catalog (leave blank to keep the object's default material or use appearance overrides).</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -1772,7 +1778,7 @@
 </tbody>
 </table></div>
 <h3 id="intertrialobjectsflip"><code>intertrial.objects[].flip</code></h3>
-<p>Negate X scale.</p>
+<p>Mirror the object horizontally by negating its local X scale.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -1832,7 +1838,7 @@
 </tbody>
 </table></div>
 <h3 id="intertrialobjectsrandominitialrotation"><code>intertrial.objects[].randomInitialRotation</code></h3>
-<p>Random starting yaw; Choice shares that sampled yaw across its rigs.</p>
+<p>Sample a random starting yaw at the start of the trial so directional preferences are not confounded with arena coordinates.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -1856,7 +1862,7 @@
 </tbody>
 </table></div>
 <h3 id="intertrialobjectsmu"><code>intertrial.objects[].mu</code></h3>
-<p>Mean/explicit yaw in degrees.</p>
+<p>Mean heading or object yaw angle in degrees (0° = +Z / North, +90° = +X / East, clockwise from above).</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -1944,7 +1950,7 @@
 </tbody>
 </table></div>
 <h3 id="intertrialobjectsrot"><code>intertrial.objects[].rot</code></h3>
-<p>Legacy serialized array, currently ignored. Use mu for yaw.</p>
+<p>Legacy rotation array retained for JSON compatibility; configure yaw orientation with mu or Euler rotation instead.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -2220,7 +2226,7 @@
 </tbody>
 </table></div>
 <h3 id="intertrialinitialposition"><code>intertrial.initialPosition</code></h3>
-<p>World x/y/z, cm. Template ground-eye height 0.5; migration example 100.</p>
+<p>Starting world coordinates {x, y, z} in scene units (centimetres in walking arenas such as Choice, metres on outdoor terrain such as Choice_Selwyn). Typical walking eye height is y = 0.5 cm; terrain flight examples use 10–100 m.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -2326,7 +2332,7 @@
 </tbody>
 </table></div>
 <h3 id="intertrialinitialrotation"><code>intertrial.initialRotation</code></h3>
-<p>Euler x/y/z degrees.</p>
+<p>Starting orientation as Euler angles {x: pitch, y: yaw, z: roll} in degrees. Yaw 0° faces +Z (North); +90° faces +X (East).</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -2432,7 +2438,7 @@
 </tbody>
 </table></div>
 <h3 id="intertrialrandominitialrotation"><code>intertrial.randomInitialRotation</code></h3>
-<p>Random starting yaw; Choice shares that sampled yaw across its rigs.</p>
+<p>Sample a random starting yaw at the start of the trial so directional preferences are not confounded with arena coordinates.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -2493,7 +2499,7 @@
 </table></div>
 <h2 id="steps-group">steps group</h2>
 <h3 id="steps"><code>steps</code></h3>
-<p>Array of steps.</p>
+<p>Ordered trial definitions in a Dynamic Choice protocol. Each step specifies visual objects, camera background, and a time or spatial-zone trigger.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -2566,6 +2572,7 @@
 </tbody>
 </table></div>
 <h3 id="stepspathground"><code>steps[].pathGround</code></h3>
+<p>Narrow elevated or textured walking-corridor surface settings for ant/walking path-integration and choice pilots.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -2722,7 +2729,7 @@
 </tbody>
 </table></div>
 <h3 id="stepstriggertype"><code>steps[].trigger.type</code></h3>
-<p>Required prefab name, e.g. tree01 or LocustBand_black.</p>
+<p>Built-in scene object or catalog prefab (for example VerticalBar, Sphere, Cylinder, tree01, or LocustBand_black). Overridden when a custom modelPath (.glb) is set.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -2750,7 +2757,7 @@
 </tbody>
 </table></div>
 <h3 id="stepstriggerseconds"><code>steps[].trigger.seconds</code></h3>
-<p>Time trigger duration.</p>
+<p>Duration in seconds before a time-based trial step automatically advances.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -2858,7 +2865,7 @@
 </table></div>
 <p>UI <code>visibleWhen</code>: <code>{"property":"type","oneOf":["area"]}</code>. This governs the form, not removal of stored values.</p>
 <h3 id="stepstriggersize"><code>steps[].trigger.size</code></h3>
-<p>Legacy fields not consulted by trigger construction; use trigger fields.</p>
+<p>Legacy scalar size field retained for compatibility; prefer explicit trigger.size or trigger.boxSize for spatial trigger zones, or bogongVisual.size for dot diameter.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -2895,7 +2902,7 @@
 </table></div>
 <p>UI <code>visibleWhen</code>: <code>{"property":"type","oneOf":["area"]}</code>. This governs the form, not removal of stored values.</p>
 <h3 id="stepstriggerboxsize"><code>steps[].trigger.boxSize</code></h3>
-<p>Legacy fields not consulted by trigger construction; use trigger fields.</p>
+<p>Explicit [x, y, z] dimensions of a rectangular spatial trigger zone in scene units.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -2920,7 +2927,7 @@
 </table></div>
 <p>UI <code>visibleWhen</code>: <code>{"property":"type","oneOf":["area"]}</code>. This governs the form, not removal of stored values.</p>
 <h3 id="stepstriggerradius"><code>steps[].trigger.radius</code></h3>
-<p>Cylinder dimensions in world units; controller applies fallback/minimum geometry.</p>
+<p>Horizontal radius (in scene units: cm for walking arenas) of a cylindrical spatial decision zone, or radial distance in polar coordinates.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -2953,7 +2960,7 @@
 </table></div>
 <p>UI <code>visibleWhen</code>: <code>{"property":"type","oneOf":["area"]}</code>. This governs the form, not removal of stored values.</p>
 <h3 id="stepstriggerheight"><code>steps[].trigger.height</code></h3>
-<p>Fraction of display width/height.</p>
+<p>Vertical height in scene units (for cylindrical zones or polar object elevation).</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -3200,6 +3207,7 @@
 </tbody>
 </table></div>
 <h3 id="stepsobjectstargetsizemeters"><code>steps[].objects[].targetSizeMeters</code></h3>
+<p>Automatic physical bounding-box size in metres: scales imported .glb models or prefabs uniformly so their largest dimension matches this physical size regardless of authoring units.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -3231,6 +3239,7 @@
 </tbody>
 </table></div>
 <h3 id="stepsobjectsenablecollider"><code>steps[].objects[].enableCollider</code></h3>
+<p>Generate or keep physics colliders on this stimulus object so walking/flying collision and spatial triggers interact with its geometry.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -3351,6 +3360,7 @@
 </table></div>
 <p>UI <code>enabledWhen</code>: <code>{"property":"useHeadingReference","oneOf":[true]}</code>. This governs the form, not removal of stored values.</p>
 <h3 id="stepsobjectsappearance"><code>steps[].objects[].appearance</code></h3>
+<p>Non-destructive visual material override (albedo color tint, unlit shading, brightness) applied on top of built-in prefabs or imported .glb assets.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -3763,7 +3773,7 @@
 </tbody>
 </table></div>
 <h3 id="stepsobjectstype"><code>steps[].objects[].type</code></h3>
-<p>Required prefab name, e.g. tree01 or LocustBand_black.</p>
+<p>Built-in scene object or catalog prefab (for example VerticalBar, Sphere, Cylinder, tree01, or LocustBand_black). Overridden when a custom modelPath (.glb) is set.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -3787,7 +3797,7 @@
 </tbody>
 </table></div>
 <h3 id="stepsobjectspolar"><code>steps[].objects[].polar</code></h3>
-<p>{radius,angle,height} as above, defaults zero for each scalar. Takes precedence over Cartesian pos.</p>
+<p>Cylindrical coordinates {radius, angle, height} around the arena origin. Angle is in degrees clockwise from +Z (North = 0°, East = +90°, West = −90°); radius and height use scene units. Takes precedence over Cartesian pos in Dynamic Choice.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -3815,7 +3825,7 @@
 </tbody>
 </table></div>
 <h3 id="stepsobjectspolarradius"><code>steps[].objects[].polar.radius</code></h3>
-<p>Cylinder dimensions in world units; controller applies fallback/minimum geometry.</p>
+<p>Horizontal radius (in scene units: cm for walking arenas) of a cylindrical spatial decision zone, or radial distance in polar coordinates.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -3879,7 +3889,7 @@
 </tbody>
 </table></div>
 <h3 id="stepsobjectspolarheight"><code>steps[].objects[].polar.height</code></h3>
-<p>Fraction of display width/height.</p>
+<p>Vertical height in scene units (for cylindrical zones or polar object elevation).</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -3911,7 +3921,7 @@
 </tbody>
 </table></div>
 <h3 id="stepsobjectsscale"><code>steps[].objects[].scale</code></h3>
-<p>Omitted object resolves to (1,1,1); scalar fields in a supplied object default to 0. Use {x:1,y:1,z:1} for unit scale.</p>
+<p>3D object scale {x, y, z}. For a built-in Cylinder or VerticalBar in a walking Choice arena, x/z set width (cm) and y sets height. Omitted scale defaults to (1, 1, 1).</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -4035,7 +4045,7 @@
 </tbody>
 </table></div>
 <h3 id="stepsobjectsmaterial"><code>steps[].objects[].material</code></h3>
-<p>Registered material name; empty keeps prefab material.</p>
+<p>Optional registered Unity material name from the scene catalog (leave blank to keep the object's default material or use appearance overrides).</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -4107,7 +4117,7 @@
 </tbody>
 </table></div>
 <h3 id="stepsobjectsflip"><code>steps[].objects[].flip</code></h3>
-<p>Negate X scale.</p>
+<p>Mirror the object horizontally by negating its local X scale.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -4167,7 +4177,7 @@
 </tbody>
 </table></div>
 <h3 id="stepsobjectsrandominitialrotation"><code>steps[].objects[].randomInitialRotation</code></h3>
-<p>Random starting yaw; Choice shares that sampled yaw across its rigs.</p>
+<p>Sample a random starting yaw at the start of the trial so directional preferences are not confounded with arena coordinates.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -4191,7 +4201,7 @@
 </tbody>
 </table></div>
 <h3 id="stepsobjectsmu"><code>steps[].objects[].mu</code></h3>
-<p>Mean/explicit yaw in degrees.</p>
+<p>Mean heading or object yaw angle in degrees (0° = +Z / North, +90° = +X / East, clockwise from above).</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -4279,7 +4289,7 @@
 </tbody>
 </table></div>
 <h3 id="stepsobjectsrot"><code>steps[].objects[].rot</code></h3>
-<p>Legacy serialized array, currently ignored. Use mu for yaw.</p>
+<p>Legacy rotation array retained for JSON compatibility; configure yaw orientation with mu or Euler rotation instead.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -4555,7 +4565,7 @@
 </tbody>
 </table></div>
 <h3 id="stepsinitialposition"><code>steps[].initialPosition</code></h3>
-<p>World x/y/z, cm. Template ground-eye height 0.5; migration example 100.</p>
+<p>Starting world coordinates {x, y, z} in scene units (centimetres in walking arenas such as Choice, metres on outdoor terrain such as Choice_Selwyn). Typical walking eye height is y = 0.5 cm; terrain flight examples use 10–100 m.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -4661,7 +4671,7 @@
 </tbody>
 </table></div>
 <h3 id="stepsinitialrotation"><code>steps[].initialRotation</code></h3>
-<p>Euler x/y/z degrees.</p>
+<p>Starting orientation as Euler angles {x: pitch, y: yaw, z: roll} in degrees. Yaw 0° faces +Z (North); +90° faces +X (East).</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -4767,7 +4777,7 @@
 </tbody>
 </table></div>
 <h3 id="stepsrandominitialrotation"><code>steps[].randomInitialRotation</code></h3>
-<p>Random starting yaw; Choice shares that sampled yaw across its rigs.</p>
+<p>Sample a random starting yaw at the start of the trial so directional preferences are not confounded with arena coordinates.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -4828,7 +4838,7 @@
 </table></div>
 <h2 id="size-group">size group</h2>
 <h3 id="size"><code>size</code></h3>
-<p>Legacy fields not consulted by trigger construction; use trigger fields.</p>
+<p>Legacy scalar size field retained for compatibility; prefer explicit trigger.size or trigger.boxSize for spatial trigger zones, or bogongVisual.size for dot diameter.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -4865,7 +4875,7 @@
 </table></div>
 <h2 id="boxsize-group">boxSize group</h2>
 <h3 id="boxsize"><code>boxSize</code></h3>
-<p>Legacy fields not consulted by trigger construction; use trigger fields.</p>
+<p>Explicit [x, y, z] dimensions of a rectangular spatial trigger zone in scene units.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -4890,7 +4900,7 @@
 </table></div>
 <h2 id="adaptivedecision-group">adaptiveDecision group</h2>
 <h3 id="adaptivedecision"><code>adaptiveDecision</code></h3>
-<p>Optional adaptive staircase below.</p>
+<p>Optional closed-loop psychometric staircase that adjusts distractor gray contrast after each choice and interleaves no-bar control trials.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -5889,6 +5899,7 @@
 </tbody>
 </table></div>
 <h3 id="nightskyskyeuleroffset"><code>nightSky.skyEulerOffset</code></h3>
+<p>3D celestial orientation offset {x, y, z} in degrees applied to the rendered sky sphere (for tilted arenas or custom celestial pole experiments).</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -6108,6 +6119,7 @@
 </tbody>
 </table></div>
 <h3 id="nightskyhorizonmaskdegrees"><code>nightSky.horizonMaskDegrees</code></h3>
+<p>Elevation cutoff angle in degrees for sky masking (0° masks below the mathematical horizon; positive values mask higher above the horizon, negative values reveal below).</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -6353,7 +6365,7 @@
 </table></div>
 <h2 id="skyboxpath-group">skyboxPath group</h2>
 <h3 id="skyboxpath"><code>skyboxPath</code></h3>
-<p>Panorama path under StreamingAssets; takes precedence over nightSky. Uses Choice's legacy image loader.</p>
+<p>Equirectangular 360° panorama image path (2:1 aspect ratio, PNG/JPG/EXR/HDR) relative to StreamingAssets or imported into Skyboxes/. Takes precedence over nightSky when set.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>

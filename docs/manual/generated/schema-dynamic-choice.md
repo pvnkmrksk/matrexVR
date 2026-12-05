@@ -10,6 +10,8 @@ Every field has a deep link and is indexed by the manual search. Array items use
 
 ### `sessionSeconds`
 
+Optional hard-stop session duration limit in seconds for Dynamic Choice runs. When elapsed, ends the session cleanly even if repetitions remain.
+
 | Contract | Emitted value |
 | --- | --- |
 | Type | `number` |
@@ -20,6 +22,8 @@ Every field has a deep link and is indexed by the manual search. Array items use
 ## groundAppearance group
 
 ### `groundAppearance`
+
+Ground surface preset (Sand or Grass) or custom texture material settings for open-arena walking locust and ant experiments.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -45,7 +49,7 @@ Shuffle seed; negative uses time. Example 42 for initial reproducibility; later 
 
 ### `repetitions`
 
-Number of shuffled repetitions before reaching the end.
+Number of complete shuffled trial blocks to run before finishing the Dynamic Choice session.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -59,7 +63,7 @@ Number of shuffled repetitions before reaching the end.
 
 ### `sync`
 
-Legacy serialized field; currently not consulted by execution. Do not infer rig synchronization from it.
+Legacy serialized flag retained for file compatibility; Dynamic Choice trials advance per rig according to each rig's active trigger.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -71,7 +75,7 @@ Legacy serialized field; currently not consulted by execution. Do not infer rig 
 
 ### `intertrial`
 
-Optional step inserted before each trial. Same schema as a step.
+Optional baseline/inter-trial interval inserted automatically before every trial step (uses the same object and trigger structure as a trial step).
 
 | Contract | Emitted value |
 | --- | --- |
@@ -101,6 +105,8 @@ Apply the initial orientation when this experiment begins. When disabled, retain
 | Default | `true` |
 
 ### `intertrial.pathGround`
+
+Narrow elevated or textured walking-corridor surface settings for ant/walking path-integration and choice pilots.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -158,7 +164,7 @@ Null advances immediately; explicit time or area trigger is recommended.
 
 ### `intertrial.trigger.type`
 
-Required prefab name, e.g. tree01 or LocustBand_black.
+Built-in scene object or catalog prefab (for example VerticalBar, Sphere, Cylinder, tree01, or LocustBand_black). Overridden when a custom modelPath (.glb) is set.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -169,7 +175,7 @@ Required prefab name, e.g. tree01 or LocustBand_black.
 
 ### `intertrial.trigger.seconds`
 
-Time trigger duration.
+Duration in seconds before a time-based trial step automatically advances.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -219,7 +225,7 @@ UI `visibleWhen`: `{"property":"type","oneOf":["area"]}`. This governs the form,
 
 ### `intertrial.trigger.size`
 
-Legacy fields not consulted by trigger construction; use trigger fields.
+Legacy scalar size field retained for compatibility; prefer explicit trigger.size or trigger.boxSize for spatial trigger zones, or bogongVisual.size for dot diameter.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -234,7 +240,7 @@ UI `visibleWhen`: `{"property":"type","oneOf":["area"]}`. This governs the form,
 
 ### `intertrial.trigger.boxSize`
 
-Legacy fields not consulted by trigger construction; use trigger fields.
+Explicit [x, y, z] dimensions of a rectangular spatial trigger zone in scene units.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -246,7 +252,7 @@ UI `visibleWhen`: `{"property":"type","oneOf":["area"]}`. This governs the form,
 
 ### `intertrial.trigger.radius`
 
-Cylinder dimensions in world units; controller applies fallback/minimum geometry.
+Horizontal radius (in scene units: cm for walking arenas) of a cylindrical spatial decision zone, or radial distance in polar coordinates.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -260,7 +266,7 @@ UI `visibleWhen`: `{"property":"type","oneOf":["area"]}`. This governs the form,
 
 ### `intertrial.trigger.height`
 
-Fraction of display width/height.
+Vertical height in scene units (for cylindrical zones or polar object elevation).
 
 | Contract | Emitted value |
 | --- | --- |
@@ -363,6 +369,8 @@ Model animation playback multiplier. 1 uses the model's authored timing; 0 freez
 
 ### `intertrial.objects[].targetSizeMeters`
 
+Automatic physical bounding-box size in metres: scales imported .glb models or prefabs uniformly so their largest dimension matches this physical size regardless of authoring units.
+
 | Contract | Emitted value |
 | --- | --- |
 | Type | `number or null` |
@@ -372,6 +380,8 @@ Model animation playback multiplier. 1 uses the model's authored timing; 0 freez
 | `maximum` | `3.4028235e+38` |
 
 ### `intertrial.objects[].enableCollider`
+
+Generate or keep physics colliders on this stimulus object so walking/flying collision and spatial triggers interact with its geometry.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -422,6 +432,8 @@ Named per-animal mean saved by headingReference.saveAs in an earlier block of th
 UI `enabledWhen`: `{"property":"useHeadingReference","oneOf":[true]}`. This governs the form, not removal of stored values.
 
 ### `intertrial.objects[].appearance`
+
+Non-destructive visual material override (albedo color tint, unlit shading, brightness) applied on top of built-in prefabs or imported .glb assets.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -589,7 +601,7 @@ Select a named base-color texture. An empty selection retains the original textu
 
 ### `intertrial.objects[].type`
 
-Required prefab name, e.g. tree01 or LocustBand_black.
+Built-in scene object or catalog prefab (for example VerticalBar, Sphere, Cylinder, tree01, or LocustBand_black). Overridden when a custom modelPath (.glb) is set.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -599,7 +611,7 @@ Required prefab name, e.g. tree01 or LocustBand_black.
 
 ### `intertrial.objects[].polar`
 
-{radius,angle,height} as above, defaults zero for each scalar. Takes precedence over Cartesian pos.
+Cylindrical coordinates {radius, angle, height} around the arena origin. Angle is in degrees clockwise from +Z (North = 0°, East = +90°, West = −90°); radius and height use scene units. Takes precedence over Cartesian pos in Dynamic Choice.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -610,7 +622,7 @@ Required prefab name, e.g. tree01 or LocustBand_black.
 
 ### `intertrial.objects[].polar.radius`
 
-Cylinder dimensions in world units; controller applies fallback/minimum geometry.
+Horizontal radius (in scene units: cm for walking arenas) of a cylindrical spatial decision zone, or radial distance in polar coordinates.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -634,7 +646,7 @@ Polar angle in degrees. Zero points along Unity +Z/north; positive 90 points +X/
 
 ### `intertrial.objects[].polar.height`
 
-Fraction of display width/height.
+Vertical height in scene units (for cylindrical zones or polar object elevation).
 
 | Contract | Emitted value |
 | --- | --- |
@@ -646,7 +658,7 @@ Fraction of display width/height.
 
 ### `intertrial.objects[].scale`
 
-Omitted object resolves to (1,1,1); scalar fields in a supplied object default to 0. Use {x:1,y:1,z:1} for unit scale.
+3D object scale {x, y, z}. For a built-in Cylinder or VerticalBar in a walking Choice arena, x/z set width (cm) and y sets height. Omitted scale defaults to (1, 1, 1).
 
 | Contract | Emitted value |
 | --- | --- |
@@ -693,7 +705,7 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 
 ### `intertrial.objects[].material`
 
-Registered material name; empty keeps prefab material.
+Optional registered Unity material name from the scene catalog (leave blank to keep the object's default material or use appearance overrides).
 
 | Contract | Emitted value |
 | --- | --- |
@@ -723,7 +735,7 @@ Normalized [r,g,b,a]; RGB allowed. Explicit swapColor sets swap target. Otherwis
 
 ### `intertrial.objects[].flip`
 
-Negate X scale.
+Mirror the object horizontally by negating its local X scale.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -746,7 +758,7 @@ Angular size for prefabs with ScaleWithDistance; example 10.
 
 ### `intertrial.objects[].randomInitialRotation`
 
-Random starting yaw; Choice shares that sampled yaw across its rigs.
+Sample a random starting yaw at the start of the trial so directional preferences are not confounded with arena coordinates.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -756,7 +768,7 @@ Random starting yaw; Choice shares that sampled yaw across its rigs.
 
 ### `intertrial.objects[].mu`
 
-Mean/explicit yaw in degrees.
+Mean heading or object yaw angle in degrees (0° = +Z / North, +90° = +X / East, clockwise from above).
 
 | Contract | Emitted value |
 | --- | --- |
@@ -790,7 +802,7 @@ Legacy [x,y,z], fallback zero.
 
 ### `intertrial.objects[].rot`
 
-Legacy serialized array, currently ignored. Use mu for yaw.
+Legacy rotation array retained for JSON compatibility; configure yaw orientation with mu or Euler rotation instead.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -903,7 +915,7 @@ Use the animal’s measured translation to move its virtual rig. Orientation rem
 
 ### `intertrial.initialPosition`
 
-World x/y/z, cm. Template ground-eye height 0.5; migration example 100.
+Starting world coordinates {x, y, z} in scene units (centimetres in walking arenas such as Choice, metres on outdoor terrain such as Choice_Selwyn). Typical walking eye height is y = 0.5 cm; terrain flight examples use 10–100 m.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -957,7 +969,7 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 
 ### `intertrial.initialRotation`
 
-Euler x/y/z degrees.
+Starting orientation as Euler angles {x: pitch, y: yaw, z: roll} in degrees. Yaw 0° faces +Z (North); +90° faces +X (East).
 
 | Contract | Emitted value |
 | --- | --- |
@@ -1011,7 +1023,7 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 
 ### `intertrial.randomInitialRotation`
 
-Random starting yaw; Choice shares that sampled yaw across its rigs.
+Sample a random starting yaw at the start of the trial so directional preferences are not confounded with arena coordinates.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -1036,7 +1048,7 @@ Positive delay before swapping object colors; 0 disables.
 
 ### `steps`
 
-Array of steps.
+Ordered trial definitions in a Dynamic Choice protocol. Each step specifies visual objects, camera background, and a time or spatial-zone trigger.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -1067,6 +1079,8 @@ Apply the initial orientation when this experiment begins. When disabled, retain
 | Default | `true` |
 
 ### `steps[].pathGround`
+
+Narrow elevated or textured walking-corridor surface settings for ant/walking path-integration and choice pilots.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -1124,7 +1138,7 @@ Null advances immediately; explicit time or area trigger is recommended.
 
 ### `steps[].trigger.type`
 
-Required prefab name, e.g. tree01 or LocustBand_black.
+Built-in scene object or catalog prefab (for example VerticalBar, Sphere, Cylinder, tree01, or LocustBand_black). Overridden when a custom modelPath (.glb) is set.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -1135,7 +1149,7 @@ Required prefab name, e.g. tree01 or LocustBand_black.
 
 ### `steps[].trigger.seconds`
 
-Time trigger duration.
+Duration in seconds before a time-based trial step automatically advances.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -1185,7 +1199,7 @@ UI `visibleWhen`: `{"property":"type","oneOf":["area"]}`. This governs the form,
 
 ### `steps[].trigger.size`
 
-Legacy fields not consulted by trigger construction; use trigger fields.
+Legacy scalar size field retained for compatibility; prefer explicit trigger.size or trigger.boxSize for spatial trigger zones, or bogongVisual.size for dot diameter.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -1200,7 +1214,7 @@ UI `visibleWhen`: `{"property":"type","oneOf":["area"]}`. This governs the form,
 
 ### `steps[].trigger.boxSize`
 
-Legacy fields not consulted by trigger construction; use trigger fields.
+Explicit [x, y, z] dimensions of a rectangular spatial trigger zone in scene units.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -1212,7 +1226,7 @@ UI `visibleWhen`: `{"property":"type","oneOf":["area"]}`. This governs the form,
 
 ### `steps[].trigger.radius`
 
-Cylinder dimensions in world units; controller applies fallback/minimum geometry.
+Horizontal radius (in scene units: cm for walking arenas) of a cylindrical spatial decision zone, or radial distance in polar coordinates.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -1226,7 +1240,7 @@ UI `visibleWhen`: `{"property":"type","oneOf":["area"]}`. This governs the form,
 
 ### `steps[].trigger.height`
 
-Fraction of display width/height.
+Vertical height in scene units (for cylindrical zones or polar object elevation).
 
 | Contract | Emitted value |
 | --- | --- |
@@ -1329,6 +1343,8 @@ Model animation playback multiplier. 1 uses the model's authored timing; 0 freez
 
 ### `steps[].objects[].targetSizeMeters`
 
+Automatic physical bounding-box size in metres: scales imported .glb models or prefabs uniformly so their largest dimension matches this physical size regardless of authoring units.
+
 | Contract | Emitted value |
 | --- | --- |
 | Type | `number or null` |
@@ -1338,6 +1354,8 @@ Model animation playback multiplier. 1 uses the model's authored timing; 0 freez
 | `maximum` | `3.4028235e+38` |
 
 ### `steps[].objects[].enableCollider`
+
+Generate or keep physics colliders on this stimulus object so walking/flying collision and spatial triggers interact with its geometry.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -1388,6 +1406,8 @@ Named per-animal mean saved by headingReference.saveAs in an earlier block of th
 UI `enabledWhen`: `{"property":"useHeadingReference","oneOf":[true]}`. This governs the form, not removal of stored values.
 
 ### `steps[].objects[].appearance`
+
+Non-destructive visual material override (albedo color tint, unlit shading, brightness) applied on top of built-in prefabs or imported .glb assets.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -1555,7 +1575,7 @@ Select a named base-color texture. An empty selection retains the original textu
 
 ### `steps[].objects[].type`
 
-Required prefab name, e.g. tree01 or LocustBand_black.
+Built-in scene object or catalog prefab (for example VerticalBar, Sphere, Cylinder, tree01, or LocustBand_black). Overridden when a custom modelPath (.glb) is set.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -1565,7 +1585,7 @@ Required prefab name, e.g. tree01 or LocustBand_black.
 
 ### `steps[].objects[].polar`
 
-{radius,angle,height} as above, defaults zero for each scalar. Takes precedence over Cartesian pos.
+Cylindrical coordinates {radius, angle, height} around the arena origin. Angle is in degrees clockwise from +Z (North = 0°, East = +90°, West = −90°); radius and height use scene units. Takes precedence over Cartesian pos in Dynamic Choice.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -1576,7 +1596,7 @@ Required prefab name, e.g. tree01 or LocustBand_black.
 
 ### `steps[].objects[].polar.radius`
 
-Cylinder dimensions in world units; controller applies fallback/minimum geometry.
+Horizontal radius (in scene units: cm for walking arenas) of a cylindrical spatial decision zone, or radial distance in polar coordinates.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -1600,7 +1620,7 @@ Polar angle in degrees. Zero points along Unity +Z/north; positive 90 points +X/
 
 ### `steps[].objects[].polar.height`
 
-Fraction of display width/height.
+Vertical height in scene units (for cylindrical zones or polar object elevation).
 
 | Contract | Emitted value |
 | --- | --- |
@@ -1612,7 +1632,7 @@ Fraction of display width/height.
 
 ### `steps[].objects[].scale`
 
-Omitted object resolves to (1,1,1); scalar fields in a supplied object default to 0. Use {x:1,y:1,z:1} for unit scale.
+3D object scale {x, y, z}. For a built-in Cylinder or VerticalBar in a walking Choice arena, x/z set width (cm) and y sets height. Omitted scale defaults to (1, 1, 1).
 
 | Contract | Emitted value |
 | --- | --- |
@@ -1659,7 +1679,7 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 
 ### `steps[].objects[].material`
 
-Registered material name; empty keeps prefab material.
+Optional registered Unity material name from the scene catalog (leave blank to keep the object's default material or use appearance overrides).
 
 | Contract | Emitted value |
 | --- | --- |
@@ -1689,7 +1709,7 @@ Normalized [r,g,b,a]; RGB allowed. Explicit swapColor sets swap target. Otherwis
 
 ### `steps[].objects[].flip`
 
-Negate X scale.
+Mirror the object horizontally by negating its local X scale.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -1712,7 +1732,7 @@ Angular size for prefabs with ScaleWithDistance; example 10.
 
 ### `steps[].objects[].randomInitialRotation`
 
-Random starting yaw; Choice shares that sampled yaw across its rigs.
+Sample a random starting yaw at the start of the trial so directional preferences are not confounded with arena coordinates.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -1722,7 +1742,7 @@ Random starting yaw; Choice shares that sampled yaw across its rigs.
 
 ### `steps[].objects[].mu`
 
-Mean/explicit yaw in degrees.
+Mean heading or object yaw angle in degrees (0° = +Z / North, +90° = +X / East, clockwise from above).
 
 | Contract | Emitted value |
 | --- | --- |
@@ -1756,7 +1776,7 @@ Legacy [x,y,z], fallback zero.
 
 ### `steps[].objects[].rot`
 
-Legacy serialized array, currently ignored. Use mu for yaw.
+Legacy rotation array retained for JSON compatibility; configure yaw orientation with mu or Euler rotation instead.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -1869,7 +1889,7 @@ Use the animal’s measured translation to move its virtual rig. Orientation rem
 
 ### `steps[].initialPosition`
 
-World x/y/z, cm. Template ground-eye height 0.5; migration example 100.
+Starting world coordinates {x, y, z} in scene units (centimetres in walking arenas such as Choice, metres on outdoor terrain such as Choice_Selwyn). Typical walking eye height is y = 0.5 cm; terrain flight examples use 10–100 m.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -1923,7 +1943,7 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 
 ### `steps[].initialRotation`
 
-Euler x/y/z degrees.
+Starting orientation as Euler angles {x: pitch, y: yaw, z: roll} in degrees. Yaw 0° faces +Z (North); +90° faces +X (East).
 
 | Contract | Emitted value |
 | --- | --- |
@@ -1977,7 +1997,7 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 
 ### `steps[].randomInitialRotation`
 
-Random starting yaw; Choice shares that sampled yaw across its rigs.
+Sample a random starting yaw at the start of the trial so directional preferences are not confounded with arena coordinates.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -2002,7 +2022,7 @@ Positive delay before swapping object colors; 0 disables.
 
 ### `size`
 
-Legacy fields not consulted by trigger construction; use trigger fields.
+Legacy scalar size field retained for compatibility; prefer explicit trigger.size or trigger.boxSize for spatial trigger zones, or bogongVisual.size for dot diameter.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -2017,7 +2037,7 @@ Legacy fields not consulted by trigger construction; use trigger fields.
 
 ### `boxSize`
 
-Legacy fields not consulted by trigger construction; use trigger fields.
+Explicit [x, y, z] dimensions of a rectangular spatial trigger zone in scene units.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -2029,7 +2049,7 @@ Legacy fields not consulted by trigger construction; use trigger fields.
 
 ### `adaptiveDecision`
 
-Optional adaptive staircase below.
+Optional closed-loop psychometric staircase that adjusts distractor gray contrast after each choice and interleaves no-bar control trials.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -2438,6 +2458,8 @@ false: exact starting instant, then start+30 minutes, start+60 minutes, etc. Opt
 
 ### `nightSky.skyEulerOffset`
 
+3D celestial orientation offset {x, y, z} in degrees applied to the rendered sky sphere (for tilted arenas or custom celestial pole experiments).
+
 | Contract | Emitted value |
 | --- | --- |
 | Type | `object or null` |
@@ -2518,6 +2540,8 @@ true: black below zero altitude. False shows the whole celestial sphere. Scene g
 | Default | `true` |
 
 ### `nightSky.horizonMaskDegrees`
+
+Elevation cutoff angle in degrees for sky masking (0° masks below the mathematical horizon; positive values mask higher above the horizon, negative values reveal below).
 
 | Contract | Emitted value |
 | --- | --- |
@@ -2610,7 +2634,7 @@ Alpha channel, from 0 (transparent) to 1 (opaque).
 
 ### `skyboxPath`
 
-Panorama path under StreamingAssets; takes precedence over nightSky. Uses Choice's legacy image loader.
+Equirectangular 360° panorama image path (2:1 aspect ratio, PNG/JPG/EXR/HDR) relative to StreamingAssets or imported into Skyboxes/. Takes precedence over nightSky when set.
 
 | Contract | Emitted value |
 | --- | --- |

@@ -42,9 +42,10 @@ public partial class ReplayController
         var rect=new Rect(x,y,width,height);x+=width+gap;return rect;
     }
     private void ClearPathFocus(){GUI.FocusControl(null);pathFocused=false;}
-    private bool ReplayButton(Rect rect,string text)
+    private bool ReplayButton(Rect rect,string text,string tooltip=null)
     {
-        bool clicked=GUI.Button(rect,text);if(clicked)ClearPathFocus();return clicked;
+        bool clicked=string.IsNullOrEmpty(tooltip)?GUI.Button(rect,text):GUI.Button(rect,new GUIContent(text,tooltip));
+        if(clicked)ClearPathFocus();return clicked;
     }
     private static float TimelinePointerValue(Rect rect,float x)=>Mathf.Clamp01((x-rect.x)/Mathf.Max(1,rect.width));
     private bool UpdateTimelineScrub(UnityEngine.InputSystem.Mouse mouse)
@@ -187,6 +188,7 @@ public partial class ReplayController
         }
 #endif
         mediaPanel?.Draw(scale,smallStyle,!loading && folderPicker==null,ReplayToolbarRect(Screen.width,Screen.height,scale).y-8*scale);
+        DrawReplayTooltip(scale);
         if(GUIUtility.hotControl==0)replayPointerControl=0;
         else if(entryType==EventType.MouseDown && Event.current.type==EventType.Used)replayPointerControl=GUIUtility.hotControl;
         GUI.matrix=previousMatrix;GUI.skin=previousSkin;
@@ -201,7 +203,7 @@ public partial class ReplayController
         GUI.Label(new Rect(x,y+17*scale,area.width-246*scale,24*scale),new GUIContent(name,archive?.DirectoryPath??"Choose a recorded run folder."),replaySession);
         GUI.Label(new Rect(x,y+42*scale,area.width-28*scale,17*scale),archive!=null?rigOrder.Count+" animal"+(rigOrder.Count==1?"":"s")+" · "+stepChanges.Count+" recorded conditions · "+Clock(Duration):"Synchronized animal poses, scene context and tracker video",replayContext);
         GUI.enabled=folderPicker==null && mediaPanel?.HasModal!=true;
-        if(ReplayButton(new Rect(area.xMax-230*scale,y+14*scale,92*scale,32*scale),"Open run…")){showRunPicker=!showRunPicker;if(showRunPicker)isPlaying=false;showDetails=showReplayHelp=showReplayTrails=false;}
+        if(ReplayButton(new Rect(area.xMax-230*scale,y+14*scale,92*scale,32*scale),"Open run…","Choose another recorded experiment folder from disk.")){showRunPicker=!showRunPicker;if(showRunPicker)isPlaying=false;showDetails=showReplayHelp=showReplayTrails=false;}
         if(GUI.Button(new Rect(area.xMax-130*scale,y+14*scale,116*scale,32*scale),new GUIContent("Back to setup","Return to experiment setup. Shortcut: Esc.")))
         {
             GUI.matrix=previousMatrix;GUI.skin=previousSkin;
@@ -224,19 +226,21 @@ public partial class ReplayController
             return;
         }
         GUI.enabled=folderPicker==null && mediaPanel?.HasModal!=true;
-        playContent.text=isPlaying?"Pause":"Play";Rect playRect=ReplayControlRect(ref x,top,82*scale,row,6*scale);
+        playContent.text=isPlaying?"Pause":"Play";
+        playContent.tooltip=isPlaying?"Pause synchronized replay. Shortcut: Space.":"Start synchronized replay. Shortcut: Space.";
+        Rect playRect=ReplayControlRect(ref x,top,82*scale,row,6*scale);
         TraceReplayButton("pause-before",playRect);bool playClicked=GUI.Button(playRect,playContent,replayInterface.PrimaryButton);TraceReplayButton("pause-after",playRect,playClicked);
         if(playClicked){ClearPathFocus();isPlaying=!isPlaying;}
-        if(ReplayButton(ReplayControlRect(ref x,top,52*scale,row,6*scale),"−10 s"))Seek(replayTime-10);
-        if(ReplayButton(ReplayControlRect(ref x,top,52*scale,row,6*scale),"+10 s"))Seek(replayTime+10);
+        if(ReplayButton(ReplayControlRect(ref x,top,52*scale,row,6*scale),"−10 s","Step backward 10 seconds (or press Left Arrow)."))Seek(replayTime-10);
+        if(ReplayButton(ReplayControlRect(ref x,top,52*scale,row,6*scale),"+10 s","Step forward 10 seconds (or press Right Arrow)."))Seek(replayTime+10);
         x+=8*scale;
-        if(ReplayButton(ReplayControlRect(ref x,top,106*scale,row,6*scale),"Previous trial"))JumpToStep(-1);
-        if(ReplayButton(ReplayControlRect(ref x,top,88*scale,row,6*scale),"Next trial"))JumpToStep(1);
-        GUI.Label(ReplayControlRect(ref x,top,180*scale,row,6*scale),Clock(replayTime)+" / "+Clock(Duration),replayClock);
+        if(ReplayButton(ReplayControlRect(ref x,top,106*scale,row,6*scale),"Previous trial","Jump to the start of the previous recorded sequence condition (Shortcut: N)."))JumpToStep(-1);
+        if(ReplayButton(ReplayControlRect(ref x,top,88*scale,row,6*scale),"Next trial","Jump to the start of the next recorded sequence condition (Shortcut: M)."))JumpToStep(1);
+        GUI.Label(ReplayControlRect(ref x,top,180*scale,row,6*scale),new GUIContent(Clock(replayTime)+" / "+Clock(Duration),"Current replay timestamp / total recorded session span."),replayClock);
         float right=area.xMax-16*scale;
-        GUI.Label(new Rect(right-42*scale,top,42*scale,row),playbackSpeed.ToString("0.0")+"×",replayClock);right-=48*scale;
+        GUI.Label(new Rect(right-42*scale,top,42*scale,row),new GUIContent(playbackSpeed.ToString("0.0")+"×","Playback speed multiplier (0.1× slow-motion to 4.0× fast-forward)."),replayClock);right-=48*scale;
         playbackSpeed=ReplaySlider(new Rect(right-94*scale,top+5*scale,94*scale,22*scale),playbackSpeed,.1f,4);right-=102*scale;
-        GUI.Label(new Rect(right-42*scale,top,42*scale,row),"Speed",smallStyle);
+        GUI.Label(new Rect(right-42*scale,top,42*scale,row),new GUIContent("Speed","Adjust replay speed from 0.1× to 4.0×."),smallStyle);
         top+=row+12*scale;
         float normalized=Duration>0?(float)(replayTime/Duration):0;Rect timeline=new Rect(left,top,width,22*scale);
         float changed=ReplaySlider(timeline,normalized,0,1,true);
@@ -248,10 +252,10 @@ public partial class ReplayController
         string context=referenceSample==null?"No animal sample at this time":string.Join("   ·   ",new[]{(string)rowConfig?["title"],environmentLoader?.ExperimentTitle,referenceSample.scene,"Trial "+(referenceSample.trial+1),referenceSample.stepName,referenceSample.phase}.Where(value=>!string.IsNullOrWhiteSpace(value)));
         GUI.Label(new Rect(left,top,width-418*scale,23*scale),new GUIContent(context,context+"\n"+referenceSample?.configFile),replayContext);
         float toolsX=area.xMax-16*scale;
-        if(ReplayButton(new Rect(toolsX-82*scale,top,82*scale,28*scale),"Controls")){showReplayHelp=!showReplayHelp;showDetails=showRunPicker=showReplayTrails=false;}toolsX-=88*scale;
-        if(ReplayButton(new Rect(toolsX-74*scale,top,74*scale,28*scale),"Trails")){showReplayTrails=!showReplayTrails;showDetails=showRunPicker=showReplayHelp=false;}toolsX-=80*scale;
-        if(ReplayButton(new Rect(toolsX-100*scale,top,100*scale,28*scale),"Fidelity · "+archive.Warnings.Count)){showDetails=!showDetails;showReplayHelp=showRunPicker=showReplayTrails=false;}toolsX-=106*scale;
-        if(ReplayButton(new Rect(toolsX-115*scale,top,115*scale,28*scale),"Trajectory plots"))recordedDashboard=RecordedDashboardLink.Open(archive.DirectoryPath,archive.OriginTicks);
+        if(ReplayButton(new Rect(toolsX-82*scale,top,82*scale,28*scale),"Controls","Show keyboard and mouse shortcuts for camera orbit, timeline scrubbing, and view modes.")){showReplayHelp=!showReplayHelp;showDetails=showRunPicker=showReplayTrails=false;}toolsX-=88*scale;
+        if(ReplayButton(new Rect(toolsX-74*scale,top,74*scale,28*scale),"Trails","Configure fading 3D trajectory tail duration and line prominence.")){showReplayTrails=!showReplayTrails;showDetails=showRunPicker=showReplayHelp=false;}toolsX-=80*scale;
+        if(ReplayButton(new Rect(toolsX-100*scale,top,100*scale,28*scale),"Fidelity · "+archive.Warnings.Count,"Inspect archived build verification, timing integrity, and any replay warnings.")){showDetails=!showDetails;showReplayHelp=showRunPicker=showReplayTrails=false;}toolsX-=106*scale;
+        if(ReplayButton(new Rect(toolsX-115*scale,top,115*scale,28*scale),"Trajectory plots","Open the external interactive trajectory and heading analysis dashboard for this recording."))recordedDashboard=RecordedDashboardLink.Open(archive.DirectoryPath,archive.OriginTicks);
         if(!string.IsNullOrEmpty(LoadError))GUI.Label(new Rect(left,area.yMax-24*scale,width-336*scale,20*scale),LoadError,smallStyle);
         else if(recordedDashboard!=null)GUI.Label(new Rect(left,area.yMax-24*scale,width-336*scale,20*scale),recordedDashboard.Error??recordedDashboard.Status,smallStyle);
         else GUI.Label(new Rect(left,area.yMax-24*scale,width-336*scale,20*scale),followedRig!=null?"Following "+followedRig+" · click empty space to release": "Space to play/pause · Drag timeline to seek · Click an animal to follow",smallStyle);
@@ -351,6 +355,24 @@ Real / Human   Native panel pixels / smooth view",smallStyle);
         GUI.Label(new Rect(x,y,145*scale,28*scale),"Prominence · "+trailProminence.ToString("0.0")+"×",smallStyle);
         trailProminence=ReplaySlider(new Rect(x+155*scale,y+3*scale,w-155*scale,22*scale),trailProminence,0,3);y+=38*scale;
         GUI.Label(new Rect(x,y,w,40*scale),"Duration keeps more or less recent history. Prominence changes trail thickness and visibility; zero hides trails.",smallStyle);
+    }
+    private void DrawReplayTooltip(float scale)
+    {
+        string tip=GUI.tooltip;
+        if(string.IsNullOrWhiteSpace(tip) || replayInterface?.TooltipBox==null || Event.current==null)return;
+        string trimmed=tip.Trim();
+        var content=new GUIContent(trimmed);
+        var style=replayInterface.TooltipBox;
+        float maxWidth=Mathf.Min(360*scale,Screen.width-24*scale);
+        Vector2 minMax;style.CalcMinMaxWidth(content,out _,out minMax.x);
+        float width=Mathf.Clamp(minMax.x+style.padding.horizontal+4*scale,140*scale,maxWidth);
+        float height=style.CalcHeight(content,width)+2*scale;
+        Vector2 pointer=Event.current.mousePosition;
+        float x=Mathf.Clamp(pointer.x+14*scale,8*scale,Mathf.Max(8*scale,Screen.width-width-8*scale));
+        float y=pointer.y+height+24*scale<=Screen.height-8*scale?pointer.y+18*scale:Mathf.Max(8*scale,pointer.y-height-12*scale);
+        bool prevEnabled=GUI.enabled;GUI.enabled=true;
+        GUI.Box(new Rect(x,y,width,height),content,style);
+        GUI.enabled=prevEnabled;
     }
     private static string Clock(double seconds)=>TimeSpan.FromSeconds(Math.Max(0,seconds)).ToString(seconds>=3600?@"hh\:mm\:ss\.f":@"mm\:ss\.f");
 }

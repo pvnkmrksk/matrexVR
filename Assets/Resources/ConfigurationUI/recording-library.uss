@@ -1,27 +1,42 @@
-.recording-library-tools { align-items: center; margin: 10px 0; flex-wrap: wrap; }
-#recording-library-search { flex-grow: 1; min-width: 200px; max-width: 520px; margin-right: 12px; }
-.recording-library-state { color: rgb(179, 199, 214); font-size: 12px; white-space: normal; margin: 3px 0 14px; }
+/* Replay & Data Library Styles — Unified Slate-Teal Design System */
+
+.recording-library-tools { align-items: center; margin: 8px 0; flex-wrap: wrap; }
+#recording-library-search { flex-grow: 1; min-width: 200px; max-width: 520px; margin-right: 10px; }
+.recording-library-state { color: rgb(164, 188, 208); font-size: 12px; white-space: normal; margin: 2px 0 12px; }
 .row.recording-library-split { flex-grow: 1; min-height: 220px; align-items: flex-start; }
-.recording-library-local { width: 42%; height: 100%; min-width: 260px; min-height: 0; margin-right: 20px; align-self: flex-start; }
-.recording-library-root { color: rgb(181, 197, 209); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; max-width: 100%; flex-shrink: 1; margin: 5px 0 10px; }
-#recording-library-list { min-height: 200px; border-width: 1px; border-color: rgb(62, 68, 72); background-color: rgb(27, 27, 27); }
-.recording-library-row { padding: 10px 12px; border-bottom-width: 1px; border-bottom-color: rgb(63, 68, 71); }
-.recording-library-name { font-size: 14px; color: rgb(183, 204, 218); -unity-font-style: bold; margin-bottom: 4px; }
-.recording-library-date { font-size: 12px; color: rgb(181, 197, 210); margin-bottom: 4px; }
-.recording-library-row-meta { font-size: 12px; color: rgb(181, 199, 212); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.recording-library-empty { white-space: normal; color: rgb(181, 197, 210); margin: 20px 0; }
-.recording-library-details { border-radius: 6px; flex-grow: 1; flex-basis: 0; min-width: 260px; align-self: stretch; border-width: 1px; border-color: rgb(62, 68, 72); padding: 16px; background-color: rgb(27, 27, 27); }
-.recording-library-detail-title { font-size: 23px; color: rgb(183, 204, 219); margin-bottom: 8px; -unity-font-style: bold; white-space: normal; }
-.recording-library-copy { font-size: 12px; color: rgb(180, 199, 213); white-space: normal; margin: 5px 0 9px; }
-.recording-library-facts { flex-wrap: wrap; margin: 12px 0; }
-.recording-library-fact { min-width: 120px; margin: 5px 15px 8px 0; }
-.recording-library-fact-value { font-size: 18px; color: rgb(150, 210, 193); }
-.recording-library-file-name { font-size: 12px; color: rgb(173, 202, 222); margin-top: 8px; white-space: normal; }
-.recording-library-warning { color: rgb(227, 192, 151); font-size: 12px; white-space: normal; margin: 6px 0; }
-#recording-library-external-path { margin-top: 12px; color: rgb(179, 198, 211); }
+.recording-library-local { width: 40%; height: 100%; min-width: 260px; min-height: 0; margin-right: 18px; align-self: flex-start; }
+.recording-library-root { color: rgb(148, 170, 192); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; max-width: 100%; flex-shrink: 1; margin: 4px 0 8px; }
+#recording-library-list { min-height: 200px; border-width: 1px; border-color: rgb(40, 56, 72); border-radius: 8px; background-color: rgb(18, 25, 33); }
+.recording-library-row { padding: 10px 12px; border-bottom-width: 1px; border-bottom-color: rgb(32, 45, 58); }
+.recording-library-name { font-size: 14px; color: rgb(236, 244, 250); -unity-font-style: bold; margin-bottom: 3px; }
+.recording-library-date { font-size: 11px; color: rgb(156, 178, 198); margin-bottom: 3px; }
+.recording-library-row-meta { font-size: 12px; color: rgb(176, 196, 214); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.recording-library-empty { white-space: normal; color: rgb(156, 178, 198); margin: 20px 0; }
+.recording-library-details {
+    border-radius: 8px; flex-grow: 1; flex-basis: 0; min-width: 280px; align-self: stretch;
+    border-width: 1px; border-color: rgb(40, 56, 72); padding: 18px 20px;
+    background-color: rgb(20, 28, 37);
+}
+.recording-library-detail-title { font-size: 21px; color: rgb(241, 245, 249); margin-bottom: 6px; -unity-font-style: bold; white-space: normal; }
+.recording-library-copy { font-size: 12px; color: rgb(184, 202, 218); white-space: normal; margin: 4px 0 8px; }
+.recording-library-facts { flex-wrap: wrap; margin: 10px 0; padding: 10px 14px; background-color: rgb(16, 23, 31); border-width: 1px; border-color: rgb(36, 50, 64); border-radius: 7px; }
+.recording-library-fact { min-width: 120px; margin: 4px 18px 4px 0; }
+.recording-library-fact-value { font-size: 17px; -unity-font-style: bold; color: rgb(94, 234, 212); margin-top: 2px; }
+.recording-library-file-name { font-size: 12px; -unity-font-style: bold; color: rgb(186, 224, 248); margin-top: 8px; white-space: normal; }
+.recording-library-warning { color: rgb(252, 211, 130); font-size: 12px; white-space: normal; margin: 6px 0; }
+#recording-library-external-path { margin-top: 10px; color: rgb(176, 196, 214); }
+
+/* Exported Dataset README.md Inline Viewer */
+.dataset-readme-foldout { margin-top: 10px; margin-bottom: 10px; padding: 8px 12px; background-color: rgb(16, 23, 31); border-width: 1px; border-color: rgb(38, 54, 70); border-radius: 7px; }
+.dataset-readme-viewer {
+    min-height: 160px; max-height: 360px; margin-top: 6px;
+    background-color: rgb(12, 17, 23); border-width: 1px; border-color: rgb(36, 50, 64); border-radius: 6px;
+}
+.dataset-readme-viewer .unity-text-field__input { white-space: normal; -unity-text-align: upper-left; font-size: 12px; color: rgb(220, 232, 242); background-color: rgb(12, 17, 23); padding: 10px 12px; }
+
 .narrow-layout .recording-library-split { flex-direction: column; }
 .narrow-layout .recording-library-local { width: 100%; height: 260px; min-height: 220px; max-height: 280px; margin-right: 0; margin-bottom: 12px; }
-.narrow-layout .recording-library-details { border-radius: 6px; min-height: 200px; }
+.narrow-layout .recording-library-details { border-radius: 8px; min-height: 200px; }
 
-#recording-library-list .unity-collection-view__item:hover { background-color: rgb(25, 28, 29); }
-#recording-library-list .unity-collection-view__item--selected { background-color: rgb(22, 29, 26); }
+#recording-library-list .unity-collection-view__item:hover { background-color: rgb(25, 36, 48); }
+#recording-library-list .unity-collection-view__item--selected { background-color: rgb(19, 46, 50); }

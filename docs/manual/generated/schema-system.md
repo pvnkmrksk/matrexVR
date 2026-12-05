@@ -101,7 +101,7 @@ UI `visibleWhen`: `{"property":"mode","oneOf":["custom"]}`. This governs the for
 
 ### `stimulusResolution.height`
 
-Fraction of display width/height.
+Vertical height in scene units (for cylindrical zones or polar object elevation).
 
 | Contract | Emitted value |
 | --- | --- |
@@ -154,6 +154,8 @@ Array of per-rig entries. Use one entry for every rig that should render.
 ## configs[] group
 
 ### `configs[].monitorLayout`
+
+Calibrated multi-monitor prism or cuboid enclosure geometry mapping each physical monitor face to a stimulus camera.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -224,7 +226,7 @@ Fraction of display width/height.
 
 ### `configs[].monitorLayout.faces[].height`
 
-Fraction of display width/height.
+Vertical height in scene units (for cylindrical zones or polar object elevation).
 
 | Contract | Emitted value |
 | --- | --- |
@@ -308,7 +310,7 @@ World units/s for full arrow-key/stick input: cm/s walking, m/s terrain.
 
 ### `configs[].manualControls.rotateSpeed`
 
-degrees/s for full yaw input.
+Manual operator yaw rotation speed in degrees/s at full keyboard or gamepad input.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -333,7 +335,7 @@ World units/s cap for operator speed adjustment.
 
 ### `configs[].manualControls.maxRotateSpeed`
 
-degrees/s cap.
+Maximum manual yaw speed cap in degrees/s when adjusting operator movement speed.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -345,7 +347,7 @@ degrees/s cap.
 
 ### `configs[].manualControls.allowVerticalTranslation`
 
-Allow C/Z vertical motion.
+Allow manual C / Z keyboard vertical motion during operator preview or calibration.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -355,7 +357,7 @@ Allow C/Z vertical motion.
 
 ### `configs[].manualControls.allowPitchAndRoll`
 
-Allow W/S pitch and Q/E roll.
+Allow manual W / S pitch and Q / E roll during operator preview or calibration.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -403,7 +405,7 @@ Height of each stimulus camera viewport in pixels. For a 64 × 64 panel, use 64.
 
 ### `configs[].startRow`
 
-Zero-based panel cells, measured from the top-left.
+Zero-based LED panel row offset from the top-left of the output display (pixel Y = startRow × ledPanelHeight).
 
 | Contract | Emitted value |
 | --- | --- |
@@ -415,7 +417,7 @@ Zero-based panel cells, measured from the top-left.
 
 ### `configs[].startCol`
 
-Zero-based panel cells, measured from the top-left.
+Zero-based LED panel column offset from the top-left of the output display (pixel X = startCol × ledPanelWidth).
 
 | Contract | Emitted value |
 | --- | --- |
@@ -427,7 +429,7 @@ Zero-based panel cells, measured from the top-left.
 
 ### `configs[].horizontal`
 
-Advance through columns when true, rows when false.
+Pack rendered camera faces left-to-right across columns when true, or top-to-bottom down rows when false.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -437,7 +439,7 @@ Advance through columns when true, rows when false.
 
 ### `configs[].zmqAddress`
 
-Host running the pose publisher; no tcp:// prefix.
+Hostname or IP address of the tracking pose publisher (e.g. localhost or 127.0.0.1; omit tcp://).
 
 | Contract | Emitted value |
 | --- | --- |
@@ -447,7 +449,7 @@ Host running the pose publisher; no tcp:// prefix.
 
 ### `configs[].zmqPort`
 
-TCP port; template uses 9871–9874.
+TCP port of the ZeroMQ tracking publisher for this rig (standard local ports: 9871–9874; each rig needs a unique port).
 
 | Contract | Emitted value |
 | --- | --- |
@@ -813,7 +815,7 @@ Operator overview in Swarm/Kannadi; independent of animal camera letter order.
 
 ### `overheadCamera.enabled`
 
-Create the overview.
+Render an operator top-down arena overview panel (independent of animal stimulus cameras).
 
 | Contract | Emitted value |
 | --- | --- |
@@ -835,7 +837,7 @@ Zero-based monitor for the overview. -1 follows the stimulus display. Default -1
 
 ### `overheadCamera.x`
 
-Normalized bottom-left of panel.
+Normalized left edge (0–1) of the operator overview viewport on its target display.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -847,7 +849,7 @@ Normalized bottom-left of panel.
 
 ### `overheadCamera.y`
 
-Normalized bottom-left of panel.
+Normalized bottom edge (0–1) of the operator overview viewport on its target display.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -859,7 +861,7 @@ Normalized bottom-left of panel.
 
 ### `overheadCamera.width`
 
-Fraction of display width/height.
+Normalized width (0–1 fraction of display width) of the operator overview viewport.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -871,7 +873,7 @@ Fraction of display width/height.
 
 ### `overheadCamera.height`
 
-Fraction of display width/height.
+Normalized height (0–1 fraction of display height) of the operator overview viewport.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -1125,6 +1127,8 @@ Hardware and display profile marker saved by Apparatus setup (version=1, configu
 
 ### `apparatusConfiguration.version`
 
+Schema version of the saved apparatus configuration marker (currently 1).
+
 | Contract | Emitted value |
 | --- | --- |
 | Type | `integer` |
@@ -1134,6 +1138,8 @@ Hardware and display profile marker saved by Apparatus setup (version=1, configu
 
 ### `apparatusConfiguration.configured`
 
+True once the apparatus hardware, display presentation, and tracker ports have been explicitly configured for acquisition.
+
 | Contract | Emitted value |
 | --- | --- |
 | Type | `boolean` |
@@ -1141,6 +1147,8 @@ Hardware and display profile marker saved by Apparatus setup (version=1, configu
 | Default | `false` |
 
 ### `apparatusConfiguration.presentation`
+
+Active physical stimulus output mode: led (LED panel array), desktop (single-window preview), or monitors (calibrated 3- or 4-monitor enclosure).
 
 | Contract | Emitted value |
 | --- | --- |
@@ -1151,6 +1159,8 @@ Hardware and display profile marker saved by Apparatus setup (version=1, configu
 
 ### `apparatusConfiguration.monitorCount`
 
+Total number of connected display outputs covered by this apparatus profile, including any dedicated operator screen.
+
 | Contract | Emitted value |
 | --- | --- |
 | Type | `integer` |
@@ -1159,6 +1169,8 @@ Hardware and display profile marker saved by Apparatus setup (version=1, configu
 | `minimum` | `1` |
 
 ### `apparatusConfiguration.launchInstalledTrackers`
+
+Automatically launch configured local Rekkefly or HejjéTrac companion processes when starting or initializing tracking.
 
 | Contract | Emitted value |
 | --- | --- |

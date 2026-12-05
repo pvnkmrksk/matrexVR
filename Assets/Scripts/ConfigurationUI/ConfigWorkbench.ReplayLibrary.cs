@@ -282,6 +282,7 @@ namespace ConfigurationUI
             libraryDetails.Add(SessionLabel("Backend · "+JoinLibraryValues(summary?["metadata"]?["backends"],true),"recording-library-copy"));
             var presentations=summary?["observed"]?["presentationsByRig"] as JObject;
             if(presentations!=null)libraryDetails.Add(SessionLabel("Presentations · "+string.Join(" · ",presentations.Properties().Select(p=>p.Name+": "+p.Value)),"recording-library-copy"));
+            AddLibraryReadme(entry);
             var files=new Foldout {name="recording-library-files",text="Recorded files",value=false};libraryDetails.Add(files);
             files.RegisterValueChangedCallback(change=>
             {
@@ -299,6 +300,45 @@ namespace ConfigurationUI
             var folder=SessionLabel("Folder · "+entry.DirectoryPath,"recording-library-root");folder.tooltip=entry.DirectoryPath;evidence.Add(folder);
             libraryDetails.Add(SessionLabel("Replay selected saves your setup before opening this recording. Original recording files stay unchanged.","recording-library-copy"));
             state?.Restore(libraryDetails,()=>replayLibraryMode&&ReferenceEquals(libraryDetailEntry,entry));
+        }
+        private void AddLibraryReadme(RecordingLibrary.Entry entry)
+        {
+            if (entry == null || string.IsNullOrEmpty(entry.DirectoryPath)) return;
+            string readmePath = Path.Combine(entry.DirectoryPath, "README.md");
+            try
+            {
+                if (!File.Exists(readmePath)) return;
+                var info = new FileInfo(readmePath);
+                if (info.Length <= 0 || info.Length > 256 * 1024) return;
+                string readmeText = File.ReadAllText(readmePath);
+                if (string.IsNullOrWhiteSpace(readmeText)) return;
+
+                var fold = new Foldout { name = "recording-library-readme", text = "Dataset documentation (README.md)", value = false };
+                fold.AddToClassList("dataset-readme-foldout");
+                var actions = Row();
+                var copyBtn = StudioButton("Copy README", "copy", () =>
+                {
+                    GUIUtility.systemCopyBuffer = readmeText;
+                    RefreshLibraryFooter("Copied dataset README.md to clipboard.");
+                }, "quiet");
+                copyBtn.tooltip = "Copy the exported dataset README.md text to your clipboard.";
+                actions.Add(copyBtn);
+                fold.Add(actions);
+
+                var viewer = new TextField
+                {
+                    name = "recording-library-readme-viewer",
+                    value = readmeText,
+                    multiline = true,
+                    isReadOnly = true,
+                    verticalScrollerVisibility = ScrollerVisibility.Auto
+                };
+                viewer.AddToClassList("dataset-readme-viewer");
+                fold.Add(viewer);
+                libraryDetails.Add(fold);
+            }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
         }
         private void OpenLibrarySelection()
         {

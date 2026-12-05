@@ -11,6 +11,17 @@ namespace ConfigurationUI
     {
         private bool buildingObjectCard;
         private bool appearancePreviews=true;
+        private readonly HashSet<string> expandedClutterCollections=new HashSet<string>();
+        private int? pendingScrollToObjectIndex;
+
+        private void JumpToObjectCard(int objectIndex)
+        {
+            if (selected != null && objectIndex >= 2)
+                expandedClutterCollections.Add(selected.Path);
+            pendingScrollToObjectIndex = objectIndex;
+            settingsTab = "Appearance";
+            BuildContent();
+        }
 
         private static VisualElement AddAppearancePreviewSlot(VisualElement parent)
         {
@@ -24,20 +35,68 @@ namespace ConfigurationUI
             var section=new VisualElement();section.AddToClassList("object-collection");target.Add(section);
             var header=Row("section-heading");section.Add(header);header.Add(new WorkbenchIcon("object"));header.Add(new Label("Objects"));
             string[] collectionPath=prefix.Concat(new[]{"objects"}).ToArray();var arraySchema=ConfigSchema.Child(schema,"objects");var itemSchema=ConfigSchema.Child(arraySchema,"",true);
-            var add=StudioButton("Add object","plus",()=>StudioEdit(selected,root=>{
-                if(!(ConfigDocument.At(root,collectionPath) is JArray))AssignAt(root,collectionPath,new JArray());
-                var value=ConfigSchema.NewValue(itemSchema) as JObject??new JObject();value["enabled"]=true;value["modelPath"]="";value["type"]="Cube";
-                ((JArray)ConfigDocument.At(root,collectionPath)).Add(value);
-            }),"quiet");add.name="add-scene-object";header.Add(add);
+            void AppendObjectPreset(string presetType, JObject scaleOverride = null, JObject positionOverride = null)
+            {
+                StudioEdit(selected, root =>
+                {
+                    if (!(ConfigDocument.At(root, collectionPath) is JArray)) AssignAt(root, collectionPath, new JArray());
+                    var value = ConfigSchema.NewValue(itemSchema) as JObject ?? new JObject();
+                    value["enabled"] = true;
+                    value["modelPath"] = "";
+                    value["type"] = presetType;
+                    if (scaleOverride != null) value["scale"] = scaleOverride;
+                    if (positionOverride != null) value["position"] = positionOverride;
+                    ((JArray)ConfigDocument.At(root, collectionPath)).Add(value);
+                });
+            }
+            var add=StudioButton("Add object","plus",()=>AppendObjectPreset("Cube"),"quiet");
+            add.name="add-scene-object";
+            add.tooltip="Add a configurable 3D object or custom .glb asset to this scene.";
+            header.Add(add);
+
+            var addBar=StudioButton("+ Bar","plus",()=>AppendObjectPreset("Cylinder",
+                new JObject{["x"]=new JRaw("2"),["y"]=new JRaw("20"),["z"]=new JRaw("2")},
+                new JObject{["x"]=new JRaw("0"),["y"]=new JRaw("0"),["z"]=new JRaw("20")}),"quiet");
+            addBar.tooltip="Add a vertical bar / cylinder target ahead of the animal (+Z).";
+            header.Add(addBar);
+
+            var addDot=StudioButton("+ Dot / Sphere","plus",()=>AppendObjectPreset("Sphere",
+                new JObject{["x"]=new JRaw("2"),["y"]=new JRaw("2"),["z"]=new JRaw("2")},
+                new JObject{["x"]=new JRaw("0"),["y"]=new JRaw("2"),["z"]=new JRaw("20")}),"quiet");
+            addDot.tooltip="Add a spherical dot target ahead of the animal (+Z).";
+            header.Add(addDot);
+
             var objects=payload["objects"] as JArray??new JArray();
-            if(objects.Count==0){var empty=new Label("Add a built-in object or an external GLB.");empty.AddToClassList("quiet-hint");section.Add(empty);}
-            for(int index=0;index<objects.Count;index++)
+            if(objects.Count==0){var empty=new Label("No discrete objects in this phase. Add a Bar, Dot/Sphere, built-in scene prefab, or custom .glb model.");empty.AddToClassList("quiet-hint");section.Add(empty);}
+
+            bool isClutter = objects.Count > 8;
+            bool clutterExpanded = selected != null && expandedClutterCollections.Contains(selected.Path);
+            if (isClutter && clutterExpanded)
+            {
+                var collapseBar = Row("clutter-summary-card");
+                collapseBar.Add(Pill($"{objects.Count} objects expanded", "accent"));
+                var collapseBtn = StudioButton("Collapse scenery list (show first 2)", "up", () =>
+                {
+                    expandedClutterCollections.Remove(selected.Path);
+                    RebuildPreservingView();
+                }, "quiet");
+                collapseBar.Add(collapseBtn);
+                section.Add(collapseBar);
+            }
+
+            int visibleCount = isClutter && !clutterExpanded ? 2 : objects.Count;
+            for(int index=0;index<visibleCount;index++)
             {
                 if(!(objects[index] is JObject owner))continue;
                 int item=index;string[] objectPath=collectionPath.Concat(new[]{item.ToString()}).ToArray();
                 var card=new VisualElement{name="scene-object-"+item};card.AddToClassList("scene-object-card");section.Add(card);
                 var heading=Row("object-heading");card.Add(heading);heading.Add(new WorkbenchIcon("object"));
-                var name=new Label("Object "+(item+1));name.AddToClassList("object-name");heading.Add(name);
+                ArenaGeometryMath.ResolveObjectPlanarPose(owner, out _, out _, out _, out double objRadius, out double objAngle, out _, out _);
+                string typeSummary = !string.IsNullOrWhiteSpace((string)owner["modelPath"])
+                    ? Path.GetFileNameWithoutExtension((string)owner["modelPath"]) + " (.glb)"
+                    : ((string)owner["type"] ?? "Object");
+                var name=new Label($"Object {item+1} · {typeSummary}");name.AddToClassList("object-name");heading.Add(name);
+                heading.Add(Pill($"{objAngle:+0.#;-0.#;0}° · r={objRadius:0.##}", "muted-pill"));
                 var enabled=StateSwitch(ExperimentBlocks.Flag(owner["enabled"],true),on=>StudioEdit(selected,root=>AssignAt(root,objectPath.Concat(new[]{"enabled"}).ToArray(),new JValue(on)),false),"flag-objects-"+item+"-enabled");enabled.text="Enabled";heading.Add(enabled);
                 heading.Add(IconButton("copy","Duplicate object",()=>StudioEdit(selected,root=>((JArray)ConfigDocument.At(root,collectionPath)).Insert(item+1,ConfigDocument.At(root,objectPath).DeepClone()))));
                 heading.Add(IconButton("trash","Remove object",()=>StudioEdit(selected,root=>((JArray)ConfigDocument.At(root,collectionPath)).RemoveAt(item))));
@@ -52,20 +111,139 @@ namespace ConfigurationUI
                 }
                 finally{buildingObjectCard=false;}
                 if(appearancePreviews) AddObjectPreview(AddAppearancePreviewSlot(visual),selected,objectPath.Concat(new[]{"modelPath"}).ToArray());
-                var details=new Foldout{name="object-details-"+item,text="Position, size & animation",value=false};details.AddToClassList("editor-disclosure");body.Add(details);
+
+                string detailKey = selected.Path + "|object-details-" + item;
+                if (pendingScrollToObjectIndex == item) expandedSections.Add(detailKey);
+                var details=new Foldout{name="object-details-"+item,text="Position, size & animation",value=expandedSections.Contains(detailKey)};
+                details.AddToClassList("editor-disclosure");
+                details.RegisterValueChangedCallback(e =>
+                {
+                    if (e.target != details) return;
+                    if (e.newValue) expandedSections.Add(detailKey); else expandedSections.Remove(detailKey);
+                });
+                body.Add(details);
+
+                // Polar <-> Cartesian live helper bar inside placement foldout
+                var polarBar = Row();
+                polarBar.style.marginBottom = 6;
+                var polarSummary = new Label();
+                polarSummary.AddToClassList("quiet-hint");
+                polarSummary.style.flexGrow = 1;
+                polarBar.Add(polarSummary);
+                BindViewState(polarSummary, () =>
+                {
+                    var curObj = ConfigDocument.At(selected.Root, objectPath) as JObject;
+                    if (curObj == null) return;
+                    ArenaGeometryMath.ResolveObjectPlanarPose(curObj, out double cx, out double cy, out double cz, out double cr, out double ca, out _, out _);
+                    polarSummary.text = $"Polar equivalent: distance r = {cr:0.###}, angle θ = {ca:+0.##;-0.##;0}° (0°=+Z North, +90°=+X East), height y = {cy:0.###}  |  XYZ = ({cx:0.##}, {cy:0.##}, {cz:0.##})";
+                });
+                var setPolarBtn = StudioButton("Place by Polar (r, θ°)…", "motion", () => ShowPolarPlacementDialog(objectPath), "quiet");
+                setPolarBtn.tooltip = "Position this object by radial distance and azimuth angle (0° = North/+Z, +90° = East/+X, −90° = West/−X).";
+                polarBar.Add(setPolarBtn);
+                details.Add(polarBar);
+
                 buildingObjectCard=true;
                 try
                 {
                     var grid=new VisualElement();grid.AddToClassList("settings-grid");details.Add(grid);
-                    foreach(string key in new[]{"position","polar","scale","rotation","animationClip","animationSpeed","groundOnTerrain"})
+                    foreach(string key in new[]{"position","polar","scale","targetSizeMeters","visualAngleDegrees","rotation","groundOnTerrain","enableCollider","animationClip","animationSpeed"})
                         if(owner[key]!=null||itemSchema["properties"]?[key]!=null)grid.Add(Setting(selected,objectPath.Concat(new[]{key}).ToArray(),ConfigSchema.Child(itemSchema,key),owner,itemSchema));
                     var advanced=new Foldout {text="Built-in materials & other parameters",value=false};advanced.AddToClassList("editor-disclosure");details.Add(advanced);
                     var extras=new VisualElement();extras.AddToClassList("settings-grid");advanced.Add(extras);
-                    foreach(string key in DisplayKeys(owner,itemSchema).Except(new[]{"enabled","type","modelPath","appearance","position","polar","scale","rotation","animationClip","animationSpeed","groundOnTerrain"}))
+                    foreach(string key in DisplayKeys(owner,itemSchema).Except(new[]{"enabled","type","modelPath","appearance","position","polar","scale","targetSizeMeters","visualAngleDegrees","rotation","groundOnTerrain","enableCollider","animationClip","animationSpeed"}))
                         extras.Add(Setting(selected,objectPath.Concat(new[]{key}).ToArray(),ConfigSchema.Child(itemSchema,key),owner,itemSchema));
                 }
                 finally{buildingObjectCard=false;}
+
+                if (pendingScrollToObjectIndex == item)
+                {
+                    pendingScrollToObjectIndex = null;
+                    card.schedule.Execute(() => card.GetFirstAncestorOfType<ScrollView>()?.ScrollTo(card)).StartingIn(30);
+                }
             }
+
+            if (isClutter && !clutterExpanded)
+            {
+                var groups = objects.Skip(2).OfType<JObject>()
+                    .GroupBy(o => !string.IsNullOrWhiteSpace((string)o["modelPath"]) ? Path.GetFileName((string)o["modelPath"]) : ((string)o["type"] ?? "Object"))
+                    .Select(g => $"{g.Key} × {g.Count()}");
+                var summaryCard = Row("clutter-summary-card");
+                summaryCard.name = "clutter-summary-card";
+                var info = new VisualElement { style = { flexGrow = 1 } };
+                info.Add(new Label($"Showing first 2 of {objects.Count} objects · {objects.Count - 2} repeated scenery items grouped ({string.Join(", ", groups.Take(4))})")
+                {
+                    style = { unityFontStyleAndWeight = UnityEngine.FontStyle.Bold }
+                });
+                var sub = new Label("Grouped automatically so large forest/clutter scenes stay responsive. All items remain intact in JSON.");
+                sub.AddToClassList("quiet-hint");
+                info.Add(sub);
+                summaryCard.Add(info);
+                var expandBtn = StudioButton($"Show all {objects.Count} object cards", "down", () =>
+                {
+                    expandedClutterCollections.Add(selected.Path);
+                    RebuildPreservingView();
+                }, "quiet");
+                expandBtn.name = "expand-clutter-objects";
+                summaryCard.Add(expandBtn);
+                section.Add(summaryCard);
+            }
+        }
+
+        private void ShowPolarPlacementDialog(string[] objectPath)
+        {
+            RequireApplied();
+            var cur = ConfigDocument.At(selected.Root, objectPath) as JObject ?? new JObject();
+            ArenaGeometryMath.ResolveObjectPlanarPose(cur, out _, out double curY, out _, out double curR, out double curAngle, out _, out _);
+            var dialog = OpenModal("Place Object by Polar Coordinates",
+                "Angle θ is measured clockwise from +Z (0° = North/ahead, +90° = East/right, −90° = West/left).");
+            dialog.AddToClassList("small-dialog");
+            var rField = new TextField("Radial distance (r)") { name = "polar-dialog-radius", value = curR > 0 ? curR.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture) : "20" };
+            var aField = new TextField("Azimuth angle θ (°)") { name = "polar-dialog-angle", value = curAngle.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) };
+            var hField = new TextField("Vertical height (y)") { name = "polar-dialog-height", value = curY.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture) };
+            dialog.Add(rField); dialog.Add(aField); dialog.Add(hField);
+            var faceOrigin = new Toggle("Rotate yaw to face (0, 0)") { value = false };
+            dialog.Add(faceOrigin);
+            var apply = StudioButton("Apply placement", "motion", () =>
+            {
+                if (!double.TryParse(rField.value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double r) || r < 0)
+                    throw new ArgumentException("Enter a non-negative radial distance.");
+                if (!double.TryParse(aField.value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double ang))
+                    throw new ArgumentException("Enter a valid angle in degrees.");
+                if (!double.TryParse(hField.value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double h))
+                    throw new ArgumentException("Enter a valid height.");
+                var (nx, ny, nz) = ArenaGeometryMath.PolarToCartesian(r, ang, h);
+                StudioEdit(selected, root =>
+                {
+                    var targetObj = ConfigDocument.At(root, objectPath) as JObject;
+                    if (targetObj == null) return;
+                    if (targetObj["polar"] is JObject pol)
+                    {
+                        pol["radius"] = new JRaw(r.ToString("0.######", System.Globalization.CultureInfo.InvariantCulture));
+                        pol["angle"] = new JRaw(ang.ToString("0.######", System.Globalization.CultureInfo.InvariantCulture));
+                        pol["height"] = new JRaw(h.ToString("0.######", System.Globalization.CultureInfo.InvariantCulture));
+                    }
+                    else
+                    {
+                        targetObj["position"] = new JObject
+                        {
+                            ["x"] = new JRaw(nx.ToString("0.######", System.Globalization.CultureInfo.InvariantCulture)),
+                            ["y"] = new JRaw(ny.ToString("0.######", System.Globalization.CultureInfo.InvariantCulture)),
+                            ["z"] = new JRaw(nz.ToString("0.######", System.Globalization.CultureInfo.InvariantCulture))
+                        };
+                    }
+                    if (faceOrigin.value)
+                    {
+                        double inwardYaw = ((ang + 180.0) % 360.0 + 360.0) % 360.0;
+                        if (inwardYaw > 180.0) inwardYaw -= 360.0;
+                        if (targetObj["rotation"] is JObject rot)
+                            rot["y"] = new JRaw(Math.Round(inwardYaw, 4).ToString("0.####", System.Globalization.CultureInfo.InvariantCulture));
+                        else
+                            targetObj["mu"] = new JRaw(Math.Round(inwardYaw, 4).ToString("0.####", System.Globalization.CultureInfo.InvariantCulture));
+                    }
+                }, false);
+                CloseModal();
+            }, "primary");
+            dialog.Add(apply);
         }
         private void BuildPopulationAppearance(VisualElement target,JObject payload,JObject schema,string[] prefix)
         {

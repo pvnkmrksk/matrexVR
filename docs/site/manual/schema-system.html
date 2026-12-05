@@ -213,7 +213,7 @@
 </table></div>
 <p>UI <code>visibleWhen</code>: <code>{"property":"mode","oneOf":["custom"]}</code>. This governs the form, not removal of stored values.</p>
 <h3 id="stimulusresolutionheight"><code>stimulusResolution.height</code></h3>
-<p>Fraction of display width/height.</p>
+<p>Vertical height in scene units (for cylindrical zones or polar object elevation).</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -330,6 +330,7 @@
 </table></div>
 <h2 id="configs-group-1">configs[] group</h2>
 <h3 id="configsmonitorlayout"><code>configs[].monitorLayout</code></h3>
+<p>Calibrated multi-monitor prism or cuboid enclosure geometry mapping each physical monitor face to a stimulus camera.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -515,7 +516,7 @@
 </tbody>
 </table></div>
 <h3 id="configsmonitorlayoutfacesheight"><code>configs[].monitorLayout.faces[].height</code></h3>
-<p>Fraction of display width/height.</p>
+<p>Vertical height in scene units (for cylindrical zones or polar object elevation).</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -737,7 +738,7 @@
 </tbody>
 </table></div>
 <h3 id="configsmanualcontrolsrotatespeed"><code>configs[].manualControls.rotateSpeed</code></h3>
-<p>degrees/s for full yaw input.</p>
+<p>Manual operator yaw rotation speed in degrees/s at full keyboard or gamepad input.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -805,7 +806,7 @@
 </tbody>
 </table></div>
 <h3 id="configsmanualcontrolsmaxrotatespeed"><code>configs[].manualControls.maxRotateSpeed</code></h3>
-<p>degrees/s cap.</p>
+<p>Maximum manual yaw speed cap in degrees/s when adjusting operator movement speed.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -837,7 +838,7 @@
 </tbody>
 </table></div>
 <h3 id="configsmanualcontrolsallowverticaltranslation"><code>configs[].manualControls.allowVerticalTranslation</code></h3>
-<p>Allow C/Z vertical motion.</p>
+<p>Allow manual C / Z keyboard vertical motion during operator preview or calibration.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -861,7 +862,7 @@
 </tbody>
 </table></div>
 <h3 id="configsmanualcontrolsallowpitchandroll"><code>configs[].manualControls.allowPitchAndRoll</code></h3>
-<p>Allow W/S pitch and Q/E roll.</p>
+<p>Allow manual W / S pitch and Q / E roll during operator preview or calibration.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -982,7 +983,7 @@
 </tbody>
 </table></div>
 <h3 id="configsstartrow"><code>configs[].startRow</code></h3>
-<p>Zero-based panel cells, measured from the top-left.</p>
+<p>Zero-based LED panel row offset from the top-left of the output display (pixel Y = startRow × ledPanelHeight).</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -1014,7 +1015,7 @@
 </tbody>
 </table></div>
 <h3 id="configsstartcol"><code>configs[].startCol</code></h3>
-<p>Zero-based panel cells, measured from the top-left.</p>
+<p>Zero-based LED panel column offset from the top-left of the output display (pixel X = startCol × ledPanelWidth).</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -1046,7 +1047,7 @@
 </tbody>
 </table></div>
 <h3 id="configshorizontal"><code>configs[].horizontal</code></h3>
-<p>Advance through columns when true, rows when false.</p>
+<p>Pack rendered camera faces left-to-right across columns when true, or top-to-bottom down rows when false.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -1070,7 +1071,7 @@
 </tbody>
 </table></div>
 <h3 id="configszmqaddress"><code>configs[].zmqAddress</code></h3>
-<p>Host running the pose publisher; no tcp:// prefix.</p>
+<p>Hostname or IP address of the tracking pose publisher (e.g. localhost or 127.0.0.1; omit tcp://).</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -1094,7 +1095,7 @@
 </tbody>
 </table></div>
 <h3 id="configszmqport"><code>configs[].zmqPort</code></h3>
-<p>TCP port; template uses 9871–9874.</p>
+<p>TCP port of the ZeroMQ tracking publisher for this rig (standard local ports: 9871–9874; each rig needs a unique port).</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -1914,7 +1915,7 @@
 </details>
 
 <h3 id="overheadcameraenabled"><code>overheadCamera.enabled</code></h3>
-<p>Create the overview.</p>
+<p>Render an operator top-down arena overview panel (independent of animal stimulus cameras).</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -1970,7 +1971,7 @@
 </tbody>
 </table></div>
 <h3 id="overheadcamerax"><code>overheadCamera.x</code></h3>
-<p>Normalized bottom-left of panel.</p>
+<p>Normalized left edge (0–1) of the operator overview viewport on its target display.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -2002,7 +2003,7 @@
 </tbody>
 </table></div>
 <h3 id="overheadcameray"><code>overheadCamera.y</code></h3>
-<p>Normalized bottom-left of panel.</p>
+<p>Normalized bottom edge (0–1) of the operator overview viewport on its target display.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -2034,7 +2035,7 @@
 </tbody>
 </table></div>
 <h3 id="overheadcamerawidth"><code>overheadCamera.width</code></h3>
-<p>Fraction of display width/height.</p>
+<p>Normalized width (0–1 fraction of display width) of the operator overview viewport.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -2066,7 +2067,7 @@
 </tbody>
 </table></div>
 <h3 id="overheadcameraheight"><code>overheadCamera.height</code></h3>
-<p>Fraction of display width/height.</p>
+<p>Normalized height (0–1 fraction of display height) of the operator overview viewport.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -2679,6 +2680,7 @@
 </tbody>
 </table></div>
 <h3 id="apparatusconfigurationversion"><code>apparatusConfiguration.version</code></h3>
+<p>Schema version of the saved apparatus configuration marker (currently 1).</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -2706,6 +2708,7 @@
 </tbody>
 </table></div>
 <h3 id="apparatusconfigurationconfigured"><code>apparatusConfiguration.configured</code></h3>
+<p>True once the apparatus hardware, display presentation, and tracker ports have been explicitly configured for acquisition.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -2729,6 +2732,7 @@
 </tbody>
 </table></div>
 <h3 id="apparatusconfigurationpresentation"><code>apparatusConfiguration.presentation</code></h3>
+<p>Active physical stimulus output mode: led (LED panel array), desktop (single-window preview), or monitors (calibrated 3- or 4-monitor enclosure).</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -2756,6 +2760,7 @@
 </tbody>
 </table></div>
 <h3 id="apparatusconfigurationmonitorcount"><code>apparatusConfiguration.monitorCount</code></h3>
+<p>Total number of connected display outputs covered by this apparatus profile, including any dedicated operator screen.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -2783,6 +2788,7 @@
 </tbody>
 </table></div>
 <h3 id="apparatusconfigurationlaunchinstalledtrackers"><code>apparatusConfiguration.launchInstalledTrackers</code></h3>
+<p>Automatically launch configured local Rekkefly or HejjéTrac companion processes when starting or initializing tracking.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>

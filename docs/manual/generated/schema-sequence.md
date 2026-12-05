@@ -110,7 +110,7 @@ Shuffle outer blocks or contiguous named groups. Pre-stimulus, stimulus and post
 
 ### `loop`
 
-Repeat outer sequence; templates explicitly use false.
+Repeat the experiment sequence continuously until stopped (or from loopStartIndex when set). Templates default to false for single-pass protocols.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -122,7 +122,7 @@ Repeat outer sequence; templates explicitly use false.
 
 ### `sequences`
 
-Required nonempty array of scene steps.
+Ordered list of experiment blocks executed in this sequence.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -174,7 +174,7 @@ World used by this block. Kannadi supports both social mirror and swarm paradigm
 
 ### `sequences[].duration`
 
-Outer step time, seconds; use a positive duration.
+Block duration in seconds (positive number). When a phased experiment defines preStimulus/stimulus/postStimulus, the phase durations govern timing and this outer duration acts as a fallback.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -394,7 +394,7 @@ UI `enabledWhen`: `{"property":"flightCheckEnabled","oneOf":[true]}`. This gover
 
 ### `sequences[].parameters`
 
-Controller-specific dictionary.
+Block-specific stimulus reference (such as configFile or design) and per-block overrides.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -613,7 +613,7 @@ UI `visibleWhen`: `{"ancestorProperty":"sceneName","notEquals":"Choice_desync"}`
 
 ### `sequences[].parameters.design`
 
-Dynamic Choice design file.
+Path to a Dynamic Choice (Choice_desync) trial-design JSON file relative to the active Config / StreamingAssets root.
 
 | Contract | Emitted value |
 | --- | --- |

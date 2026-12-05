@@ -191,6 +191,7 @@
 </tbody>
 </table></div>
 <h3 id="objectstargetsizemeters"><code>objects[].targetSizeMeters</code></h3>
+<p>Automatic physical bounding-box size in metres: scales imported .glb models or prefabs uniformly so their largest dimension matches this physical size regardless of authoring units.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -226,6 +227,7 @@
 </tbody>
 </table></div>
 <h3 id="objectsenablecollider"><code>objects[].enableCollider</code></h3>
+<p>Generate or keep physics colliders on this stimulus object so walking/flying collision and spatial triggers interact with its geometry.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -322,7 +324,7 @@
 </table></div>
 <p>UI <code>enabledWhen</code>: <code>{"property":"useHeadingReference","oneOf":[true]}</code>. This governs the form, not removal of stored values.</p>
 <h3 id="objectstype"><code>objects[].type</code></h3>
-<p>Required prefab name, e.g. tree01 or LocustBand_black.</p>
+<p>Built-in scene object or catalog prefab (for example VerticalBar, Sphere, Cylinder, tree01, or LocustBand_black). Overridden when a custom modelPath (.glb) is set.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -346,7 +348,7 @@
 </tbody>
 </table></div>
 <h3 id="objectsposition"><code>objects[].position</code></h3>
-<p>World zero if absent; position object described below.</p>
+<p>Cartesian 3D world coordinates {x, y, z} in scene units (cm in walking arenas, m on terrain). +Z is forward/North (0°), +X is right/East (+90°), +Y is up.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -374,7 +376,7 @@
 </tbody>
 </table></div>
 <h3 id="objectspositionradius"><code>objects[].position.radius</code></h3>
-<p>Cylinder dimensions in world units; controller applies fallback/minimum geometry.</p>
+<p>Horizontal radius (in scene units: cm for walking arenas) of a cylindrical spatial decision zone, or radial distance in polar coordinates.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -438,7 +440,7 @@
 </tbody>
 </table></div>
 <h3 id="objectspositionheight"><code>objects[].position.height</code></h3>
-<p>Fraction of display width/height.</p>
+<p>Vertical height in scene units (for cylindrical zones or polar object elevation).</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -566,7 +568,7 @@
 </tbody>
 </table></div>
 <h3 id="objectsmaterial"><code>objects[].material</code></h3>
-<p>Registered material name; empty keeps prefab material.</p>
+<p>Optional registered Unity material name from the scene catalog (leave blank to keep the object's default material or use appearance overrides).</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -590,6 +592,7 @@
 </tbody>
 </table></div>
 <h3 id="objectsappearance"><code>objects[].appearance</code></h3>
+<p>Non-destructive visual material override (albedo color tint, unlit shading, brightness) applied on top of built-in prefabs or imported .glb assets.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -1002,7 +1005,7 @@
 </tbody>
 </table></div>
 <h3 id="objectsscale"><code>objects[].scale</code></h3>
-<p>Omitted object resolves to (1,1,1); scalar fields in a supplied object default to 0. Use {x:1,y:1,z:1} for unit scale.</p>
+<p>3D object scale {x, y, z}. For a built-in Cylinder or VerticalBar in a walking Choice arena, x/z set width (cm) and y sets height. Omitted scale defaults to (1, 1, 1).</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -1126,7 +1129,7 @@
 </tbody>
 </table></div>
 <h3 id="objectsrotation"><code>objects[].rotation</code></h3>
-<p>Nullable Euler x/y/z degrees; all three present overrides mu.</p>
+<p>Explicit 3D orientation {x, y, z} in Euler degrees. When all three axes are provided, overrides scalar yaw (mu).</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -1250,7 +1253,7 @@
 </tbody>
 </table></div>
 <h3 id="objectsflip"><code>objects[].flip</code></h3>
-<p>Negate X scale.</p>
+<p>Mirror the object horizontally by negating its local X scale.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -1310,7 +1313,7 @@
 </tbody>
 </table></div>
 <h3 id="objectsmu"><code>objects[].mu</code></h3>
-<p>Mean/explicit yaw in degrees.</p>
+<p>Mean heading or object yaw angle in degrees (0° = +Z / North, +90° = +X / East, clockwise from above).</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -1578,7 +1581,7 @@
 </tbody>
 </table></div>
 <h3 id="objectsgridtype"><code>objects[].gridType</code></h3>
-<p>0 Hexagonal, 1 Manhattan, 2 Random.</p>
+<p>Spatial arrangement for locust band instances: 0 = Hexagonal lattice, 1 = Rectangular (Manhattan) grid, 2 = Uniform random placement.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -1606,7 +1609,7 @@
 </tbody>
 </table></div>
 <h3 id="objectskappa"><code>objects[].kappa</code></h3>
-<p>Dimensionless heading concentration: 0 uniform, 10 concentrated, 100000 aligned.</p>
+<p>Circular concentration parameter (κ ≥ 0) of the von Mises heading distribution: 0 gives uniform random directions, 2–5 moderate alignment, 10 strong alignment, and ≥1000 near-parallel marching/flight.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -2021,7 +2024,7 @@
 </table></div>
 <h2 id="initialposition-group">initialPosition group</h2>
 <h3 id="initialposition"><code>initialPosition</code></h3>
-<p>World x/y/z, cm. Template ground-eye height 0.5; migration example 100.</p>
+<p>Starting world coordinates {x, y, z} in scene units (centimetres in walking arenas such as Choice, metres on outdoor terrain such as Choice_Selwyn). Typical walking eye height is y = 0.5 cm; terrain flight examples use 10–100 m.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -2147,7 +2150,7 @@
 </table></div>
 <h2 id="initialrotation-group">initialRotation group</h2>
 <h3 id="initialrotation"><code>initialRotation</code></h3>
-<p>Euler x/y/z degrees.</p>
+<p>Starting orientation as Euler angles {x: pitch, y: yaw, z: roll} in degrees. Yaw 0° faces +Z (North); +90° faces +X (East).</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -2273,7 +2276,7 @@
 </table></div>
 <h2 id="randominitialrotation-group">randomInitialRotation group</h2>
 <h3 id="randominitialrotation"><code>randomInitialRotation</code></h3>
-<p>Random starting yaw; Choice shares that sampled yaw across its rigs.</p>
+<p>Sample a random starting yaw at the start of the trial so directional preferences are not confounded with arena coordinates.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -2323,7 +2326,7 @@
 </table></div>
 <h2 id="stimuli-group">stimuli group</h2>
 <h3 id="stimuli"><code>stimuli</code></h3>
-<p>Required nonempty stimulus list.</p>
+<p>Ordered list of visual grating/drum steps presented in the Optomotor scene. Reorder, duplicate, or generate parameter sweeps directly in Stimulus Studio.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -3541,6 +3544,7 @@
 </tbody>
 </table></div>
 <h3 id="nightskyskyeuleroffset"><code>nightSky.skyEulerOffset</code></h3>
+<p>3D celestial orientation offset {x, y, z} in degrees applied to the rendered sky sphere (for tilted arenas or custom celestial pole experiments).</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -3760,6 +3764,7 @@
 </tbody>
 </table></div>
 <h3 id="nightskyhorizonmaskdegrees"><code>nightSky.horizonMaskDegrees</code></h3>
+<p>Elevation cutoff angle in degrees for sky masking (0° masks below the mathematical horizon; positive values mask higher above the horizon, negative values reveal below).</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -4005,7 +4010,7 @@
 </table></div>
 <h2 id="skyboxpath-group">skyboxPath group</h2>
 <h3 id="skyboxpath"><code>skyboxPath</code></h3>
-<p>Panorama path under StreamingAssets; takes precedence over nightSky. Uses Choice's legacy image loader.</p>
+<p>Equirectangular 360° panorama image path (2:1 aspect ratio, PNG/JPG/EXR/HDR) relative to StreamingAssets or imported into Skyboxes/. Takes precedence over nightSky when set.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -5099,6 +5104,7 @@
 </tbody>
 </table></div>
 <h3 id="prestimulusobjectstargetsizemeters"><code>preStimulus.objects[].targetSizeMeters</code></h3>
+<p>Automatic physical bounding-box size in metres: scales imported .glb models or prefabs uniformly so their largest dimension matches this physical size regardless of authoring units.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -5134,6 +5140,7 @@
 </tbody>
 </table></div>
 <h3 id="prestimulusobjectsenablecollider"><code>preStimulus.objects[].enableCollider</code></h3>
+<p>Generate or keep physics colliders on this stimulus object so walking/flying collision and spatial triggers interact with its geometry.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -5230,7 +5237,7 @@
 </table></div>
 <p>UI <code>enabledWhen</code>: <code>{"property":"useHeadingReference","oneOf":[true]}</code>. This governs the form, not removal of stored values.</p>
 <h3 id="prestimulusobjectstype"><code>preStimulus.objects[].type</code></h3>
-<p>Required prefab name, e.g. tree01 or LocustBand_black.</p>
+<p>Built-in scene object or catalog prefab (for example VerticalBar, Sphere, Cylinder, tree01, or LocustBand_black). Overridden when a custom modelPath (.glb) is set.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -5254,7 +5261,7 @@
 </tbody>
 </table></div>
 <h3 id="prestimulusobjectsposition"><code>preStimulus.objects[].position</code></h3>
-<p>World zero if absent; position object described below.</p>
+<p>Cartesian 3D world coordinates {x, y, z} in scene units (cm in walking arenas, m on terrain). +Z is forward/North (0°), +X is right/East (+90°), +Y is up.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -5282,7 +5289,7 @@
 </tbody>
 </table></div>
 <h3 id="prestimulusobjectspositionradius"><code>preStimulus.objects[].position.radius</code></h3>
-<p>Cylinder dimensions in world units; controller applies fallback/minimum geometry.</p>
+<p>Horizontal radius (in scene units: cm for walking arenas) of a cylindrical spatial decision zone, or radial distance in polar coordinates.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -5346,7 +5353,7 @@
 </tbody>
 </table></div>
 <h3 id="prestimulusobjectspositionheight"><code>preStimulus.objects[].position.height</code></h3>
-<p>Fraction of display width/height.</p>
+<p>Vertical height in scene units (for cylindrical zones or polar object elevation).</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -5474,7 +5481,7 @@
 </tbody>
 </table></div>
 <h3 id="prestimulusobjectsmaterial"><code>preStimulus.objects[].material</code></h3>
-<p>Registered material name; empty keeps prefab material.</p>
+<p>Optional registered Unity material name from the scene catalog (leave blank to keep the object's default material or use appearance overrides).</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -5498,6 +5505,7 @@
 </tbody>
 </table></div>
 <h3 id="prestimulusobjectsappearance"><code>preStimulus.objects[].appearance</code></h3>
+<p>Non-destructive visual material override (albedo color tint, unlit shading, brightness) applied on top of built-in prefabs or imported .glb assets.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -5910,7 +5918,7 @@
 </tbody>
 </table></div>
 <h3 id="prestimulusobjectsscale"><code>preStimulus.objects[].scale</code></h3>
-<p>Omitted object resolves to (1,1,1); scalar fields in a supplied object default to 0. Use {x:1,y:1,z:1} for unit scale.</p>
+<p>3D object scale {x, y, z}. For a built-in Cylinder or VerticalBar in a walking Choice arena, x/z set width (cm) and y sets height. Omitted scale defaults to (1, 1, 1).</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -6034,7 +6042,7 @@
 </tbody>
 </table></div>
 <h3 id="prestimulusobjectsrotation"><code>preStimulus.objects[].rotation</code></h3>
-<p>Nullable Euler x/y/z degrees; all three present overrides mu.</p>
+<p>Explicit 3D orientation {x, y, z} in Euler degrees. When all three axes are provided, overrides scalar yaw (mu).</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -6158,7 +6166,7 @@
 </tbody>
 </table></div>
 <h3 id="prestimulusobjectsflip"><code>preStimulus.objects[].flip</code></h3>
-<p>Negate X scale.</p>
+<p>Mirror the object horizontally by negating its local X scale.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -6218,7 +6226,7 @@
 </tbody>
 </table></div>
 <h3 id="prestimulusobjectsmu"><code>preStimulus.objects[].mu</code></h3>
-<p>Mean/explicit yaw in degrees.</p>
+<p>Mean heading or object yaw angle in degrees (0° = +Z / North, +90° = +X / East, clockwise from above).</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -6486,7 +6494,7 @@
 </tbody>
 </table></div>
 <h3 id="prestimulusobjectsgridtype"><code>preStimulus.objects[].gridType</code></h3>
-<p>0 Hexagonal, 1 Manhattan, 2 Random.</p>
+<p>Spatial arrangement for locust band instances: 0 = Hexagonal lattice, 1 = Rectangular (Manhattan) grid, 2 = Uniform random placement.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -6514,7 +6522,7 @@
 </tbody>
 </table></div>
 <h3 id="prestimulusobjectskappa"><code>preStimulus.objects[].kappa</code></h3>
-<p>Dimensionless heading concentration: 0 uniform, 10 concentrated, 100000 aligned.</p>
+<p>Circular concentration parameter (κ ≥ 0) of the von Mises heading distribution: 0 gives uniform random directions, 2–5 moderate alignment, 10 strong alignment, and ≥1000 near-parallel marching/flight.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -6926,7 +6934,7 @@
 </tbody>
 </table></div>
 <h3 id="prestimulusinitialposition"><code>preStimulus.initialPosition</code></h3>
-<p>World x/y/z, cm. Template ground-eye height 0.5; migration example 100.</p>
+<p>Starting world coordinates {x, y, z} in scene units (centimetres in walking arenas such as Choice, metres on outdoor terrain such as Choice_Selwyn). Typical walking eye height is y = 0.5 cm; terrain flight examples use 10–100 m.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -7051,7 +7059,7 @@
 </tbody>
 </table></div>
 <h3 id="prestimulusinitialrotation"><code>preStimulus.initialRotation</code></h3>
-<p>Euler x/y/z degrees.</p>
+<p>Starting orientation as Euler angles {x: pitch, y: yaw, z: roll} in degrees. Yaw 0° faces +Z (North); +90° faces +X (East).</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -7176,7 +7184,7 @@
 </tbody>
 </table></div>
 <h3 id="prestimulusrandominitialrotation"><code>preStimulus.randomInitialRotation</code></h3>
-<p>Random starting yaw; Choice shares that sampled yaw across its rigs.</p>
+<p>Sample a random starting yaw at the start of the trial so directional preferences are not confounded with arena coordinates.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -7224,7 +7232,7 @@
 </tbody>
 </table></div>
 <h3 id="prestimulusstimuli"><code>preStimulus.stimuli</code></h3>
-<p>Required nonempty stimulus list.</p>
+<p>Ordered list of visual grating/drum steps presented in the Optomotor scene. Reorder, duplicate, or generate parameter sweeps directly in Stimulus Studio.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -8439,6 +8447,7 @@
 </tbody>
 </table></div>
 <h3 id="prestimulusnightskyskyeuleroffset"><code>preStimulus.nightSky.skyEulerOffset</code></h3>
+<p>3D celestial orientation offset {x, y, z} in degrees applied to the rendered sky sphere (for tilted arenas or custom celestial pole experiments).</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -8658,6 +8667,7 @@
 </tbody>
 </table></div>
 <h3 id="prestimulusnightskyhorizonmaskdegrees"><code>preStimulus.nightSky.horizonMaskDegrees</code></h3>
+<p>Elevation cutoff angle in degrees for sky masking (0° masks below the mathematical horizon; positive values mask higher above the horizon, negative values reveal below).</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -8901,7 +8911,7 @@
 </tbody>
 </table></div>
 <h3 id="prestimulusskyboxpath"><code>preStimulus.skyboxPath</code></h3>
-<p>Panorama path under StreamingAssets; takes precedence over nightSky. Uses Choice's legacy image loader.</p>
+<p>Equirectangular 360° panorama image path (2:1 aspect ratio, PNG/JPG/EXR/HDR) relative to StreamingAssets or imported into Skyboxes/. Takes precedence over nightSky when set.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -10210,6 +10220,7 @@
 </tbody>
 </table></div>
 <h3 id="stimulusobjectstargetsizemeters"><code>stimulus.objects[].targetSizeMeters</code></h3>
+<p>Automatic physical bounding-box size in metres: scales imported .glb models or prefabs uniformly so their largest dimension matches this physical size regardless of authoring units.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -10245,6 +10256,7 @@
 </tbody>
 </table></div>
 <h3 id="stimulusobjectsenablecollider"><code>stimulus.objects[].enableCollider</code></h3>
+<p>Generate or keep physics colliders on this stimulus object so walking/flying collision and spatial triggers interact with its geometry.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -10341,7 +10353,7 @@
 </table></div>
 <p>UI <code>enabledWhen</code>: <code>{"property":"useHeadingReference","oneOf":[true]}</code>. This governs the form, not removal of stored values.</p>
 <h3 id="stimulusobjectstype"><code>stimulus.objects[].type</code></h3>
-<p>Required prefab name, e.g. tree01 or LocustBand_black.</p>
+<p>Built-in scene object or catalog prefab (for example VerticalBar, Sphere, Cylinder, tree01, or LocustBand_black). Overridden when a custom modelPath (.glb) is set.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -10365,7 +10377,7 @@
 </tbody>
 </table></div>
 <h3 id="stimulusobjectsposition"><code>stimulus.objects[].position</code></h3>
-<p>World zero if absent; position object described below.</p>
+<p>Cartesian 3D world coordinates {x, y, z} in scene units (cm in walking arenas, m on terrain). +Z is forward/North (0°), +X is right/East (+90°), +Y is up.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -10393,7 +10405,7 @@
 </tbody>
 </table></div>
 <h3 id="stimulusobjectspositionradius"><code>stimulus.objects[].position.radius</code></h3>
-<p>Cylinder dimensions in world units; controller applies fallback/minimum geometry.</p>
+<p>Horizontal radius (in scene units: cm for walking arenas) of a cylindrical spatial decision zone, or radial distance in polar coordinates.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -10457,7 +10469,7 @@
 </tbody>
 </table></div>
 <h3 id="stimulusobjectspositionheight"><code>stimulus.objects[].position.height</code></h3>
-<p>Fraction of display width/height.</p>
+<p>Vertical height in scene units (for cylindrical zones or polar object elevation).</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -10585,7 +10597,7 @@
 </tbody>
 </table></div>
 <h3 id="stimulusobjectsmaterial"><code>stimulus.objects[].material</code></h3>
-<p>Registered material name; empty keeps prefab material.</p>
+<p>Optional registered Unity material name from the scene catalog (leave blank to keep the object's default material or use appearance overrides).</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -10609,6 +10621,7 @@
 </tbody>
 </table></div>
 <h3 id="stimulusobjectsappearance"><code>stimulus.objects[].appearance</code></h3>
+<p>Non-destructive visual material override (albedo color tint, unlit shading, brightness) applied on top of built-in prefabs or imported .glb assets.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -11021,7 +11034,7 @@
 </tbody>
 </table></div>
 <h3 id="stimulusobjectsscale"><code>stimulus.objects[].scale</code></h3>
-<p>Omitted object resolves to (1,1,1); scalar fields in a supplied object default to 0. Use {x:1,y:1,z:1} for unit scale.</p>
+<p>3D object scale {x, y, z}. For a built-in Cylinder or VerticalBar in a walking Choice arena, x/z set width (cm) and y sets height. Omitted scale defaults to (1, 1, 1).</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -11145,7 +11158,7 @@
 </tbody>
 </table></div>
 <h3 id="stimulusobjectsrotation"><code>stimulus.objects[].rotation</code></h3>
-<p>Nullable Euler x/y/z degrees; all three present overrides mu.</p>
+<p>Explicit 3D orientation {x, y, z} in Euler degrees. When all three axes are provided, overrides scalar yaw (mu).</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -11269,7 +11282,7 @@
 </tbody>
 </table></div>
 <h3 id="stimulusobjectsflip"><code>stimulus.objects[].flip</code></h3>
-<p>Negate X scale.</p>
+<p>Mirror the object horizontally by negating its local X scale.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -11329,7 +11342,7 @@
 </tbody>
 </table></div>
 <h3 id="stimulusobjectsmu"><code>stimulus.objects[].mu</code></h3>
-<p>Mean/explicit yaw in degrees.</p>
+<p>Mean heading or object yaw angle in degrees (0° = +Z / North, +90° = +X / East, clockwise from above).</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -11597,7 +11610,7 @@
 </tbody>
 </table></div>
 <h3 id="stimulusobjectsgridtype"><code>stimulus.objects[].gridType</code></h3>
-<p>0 Hexagonal, 1 Manhattan, 2 Random.</p>
+<p>Spatial arrangement for locust band instances: 0 = Hexagonal lattice, 1 = Rectangular (Manhattan) grid, 2 = Uniform random placement.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -11625,7 +11638,7 @@
 </tbody>
 </table></div>
 <h3 id="stimulusobjectskappa"><code>stimulus.objects[].kappa</code></h3>
-<p>Dimensionless heading concentration: 0 uniform, 10 concentrated, 100000 aligned.</p>
+<p>Circular concentration parameter (κ ≥ 0) of the von Mises heading distribution: 0 gives uniform random directions, 2–5 moderate alignment, 10 strong alignment, and ≥1000 near-parallel marching/flight.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -12037,7 +12050,7 @@
 </tbody>
 </table></div>
 <h3 id="stimulusinitialposition"><code>stimulus.initialPosition</code></h3>
-<p>World x/y/z, cm. Template ground-eye height 0.5; migration example 100.</p>
+<p>Starting world coordinates {x, y, z} in scene units (centimetres in walking arenas such as Choice, metres on outdoor terrain such as Choice_Selwyn). Typical walking eye height is y = 0.5 cm; terrain flight examples use 10–100 m.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -12162,7 +12175,7 @@
 </tbody>
 </table></div>
 <h3 id="stimulusinitialrotation"><code>stimulus.initialRotation</code></h3>
-<p>Euler x/y/z degrees.</p>
+<p>Starting orientation as Euler angles {x: pitch, y: yaw, z: roll} in degrees. Yaw 0° faces +Z (North); +90° faces +X (East).</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -12287,7 +12300,7 @@
 </tbody>
 </table></div>
 <h3 id="stimulusrandominitialrotation"><code>stimulus.randomInitialRotation</code></h3>
-<p>Random starting yaw; Choice shares that sampled yaw across its rigs.</p>
+<p>Sample a random starting yaw at the start of the trial so directional preferences are not confounded with arena coordinates.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -12335,7 +12348,7 @@
 </tbody>
 </table></div>
 <h3 id="stimulusstimuli"><code>stimulus.stimuli</code></h3>
-<p>Required nonempty stimulus list.</p>
+<p>Ordered list of visual grating/drum steps presented in the Optomotor scene. Reorder, duplicate, or generate parameter sweeps directly in Stimulus Studio.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -13550,6 +13563,7 @@
 </tbody>
 </table></div>
 <h3 id="stimulusnightskyskyeuleroffset"><code>stimulus.nightSky.skyEulerOffset</code></h3>
+<p>3D celestial orientation offset {x, y, z} in degrees applied to the rendered sky sphere (for tilted arenas or custom celestial pole experiments).</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -13769,6 +13783,7 @@
 </tbody>
 </table></div>
 <h3 id="stimulusnightskyhorizonmaskdegrees"><code>stimulus.nightSky.horizonMaskDegrees</code></h3>
+<p>Elevation cutoff angle in degrees for sky masking (0° masks below the mathematical horizon; positive values mask higher above the horizon, negative values reveal below).</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -14012,7 +14027,7 @@
 </tbody>
 </table></div>
 <h3 id="stimulusskyboxpath"><code>stimulus.skyboxPath</code></h3>
-<p>Panorama path under StreamingAssets; takes precedence over nightSky. Uses Choice's legacy image loader.</p>
+<p>Equirectangular 360° panorama image path (2:1 aspect ratio, PNG/JPG/EXR/HDR) relative to StreamingAssets or imported into Skyboxes/. Takes precedence over nightSky when set.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -15321,6 +15336,7 @@
 </tbody>
 </table></div>
 <h3 id="poststimulusobjectstargetsizemeters"><code>postStimulus.objects[].targetSizeMeters</code></h3>
+<p>Automatic physical bounding-box size in metres: scales imported .glb models or prefabs uniformly so their largest dimension matches this physical size regardless of authoring units.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -15356,6 +15372,7 @@
 </tbody>
 </table></div>
 <h3 id="poststimulusobjectsenablecollider"><code>postStimulus.objects[].enableCollider</code></h3>
+<p>Generate or keep physics colliders on this stimulus object so walking/flying collision and spatial triggers interact with its geometry.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -15452,7 +15469,7 @@
 </table></div>
 <p>UI <code>enabledWhen</code>: <code>{"property":"useHeadingReference","oneOf":[true]}</code>. This governs the form, not removal of stored values.</p>
 <h3 id="poststimulusobjectstype"><code>postStimulus.objects[].type</code></h3>
-<p>Required prefab name, e.g. tree01 or LocustBand_black.</p>
+<p>Built-in scene object or catalog prefab (for example VerticalBar, Sphere, Cylinder, tree01, or LocustBand_black). Overridden when a custom modelPath (.glb) is set.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -15476,7 +15493,7 @@
 </tbody>
 </table></div>
 <h3 id="poststimulusobjectsposition"><code>postStimulus.objects[].position</code></h3>
-<p>World zero if absent; position object described below.</p>
+<p>Cartesian 3D world coordinates {x, y, z} in scene units (cm in walking arenas, m on terrain). +Z is forward/North (0°), +X is right/East (+90°), +Y is up.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -15504,7 +15521,7 @@
 </tbody>
 </table></div>
 <h3 id="poststimulusobjectspositionradius"><code>postStimulus.objects[].position.radius</code></h3>
-<p>Cylinder dimensions in world units; controller applies fallback/minimum geometry.</p>
+<p>Horizontal radius (in scene units: cm for walking arenas) of a cylindrical spatial decision zone, or radial distance in polar coordinates.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -15568,7 +15585,7 @@
 </tbody>
 </table></div>
 <h3 id="poststimulusobjectspositionheight"><code>postStimulus.objects[].position.height</code></h3>
-<p>Fraction of display width/height.</p>
+<p>Vertical height in scene units (for cylindrical zones or polar object elevation).</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -15696,7 +15713,7 @@
 </tbody>
 </table></div>
 <h3 id="poststimulusobjectsmaterial"><code>postStimulus.objects[].material</code></h3>
-<p>Registered material name; empty keeps prefab material.</p>
+<p>Optional registered Unity material name from the scene catalog (leave blank to keep the object's default material or use appearance overrides).</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -15720,6 +15737,7 @@
 </tbody>
 </table></div>
 <h3 id="poststimulusobjectsappearance"><code>postStimulus.objects[].appearance</code></h3>
+<p>Non-destructive visual material override (albedo color tint, unlit shading, brightness) applied on top of built-in prefabs or imported .glb assets.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -16132,7 +16150,7 @@
 </tbody>
 </table></div>
 <h3 id="poststimulusobjectsscale"><code>postStimulus.objects[].scale</code></h3>
-<p>Omitted object resolves to (1,1,1); scalar fields in a supplied object default to 0. Use {x:1,y:1,z:1} for unit scale.</p>
+<p>3D object scale {x, y, z}. For a built-in Cylinder or VerticalBar in a walking Choice arena, x/z set width (cm) and y sets height. Omitted scale defaults to (1, 1, 1).</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -16256,7 +16274,7 @@
 </tbody>
 </table></div>
 <h3 id="poststimulusobjectsrotation"><code>postStimulus.objects[].rotation</code></h3>
-<p>Nullable Euler x/y/z degrees; all three present overrides mu.</p>
+<p>Explicit 3D orientation {x, y, z} in Euler degrees. When all three axes are provided, overrides scalar yaw (mu).</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -16380,7 +16398,7 @@
 </tbody>
 </table></div>
 <h3 id="poststimulusobjectsflip"><code>postStimulus.objects[].flip</code></h3>
-<p>Negate X scale.</p>
+<p>Mirror the object horizontally by negating its local X scale.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -16440,7 +16458,7 @@
 </tbody>
 </table></div>
 <h3 id="poststimulusobjectsmu"><code>postStimulus.objects[].mu</code></h3>
-<p>Mean/explicit yaw in degrees.</p>
+<p>Mean heading or object yaw angle in degrees (0° = +Z / North, +90° = +X / East, clockwise from above).</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -16708,7 +16726,7 @@
 </tbody>
 </table></div>
 <h3 id="poststimulusobjectsgridtype"><code>postStimulus.objects[].gridType</code></h3>
-<p>0 Hexagonal, 1 Manhattan, 2 Random.</p>
+<p>Spatial arrangement for locust band instances: 0 = Hexagonal lattice, 1 = Rectangular (Manhattan) grid, 2 = Uniform random placement.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -16736,7 +16754,7 @@
 </tbody>
 </table></div>
 <h3 id="poststimulusobjectskappa"><code>postStimulus.objects[].kappa</code></h3>
-<p>Dimensionless heading concentration: 0 uniform, 10 concentrated, 100000 aligned.</p>
+<p>Circular concentration parameter (κ ≥ 0) of the von Mises heading distribution: 0 gives uniform random directions, 2–5 moderate alignment, 10 strong alignment, and ≥1000 near-parallel marching/flight.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -17148,7 +17166,7 @@
 </tbody>
 </table></div>
 <h3 id="poststimulusinitialposition"><code>postStimulus.initialPosition</code></h3>
-<p>World x/y/z, cm. Template ground-eye height 0.5; migration example 100.</p>
+<p>Starting world coordinates {x, y, z} in scene units (centimetres in walking arenas such as Choice, metres on outdoor terrain such as Choice_Selwyn). Typical walking eye height is y = 0.5 cm; terrain flight examples use 10–100 m.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -17273,7 +17291,7 @@
 </tbody>
 </table></div>
 <h3 id="poststimulusinitialrotation"><code>postStimulus.initialRotation</code></h3>
-<p>Euler x/y/z degrees.</p>
+<p>Starting orientation as Euler angles {x: pitch, y: yaw, z: roll} in degrees. Yaw 0° faces +Z (North); +90° faces +X (East).</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -17398,7 +17416,7 @@
 </tbody>
 </table></div>
 <h3 id="poststimulusrandominitialrotation"><code>postStimulus.randomInitialRotation</code></h3>
-<p>Random starting yaw; Choice shares that sampled yaw across its rigs.</p>
+<p>Sample a random starting yaw at the start of the trial so directional preferences are not confounded with arena coordinates.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -17446,7 +17464,7 @@
 </tbody>
 </table></div>
 <h3 id="poststimulusstimuli"><code>postStimulus.stimuli</code></h3>
-<p>Required nonempty stimulus list.</p>
+<p>Ordered list of visual grating/drum steps presented in the Optomotor scene. Reorder, duplicate, or generate parameter sweeps directly in Stimulus Studio.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -18661,6 +18679,7 @@
 </tbody>
 </table></div>
 <h3 id="poststimulusnightskyskyeuleroffset"><code>postStimulus.nightSky.skyEulerOffset</code></h3>
+<p>3D celestial orientation offset {x, y, z} in degrees applied to the rendered sky sphere (for tilted arenas or custom celestial pole experiments).</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -18880,6 +18899,7 @@
 </tbody>
 </table></div>
 <h3 id="poststimulusnightskyhorizonmaskdegrees"><code>postStimulus.nightSky.horizonMaskDegrees</code></h3>
+<p>Elevation cutoff angle in degrees for sky masking (0° masks below the mathematical horizon; positive values mask higher above the horizon, negative values reveal below).</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -19123,7 +19143,7 @@
 </tbody>
 </table></div>
 <h3 id="poststimulusskyboxpath"><code>postStimulus.skyboxPath</code></h3>
-<p>Panorama path under StreamingAssets; takes precedence over nightSky. Uses Choice's legacy image loader.</p>
+<p>Equirectangular 360° panorama image path (2:1 aspect ratio, PNG/JPG/EXR/HDR) relative to StreamingAssets or imported into Skyboxes/. Takes precedence over nightSky when set.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>

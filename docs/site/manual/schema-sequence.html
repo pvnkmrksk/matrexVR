@@ -228,7 +228,7 @@
 </table></div>
 <h2 id="loop-group">loop group</h2>
 <h3 id="loop"><code>loop</code></h3>
-<p>Repeat outer sequence; templates explicitly use false.</p>
+<p>Repeat the experiment sequence continuously until stopped (or from loopStartIndex when set). Templates default to false for single-pass protocols.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -253,7 +253,7 @@
 </table></div>
 <h2 id="sequences-group">sequences group</h2>
 <h3 id="sequences"><code>sequences</code></h3>
-<p>Required nonempty array of scene steps.</p>
+<p>Ordered list of experiment blocks executed in this sequence.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -374,7 +374,7 @@
 </tbody>
 </table></div>
 <h3 id="sequencesduration"><code>sequences[].duration</code></h3>
-<p>Outer step time, seconds; use a positive duration.</p>
+<p>Block duration in seconds (positive number). When a phased experiment defines preStimulus/stimulus/postStimulus, the phase durations govern timing and this outer duration acts as a fallback.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -915,7 +915,7 @@
 </tbody>
 </table></div>
 <h3 id="sequencesparameters"><code>sequences[].parameters</code></h3>
-<p>Controller-specific dictionary.</p>
+<p>Block-specific stimulus reference (such as configFile or design) and per-block overrides.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -1480,7 +1480,7 @@
 </table></div>
 <p>UI <code>visibleWhen</code>: <code>{"ancestorProperty":"sceneName","notEquals":"Choice_desync"}</code>. This governs the form, not removal of stored values.</p>
 <h3 id="sequencesparametersdesign"><code>sequences[].parameters.design</code></h3>
-<p>Dynamic Choice design file.</p>
+<p>Path to a Dynamic Choice (Choice_desync) trial-design JSON file relative to the active Config / StreamingAssets root.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
