@@ -1358,16 +1358,15 @@ void ManageTimerAndTransitions()
             }
             if (reference.BlocksPresentationTimer) return;
         }
-        if (stepSetupFrame >= 0)
+        if (stepSetupFrame >= 0 && Time.frameCount <= stepSetupFrame + 1)
         {
-            if (Time.frameCount <= stepSetupFrame + 1)
-            {
-                if (Time.frameCount > stepSetupFrame) stepSetupFrame = -1;
-                return;
-            }
-            stepSetupFrame = -1;
+            if (Time.frameCount > stepSetupFrame) stepSetupFrame = -1;
         }
-        timer -= Time.deltaTime;
+        else
+        {
+            stepSetupFrame = -1;
+            timer -= Time.deltaTime;
+        }
     }
 
     if (timer > 0) return;   // still running this step

@@ -574,13 +574,13 @@ public static class DatasetReadmeGenerator
                 if (optoStimuli.Count == 1 && firstStim != null)
                 {
                     string wf = NonEmpty((string)firstStim["waveform"]) ?? "Auto";
-                    string axis = NonEmpty((string)firstStim["axis"]) ?? "Yaw";
+                    string axis = NonEmpty((string)firstStim["rotationAxis"]) ?? NonEmpty((string)firstStim["axis"]) ?? "Yaw";
                     parts.Add($"optomotor {wf} ({axis}, freq={FormatDouble(firstStim["frequency"], "0.###")}, speed={FormatDouble(firstStim["speed"], "0.###")}°/s, c={FormatDouble(firstStim["contrast"], "0.###")})");
                 }
                 else
                 {
                     string waveforms = string.Join("/", optoStimuli.OfType<JObject>().Select(s => NonEmpty((string)s["waveform"]) ?? "Auto").Distinct());
-                    string axes = string.Join("/", optoStimuli.OfType<JObject>().Select(s => NonEmpty((string)s["axis"]) ?? "Yaw").Distinct());
+                    string axes = string.Join("/", optoStimuli.OfType<JObject>().Select(s => NonEmpty((string)s["rotationAxis"]) ?? NonEmpty((string)s["axis"]) ?? "Yaw").Distinct());
                     parts.Add($"{optoStimuli.Count} optomotor stimuli ({waveforms}; axes={axes})");
                 }
             }
