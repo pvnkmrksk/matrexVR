@@ -67,8 +67,10 @@ public class OptomotorSceneController : MonoBehaviour, IInSceneSequencer
         }
 
         UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(drumObject, gameObject.scene);
-        drumRotator = drumObject.GetComponent<DrumRotator>() ?? drumObject.AddComponent<DrumRotator>();
-        sinusoidalGrating = drumObject.GetComponent<SinusoidalGrating>() ?? drumObject.AddComponent<SinusoidalGrating>();
+        drumRotator = drumObject.GetComponent<DrumRotator>();
+        if (drumRotator == null) drumRotator = drumObject.AddComponent<DrumRotator>();
+        sinusoidalGrating = drumObject.GetComponent<SinusoidalGrating>();
+        if (sinusoidalGrating == null) sinusoidalGrating = drumObject.AddComponent<SinusoidalGrating>();
         drumObject.AddComponent<OptomotorDataLogger>();
         drumObject.AddComponent<RecordedWorldStateTarget>().Key = "optomotor-drum";
         drumObject.AddComponent<OptomotorRecordedState>().Controller = this;

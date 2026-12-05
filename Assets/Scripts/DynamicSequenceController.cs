@@ -773,7 +773,8 @@ public partial class DynamicSequenceController : MonoBehaviour, IInSceneSequence
             foreach (Camera cam in targetRig.GetComponentsInChildren<Camera>(true))
             {
                 cam.clearFlags = CameraClearFlags.Skybox;
-                var local = cam.GetComponent<Skybox>() ?? cam.gameObject.AddComponent<Skybox>();
+                var local = cam.GetComponent<Skybox>();
+                if (local == null) local = cam.gameObject.AddComponent<Skybox>();
                 local.material = resolvedMaterial;
                 local.enabled = true;
             }
