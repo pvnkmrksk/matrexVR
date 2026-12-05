@@ -323,7 +323,9 @@ namespace ConfigurationUI
         private bool ApparatusDraft => !ApparatusConfigured && !DesktopQuickStart.IsQuickStart(Workspace);
 
         private List<string> PrimaryActionErrors() =>
-            ApparatusDraft ? ApparatusConfigurationErrors() : Workspace.Validate();
+            (ApparatusDraft || (CurrentArea == WorkbenchArea.RigSetup && !CurrentDemo))
+                ? ApparatusConfigurationErrors()
+                : Workspace.Validate();
 
         private WorkbenchActionDecision EvaluatePrimaryAction(int validationErrorCount)
         {
@@ -355,8 +357,18 @@ namespace ConfigurationUI
                 OpenLibrarySelection();
                 return;
             }
-            if (ApparatusDraft)
+            if (ApparatusDraft || CurrentArea == WorkbenchArea.RigSetup)
             {
+                if (CurrentDemo && CurrentArea == WorkbenchArea.RigSetup)
+                {
+                    RequireApplied();
+                    Workspace.SaveAll();
+                    SaveMetadata();
+                    MainController.Instance?.ApplyIdleFrameTiming((JObject)Workspace.System.Root);
+                    ShowSessionHome();
+                    UpdateStatus("Desktop demo settings saved.");
+                    return;
+                }
                 FinishApparatusConfiguration();
                 return;
             }
@@ -528,12 +540,12 @@ namespace ConfigurationUI
             var launchActions = Row();
             launchActions.style.flexWrap = Wrap.Wrap;
             launchActions.style.marginTop = 4;
-            var chooseExpBtn = StudioButton("Choose Experiment (①)", "overview", OpenExperimentPresets, "quiet");
+            var chooseExpBtn = StudioButton("Choose Experiment ①", "overview", OpenExperimentPresets, "quiet");
             chooseExpBtn.name = "demo-open-presets";
             chooseExpBtn.tooltip = "Browse all 9 publication modalities and 29 ready-made study sequences.";
             launchActions.Add(chooseExpBtn);
 
-            var configStepsBtn = StudioButton("Configure Steps (②)", "sequence", OpenSequenceSteps, "quiet");
+            var configStepsBtn = StudioButton("Configure Steps ②", "sequence", OpenSequenceSteps, "quiet");
             configStepsBtn.name = "demo-open-steps";
             configStepsBtn.tooltip = "Inspect or reorder sequence steps and step parameters.";
             launchActions.Add(configStepsBtn);
@@ -638,8 +650,8 @@ namespace ConfigurationUI
             // Left Column: Active Cohort Animal IDs (TOP!) + Compact Session & Recording Card
             var leftCol = new VisualElement();
             leftCol.AddToClassList("rig-col");
-            leftCol.style.flexBasis = 540;
-            leftCol.style.flexGrow = 1.25f;
+            leftCol.style.flexBasis = 580;
+            leftCol.style.flexGrow = 1.35f;
             columns.Add(leftCol);
 
             BuildActiveCohortCard(leftCol, rigs);
@@ -659,7 +671,7 @@ namespace ConfigurationUI
         private void BuildActiveCohortCard(VisualElement parent, List<JObject> rigs)
         {
             var cohortActions = Row();
-            var increment = StudioButton("+ Next Cohort IDs", "next", () =>
+            var increment = StudioButton("+ Next Cohort IDs", "plus", () =>
             {
                 var active = rigs.Select(r => (string)r["vrId"]).ToList();
                 previousAnimalIds = metadata.Animals.Where(a => active.Contains(a.VR)).ToDictionary(a => a.VR, a => a.AnimalID);
@@ -705,7 +717,9 @@ namespace ConfigurationUI
                 var fly = metadata.Animals.First(f => f.VR == id);
                 var card = new VisualElement { name = "subject-" + id };
                 card.AddToClassList("subject-card");
-                card.style.flexBasis = rigs.Count > 2 ? 250 : 280;
+                card.style.flexBasis = rigs.Count > 2 ? 285 : 310;
+                card.style.minWidth = 264;
+                card.style.flexGrow = 1;
                 card.style.paddingTop = card.style.paddingBottom = 10;
                 card.style.paddingLeft = card.style.paddingRight = 12;
                 grid.Add(card);
@@ -735,7 +749,9 @@ namespace ConfigurationUI
                         }, false),
                         "recording-save-video-" + id);
                     videoSwitch.tooltip = "Record native tracker camera video for " + id + " alongside pose logs.";
-                    card.Add(WorkbenchComponents.FormRow("Tracker video", videoSwitch, isLast: true, compact: true));
+                    var videoRow = WorkbenchComponents.FormRow("Tracker video", videoSwitch, isLast: true, compact: true);
+                    StyleCompactSubjectRow(videoRow);
+                    card.Add(videoRow);
                 }
             }
 
@@ -824,12 +840,12 @@ namespace ConfigurationUI
                 order = "Randomized complete blocks · Hard stop";
 
             var actions = Row();
-            var switchExp = StudioButton(ApparatusConfigured ? "Switch Experiment (①)" : "Presets (①)", "overview", OpenExperimentPresets, "quiet");
+            var switchExp = StudioButton(ApparatusConfigured ? "Switch Experiment ①" : "Presets ①", "overview", OpenExperimentPresets, "quiet");
             switchExp.name = "session-load-sequence";
             switchExp.tooltip = "Choose from the 9 publication modalities or ready-made study sequences.";
             actions.Add(switchExp);
 
-            var editSteps = StudioButton(ApparatusConfigured ? "Edit Steps (②)" : "Steps (②)", "sequence", OpenSequenceSteps, "quiet");
+            var editSteps = StudioButton(ApparatusConfigured ? "Edit Steps ②" : "Steps ②", "sequence", OpenSequenceSteps, "quiet");
             editSteps.name = "session-edit-sequence";
             editSteps.tooltip = "Arrange sequence steps, durations, and closed-loop gains.";
             actions.Add(editSteps);
@@ -1103,7 +1119,7 @@ namespace ConfigurationUI
             scenePill.tooltip = "Scene: " + sceneName;
             row.Add(scenePill);
             row.Add(Pill(ExperimentBlocks.Time(ExperimentBlocks.EffectiveDuration(config, ExperimentBlocks.Number(block["duration"]))), "accent"));
-            row.Add(IconButton("settings", "Edit step " + (index + 1) + " details (③)", () => OpenStepDetails(index)));
+            row.Add(IconButton("settings", "Edit step " + (index + 1) + " details ③", () => OpenStepDetails(index)));
         }
 
         private void BuildExperimentConfigs()
@@ -1112,7 +1128,7 @@ namespace ConfigurationUI
             var headerActions = Row();
             var blankBtn = StudioButton("+ Blank Experiment", "plus", CreateBlankExperiment, "quiet");
             blankBtn.name = "create-blank-experiment";
-            blankBtn.tooltip = "Create a clean single-step sequence under UserConfigs/ and open Stage ② (Sequence Steps).";
+            blankBtn.tooltip = "Create a clean single-step sequence under UserConfigs/ and open Stage ② Sequence Steps.";
             headerActions.Add(blankBtn);
 
             var addBlockModalBtn = StudioButton("Stimulus Library…", "sequence", () => ShowExperimentLibrary(null, false), "quiet");
@@ -1129,7 +1145,7 @@ namespace ConfigurationUI
 
             // Top Active Experiment Banner (1-click advance to Stage 2 or Start)
             var activeBannerActions = Row();
-            var configureStepsBtn = StudioButton("Configure Steps (②) →", "sequence", OpenSequenceSteps, "quiet");
+            var configureStepsBtn = StudioButton("Configure Steps ② →", "sequence", OpenSequenceSteps, "quiet");
             configureStepsBtn.name = "preset-banner-open-steps";
             activeBannerActions.Add(configureStepsBtn);
 
@@ -1244,7 +1260,7 @@ namespace ConfigurationUI
                     envMeta.AddToClassList("preset-card-meta");
                     footRow.Add(envMeta);
 
-                    var openCta = new Label(isCurrent ? "Review steps (②) →" : "Select & steps (②) →") { pickingMode = PickingMode.Ignore };
+                    var openCta = new Label(isCurrent ? "Review steps ② →" : "Select & steps ② →") { pickingMode = PickingMode.Ignore };
                     openCta.AddToClassList("preset-card-modality");
                     footRow.Add(openCta);
                     card.Add(footRow);
@@ -1266,7 +1282,7 @@ namespace ConfigurationUI
                                 continue;
                             rendered++;
                             var stimCard = Button("", () => AddPresetBlock(stimPreset, stimPreset.Scene, null), "preset-gallery-card");
-                            stimCard.tooltip = $"Bookmarked stimulus: {stimPreset.Reference}\nClick to append as a step and open Sequence Steps (②).";
+                            stimCard.tooltip = $"Bookmarked stimulus: {stimPreset.Reference}\nClick to append as a step and open Sequence Steps ②.";
 
                             var topRow = new VisualElement { pickingMode = PickingMode.Ignore };
                             topRow.AddToClassList("preset-card-top");
@@ -1291,7 +1307,7 @@ namespace ConfigurationUI
                             var envLbl = new Label(ExperimentBlocks.HumanSceneName(stimPreset.Scene)) { pickingMode = PickingMode.Ignore };
                             envLbl.AddToClassList("preset-card-meta");
                             footRow.Add(envLbl);
-                            var cta = new Label("+ Append step (②) →") { pickingMode = PickingMode.Ignore };
+                            var cta = new Label("+ Append step ② →") { pickingMode = PickingMode.Ignore };
                             cta.AddToClassList("preset-card-modality");
                             footRow.Add(cta);
                             stimCard.Add(footRow);

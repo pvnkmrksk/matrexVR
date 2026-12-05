@@ -367,7 +367,9 @@ namespace ConfigurationUI
 
                 wrap.Add(button);
                 wrap.Add(clearBtn);
-                parent.Add(WorkbenchComponents.FormRow(topic.Label, wrap, isLast: isLast, compact: true, name: rowName, tooltipOverride: tip));
+                var pickerRow = WorkbenchComponents.FormRow(topic.Label, wrap, isLast: isLast, compact: true, name: rowName, tooltipOverride: tip);
+                if (topic.Scope == "Animal") StyleCompactSubjectRow(pickerRow);
+                parent.Add(pickerRow);
                 return;
             }
 
@@ -380,9 +382,22 @@ namespace ConfigurationUI
                 var choice = TopicChoice("", options, string.IsNullOrEmpty(text) ? "Unspecified" : text);
                 choice.name = rowName;
                 choice.tooltip = tip;
-                choice.style.width = topic.Scope == "Animal" ? 168 : 204;
+                if (topic.Scope == "Animal")
+                {
+                    choice.style.width = StyleKeyword.Auto;
+                    choice.style.flexGrow = 1;
+                    choice.style.flexShrink = 1;
+                    choice.style.minWidth = 96;
+                    choice.style.maxWidth = 172;
+                }
+                else
+                {
+                    choice.style.width = 204;
+                }
                 choice.RegisterValueChangedCallback(e => Changed(e.newValue));
-                parent.Add(WorkbenchComponents.FormRow(topic.Label, choice, isLast: isLast, compact: true, tooltipOverride: tip));
+                var choiceRow = WorkbenchComponents.FormRow(topic.Label, choice, isLast: isLast, compact: true, tooltipOverride: tip);
+                if (topic.Scope == "Animal") StyleCompactSubjectRow(choiceRow);
+                parent.Add(choiceRow);
                 return;
             }
 
@@ -393,7 +408,9 @@ namespace ConfigurationUI
                     on => Changed(on),
                     name: rowName,
                     tooltip: tip);
-                parent.Add(WorkbenchComponents.FormRow(topic.Label, sw, isLast: isLast, compact: true, tooltipOverride: tip));
+                var swRow = WorkbenchComponents.FormRow(topic.Label, sw, isLast: isLast, compact: true, tooltipOverride: tip);
+                if (topic.Scope == "Animal") StyleCompactSubjectRow(swRow);
+                parent.Add(swRow);
                 return;
             }
 
@@ -410,9 +427,22 @@ namespace ConfigurationUI
                 : topic.Key == "AnimalID"
                     ? "Enter ID (optional)"
                     : "Optional";
-            input.style.width = topic.Scope == "Animal"
-                ? (topic.Kind == "Number" && !string.IsNullOrEmpty(topic.Unit) ? 110 : 168)
-                : (topic.Key == "Comments" ? 280 : (topic.Kind == "Number" && !string.IsNullOrEmpty(topic.Unit) ? 132 : 220));
+            if (topic.Scope == "Animal")
+            {
+                input.style.width = StyleKeyword.Auto;
+                input.style.flexGrow = 1;
+                input.style.flexShrink = 1;
+                input.style.minWidth = topic.Kind == "Number" && !string.IsNullOrEmpty(topic.Unit) ? 76 : 96;
+                input.style.maxWidth = topic.Kind == "Number" && !string.IsNullOrEmpty(topic.Unit) ? 120 : 172;
+            }
+            else
+            {
+                input.style.width = StyleKeyword.Auto;
+                input.style.flexGrow = 1;
+                input.style.flexShrink = 1;
+                input.style.minWidth = topic.Kind == "Number" && !string.IsNullOrEmpty(topic.Unit) ? 96 : 140;
+                input.style.maxWidth = topic.Key == "Comments" ? 300 : (topic.Kind == "Number" && !string.IsNullOrEmpty(topic.Unit) ? 132 : 260);
+            }
 
             string selectedUnit = current is JObject q ? (string)q["unit"] ?? topic.Unit : topic.Unit;
             void CommitNumber(string value)
@@ -467,7 +497,34 @@ namespace ConfigurationUI
 
             var formRow = WorkbenchComponents.FormRow(topic.Label, controlToMount, isLast: isLast, compact: true, tooltipOverride: tip);
             formRow.style.maxWidth = 860;
+            if (topic.Scope == "Animal") StyleCompactSubjectRow(formRow);
+            else
+            {
+                var rhs = formRow.Q(className: "ui-form-control");
+                if (rhs != null) { rhs.style.flexGrow = 1; rhs.style.flexShrink = 1; rhs.style.minWidth = 0; rhs.style.justifyContent = Justify.FlexEnd; }
+            }
             parent.Add(formRow);
+        }
+
+        internal static void StyleCompactSubjectRow(VisualElement formRow)
+        {
+            if (formRow == null) return;
+            var lhs = formRow.Q(className: "ui-form-label");
+            if (lhs != null)
+            {
+                lhs.style.minWidth = 76;
+                lhs.style.width = 86;
+                lhs.style.marginRight = 8;
+                lhs.style.flexShrink = 0;
+            }
+            var rhs = formRow.Q(className: "ui-form-control");
+            if (rhs != null)
+            {
+                rhs.style.flexGrow = 1;
+                rhs.style.flexShrink = 1;
+                rhs.style.minWidth = 0;
+                rhs.style.justifyContent = Justify.FlexEnd;
+            }
         }
 
         private void BuildCompactPreExperimentTopicField(

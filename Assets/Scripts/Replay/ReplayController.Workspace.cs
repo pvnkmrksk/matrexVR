@@ -30,9 +30,25 @@ public partial class ReplayController
         float margin = 12 * scale;
         var header = ReplayHeaderRect(Screen.width, Screen.height, scale);
         var transport = ReplayToolbarRect(Screen.width, Screen.height, scale);
-        var bar = new Rect(margin, header.yMax + 8 * scale, Screen.width - margin * 2, 40 * scale);
+        float barY = header.yMax + 8 * scale;
+        float barHeight = 40 * scale;
+        float barRight = Screen.width - margin;
+        if (mediaPanel != null)
+        {
+            var mediaRect = mediaPanel.ScreenRect;
+            if (mediaRect.width > 0 && mediaRect.yMax > barY)
+            {
+                barRight = Mathf.Max(margin + 500 * scale, mediaRect.x - 10 * scale);
+            }
+            else if (mediaRect.width <= 0)
+            {
+                float estimatedWidth = Mathf.Clamp(350 * scale, Mathf.Min(280 * scale, Screen.width * .44f), Screen.width * .44f);
+                barRight = Mathf.Max(margin + 500 * scale, Screen.width - estimatedWidth - 22 * scale);
+            }
+        }
+        var bar = new Rect(margin, barY, Mathf.Max(1, barRight - margin), barHeight);
         float top = bar.yMax + 8 * scale;
-        var content = new Rect(bar.x, top, bar.width, Mathf.Max(1, transport.y - 8 * scale - top));
+        var content = new Rect(margin, top, Screen.width - margin * 2, Mathf.Max(1, transport.y - 8 * scale - top));
         if (!UseReplayGrid) return new ReplayWorkspaceGeometry { Bar = bar, Overview = content };
 
         float dividerWidth = 14 * scale;
@@ -101,8 +117,8 @@ public partial class ReplayController
         var bottom = layout.Overview.yMax;
         ReplayFill(new Rect(0, 0, Screen.width, top), ReplayWorkspaceBackground);
         ReplayFill(new Rect(0, bottom, Screen.width, Screen.height - bottom), ReplayWorkspaceBackground);
-        ReplayFill(new Rect(0, top, layout.Bar.x, bottom - top), ReplayWorkspaceBackground);
-        ReplayFill(new Rect(layout.Bar.xMax, top, Screen.width - layout.Bar.xMax, bottom - top), ReplayWorkspaceBackground);
+        ReplayFill(new Rect(0, top, layout.Overview.x > 0 && layout.Grid.width <= 0 ? layout.Overview.x : layout.Grid.x, bottom - top), ReplayWorkspaceBackground);
+        ReplayFill(new Rect(layout.Overview.xMax, top, Screen.width - layout.Overview.xMax, bottom - top), ReplayWorkspaceBackground);
 
         bool canInteract = folderPicker == null && mediaPanel?.HasModal != true;
         Vector2 pointer = Event.current.mousePosition;
@@ -127,30 +143,38 @@ public partial class ReplayController
                 SetReplayImageMode(false);
         }
 
-        GUI.Label(new Rect(x + 8 * scale, y, 280 * scale, height),
-            selectedView >= 0 ? rigOrder[selectedView] + " · First person" :
-            UseReplayGrid ? cameraViewOrder.Count + " first-person feeds  ·  God’s-eye" : "God’s-eye overview", replayContext);
-
         float right = layout.Bar.xMax - 7 * scale;
-        if (ReplayWorkspaceButton(new Rect(right - 92 * scale, y, 92 * scale, height), "refresh-cw", "Reset", "Restore the default equal split and fit the overview."))
+        if (ReplayWorkspaceButton(new Rect(right - 86 * scale, y, 86 * scale, height), "refresh-cw", "Reset", "Restore the default equal split and fit the overview."))
             ResetReplayLayout();
-        right -= 98 * scale;
+        right -= 92 * scale;
         if (selectedView < 0)
         {
-            if (ReplayWorkspaceButton(new Rect(right - 64 * scale, y, 64 * scale, height), "eye", "Fit",
+            if (ReplayWorkspaceButton(new Rect(right - 60 * scale, y, 60 * scale, height), "eye", "Fit",
                 HighContrastOverview ? "Frame the active tracks and visible population." : "Fit all active tracks into the overview."))
                 FitOverview();
-            right -= 70 * scale;
-            if (ReplayWorkspaceButton(new Rect(right - 122 * scale, y, 122 * scale, height), "panel-left", overviewPerspective ? "Perspective" : "Top-down", "Switch the overview camera between perspective and top-down projection.", overviewPerspective))
+            right -= 66 * scale;
+            if (ReplayWorkspaceButton(new Rect(right - 114 * scale, y, 114 * scale, height), "panel-left", overviewPerspective ? "Perspective" : "Top-down", "Switch the overview camera between perspective and top-down projection.", overviewPerspective))
                 ToggleOverviewProjection();
-            right -= 128 * scale;
-            if (!overviewPerspective && ReplayWorkspaceButton(new Rect(right - 150 * scale, y, 150 * scale, height), "sun", "High contrast",
-                "Show locust positions as bright dots on a black background.", HighContrastOverview))
+            right -= 120 * scale;
+            if (!overviewPerspective)
             {
-                overviewHighContrast = !overviewHighContrast;
-                if (overviewUserAdjusted) ApplyOverviewContrast();
-                else FitOverview();
+                if (ReplayWorkspaceButton(new Rect(right - 140 * scale, y, 140 * scale, height), "sun", "High contrast",
+                    "Show locust positions as bright dots on a black background.", HighContrastOverview))
+                {
+                    overviewHighContrast = !overviewHighContrast;
+                    if (overviewUserAdjusted) ApplyOverviewContrast();
+                    else FitOverview();
+                }
+                right -= 146 * scale;
             }
+        }
+
+        float labelWidth = Mathf.Max(0, right - (x + 8 * scale) - 6 * scale);
+        if (labelWidth >= 90 * scale)
+        {
+            GUI.Label(new Rect(x + 8 * scale, y, labelWidth, height),
+                selectedView >= 0 ? rigOrder[selectedView] + " · First person" :
+                UseReplayGrid ? cameraViewOrder.Count + " first-person feeds  ·  God’s-eye" : "God’s-eye overview", replayContext);
         }
 
         if (layout.Grid.width > 0)
@@ -159,9 +183,10 @@ public partial class ReplayController
             ReplayFill(layout.Divider, ReplayWorkspaceBackground);
             var grip = new Rect(layout.Divider.center.x - 6 * scale, layout.Divider.center.y - 12 * scale, 12 * scale, 24 * scale);
             DrawReplayIcon(grip, "grip-vertical", new Color(.47f, .63f, .71f));
+            float fullContentWidth = Mathf.Max(1, layout.Overview.xMax - layout.Grid.x);
             if (DragReplayHandle(layout.Divider, ReplayDragDivider, canInteract, !blocked, ref dividerPointer, out var delta))
             {
-                replaySplitFraction = Mathf.Clamp(replaySplitFraction + delta.x / (layout.Bar.width - layout.Divider.width), .22f, .78f);
+                replaySplitFraction = Mathf.Clamp(replaySplitFraction + delta.x / (fullContentWidth - layout.Divider.width), .22f, .78f);
                 ClearPathFocus();
             }
         }

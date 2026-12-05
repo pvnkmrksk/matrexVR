@@ -24,7 +24,8 @@ namespace ConfigurationUI
     {
         StartExperiment = 0,
         PreparePreExperiment = 1,
-        ApplyRigConfiguration = 2,
+        SaveApparatus = 2,
+        ApplyRigConfiguration = SaveApparatus,
         ReplayRecording = 3,
         LinkUnlinkedStimulus = 4
     }
@@ -90,11 +91,27 @@ namespace ConfigurationUI
             }
 
             bool apparatusDraft = IsApparatusDraft(ctx.IsApparatusConfigured, ctx.IsQuickStart);
+            if (ctx.Area == WorkbenchArea.RigSetup)
+            {
+                return new WorkbenchActionDecision
+                {
+                    Kind = PrimaryActionKind.SaveApparatus,
+                    Label = "Save Rig Setup",
+                    Icon = "system",
+                    Tooltip = apparatusDraft
+                        ? "Validate and save the apparatus, then return to the Run launchpad. The experiment does not start."
+                        : "Validate and save rig hardware settings to system.json. This does not start an experiment.",
+                    Enabled = ctx.ValidationErrorCount == 0 && !ctx.HasRawJsonDraft && !ctx.IsPreparing && !ctx.IsSequenceStopping,
+                    RunTargetBadge = apparatusDraft ? "RIG DRAFT" : "RIG SETUP",
+                    RunTargetTitle = apparatusDraft ? "Save rig setup before running" : "Saves system.json · does not start run"
+                };
+            }
+
             if (apparatusDraft)
             {
                 return new WorkbenchActionDecision
                 {
-                    Kind = PrimaryActionKind.ApplyRigConfiguration,
+                    Kind = PrimaryActionKind.SaveApparatus,
                     Label = "Use configuration",
                     Icon = "system",
                     Tooltip = "Validate and save the apparatus, then return to the experiment workspace. The experiment does not start.",
