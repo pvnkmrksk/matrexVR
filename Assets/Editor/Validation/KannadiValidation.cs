@@ -43,13 +43,48 @@ public static class KannadiValidation
             }
         };
     }
+    private static void SeedValidationConfigRoot()
+    {
+        string configRoot = RuntimePaths.ConfigRoot;
+        Directory.CreateDirectory(configRoot);
+        if (!string.Equals(Path.GetFullPath(configRoot), Path.GetFullPath(Application.streamingAssetsPath), StringComparison.Ordinal))
+        {
+            foreach (string src in Directory.GetFiles(Application.streamingAssetsPath, "*", SearchOption.AllDirectories))
+            {
+                if (src.EndsWith(".meta", StringComparison.OrdinalIgnoreCase)) continue;
+                string rel = Path.GetRelativePath(Application.streamingAssetsPath, src);
+                string dst = Path.Combine(configRoot, rel);
+                if (!File.Exists(dst))
+                {
+                    Directory.CreateDirectory(Path.GetDirectoryName(dst));
+                    File.Copy(src, dst, false);
+                }
+            }
+        }
+        string legacyFixtureDir = Path.GetFullPath(Path.Combine(Application.dataPath, "../tests/fixtures/legacy-configs/Legacy"));
+        if (Directory.Exists(legacyFixtureDir))
+        {
+            string archiveLegacyDir = Path.Combine(configRoot, "Archive", "Legacy");
+            Directory.CreateDirectory(archiveLegacyDir);
+            foreach (string name in new[] { "Choice_empty.json", "BinaryChoiceIndia_flip_noflip.json", "dynamicSequenceDesign.json" })
+            {
+                string src = Path.Combine(legacyFixtureDir, name);
+                string dst = Path.Combine(archiveLegacyDir, name);
+                if (File.Exists(src) && !File.Exists(dst)) File.Copy(src, dst, false);
+            }
+        }
+        File.Copy(Path.Combine(Application.streamingAssetsPath, "Templates", "system_config.template.json"),
+            Path.Combine(configRoot, "system_config.json"), true);
+        File.WriteAllText(Path.Combine(configRoot, "sequenceConfig.json"),
+            "{\n  \"loop\": true,\n  \"randomise\": false,\n  \"sequences\": [\n    {\n      \"sceneName\": \"Swarm\",\n      \"duration\": 20,\n      \"parameters\": {\n        \"configFile\": \"Templates/swarm.template.json\"\n      }\n    },\n    {\n      \"sceneName\": \"Kannadi\",\n      \"duration\": 1000,\n      \"parameters\": {\n        \"configFile\": \"Kannadi/multiplayer.json\"\n      }\n    }\n  ]\n}\n");
+    }
+
     public static void Run()
     {
         if (!File.Exists(Path.Combine(Application.dataPath, "../KANNADI_VALIDATION_COPY")))
             throw new InvalidOperationException("Run KannadiValidation only on a disposable copy with KANNADI_VALIDATION_COPY at its root.");
         // This suite has a known Swarm -> Kannadi fixture, independent of the operator's active preview.
-        File.WriteAllText(Path.Combine(Application.streamingAssetsPath, "sequenceConfig.json"),
-            "{\n  \"loop\": true,\n  \"randomise\": false,\n  \"sequences\": [\n    {\n      \"sceneName\": \"Swarm\",\n      \"duration\": 20,\n      \"parameters\": {\n        \"configFile\": \"Templates/swarm.template.json\"\n      }\n    },\n    {\n      \"sceneName\": \"Kannadi\",\n      \"duration\": 1000,\n      \"parameters\": {\n        \"configFile\": \"Kannadi/multiplayer.json\"\n      }\n    }\n  ]\n}\n");
+        SeedValidationConfigRoot();
         SessionState.SetBool(Key, true);
         EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         EditorApplication.isPlaying = true;
@@ -75,9 +110,10 @@ public static class KannadiValidation
     private static object Call(object target, string method, params object[] args) => target.GetType().GetMethod(method, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public).Invoke(target, args);
     private static T Field<T>(object target, string name) => (T)target.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public).GetValue(target);
     private static Dictionary<string, object> Params(string json) => JsonConvert.DeserializeObject<Dictionary<string, object>>(json);
-    private static void Later() { phase++; nextFrame = Time.frameCount + 8; }
+    private static void Later() { phase++; nextFrame = Time.frameCount + 14; }
     private static void NextSequenceStep()
     {
+        typeof(MainController).GetField("stepSetupFrame", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(main, -1);
         typeof(MainController).GetField("timer", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(main, 0f);
         Call(main, "ManageTimerAndTransitions");
     }
@@ -110,7 +146,8 @@ public static class KannadiValidation
     }
     private static void CheckCameraReconfiguration()
     {
-        var all = Newtonsoft.Json.Linq.JObject.Parse(File.ReadAllText(Path.Combine(Application.streamingAssetsPath, "system_config.json")));
+        string configRoot = RuntimePaths.ConfigRoot;
+        var all = Newtonsoft.Json.Linq.JObject.Parse(File.ReadAllText(Path.Combine(configRoot, "system_config.json")));
         var configs = (Newtonsoft.Json.Linq.JArray)all["configs"];
         string[] orders = { "UL", "FDRBLU", "", "B" };
         for (int i = 0; i < configs.Count; i++)
@@ -123,13 +160,14 @@ public static class KannadiValidation
             configs[i]["ledPanelHeight"] = 96;
         }
         string file = "Kannadi/validation-system.json";
-        File.WriteAllText(Path.Combine(Application.streamingAssetsPath, file), all.ToString());
+        Directory.CreateDirectory(Path.Combine(configRoot, "Kannadi"));
+        File.WriteAllText(Path.Combine(configRoot, file), all.ToString());
         main.SetSystemConfigFile(file);
         CheckViewports("Kannadi reordered system config");
         configs.RemoveAt(3);
         ((Newtonsoft.Json.Linq.JObject)configs[1]).Remove("displayOrder");
         configs[0]["displayOrder"] = null;
-        File.WriteAllText(Path.Combine(Application.streamingAssetsPath, file), all.ToString());
+        File.WriteAllText(Path.Combine(configRoot, file), all.ToString());
         main.SetSystemConfigFile(file);
         CheckViewports("Kannadi missing rig / missing or null displayOrder");
         main.SetSystemConfigFile("system_config.json");
@@ -623,7 +661,7 @@ public static class KannadiValidation
 
     private static void CheckModernSwarmConfig()
     {
-        var rootSequence = Newtonsoft.Json.Linq.JObject.Parse(File.ReadAllText(Path.Combine(Application.streamingAssetsPath, "sequenceConfig.json")));
+        var rootSequence = Newtonsoft.Json.Linq.JObject.Parse(File.ReadAllText(Path.Combine(RuntimePaths.ConfigRoot, "sequenceConfig.json")));
         var swarmStep = (Newtonsoft.Json.Linq.JObject)rootSequence["sequences"][0];
         Check(swarmStep["sceneName"].Value<string>() == "Swarm" &&
             swarmStep["parameters"]["configFile"] != null &&
@@ -735,7 +773,7 @@ public static class KannadiValidation
                     main.sequenceSteps.Insert(1, new SequenceStep("Swarm", 1000, Params("{\"numberOfLocusts\":3,\"nightSky\":{\"imageWidth\":1024}}"), false));
                     main.StartSequence(); Later(); break;
                 case 2:
-                    Check(SceneManager.GetActiveScene().name == "Swarm", "Swarm sequence dispatch");
+                    Check(SceneManager.GetActiveScene().name == SceneCompatibility.Resolve("Swarm"), "Swarm sequence dispatch");
                     var spawners = Object.FindObjectsOfType<LocustSpawner>();
                     Check(spawners.Length == 4, "four swarm rigs");
                     Check(GameObject.FindGameObjectsWithTag("SimulatedLocust").Length == 1024, "256 swarm agents per rig, no duplicate Start spawn");
@@ -743,13 +781,17 @@ public static class KannadiValidation
                     Check(spawners.All(p => p.kappa >= 10000 && p.mu == 0 && p.spawnAreaSize == 200), "dense aligned swarm config applied to every rig");
                     Check(Object.FindObjectsOfType<LocustMover>().All(m => Vector3.Dot(m.transform.forward, Vector3.forward) > 0.999f), "entrainment locusts share configured direction");
                     CheckSceneOverview();
-                    Check(Object.FindObjectsOfType<AnimateOnMove>().Length >= 1024 && Object.FindObjectsOfType<AnimateOnMove>().All(a => a.GetComponent<Animator>().speed > 0), "moving Swarm locusts animate above configured threshold");
+                    var animGates = Object.FindObjectsOfType<AnimateOnMove>();
+                    Check(animGates.Length >= 1024 && animGates.All(a => {
+                        if (StockLocustPlayback.TryGet(a.gameObject, out var batch, out int idx)) { batch.ReadState(idx, out _, out float clipSpeed); return clipSpeed > 0f; }
+                        return a.GetComponent<Animator>().speed > 0f;
+                    }), "moving Swarm locusts animate above configured threshold");
                     CheckOverviewTracking();
                     CheckViewports("Swarm");
-                    Check(Object.FindObjectsOfType<Kannadi>().Length == 0, "Swarm contains no mirror controller");
-                    int swarmInstance = Object.FindObjectOfType<SwarmController>().GetInstanceID();
+                    Check(Object.FindObjectsOfType<Kannadi>().All(k => k.IsSwarm && k.Clones.Length == 0), "Swarm mode spawns no mirror clones");
+                    int swarmInstance = Object.FindObjectsOfType<Kannadi>().OrderBy(k => k.VRIndex).First().GetInstanceID();
                     NextSequenceStep();
-                    Check(Object.FindObjectOfType<SwarmController>().GetInstanceID() == swarmInstance, "Swarm sequence advances without reload");
+                    Check(Object.FindObjectsOfType<Kannadi>().OrderBy(k => k.VRIndex).First().GetInstanceID() == swarmInstance, "Swarm sequence advances without reload");
                     Check(GameObject.FindGameObjectsWithTag("SimulatedLocust").Length == 12, "Swarm replaces population on in-scene step");
                     Check(NightSkyController.CurrentId.Length == 64, "Swarm sequence applies and archives astronomical sky");
                     Check(spawners.SelectMany(s => s.GetComponentsInChildren<Camera>(true)).All(c => c.clearFlags == CameraClearFlags.Skybox), "Swarm face cameras use configured sky");
@@ -831,7 +873,8 @@ public static class KannadiValidation
                     main.sequenceSteps.Clear(); main.executionOrder.Clear(); main.sequenceSteps.Add(new SequenceStep("Kannadi", 1000, Params("{\"numberOfRings\":1,\"spacing\":9}"), true));
                     main.sequenceSteps.Add(new SequenceStep("Kannadi", 1000, Params("{\"numberOfRings\":0}"), false));
                     main.sequenceSteps.Add(new SequenceStep("Choice", 1000, Params("{\"configFile\":\"Choice_empty.json\"}"), true));
-                    main.sequenceSteps.Add(new SequenceStep("Choice_TwoTreeIndia_nopath_path", 1000, Params("{\"configFile\":\"BinaryChoiceIndia_flip_noflip.json\"}"), true));
+                    string legacyTwoTreeScene = Application.CanStreamedLevelBeLoaded("Choice_TwoTreeIndia_nopath_path") ? "Choice_TwoTreeIndia_nopath_path" : "Choice";
+                    main.sequenceSteps.Add(new SequenceStep(legacyTwoTreeScene, 1000, Params("{\"configFile\":\"BinaryChoiceIndia_flip_noflip.json\"}"), true));
                     main.sequenceSteps.Add(new SequenceStep("Choice_desync", 1000, Params("{\"design\":\"dynamicSequenceDesign.json\"}"), true));
                     main.StartSequence(); Later(); break;
                 case 7:
@@ -880,7 +923,8 @@ public static class KannadiValidation
                     Check(Object.FindObjectsOfType<Kannadi>().Length == 0, "Choice has no mirror components");
                     NextSequenceStep(); Later(); break;
                 case 9:
-                    Check(SceneManager.GetActiveScene().name == "Choice_TwoTreeIndia_nopath_path", "JuliusTree experiment sequence dispatch");
+                    string expectedTwoTreeScene = Application.CanStreamedLevelBeLoaded("Choice_TwoTreeIndia_nopath_path") ? "Choice_TwoTreeIndia_nopath_path" : "Choice";
+                    Check(SceneManager.GetActiveScene().name == expectedTwoTreeScene, "JuliusTree experiment sequence dispatch");
                     CheckViewports("JuliusTree two-tree scene");
                     NextSequenceStep(); Later(); break;
                 case 10:

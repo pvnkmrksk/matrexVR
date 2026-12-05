@@ -170,10 +170,16 @@ public class OptomotorSceneController : MonoBehaviour, IInSceneSequencer
             ApplyStimulusConfig(currentStimulusIndex);
             OptomotorStimulus currentStimulus = optomotorConfig.stimuli[currentStimulusIndex];
             double duration = Math.Max(0.0, currentStimulus.duration);
-            nextSwitchTime += duration;
-
-            while (isRunning && Time.timeAsDouble < nextSwitchTime)
-                yield return null;
+            if (Application.isPlaying)
+            {
+                nextSwitchTime += duration;
+                while (isRunning && Time.timeAsDouble < nextSwitchTime)
+                    yield return null;
+            }
+            else
+            {
+                yield return new WaitForSeconds((float)duration);
+            }
 
             currentStimulusIndex = (currentStimulusIndex + 1) % optomotorConfig.stimuli.Count;
             if (currentStimulusIndex == 0 && !optomotorConfig.loop)
