@@ -23,7 +23,7 @@ namespace ConfigurationUI
         {
             AddToClassList("studio-icon");pickingMode=PickingMode.Ignore;
             mirror=kind=="redo";upsideDown=kind=="up";
-            if(kind=="led-panels"||kind=="monitor-array")
+            if(kind=="led-panels"||kind=="monitor-array"||kind=="check"||kind=="close"||kind=="x")
             {vectorKind=kind;generateVisualContent+=Draw;return;}
             string name=Names.TryGetValue(kind??"",out string mapped)?mapped:"circle-dot";
             if(!Textures.TryGetValue(name,out texture)) { texture=Resources.Load<Texture2D>("ConfigurationUI/Icons/"+name);Textures[name]=texture; }
@@ -46,7 +46,20 @@ namespace ConfigurationUI
             float size=Mathf.Min(contentRect.width,contentRect.height);
             if(size<=0)return;
             var painter=context.painter2D;painter.lineWidth=Mathf.Max(1.25f,size/20);painter.strokeColor=resolvedStyle.color;
-            float x=contentRect.x+(contentRect.width-size)/2,y=contentRect.y+(contentRect.height-size)/2;
+            float x=contentRect.x+(contentRect.width-size)/2,y=contentRect.height>0?contentRect.y+(contentRect.height-size)/2:0;
+            if(vectorKind=="check")
+            {
+                painter.lineWidth=Mathf.Max(1.5f,size/10.5f);painter.lineCap=LineCap.Round;painter.lineJoin=LineJoin.Round;
+                painter.BeginPath();painter.MoveTo(new Vector2(x+.18f*size,y+.52f*size));painter.LineTo(new Vector2(x+.42f*size,y+.76f*size));painter.LineTo(new Vector2(x+.84f*size,y+.26f*size));painter.Stroke();
+                return;
+            }
+            if(vectorKind=="close"||vectorKind=="x")
+            {
+                painter.lineWidth=Mathf.Max(1.5f,size/10.5f);painter.lineCap=LineCap.Round;painter.lineJoin=LineJoin.Round;
+                painter.BeginPath();painter.MoveTo(new Vector2(x+.24f*size,y+.24f*size));painter.LineTo(new Vector2(x+.76f*size,y+.76f*size));painter.Stroke();
+                painter.BeginPath();painter.MoveTo(new Vector2(x+.76f*size,y+.24f*size));painter.LineTo(new Vector2(x+.24f*size,y+.76f*size));painter.Stroke();
+                return;
+            }
             System.Action<Vector2[]> path=points=>{painter.BeginPath();painter.MoveTo(new Vector2(x+points[0].x*size,y+points[0].y*size));for(int i=1;i<points.Length;i++)painter.LineTo(new Vector2(x+points[i].x*size,y+points[i].y*size));painter.ClosePath();painter.Stroke();};
             if(vectorKind=="led-panels")
             {

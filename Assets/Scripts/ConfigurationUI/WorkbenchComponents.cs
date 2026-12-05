@@ -138,7 +138,19 @@ namespace ConfigurationUI
 
             var header = new VisualElement();
             header.AddToClassList("schema-card-header");
-            if (!string.IsNullOrEmpty(tooltip)) header.tooltip = tooltip;
+            if (!string.IsNullOrEmpty(tooltip) && !string.IsNullOrEmpty(schemaKey) &&
+                tooltip.IndexOf(schemaKey, StringComparison.Ordinal) < 0)
+            {
+                header.tooltip = tooltip + "\n\nConfig JSON key: " + schemaKey;
+            }
+            else if (!string.IsNullOrEmpty(tooltip))
+            {
+                header.tooltip = tooltip;
+            }
+            else if (!string.IsNullOrEmpty(schemaKey))
+            {
+                header.tooltip = "Config JSON key: " + schemaKey;
+            }
 
             WorkbenchIcon chevron = null;
             if (onToggleExpand != null)
@@ -165,6 +177,7 @@ namespace ConfigurationUI
             {
                 var keyBadge = new Label(schemaKey);
                 keyBadge.AddToClassList("schema-key-badge");
+                keyBadge.style.display = DisplayStyle.None;
                 keyBadge.tooltip = "Config JSON key: " + schemaKey;
                 header.Add(keyBadge);
             }
@@ -611,12 +624,19 @@ namespace ConfigurationUI
             var bar = new VisualElement { name = "experiment-hierarchy-stepper" };
             bar.AddToClassList("hierarchy-stepper");
 
+            string CleanSubtitle(string raw)
+            {
+                if (string.IsNullOrWhiteSpace(raw)) return null;
+                return raw.Replace("①", "1").Replace("②", "2").Replace("③", "3").Trim();
+            }
+
             Button MakeStep(ExperimentStage stage, string numberText, string title, string sub, bool enabled)
             {
+                string cleanSub = CleanSubtitle(sub);
                 var btn = new Button(() => onSelectStage?.Invoke(stage))
                 {
                     name = "hierarchy-stage-" + (int)stage,
-                    tooltip = title + (string.IsNullOrWhiteSpace(sub) ? "" : " — " + sub)
+                    tooltip = title + (string.IsNullOrWhiteSpace(cleanSub) ? "" : " — " + cleanSub)
                 };
                 btn.AddToClassList("hierarchy-step");
                 btn.EnableInClassList("is-selected", activeStage == stage);
@@ -633,9 +653,9 @@ namespace ConfigurationUI
                 titleLbl.AddToClassList("hierarchy-step-title");
                 textCol.Add(titleLbl);
 
-                if (!string.IsNullOrWhiteSpace(sub))
+                if (!string.IsNullOrWhiteSpace(cleanSub))
                 {
-                    var subLbl = new Label(sub) { pickingMode = PickingMode.Ignore };
+                    var subLbl = new Label(cleanSub) { pickingMode = PickingMode.Ignore };
                     subLbl.AddToClassList("hierarchy-step-sub");
                     textCol.Add(subLbl);
                 }
@@ -874,7 +894,7 @@ namespace ConfigurationUI
             Action onClear,
             string name = null,
             string tooltip = null,
-            float width = 204f)
+            float width = 244f)
         {
             string CurrentText()
             {
