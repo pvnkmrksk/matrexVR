@@ -730,7 +730,10 @@ public static class DatasetReadmeGenerator
             var info = new FileInfo(Path.Combine(directory, name));
             if (!info.Exists && name != "recording_manifest.json") continue;
             anySupporting = true;
-            string sizeNote = info.Exists ? $" ({info.Length.ToString(CultureInfo.InvariantCulture)} bytes)" : " (sealed alongside this README)";
+            // recording_manifest.json is sealed immediately after README.md is written; never report its pre-seal placeholder byte size.
+            string sizeNote = name == "recording_manifest.json" || !info.Exists
+                ? " (sealed alongside this README)"
+                : $" ({info.Length.ToString(CultureInfo.InvariantCulture)} bytes)";
             sb.Append("- `").Append(name).Append("`").Append(sizeNote).Append(": ").AppendLine(purpose);
         }
         if (Directory.Exists(Path.Combine(directory, "Configs")))

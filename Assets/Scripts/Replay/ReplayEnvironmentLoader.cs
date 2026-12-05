@@ -193,6 +193,7 @@ public class ReplayEnvironmentLoader : MonoBehaviour
             yield return null;
         }
         Loading=false;
+        GetComponent<ReplayController>()?.NotifyEnvironmentRestored();
     }
 
     private Exception importedFailure;

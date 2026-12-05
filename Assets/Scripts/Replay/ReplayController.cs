@@ -867,6 +867,12 @@ public partial class ReplayController : MonoBehaviour
         int lo=0,hi=samples.Count-1;
         while(lo<hi){int mid=(lo+hi+1)/2;if(samples[mid].time<=time)lo=mid;else hi=mid-1;}return lo;
     }
+    internal void NotifyEnvironmentRestored()
+    {
+        if (archive == null || loading || LoadError != null) return;
+        RenderFrame();
+    }
+
     internal void ApplyRecordedCameraMasks()
     {
         if (environmentLoader == null) return;

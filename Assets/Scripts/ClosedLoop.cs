@@ -5,6 +5,7 @@ public class ClosedLoop : MonoBehaviour
 {
     [SerializeField][Tooltip("The diameter of the sphere in cm")] private float sphereDiameter = 1f;
     private float sphereRadius;
+    private bool hasExplicitSphereDiameter;
     [SerializeField][Tooltip("The key to reset the position and rotation")] private KeyCode resetKey = KeyCode.R;
     [SerializeField][Tooltip("The delay in seconds before starting to use FicTrac data after reset.")] private float initializationDelay = 0.1f;
 
@@ -45,8 +46,10 @@ public class ClosedLoop : MonoBehaviour
     public long PoseContinuityId { get; private set; }
     public KineflyAutoTrim AutoTrim { get; } = new KineflyAutoTrim();
     public bool SupportsAutoTrim => TrackerBackend.IsFlight(currentMode) && !useLocustGains && useYawMode && !useForceMode;
-    /// <summary>Snapshot of the ZMQ tracker sample observed at the start of the current Unity frame.</summary>
-    public ZmqListener.RawSample CurrentFrameSample { get; private set; }
+    private ZmqListener.RawSample currentFrameSample;
+    private int currentSampleUnityFrame = -1;
+    /// <summary>Snapshot of the ZMQ tracker sample observed during the current Unity frame's <c>Update</c>.</summary>
+    public ZmqListener.RawSample CurrentFrameSample => currentSampleUnityFrame == Time.frameCount ? currentFrameSample : default;
     /// <summary>Snapshot of the ZMQ tracker sample most recently consumed by closed-loop integration.</summary>
     public ZmqListener.RawSample LastConsumedSample { get; private set; }
     public Vector3 LastAppliedPositionDelta { get; private set; }
@@ -116,13 +119,15 @@ public class ClosedLoop : MonoBehaviour
         AppliedTrackingThisFrame = false;
         LastAppliedPositionDelta = Vector3.zero;
         LastAppliedYawDeltaDegrees = 0;
-        CurrentFrameSample = default;
+        currentFrameSample = default;
+        currentSampleUnityFrame = -1;
         if (HandleInput()) return;
 
         if (_zmqListener == null) return;
 
         var sample = _zmqListener.ReadRawSample();
-        CurrentFrameSample = sample;
+        currentFrameSample = sample;
+        currentSampleUnityFrame = Time.frameCount;
         double sampleAgeSeconds = sample.hasPose && sample.receivedUtcTicks > 0
             ? System.TimeSpan.FromTicks(System.DateTime.UtcNow.Ticks - sample.receivedUtcTicks).TotalSeconds
             : double.PositiveInfinity;
@@ -283,7 +288,8 @@ public class ClosedLoop : MonoBehaviour
         _initializationTimer = 0f;
         _lastFicTracData = Vector3.zero;
         LastConsumedSample = default;
-        CurrentFrameSample = default;
+        currentFrameSample = default;
+        currentSampleUnityFrame = -1;
         reportedStalePose = false;
         lastYawInput = lastYawOutput = 0;
         Debug.Log("Reset to initial position and rotation. Waiting for re-initialization...");
@@ -316,26 +322,28 @@ public class ClosedLoop : MonoBehaviour
 
     public void SetSphereDiameter(float diameterCm)
     {
+        hasExplicitSphereDiameter = true;
         sphereDiameter = diameterCm;
         sphereRadius = sphereDiameter / 2f;
     }
 
     private void ApplySphereDiameterFromSystemConfig()
     {
+        if (hasExplicitSphereDiameter) return;
         MainController main = MainController.Instance != null ? MainController.Instance : FindFirstObjectByType<MainController>();
-        if (main == null)
+        if (main == null || !main.TryGetSystemConfigForGameObject(gameObject, out SystemConfig config) || config == null)
             return;
 
-        SystemConfig config = main.GetSystemConfigForGameObject(gameObject);
-        SetSphereDiameter(config.sphereDiameter);
+        sphereDiameter = config.sphereDiameter;
+        sphereRadius = sphereDiameter / 2f;
         Debug.Log($"[ClosedLoop] {gameObject.name} sphere diameter set to {config.sphereDiameter} cm from system_config");
     }
 
     private Vector3 GetCurrentFicTracData()
     {
-        var sample = CurrentFrameSample.hasPose ? CurrentFrameSample
+        var sample = currentSampleUnityFrame == Time.frameCount && currentFrameSample.hasPose
+            ? currentFrameSample
             : (_zmqListener != null ? _zmqListener.ReadRawSample() : default);
-        CurrentFrameSample = sample;
         LastConsumedSample = sample;
         // Read wire yaw directly instead of decomposing Quaternion.Euler.eulerAngles.y,
         // which flips yaw by 180 degrees whenever |pitch| exceeds 90 degrees.

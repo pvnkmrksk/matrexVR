@@ -51,7 +51,9 @@ public sealed class RecordingSessionFinalizer
                 JArray writers = null;
                 try
                 {
-                    await drain(cancellation.Token).ConfigureAwait(false); drained = true;
+                    await drain(cancellation.Token).ConfigureAwait(false);
+                    await DrainOptionalNightSkyAsync().ConfigureAwait(false);
+                    drained = true;
                     writers = writerEvidence?.Invoke() ?? new JArray();
                     cancellation.Token.ThrowIfCancellationRequested();
                     summary = RecordingSummary.Scan(directory, true, cancellation.Token, observePose, true, writers, replayPoseCacheRoot);
@@ -126,6 +128,20 @@ public sealed class RecordingSessionFinalizer
             reason == "stopped" || reason == "local-control-stop" || reason == "application-quit" ? "stopped" : "unknown",
         ["player"] = player.DeepClone(), ["error"] = error
     };
+
+    private static async Task DrainOptionalNightSkyAsync()
+    {
+        foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
+        {
+            var controllerType = assembly.GetType("NightSkyController", throwOnError: false);
+            var method = controllerType?.GetMethod("DrainPendingArchivesAsync",
+                System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+            if (method == null) continue;
+            if (method.Invoke(null, null) is Task pending)
+                await pending.ConfigureAwait(false);
+            return;
+        }
+    }
 
     public static void WriteAtomic(string directory, JObject summary)
     {

@@ -116,7 +116,10 @@ public static class GlbExamplesStartupValidation
                 Check(world.Any(frame=>(string)frame["presentationId"]==id&&((JArray)frame["targets"]).Any(target=>(string)target["key"]=="choice")),model+": realized world evidence is bound to its exact configured presentation");
             }
             var manifest=JObject.Parse(File.ReadAllText(Path.Combine(directory,"recording_manifest.json")));Check((string)manifest["lifecycle"]?["status"]=="finalized"&&(bool?)manifest["lifecycle"]?["writersDrained"]==true,"VR recording is finalized with all writers drained");
-            Check(File.Exists(directory+".zip"),"Final VR archive ZIP exists");using(var archive=ZipFile.OpenRead(directory+".zip"))Check(archive.Entries.Count(e=>e.FullName.EndsWith(".glb",StringComparison.OrdinalIgnoreCase))>=3,"Final ZIP includes the source GLB bytes");
+            Check(File.Exists(Path.Combine(directory,"README.md")),"Finalized run folder contains generated dataset README.md");
+            Check(!File.Exists(directory+".zip"),"Automatic sequence seal keeps the finalized folder without forcing a ZIP");
+            MasterDataLogger.Instance.ZipDataFolder();
+            Check(File.Exists(directory+".zip"),"Explicit ZipDataFolder creates the portable VR archive ZIP");using(var archive=ZipFile.OpenRead(directory+".zip"))Check(archive.Entries.Count(e=>e.FullName.EndsWith(".glb",StringComparison.OrdinalIgnoreCase))>=3,"Final ZIP includes the source GLB bytes");
             await Task.Delay(100);Check(ModelAppearance.ActiveMaterialCount==0,"Scene changes release all instance appearance materials");
             Check(errors.Count==0,"Actual Main custom GLB sequence has no Unity runtime errors: "+string.Join("; ",errors));
         }
