@@ -48,6 +48,11 @@ public static class ConfigurationUIValidation
         ConfigurationSchemaBuilder.Generate(); UnitChecks();
         var system=JObject.Parse(File.ReadAllText(Path.Combine(Application.streamingAssetsPath,"Templates/system_config.template.json")));
         system["telemetry"]["enabled"]=false;
+        DesktopApparatusProfile.Begin(system,"led",false,0);
+        DesktopApparatusProfile.ResizeRigs(system,1,0);
+        system["configs"][0]["ledPanelWidth"]=16; system["configs"][0]["ledPanelHeight"]=16;
+        system["configs"][0]["tracker"]=new JObject{["saveVideo"]=false,["recordingControl"]="Manual"};
+        DesktopApparatusProfile.Complete(system,0);
         File.WriteAllText(Path.Combine(Application.streamingAssetsPath,"system_config.json"),system.ToString());
         File.WriteAllText(Path.Combine(Application.streamingAssetsPath,"ui-smoke.json"),"{\"objects\":[],\"closedLoopOrientation\":false,\"closedLoopPosition\":false}");
         File.WriteAllText(Path.Combine(Application.streamingAssetsPath,"sequenceConfig.json"),"{\"autoStart\":false,\"loop\":false,\"randomise\":false,\"sequences\":[{\"sceneName\":\"Choice\",\"duration\":0.25,\"gain\":1,\"parameters\":{\"configFile\":\"ui-smoke.json\"}}]}");
@@ -149,7 +154,6 @@ public static class ConfigurationUIValidation
             {
                 RenderTexture.active=texture; var image=new Texture2D(1440,900,TextureFormat.RGB24,false); image.ReadPixels(new Rect(0,0,1440,900),0,0); image.Apply(); RenderTexture.active=null;
                 File.WriteAllBytes(Path.Combine(Application.dataPath,"../config-ui-preview.png"),image.EncodeToPNG()); Object.Destroy(image);
-                ui.Document.panelSettings.targetTexture=null; Object.Destroy(texture);
                 // Actual form callback edits a value; raw view applies it back to the same document.
                 Call(ui,"Select",ui.Workspace.Sequence);
                 var boolField=ui.Document.rootVisualElement.Q<Toggle>("sequence-randomise");
@@ -185,10 +189,12 @@ public static class ConfigurationUIValidation
                 string altSystem=Path.Combine(Application.streamingAssetsPath,"ui-alternate.system.json");
                 File.WriteAllText(altSequence,ui.Workspace.Sequence.Root.ToString()); File.WriteAllText(altSystem,ui.Workspace.System.Root.ToString());
                 ui.Workspace.SelectPrimary("system",altSystem); ui.Workspace.SelectPrimary("sequence",altSequence);
+                if(texture!=null){ui.Document.panelSettings.targetTexture=null;texture.Release();Object.Destroy(texture);texture=null;}
                 ui.StartExperiment(); phase=3; frame=Time.frameCount+2;
             }
             else if(phase==3)
             {
+                if((ui!=null && ui.IsPreparing) || MainController.Instance.SequencePreparing) return;
                 Check(MainController.Instance.SequenceRunning,"Start button reaches actual experiment runner");
                 Check(ConfigWorkbench.Instance==null && Object.FindObjectsByType<UIDocument>(FindObjectsSortMode.None).Length==0,"Setup host and UIDocument are destroyed during run");
                 Check(!ExperimentInput.IsEditingText,"Gameplay hotkeys restored after teardown");
@@ -212,6 +218,7 @@ public static class ConfigurationUIValidation
     private static void Finish(string failure)
     {
         EditorApplication.update-=Tick; Application.logMessageReceived-=OnLog; SceneManager.sceneLoaded-=DisableInputs;
+        if(texture!=null){if(ConfigWorkbench.Instance?.Document?.panelSettings!=null)ConfigWorkbench.Instance.Document.panelSettings.targetTexture=null;texture.Release();Object.Destroy(texture);texture=null;}
         SessionState.SetBool(Key,false);
         var unit=JObject.Parse(File.ReadAllText(Path.Combine(Application.dataPath,"../ui-unit-validation.json")));
         foreach(var t in (JObject)unit["timings"]) timings[t.Key]=(double)t.Value;
