@@ -317,6 +317,12 @@ def verify_static_assets() -> int:
     opto_cs = (ROOT / "Assets/Scripts/ConfigurationUI/ConfigWorkbench.Optomotor.cs").read_text(encoding="utf-8")
     assert "new Toggle(" not in opto_cs, "OptomotorSweepModal must use StateSwitch pill switches rather than raw Toggle"
     assert "wfDropdown.style.width = 276" in opto_cs, "Optomotor Waveform dropdown must have wide unclipped layout"
+    assert "previewLabel.style.alignSelf = Align.FlexStart" in opto_cs, "Sweep summary pill must align to FlexStart"
+    count += 3
+
+    objects_cs = (ROOT / "Assets/Scripts/ConfigurationUI/ConfigWorkbench.Objects.cs").read_text(encoding="utf-8")
+    assert 'selected.SchemaId=="swarm"&&string.Equals((string)payload["populationMode"],"Mirror"' in objects_cs, "Objects.cs must render Mirror GLB preview on swarm schema when populationMode == Mirror"
+    assert ".setting-title { min-width: 84px;" in workbench_uss, "workbench.uss .setting-title must retain >= 84px readable min-width"
     count += 2
 
     preview_cs = (ROOT / "Assets/Scripts/ConfigurationUI/ConfigurationPreviewRenderer.cs").read_text(encoding="utf-8")

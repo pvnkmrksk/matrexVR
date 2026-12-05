@@ -230,9 +230,9 @@ public static class ApparatusInteractionValidation
                     prepared=launched=started=0;
                     Put(ui,"prepareCompanionForValidation",new Func<SystemConfig,bool,System.Threading.Tasks.Task<CompanionCatalog.Prepared>>((rig,demo)=>{prepared++;Check(!demo,"configured tracker launch never claims demo input");return System.Threading.Tasks.Task.FromResult(new CompanionCatalog.Prepared{rig=rig});}));
                     Put(ui,"launchCompanionForValidation",new Action<CompanionCatalog.Prepared>(_=>launched++));Put(ui,"startExperimentForValidation",new Action(()=>started++));
-                    Check(root.Q<Button>("initialize-tracking")!=null,"daily home exposes tracking initialization before Start experiment");
+                    Check(root.Q<Button>("initialize-tracking")==null&&root.Q<Button>("start-experiment").enabledSelf,"streamlined daily home delegates pre-flight tracking initialization to Start experiment and control API");
                     preflightDirectory=MasterDataLogger.Instance.directoryPath;
-                    Submit(root.Q<Button>("initialize-tracking"));Next(120,12);break;
+                    ui.InitializeTrackingFromControl();Next(120,12);break;
                 case 120:
                     Check(prepared==4&&launched==4&&started==0,"Initialize tracking prepares all eligible inputs without starting the experiment");
                     Check(!MainController.Instance.SequenceRunning&&!ui.IsPreparing,"tracking preflight returns to idle setup without an experimental scene");

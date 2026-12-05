@@ -326,7 +326,7 @@ Button.tab-active { background-color: rgb(20, 52, 56); color: rgb(153, 246, 228)
 }
 .studio-setting:hover { border-color: rgb(62, 90, 114); }
 .setting-label { min-height: 20px; margin: 0 0 4px; flex-wrap: wrap; align-items: center; }
-.setting-title { font-size: 13px; color: rgb(220, 231, 242); white-space: normal; }
+.setting-title { min-width: 84px; font-size: 13px; color: rgb(220, 231, 242); white-space: normal; }
 .help-badge {
     font-size: 10px; color: rgb(132, 162, 188); background-color: rgb(18, 26, 35);
     border-width: 1px; border-color: rgb(44, 62, 80); border-radius: 9px;
@@ -344,10 +344,10 @@ Button.tab-active { background-color: rgb(20, 52, 56); color: rgb(153, 246, 228)
 .boolean-setting { width: 312px; min-height: 44px; }
 .boolean-setting > .setting-label { flex-basis: 170px; }
 
-.text-setting, .choice-setting { width: 312px; flex-direction: row; align-items: center; justify-content: space-between; }
-.text-setting > .setting-label, .choice-setting > .setting-label { flex-grow: 1; flex-basis: 100px; margin: 0 8px 0 0; }
-.text-setting > TextField { width: 148px; flex-shrink: 0; margin: 0; }
-.studio-setting.choice-setting > DropdownField { width: 176px; flex-shrink: 0; margin: 0; }
+.text-setting, .choice-setting { width: 312px; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+.text-setting > .setting-label, .choice-setting > .setting-label { flex-grow: 1; flex-basis: 108px; min-width: 88px; margin: 0 8px 0 0; }
+.text-setting > TextField { width: 144px; flex-shrink: 0; margin: 0; }
+.studio-setting.choice-setting > DropdownField { width: 160px; flex-shrink: 0; margin: 0; }
 .backend-setting { flex-direction: column; align-items: stretch; }
 .backend-setting > .setting-label { flex-grow: 0; flex-basis: auto; margin: 0 0 5px; }
 .backend-setting > DropdownField { width: auto; min-width: 0; }

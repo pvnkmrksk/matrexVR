@@ -515,6 +515,7 @@ namespace ConfigurationUI
 
             var previewLabel = new Label { name = "sweep-preview-summary" };
             previewLabel.AddToClassList("grating-metric-pill");
+            previewLabel.style.alignSelf = Align.FlexStart;
             previewLabel.style.marginTop = 8;
             previewLabel.style.marginBottom = 8;
 

@@ -398,7 +398,7 @@ namespace ConfigurationUI
             if(ExperimentBlocks.Phased(config)) container.Add(new Label("Its phase timeline owns run timing. The outer duration is retained as a fallback."));
             var sceneChoices=ScenesFor(ConfigSchema.ForScene((string)step["sceneName"]));
             string scene=(string)step["sceneName"]??"Choice"; if(!sceneChoices.Contains(scene)) sceneChoices.Add(scene);
-            var dropdown=new DropdownField("Environment",sceneChoices,Math.Max(0,sceneChoices.IndexOf(scene))) { tooltip="Unity world scene used for this block. Its linked stimulus file controls objects, sky, and motion." };
+            var dropdown=new DropdownField("Environment",sceneChoices,Math.Max(0,sceneChoices.IndexOf(scene))) { name="selected-block-scene", tooltip="Unity world scene used for this block. Its linked stimulus file controls objects, sky, and motion." };
             dropdown.formatSelectedValueCallback=SceneOptionCaption;dropdown.formatListItemCallback=SceneCaption;container.Add(dropdown);
             dropdown.RegisterValueChangedCallback(e=>StudioEdit(Workspace.Sequence,r=>ForestFloorTreatment.ChangeScene((JObject)r["sequences"][blockIndex],config,e.newValue)));
             var schema=(JObject)Workspace.Schemas.Get("sequence")["properties"]["sequences"]["items"];

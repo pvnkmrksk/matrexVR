@@ -232,7 +232,8 @@ namespace ConfigurationUI
         }
         private void BuildPopulationAppearance(VisualElement target,JObject payload,JObject schema,string[] prefix)
         {
-            bool mirror=selected.SchemaId=="kannadi"&&!string.Equals((string)payload["populationMode"],"Swarm",StringComparison.OrdinalIgnoreCase);
+            bool mirror=(selected.SchemaId=="kannadi"&&!string.Equals((string)payload["populationMode"],"Swarm",StringComparison.OrdinalIgnoreCase))
+                ||(selected.SchemaId=="swarm"&&string.Equals((string)payload["populationMode"],"Mirror",StringComparison.OrdinalIgnoreCase));
             if(!mirror && payload["swarm"] is JObject nested)
             {
                 payload=nested;

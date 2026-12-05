@@ -292,7 +292,7 @@ public static class WorkbenchVisualValidation
                 clipped=measured.x>label.contentRect.width+1,targetWidth=target.width,targetHeight=target.height});
             Check(measured.x<=label.contentRect.width+1,"Terrain scene caption is fully readable: "+label.text);
         }
-        var dropdown=root.Q<DropdownField>();
+        var dropdown=root.Q<DropdownField>("selected-block-scene")??root.Q<DropdownField>();
         Check(dropdown!=null&&dropdown.value.StartsWith("TerrainChoice_",StringComparison.Ordinal),"Friendly scene dropdown retains the actual Unity scene value");
     }
     private static VisualElement CheckInlineGroups(ConfigWorkbench ui,bool wide)
