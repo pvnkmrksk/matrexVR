@@ -174,7 +174,7 @@ public static class DesertLocustValidation
 
     private static void CheckGroundPicker(ConfigWorkbench workbench)
     {
-        const BindingFlags hidden = BindingFlags.Instance | BindingFlags.NonPublic;
+        const BindingFlags hidden = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
         var document = workbench.Workspace.Documents.First(item => item.Path.EndsWith("desert-16rig-blank.experiment.json"));
         var image = new Texture2D(2, 2, TextureFormat.RGB24, false);
         image.SetPixels(Enumerable.Repeat(Color.gray, 4).ToArray());
@@ -185,10 +185,14 @@ public static class DesertLocustValidation
         File.WriteAllBytes(imagePath, image.EncodeToPNG());
         Object.Destroy(image);
         Type type = typeof(ConfigWorkbench);
-        type.GetMethod("Select", hidden).Invoke(workbench, new object[] { document });
-        type.GetField("settingsTab", hidden).SetValue(workbench, "Appearance");
-        type.GetMethod("BuildContent", hidden).Invoke(workbench, null);
+        type.GetMethod("Select", hidden)?.Invoke(workbench, new object[] { document });
         var picker = workbench.Document.rootVisualElement.Q<DropdownField>("ground-texture");
+        if (picker == null)
+        {
+            type.GetField("settingsTab", hidden)?.SetValue(workbench, "Appearance");
+            type.GetMethod("BuildContent", hidden)?.Invoke(workbench, null);
+            picker = workbench.Document.rootVisualElement.Q<DropdownField>("ground-texture");
+        }
         Check(picker != null && picker.value == "Sand" && picker.choices.Contains("Grass") &&
             picker.choices.Contains(reference), "Ground picker did not list the stock and newly added textures.");
         picker.value = reference;

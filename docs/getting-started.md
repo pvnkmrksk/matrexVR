@@ -20,13 +20,15 @@ Pass `-configure` to enter setup immediately even if an existing sequence has `a
 open "/path/to/MATREX VR.app" --args -configure
 ```
 
-Inside the Studio's five workspaces:
+Inside the Universal Dark Studio's four operator destinations:
 
-1. **Run & Session:** Launch hardware-free demos on fresh profiles, inspect the active sequence plan, toggle `Save swarm data` / `Save tracker video`, and enter experimenter and per-animal metadata (`AnimalID`, sex, age, notes; hardware routing keys remain `VR1`–`VR16`).
-2. **Experiment Sequence:** Add, reorder, group, loop, or shuffle blocks across all [nine experimental modalities](experimental-modalities.md), configure `preExperimentScene` live placement, and set per-block `duration`, `gain`, and `autoTrim`.
-3. **Stimulus Studio:** Edit modality-specific cards (`Stimulus & World`, `Sky & Lighting`, `Motion & Heading`, `Phases & Advanced`, and lossless `JSON`)—including the interactive Optomotor Sweep Builder, 2D Top-Down Choice Arena Map, `.glb` / Blender importer, 4-tile Sky Picker, and `N × N` peer visibility matrix.
-4. **Replay & Data:** Browse completed runs, read each dataset's auto-generated `<run>/README.md`, and launch read-only **Same-Build Replay**.
-5. **Hardware & Rigs:** Configure `VR1`–`VR16` display layouts (LED panels with `DRBLFU` face mapping or multi-monitor calibration), `sphereDiameter`, and ZMQ endpoints for [**Rekkefly**](https://github.com/pvnkmrksk/rekkefly) (`closedLoopMode: "Rekkefly"` / legacy `"Kinefly"` flight) or [**HejjéTrac**](https://github.com/pvnkmrksk/hejjetrac) (`"Hejjetrac"` / legacy `"FicTrac"` walking). Use **Launch tracker / Initialize tracking** for preflight checks without creating an experiment run folder ([tracker integration](tracker-integration.md) · [native recording control](native-recording-control.md)).
+1. **Run:** Launch hardware-free demos on fresh profiles, inspect the active sequence plan, toggle `Save swarm data` / `Save tracker video`, and enter experimenter and per-animal metadata (`AnimalID`, sex, age, notes; hardware routing keys remain `VR1`–`VR16`).
+2. **Experiment** (`① Experiment Presets → ② Sequence Steps → ③ Step Details`):
+   - **① Experiment Presets:** Browse and load featured starters across all [nine experimental modalities](experimental-modalities.md) plus 29 ready-made sequences.
+   - **② Sequence Steps:** Add, reorder, group, loop, or shuffle steps, configure `preExperimentScene` live placement, and set per-step `duration`, `gain`, and `autoTrim`.
+   - **③ Step Details:** Edit progressive schema-aligned section cards—including the interactive Optomotor Sweep Builder, 2D Top-Down Choice Arena Map, `.glb` / Blender importer (`Built-in` vs `Custom .glb`), 4-tile Sky Picker, `N × N` peer visibility matrix, and lossless `JSON` inspector.
+3. **Recordings:** Browse completed runs, read each dataset's formatted `<run>/README.md` guide and manifest summary, and launch read-only **Same-Build Replay**.
+4. **Rig Setup:** Switch between **Desktop Demo**, **LED Panel Arena** (`DRBLFU` face mapping), and **Multi-Monitor** setups, focus individual `[VR1]–[VR16]` rig tabs (`sphereDiameter`, display pixel map, ZMQ endpoints) for [**Rekkefly**](https://github.com/pvnkmrksk/rekkefly) (`closedLoopMode: "Rekkefly"` / legacy `"Kinefly"` flight) or [**HejjéTrac**](https://github.com/pvnkmrksk/hejjetrac) (`"Hejjetrac"` / legacy `"FicTrac"` walking), and run **Launch tracker / Initialize tracking** preflight checks without creating an experiment run folder ([tracker integration](tracker-integration.md) · [native recording control](native-recording-control.md)).
 
 ## Configuration and data locations
 
@@ -58,7 +60,7 @@ Focus the player window during a run (text entry in metadata fields automaticall
 | `Ctrl+Space` | Toggle forward autopilot at `autopilotSpeed` (automatically disabled in `Optomotor`). |
 | `Shift+Up/Down` · `Shift+W/S` | Increment/decrement manual translation or turn speed. |
 | `Tab` | Hide/restore operator HUD, FPS, and overview overlays during a run; field navigation in setup. |
-| `Escape` (on release) | Stop run and return to setup (`ControlScene`); from idle setup, exit standalone player. |
+| `Escape` (on release) | Stop run and return to setup (`ControlScene`); from idle setup, close a dialog or return to `Run` (or exit standalone player from `Run`). |
 | Right / middle drag; wheel | Orbit / pan / zoom the operator overview or Replay **God's-eye** camera. |
 | Replay: `Space` · `Left/Right` · `N/M` | Play/pause · seek ±1 s (`Shift` for ±10 s) · previous/next sequence step. |
 
@@ -78,8 +80,8 @@ To add custom experiments, parameters, or Real World Terrain satellite scenes, f
 
 | Symptom | Next step |
 | --- | --- |
-| Experiment auto-starts before setup appears | Press **Escape** once, or launch with `-configure` and turn off **Auto start** in `Experiment Sequence`. |
+| Experiment auto-starts before setup appears | Press **Escape** once, or launch with `-configure` and turn off **Auto start** in `Experiment → Sequence Steps`. |
 | Fresh demo is hidden on an already-configured rig | Launch with isolated `--config-dir` and `--data-dir` paths to inspect a clean demo profile without altering your apparatus config. |
-| No live closed-loop motion | Confirm each rig's ZMQ host/port and backend (`Rekkefly` vs `Hejjetrac`) in **Hardware & Rigs**, and inspect live `freshPose` status in preflight or `Tab` HUD. |
-| Run missing from Replay list | Wait for background recording finalization to finish, click **Refresh**, or use **Browse…** to select an external run folder. |
+| No live closed-loop motion | Confirm each rig's ZMQ host/port and backend (`Rekkefly` vs `Hejjetrac`) in **Rig Setup**, and inspect live `freshPose` status in preflight or `Tab` HUD. |
+| Run missing from Recordings list | Wait for background recording finalization to finish, click **Refresh**, or use **Browse…** in **Recordings** to select an external run folder. |
 | Source project fails to compile | Verify exact Unity **6000.3.16f1** in Unity Hub and let Package Manager finish restoring `Packages/packages-lock.json`. |

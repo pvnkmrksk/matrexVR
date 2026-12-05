@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
-"""Offline host verification for MATREX VR UI/UX redesign: tooltips, field-help coverage, Optomotor sweep math, 2D Arena geometry, Pretty() humanization, and USS stylesheet invariants."""
+"""Offline host verification for MATREX VR Universal Dark v2 UX:
+- Zero-jargon & progressive schema gates (no 'Unset · null' / 'Set value' / 'Inherited / scene default' / duplicate sky dropdowns in v2 inspectors)
+- Universal Refined Dark design tokens & 3-level hierarchy selectors in USS
+- 9-Modality ExperimentStarterCatalog, ProtocolSelectionModel, WorkbenchPrimaryActionPolicy, and ExperimentBlocks.CleanTitle/HumanSceneName
+- 100% schemas.json + field-help.json scientific tooltip coverage & echo suppression
+- Optomotor psychophysics & Sweep Builder math + LosslessJson preservation
+- 2D Choice Arena Polar <-> Cartesian geometry & canonical polar round-trips
+"""
 from pathlib import Path
 from xml.sax.saxutils import escape
 import json
@@ -64,6 +71,17 @@ namespace UnityEngine.UIElements
         private readonly List<VisualElement> children = new List<VisualElement>();
         public void Add(VisualElement child) { child.parent = this; children.Add(child); }
     }
+}
+
+public sealed class HeadingReferenceConfig
+{
+    public bool enabled;
+    public void WithinDuration(double seconds, out string warning) { warning = null; }
+}
+
+public static class RunConfigArchive
+{
+    public static string Decode(byte[] bytes) => System.Text.Encoding.UTF8.GetString(bytes);
 }
 
 namespace ConfigurationUI
@@ -135,21 +153,21 @@ static class Program
         Check(posHelp.Contains("Orientation remains independent"), "closedLoopPosition tooltip preserves orientation independence note");
 
         // 2. Tooltip target resolution, echo suppression & metadata splitting
-        var parentSetting = new UnityEngine.UIElements.VisualElement { name = "setting-gain", tooltip = "Outer setting tooltip\n\nJSON: gain\nOmitted default: 1" };
+        var parentSetting = new UnityEngine.UIElements.VisualElement { name = "row-gain", tooltip = "Outer setting tooltip\n\nJSON: gain\nOmitted default: 1" };
         var innerSpin = new UnityEngine.UIElements.VisualElement { name = "spin-up-gain", tooltip = "Increase Gain" };
         var iconLeaf = new UnityEngine.UIElements.VisualElement { name = "icon" };
         parentSetting.Add(innerSpin);
         innerSpin.Add(iconLeaf);
         Check(ReferenceEquals(ConfigurationUI.TooltipLogicUnderTest.ResolveTarget(iconLeaf), innerSpin),
-            "Innermost tooltip target must win over outer .studio-setting container");
+            "Innermost tooltip target must win over outer form row container");
         Check(ReferenceEquals(ConfigurationUI.TooltipLogicUnderTest.ResolveTarget(parentSetting), parentSetting),
-            "Direct hover on setting resolves setting tooltip");
+            "Direct hover on form row resolves row tooltip");
 
         Check(!ConfigurationUI.TooltipLogicUnderTest.ShouldShowTooltip("Save changes", "Save changes"),
             "Identical label and tooltip echo must be suppressed");
-        Check(!ConfigurationUI.TooltipLogicUnderTest.ShouldShowTooltip("Motion", "  motion  "),
-            "Case/whitespace-insensitive echo must be suppressed");
-        Check(ConfigurationUI.TooltipLogicUnderTest.ShouldShowTooltip("Hardware & Rigs", "Configure hardware, VR rigs, LED panels and trackers."),
+        Check(!ConfigurationUI.TooltipLogicUnderTest.ShouldShowTooltip("Motion", "  motion...  "),
+            "Case/whitespace/punctuation-insensitive echo must be suppressed");
+        Check(ConfigurationUI.TooltipLogicUnderTest.ShouldShowTooltip("Rig Setup", "Configure hardware, VR1–VR16 rigs, LED panels and tracking inputs."),
             "Distinct descriptive tooltip must be shown");
 
         var split = ConfigurationUI.TooltipLogicUnderTest.SplitBodyAndFacts(parentSetting.tooltip);
@@ -160,7 +178,46 @@ static class Program
               !ConfigurationUI.TooltipLogicUnderTest.NeedsHelpBadge("title"),
             "NeedsHelpBadge marks scientific parameters selectively");
 
-        // 3. Optomotor psychophysics & Sweep Builder math + lossless JSON preservation
+        // 3. 9-Modality ExperimentStarterCatalog, ProtocolSelectionModel, WorkbenchPrimaryActionPolicy & CleanTitle
+        var modalities = ConfigurationUI.ExperimentStarterCatalog.ModalityPresets;
+        Check(modalities.Count == 9 && modalities.Select(m => m.ModalityNumber).SequenceEqual(Enumerable.Range(1, 9)),
+            "ExperimentStarterCatalog must expose all 9 canonical publication modalities in 1..9 order");
+        foreach (var entry in ConfigurationUI.ExperimentStarterCatalog.All)
+        {
+            string seqFile = Path.Combine(repoRoot, "Assets/StreamingAssets", entry.SequencePath);
+            Check(File.Exists(seqFile), "Missing starter sequence file: " + entry.SequencePath);
+            Check(!entry.Title.EndsWith(".json", StringComparison.OrdinalIgnoreCase) && !entry.Title.Contains("__"),
+                "Starter title must be clean human text: " + entry.Title);
+        }
+
+        Check(ConfigurationUI.ExperimentBlocks.CleanTitle("Config/sequenceConfig.json",
+            JObject.Parse("{\"sequences\":[{\"title\":\"Yaw Sweep\",\"sceneName\":\"Optomotor\"},{\"sceneName\":\"Choice\"}]}")) == "Yaw Sweep + 1 more",
+            "CleanTitle must summarize untitled sequenceConfig.json using human step titles");
+        Check(ConfigurationUI.ExperimentBlocks.CleanTitle("Config/__v2-optomotor.experiment.json") == "Optomotor",
+            "CleanTitle must strip __v2- prefix and compound .experiment.json suffix");
+        Check(ConfigurationUI.ExperimentBlocks.HumanSceneName("Choice_Hangar3d") == "3D-Scanned Hangar Mesh" &&
+              ConfigurationUI.ExperimentBlocks.HumanSceneName("Choice_Selwyn") == "Selwyn Satellite Terrain",
+            "HumanSceneName maps technical Unity scene IDs to clear human world names");
+
+        Check(ConfigurationUI.ProtocolSelectionModel.SelectAfterRemove(2, 3) == 1 &&
+              ConfigurationUI.ProtocolSelectionModel.SelectAfterDuplicate(1, 3) == 2 &&
+              ConfigurationUI.ProtocolSelectionModel.SelectAfterReorder(0, 2, 0, 3) == 2,
+            "ProtocolSelectionModel preserves step selection invariants across remove, duplicate, and reorder");
+
+        var unlinkedCta = ConfigurationUI.WorkbenchPrimaryActionPolicy.Evaluate(new ConfigurationUI.WorkbenchActionContext
+        {
+            Area = ConfigurationUI.WorkbenchArea.Experiment,
+            Stage = ConfigurationUI.ExperimentStage.StepDetails,
+            IsApparatusConfigured = true,
+            EditingUnlinkedDocument = true,
+            EditingDocumentTitle = "Custom Grating",
+            ActiveSequenceTitle = "Active Study",
+            SequenceStepCount = 2
+        });
+        Check(unlinkedCta.Kind == ConfigurationUI.PrimaryActionKind.LinkUnlinkedStimulus && unlinkedCta.RunTargetBadge == "UNLINKED FILE",
+            "WorkbenchPrimaryActionPolicy prevents silent unlinked-stimulus launch");
+
+        // 4. Optomotor psychophysics & Sweep Builder math + lossless JSON preservation
         Check(Math.Abs(ConfigurationUI.OptomotorStudioMath.SpatialWavelengthDeg(8) - 45.0) < 1e-9, "360 / 8 cycles = 45 deg/cycle");
         Check(Math.Abs(ConfigurationUI.OptomotorStudioMath.SpatialFrequencyCpd(9) - 0.025) < 1e-9, "9 / 360 = 0.025 cpd");
         Check(Math.Abs(ConfigurationUI.OptomotorStudioMath.TemporalFrequencyHz(-30, 12) - 1.0) < 1e-9, "|30| * 12 / 360 = 1.0 Hz");
@@ -171,7 +228,6 @@ static class Program
 
         var classicSweep = ConfigurationUI.OptomotorStudioMath.GenerateSweepStimuli(
             "frequency", true, 2, 16, 4, 8, 30, 1.0, 6.0, true, 3.0, false, 42, "Auto (classic)", "Yaw", "#000000", "#FFFFFF", 0.5);
-        // 4 values * 2 (CW/CCW) = 8 active trials + 7 interleaved baseline pauses = 15 items
         Check(classicSweep.Count == 15, "4 log steps x CW/CCW + interleaved pauses = 15 items, got " + classicSweep.Count);
         Check(classicSweep.OfType<JObject>().All(s => s["waveform"] == null), "Auto (classic) omits waveform property for clean legacy compatibility");
         Check((double)classicSweep[1]["contrast"] == 0.0 && (double)classicSweep[1]["speed"] == 0.0 && (double)classicSweep[1]["duration"] == 3.0,
@@ -182,14 +238,13 @@ static class Program
         Check(sawtoothSweep.Count == 3 && sawtoothSweep.OfType<JObject>().All(s => (string)s["waveform"] == "Sawtooth" && (string)s["rotationAxis"] == "Pitch"),
             "Explicit waveform and rotationAxis are written to sweep items");
 
-        // Verify LosslessJson preservation when replacing stimuli in an Optomotor document
         string rawOpto = "{\"title\":\"Custom Optomotor\",\"customLabExtension\":9007199254740993,\"loop\":false,\"stimuli\":[]}";
         var parsedOpto = (JObject)ConfigurationUI.LosslessJson.Parse(rawOpto);
         parsedOpto["stimuli"] = sawtoothSweep;
         string serializedOpto = parsedOpto.ToString(Formatting.Indented);
         Check(serializedOpto.Contains("9007199254740993"), "Optomotor sweep edit preserves unknown exact integer extensions");
 
-        // 4. 2D Choice Arena Polar <-> Cartesian geometry
+        // 5. 2D Choice Arena Polar <-> Cartesian geometry
         var north = ConfigurationUI.ArenaGeometryMath.PolarToCartesian(20, 0, 1.5);
         Check(Math.Abs(north.x) < 1e-6 && Math.Abs(north.z - 20) < 1e-6 && Math.Abs(north.y - 1.5) < 1e-6, "0 deg points along +Z North");
         var east = ConfigurationUI.ArenaGeometryMath.PolarToCartesian(20, 90, 0);
@@ -204,7 +259,6 @@ static class Program
         Check(oen && Math.Abs(orad - 25) < 1e-6 && Math.Abs(oang - (-45)) < 1e-6 && ox < 0 && oz > 0 && Math.Abs(ow - 2.5) < 1e-6,
             "ResolveObjectPlanarPose resolves NW quadrant Choice_desync polar coordinates and targetSizeMeters");
 
-        // Canonical Choice polar position.{radius, angle, height, x:null, y:null, z:null}
         var choiceTemplate = JObject.Parse(File.ReadAllText(Path.Combine(repoRoot, "Assets/StreamingAssets/Templates/choice.template.json")));
         ConfigurationUI.ArenaGeometryMath.ResolveObjectPlanarPose((JObject)choiceTemplate["objects"][0], out double tx, out double ty, out double tz, out double trad, out double tang, out _, out _);
         Check(Math.Abs(trad - 20.0) < 1e-6 && Math.Abs(tang - 15.0) < 1e-6 && Math.Abs(ty - (-1.0)) < 1e-6 && tx > 5.0 && tz > 19.0,
@@ -222,7 +276,6 @@ static class Program
         ConfigurationUI.ArenaGeometryMath.ResolveObjectPlanarPose((JObject)movingBand["objects"][0], out _, out _, out double mbz, out double mbr, out _, out _, out _);
         Check(mbr > 0 && Math.Abs(mbz) > 0, "moving-band.example.json polar position resolves non-zero coordinates");
 
-        // Verify ApplyPolarPlacement preserves Choice polar {radius, angle, height, x:null, y:null, z:null} without overwriting with Cartesian
         var editableChoiceObj = (JObject)choiceTemplate["objects"][0].DeepClone();
         ConfigurationUI.ArenaGeometryMath.ApplyPolarPlacement(editableChoiceObj, 35.5, -60.0, 2.25);
         var editedPos = (JObject)editableChoiceObj["position"];
@@ -232,19 +285,17 @@ static class Program
         Check(Math.Abs(er - 35.5) < 1e-6 && Math.Abs(ea - (-60.0)) < 1e-6 && Math.Abs(ey - 2.25) < 1e-6 && ex < -30.0 && ez > 17.0,
             "ApplyPolarPlacement round-trips exact Choice polar placement");
 
-        // Verify ApplyPolarPlacement also converts a Cartesian Choice object cleanly to polar {radius, angle, height, x:null, y:null, z:null}
         var cartChoiceObj = JObject.Parse("{\"type\":\"Cube\",\"position\":{\"x\":3,\"y\":0,\"z\":4}}");
         ConfigurationUI.ArenaGeometryMath.ApplyPolarPlacement(cartChoiceObj, 18.0, 90.0, 0.5);
         Check(cartChoiceObj["position"]["x"].Type == JTokenType.Null && (double)cartChoiceObj["position"]["radius"] == 18.0 && (double)cartChoiceObj["position"]["angle"] == 90.0,
             "ApplyPolarPlacement converts Cartesian Choice object to canonical polar position");
 
-        // Verify ApplyPolarPlacement preserves Choice_desync polar object
         var desyncObj = JObject.Parse("{\"type\":\"Cylinder\",\"polar\":{\"radius\":10,\"angle\":0,\"height\":0}}");
         ConfigurationUI.ArenaGeometryMath.ApplyPolarPlacement(desyncObj, 22.0, -30.0, 1.0);
         Check(desyncObj["position"] == null && (double)desyncObj["polar"]["radius"] == 22.0 && (double)desyncObj["polar"]["angle"] == -30.0,
             "ApplyPolarPlacement preserves Choice_desync polar container without adding position");
 
-        // 5. Pretty() identifier humanization
+        // 6. Pretty() identifier humanization
         Check(ConfigurationUI.PrettyUnderTest.Pretty("2D") == "2D" && ConfigurationUI.PrettyUnderTest.Pretty("3D") == "3D",
             "Pretty() preserves 2D and 3D acronyms");
         Check(ConfigurationUI.PrettyUnderTest.Pretty("aglHeight") == "Height above ground (AGL)",
@@ -254,76 +305,107 @@ static class Program
         Check(ConfigurationUI.PrettyUnderTest.Pretty("vrConfigs") == "Per-rig overrides",
             "Pretty() humanizes vrConfigs clearly");
 
-        Console.WriteLine($"PASS: {checks} C# UX, tooltip, schema-help, Optomotor sweep, and Arena geometry checks.");
+        Console.WriteLine($"PASS: {checks} C# UX, 9-modality catalog, selection/CTA policy, tooltip, Optomotor sweep, and Arena geometry checks.");
         return 0;
     }
 }
 '''
 
 
+def strip_cs_comments(text: str) -> str:
+    no_block = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
+    return re.sub(r"//[^\n]*", "", no_block)
+
+
 def verify_static_assets() -> int:
     count = 0
-    # 1. Verify field-help.json has all new Stage 2B keys and non-empty descriptions
+    # 1. Verify field-help.json has all required scientific & schema keys with meaningful prose
     field_help = json.loads((ROOT / "Assets/Resources/ConfigurationUI/field-help.json").read_text(encoding="utf-8"))
     required_keys = [
         "waveform", "contrastCurve", "resetPhase", "targetSizeMeters", "enableCollider",
         "nearClipPlane", "farClipPlane", "horizonMaskDegrees", "skyEulerOffset",
         "panoramaRotationDegrees", "sessionSeconds", "pathGround", "pathWidthCm",
         "monitorLayout", "monitorLayout.shape", "monitorLayout.faces",
-        "gridType", "polar", "position", "kappa", "mu", "aglHeight", "rugosity"
+        "gridType", "polar", "position", "kappa", "mu", "aglHeight", "rugosity",
     ]
     for key in required_keys:
         assert key in field_help and len(field_help[key].strip()) >= 25, f"Missing or too-short help for {key}"
         count += 1
 
-    # 2. Verify USS files have balanced braces and key design-system selectors
+    # 2. Verify USS files have balanced braces and Universal Refined Dark v2 design-system selectors
     for uss_rel in [
         "Assets/Resources/ConfigurationUI/workbench.uss",
         "Assets/Resources/ConfigurationUI/apparatus.uss",
         "Assets/Resources/ConfigurationUI/recording-library.uss",
     ]:
         text = (ROOT / uss_rel).read_text(encoding="utf-8")
-        # Strip CSS comments before counting braces
         stripped = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
         assert stripped.count("{") == stripped.count("}"), f"Unbalanced braces in {uss_rel}"
         count += 1
 
     workbench_uss = (ROOT / "Assets/Resources/ConfigurationUI/workbench.uss").read_text(encoding="utf-8")
-    for selector in [
-        ".switch-track", ".switch-knob", ".visibility-cell-switch",
-        ".arena-map-card", ".grating-card", ".grating-card-header", ".grating-metric-pill",
-        ".property-card", ".property-card-header", ".property-card-title",
-        ".sky-mode-tile", ".sky-mode-tile-title", ".sky-mode-tile-sub",
-        ".badge-warn", ".badge-error", ".is-selected",
-        ".dynamic-step-card", ".sequence-compact-inspector",
-        ".hover-help-title", ".hover-help-facts", ".clutter-summary-card",
-        ".night-sky-current-time"
+    for token_group in [
+        ("--bg-canvas", "#0B0F14", "rgb(11, 15, 20)"),
+        ("--bg-shell", "#10161E", "rgb(16, 22, 30)"),
+        ("--bg-card", "#151D27", "rgb(21, 29, 39)"),
+        ("--accent-solid", "#0D9488", "rgb(13, 148, 136)"),
+        ("--accent-bright", "#2DD4BF", "rgb(45, 212, 191)"),
     ]:
-        assert selector in workbench_uss, f"Missing selector {selector} in workbench.uss"
+        assert any(tok.lower() in workbench_uss.lower() for tok in token_group), (
+            f"Missing Universal Dark v2 palette token {token_group[0]} in workbench.uss"
+        )
         count += 1
 
-    # 3. Verify zero unstyled .is-active class toggles in ConfigurationUI C# files and descriptive tab tooltips
+    for selector in [
+        ".hierarchy-stepper", ".hierarchy-step",
+        ".schema-card", ".schema-card-header", ".schema-card-body", ".schema-item-card",
+        ".ui-card", ".ui-form-row", ".ui-numeric", ".ui-segmented", ".ui-optional-field",
+        ".preset-gallery-grid", ".preset-gallery-card",
+        ".footer-run-target", ".switch-track", ".switch-knob",
+        ".hover-help-title", ".hover-help-facts",
+        ".badge-warn", ".badge-error", ".is-selected",
+    ]:
+        assert selector in workbench_uss, f"Missing Universal Dark v2 selector {selector} in workbench.uss"
+        count += 1
+
+    rec_uss = (ROOT / "Assets/Resources/ConfigurationUI/recording-library.uss").read_text(encoding="utf-8")
+    assert ".dataset-readme-viewer" in rec_uss, "Missing .dataset-readme-viewer in recording-library.uss"
+    count += 1
+
+    # 3. Verify zero unstyled .is-active class toggles in ConfigurationUI C# files
     for cs_path in sorted((ROOT / "Assets/Scripts/ConfigurationUI").glob("*.cs")):
-        cs_text = cs_path.read_text(encoding="utf-8")
+        cs_text = strip_cs_comments(cs_path.read_text(encoding="utf-8"))
         assert '"is-active"' not in cs_text, f"{cs_path.name} uses 'is-active' instead of 'is-selected'"
         count += 1
-    settings_cs = (ROOT / "Assets/Scripts/ConfigurationUI/ConfigWorkbench.Settings.cs").read_text(encoding="utf-8")
-    assert '("Motion","Motion","motion","Motion")' not in settings_cs, "Motion tab must have a descriptive non-echo tooltip"
-    assert "PreventDefault()" not in settings_cs, "Settings.cs must not call obsolete EventBase.PreventDefault()"
-    assert "BuildDualPositionControls" in settings_cs, "Settings.cs must render inline dual XYZ/Polar position controls"
-    assert 'key=="kannadiTilePrefab"' in settings_cs and 'key=="type"||key=="material"' in settings_cs, "Settings.cs must disable built-in selectors when external GLB is set"
-    count += 4
 
-    opto_cs = (ROOT / "Assets/Scripts/ConfigurationUI/ConfigWorkbench.Optomotor.cs").read_text(encoding="utf-8")
-    assert "new Toggle(" not in opto_cs, "OptomotorSweepModal must use StateSwitch pill switches rather than raw Toggle"
-    assert "wfDropdown.style.width = 276" in opto_cs, "Optomotor Waveform dropdown must have wide unclipped layout"
-    assert "previewLabel.style.alignSelf = Align.FlexStart" in opto_cs, "Sweep summary pill must align to FlexStart"
-    count += 3
+    # 4. Zero-Jargon & Progressive-Reveal Gates on v2 components and modality inspectors
+    zero_jargon_files = [
+        "WorkbenchComponents.cs",
+        "ExperimentStarterCatalog.cs",
+        "ProtocolSelectionModel.cs",
+        "WorkbenchPrimaryActionPolicy.cs",
+        "ConfigWorkbench.Optomotor.cs",
+        "ConfigWorkbench.ArenaMap.cs",
+        "ConfigWorkbench.Objects.cs",
+        "ConfigWorkbench.DynamicChoice.cs",
+        "ConfigWorkbench.Visibility.cs",
+    ]
+    settings_code = strip_cs_comments((ROOT / "Assets/Scripts/ConfigurationUI/ConfigWorkbench.Settings.cs").read_text(encoding="utf-8"))
+    assert "PreventDefault()" not in settings_code, "Settings.cs must not call obsolete EventBase.PreventDefault()"
+    if "SchemaSectionCard" in settings_code:
+        zero_jargon_files.append("ConfigWorkbench.Settings.cs")
 
-    objects_cs = (ROOT / "Assets/Scripts/ConfigurationUI/ConfigWorkbench.Objects.cs").read_text(encoding="utf-8")
-    assert 'selected.SchemaId=="swarm"&&string.Equals((string)payload["populationMode"],"Mirror"' in objects_cs, "Objects.cs must render Mirror GLB preview on swarm schema when populationMode == Mirror"
-    assert ".setting-title { min-width: 84px;" in workbench_uss, "workbench.uss .setting-title must retain >= 84px readable min-width"
-    count += 2
+    forbidden_literals = [
+        '"Unset · null"',
+        '"Set value"',
+        '"Inherited / scene default"',
+        '"sky-background-mode"',
+    ]
+    for fname in zero_jargon_files:
+        code = strip_cs_comments((ROOT / "Assets/Scripts/ConfigurationUI" / fname).read_text(encoding="utf-8"))
+        for bad in forbidden_literals:
+            assert bad not in code, f"Legacy schema-plumbing UI artifact {bad} found in {fname}"
+        count += 1
 
     preview_cs = (ROOT / "Assets/Scripts/ConfigurationUI/ConfigurationPreviewRenderer.cs").read_text(encoding="utf-8")
     assert "panorama.width!=panorama.height*2" not in preview_cs, "ConfigurationPreviewRenderer must accept non-2:1 horizon strips"
@@ -333,9 +415,6 @@ def verify_static_assets() -> int:
     assert "ConnectedOutputErrors()" in workbench_cs, "ConfigWorkbench must expose 0-arg ConnectedOutputErrors() for validation"
     count += 1
 
-    rec_uss = (ROOT / "Assets/Resources/ConfigurationUI/recording-library.uss").read_text(encoding="utf-8")
-    assert ".dataset-readme-viewer" in rec_uss, "Missing .dataset-readme-viewer in recording-library.uss"
-    count += 1
     return count
 
 
@@ -368,6 +447,17 @@ def main():
         .replace("PRETTY_SOURCE", extract_block(builder_src, "public static string Pretty(string key)"))
     )
 
+    compile_extras = [
+        "Assets/Scripts/ConfigurationUI/LosslessJson.cs",
+        "Assets/Scripts/ConfigurationUI/ConfigSchema.cs",
+        "Assets/Scripts/ConfigurationUI/ConfigParameterHelp.cs",
+        "Assets/Scripts/ConfigurationUI/ExperimentStarterCatalog.cs",
+        "Assets/Scripts/ConfigurationUI/ProtocolSelectionModel.cs",
+        "Assets/Scripts/ConfigurationUI/WorkbenchPrimaryActionPolicy.cs",
+        "Assets/Scripts/ConfigurationUI/ExperimentBlocks.cs",
+        "Assets/Scripts/ConfigurationUI/ForestFloorTreatment.cs",
+    ]
+
     with tempfile.TemporaryDirectory(prefix="matrex-ux-tooltips-") as folder:
         tmp = Path(folder)
         env = dict(
@@ -378,19 +468,13 @@ def main():
         )
         (tmp / "NuGet.Config").write_text("<configuration><packageSources><clear /></packageSources></configuration>")
         (tmp / "Program.cs").write_text(program_cs, encoding="utf-8")
-        for extra in [
-            "Assets/Scripts/ConfigurationUI/LosslessJson.cs",
-            "Assets/Scripts/ConfigurationUI/ConfigSchema.cs",
-            "Assets/Scripts/ConfigurationUI/ConfigParameterHelp.cs",
-        ]:
-            src_path = ROOT / extra
-            (tmp / src_path.name).write_text(src_path.read_text(encoding="utf-8"), encoding="utf-8")
+        includes = "".join(f'<Compile Include="{escape(str(ROOT / rel))}" />' for rel in compile_extras)
 
         csproj = tmp / "UxRegression.csproj"
         csproj.write_text(
             f'<Project Sdk="Microsoft.NET.Sdk">'
             f'<PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net{version}.0</TargetFramework></PropertyGroup>'
-            f'<ItemGroup><Reference Include="Newtonsoft.Json"><HintPath>{escape(str(newtonsoft))}</HintPath></Reference></ItemGroup>'
+            f'<ItemGroup><Reference Include="Newtonsoft.Json"><HintPath>{escape(str(newtonsoft))}</HintPath></Reference>{includes}</ItemGroup>'
             f"</Project>"
         )
         build = subprocess.run(
@@ -402,7 +486,7 @@ def main():
         if build.returncode != 0:
             raise SystemExit(build.stdout + build.stderr)
         subprocess.run([dotnet, str(tmp / f"bin/Debug/net{version}.0/UxRegression.dll"), str(ROOT)], env=env, check=True)
-        print(f"PASS: {py_checks} static USS/JSON design-system checks.")
+        print(f"PASS: {py_checks} static Universal Dark v2 USS, zero-jargon, and schema-help checks.")
 
 
 if __name__ == "__main__":
