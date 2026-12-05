@@ -138,7 +138,13 @@ public static class ExperimentPhaseValidation
         moverRoot.transform.position = expected + Quaternion.Euler(0,45,0) * new Vector3(60,0,0);
         Call(mover, "Update");
         Vector3 wrapped = Quaternion.Euler(0,-45,0) * (moverRoot.transform.position - expected);
-        Check(Mathf.Abs(wrapped.x + 49.9f) < .001f && Mathf.Abs(wrapped.z) < .001f, "Periodic wrapping uses the frozen rotated boundary frame");
+        Check(Mathf.Abs(wrapped.x + 40f) < .001f && Mathf.Abs(wrapped.z) < .001f, "Periodic wrapping preserves overshoot in the frozen rotated boundary frame");
+        swarm.preserveBoundaryOvershoot = false; SwarmConfiguration.Apply(spawner, swarm, cl);
+        moverRoot.transform.position = expected + Quaternion.Euler(0,45,0) * new Vector3(60,0,0);
+        Call(mover, "Update");
+        Vector3 clamped = Quaternion.Euler(0,-45,0) * (moverRoot.transform.position - expected);
+        Check(Mathf.Abs(clamped.x + 49.9f) < .001f && Mathf.Abs(clamped.z) < .001f, "Explicit preserveBoundaryOvershoot=false clamps in the frozen rotated boundary frame");
+        swarm.preserveBoundaryOvershoot = true;
         Object.DestroyImmediate(moverRoot);
         swarm.useHeadingReference = false; SwarmConfiguration.Apply(spawner,swarm,cl);
         Check(Angle(spawner.mu,90) && spawner.spawnCenter == Vector3.forward*10, "Computed reference does not affect an opted-out swarm");

@@ -258,7 +258,16 @@ namespace UnityEngine
 
 public static class ExperimentInput
 {
+    public static bool IsEditingText = false;
     public static bool Pressed(string name) => false;
+}
+
+public class MainController
+{
+    public static MainController Instance;
+    public int SelectedVRIndex = 1;
+    public bool ManualEnabled = true;
+    public bool ManualControlsEnabledForRig(string vrId) => ManualEnabled;
 }
 
 public static class ReplayExecutionContext
@@ -405,6 +414,27 @@ static class OptomotorSweepRegression
         rotator.SetRotationParameters(60f, true, "Pitch", resetPhase: false);
         Check(Near(rotator.CurrentAngleDegrees, 0f) && rotator.CurrentAxisName == "Pitch",
             "Changing 3D rotation axis cleanly resets orientation onto the new axis");
+
+        // Manual control interlocks on DrumRotator (IsEditingText, ReplayExecutionContext, manualControls.enabled).
+        Check(rotator.CanAcceptManualControl(), "Manual control enabled by default in standalone scene");
+        ExperimentInput.IsEditingText = true;
+        Check(!rotator.CanAcceptManualControl(), "Manual control suppressed while editing UI text");
+        ExperimentInput.IsEditingText = false;
+        MainController.Instance = new MainController { SelectedVRIndex = 1, ManualEnabled = false };
+        Check(!rotator.CanAcceptManualControl(), "Manual control suppressed when system_config manualControls.enabled is false");
+        MainController.Instance.ManualEnabled = true;
+        Check(rotator.CanAcceptManualControl(), "Manual control permitted when manualControls.enabled is true");
+        MainController.Instance = null;
+
+        // Realized grating state signature for Same-Build Replay.
+        var grating = go.AddComponent<SinusoidalGrating>();
+        grating.SetGratingParameters(3f, 0.9f, 0.3f, new Color(1f, 0f, 0f, 1f), Color.white, "Square", "linear");
+        string sigA = grating.CaptureRealizedSignature();
+        grating.SetGratingParameters(11f, 0.6f, 0.7f, new Color(0f, 0f, 1f, 1f), Color.white, "Sine", "linear");
+        string sigB = grating.CaptureRealizedSignature();
+        Check(sigA != sigB, "CaptureRealizedSignature distinguishes distinct optomotor stimuli");
+        grating.SetGratingParameters(3f, 0.9f, 0.3f, new Color(1f, 0f, 0f, 1f), Color.white, "Square", "linear");
+        Check(sigA == grating.CaptureRealizedSignature(), "CaptureRealizedSignature restores identically on backward seek");
 
         // 5. OptomotorSweepBuilder parametric sweeps and shipped JSON sweep files.
         float[] logFreqs = OptomotorSweepBuilder.LogSweep(1f, 64f, 7);

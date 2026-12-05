@@ -155,6 +155,7 @@ public partial class DynamicSequenceController : MonoBehaviour, IInSceneSequence
     {
         public SceneObjectSpec Spec;
         public Renderer Renderer;
+        public Renderer[] Renderers;
     }
 
     private DesignFile designFile;
@@ -445,6 +446,7 @@ public partial class DynamicSequenceController : MonoBehaviour, IInSceneSequence
     private JObject CaptureStepConfiguration(Step step)
     {
         var configuration = ReplayConfigurationJson.Capture(step);
+        configuration["sync"] = designFile == null || designFile.sync;
         if (step.pathGround != null)
             configuration["pathGroundAppearance"] = ReplayConfigurationJson.Capture(pilotAppearance);
         return configuration;
@@ -467,7 +469,8 @@ public partial class DynamicSequenceController : MonoBehaviour, IInSceneSequence
             PathGround.Create(container, ResolveChoiceLayer(vrId), step.pathGround, appearance);
         }
         ApplyCameraSettings(vrId, step.camera);
-        ApplyRigSkybox(vrId, step.skybox, archive: false);
+        bool perRigReplay = recordedStep?["sync"] != null ? !(bool)recordedStep["sync"] : (designFile != null ? !designFile.sync : true);
+        ApplyRigSkybox(vrId, step.skybox, archive: false, perRigOverride: perRigReplay);
         return container;
     }
 
@@ -569,8 +572,9 @@ public partial class DynamicSequenceController : MonoBehaviour, IInSceneSequence
             if (obj.groundOnTerrain)
                 ExternalModelLibrary.GroundInstanceOnTerrain(instance, alignMeshBottom: isCustomGlb);
 
-            Renderer rend = instance.GetComponentInChildren<Renderer>(true);
-            foreach (var childRenderer in instance.GetComponentsInChildren<Renderer>(true))
+            Renderer[] allRenderers = instance.GetComponentsInChildren<Renderer>(true);
+            Renderer rend = allRenderers.Length > 0 ? allRenderers[0] : null;
+            foreach (var childRenderer in allRenderers)
             {
                 string matName = !string.IsNullOrEmpty(obj.material) ? obj.material : obj.mat;
                 materialDict.TryGetValue(matName ?? "", out var mat);
@@ -605,7 +609,8 @@ public partial class DynamicSequenceController : MonoBehaviour, IInSceneSequence
             spawned.Add(new SpawnedObject
             {
                 Spec = obj,
-                Renderer = rend
+                Renderer = rend,
+                Renderers = allRenderers
             });
         }
 
@@ -683,7 +688,7 @@ public partial class DynamicSequenceController : MonoBehaviour, IInSceneSequence
             cl.ApplyStartPose(step.initialPosition, initialRotation, step.resetPositionOnStart, step.resetRotationOnStart);
     }
 
-    private void ApplyRigSkybox(string vrId, string skyboxName, bool archive = true)
+    private void ApplyRigSkybox(string vrId, string skyboxName, bool archive = true, bool? perRigOverride = null)
     {
         if (string.IsNullOrEmpty(skyboxName))
         {
@@ -695,7 +700,7 @@ public partial class DynamicSequenceController : MonoBehaviour, IInSceneSequence
             return;
         }
 
-        bool perRig = designFile != null && !designFile.sync;
+        bool perRig = perRigOverride ?? (designFile != null && !designFile.sync);
         Material resolvedMaterial = Resources.Load<Material>(skyboxName);
 
         if (resolvedMaterial == null)
@@ -706,12 +711,32 @@ public partial class DynamicSequenceController : MonoBehaviour, IInSceneSequence
                 return;
             }
 
-            string path = Path.IsPathRooted(skyboxName) ? skyboxName : Path.Combine(RuntimePaths.ConfigRoot, skyboxName);
-            if (File.Exists(path))
+            byte[] bytes = null;
+            if (ReplayExecutionContext.Active)
             {
-                byte[] bytes = archive && !ReplayExecutionContext.Active
-                    ? ExperimentConfigFiles.ReadAllBytes(path, "skybox")
-                    : File.ReadAllBytes(path);
+                try
+                {
+                    bytes = ExperimentConfigFiles.ReadAllBytes(skyboxName, "skybox");
+                }
+                catch (FileNotFoundException) when (!perRig && RenderSettings.skybox != null)
+                {
+                    // Synchronized skybox already restored from Skyboxes/<id>.png by ReplayEnvironmentLoader.
+                    return;
+                }
+            }
+            else
+            {
+                string resolvedPath = ExperimentConfigFiles.Resolve(skyboxName);
+                if (File.Exists(resolvedPath))
+                {
+                    bytes = archive
+                        ? ExperimentConfigFiles.ReadAllBytes(skyboxName, "skybox")
+                        : File.ReadAllBytes(resolvedPath);
+                }
+            }
+
+            if (bytes != null)
+            {
                 Shader shader = Resources.Load<Shader>("NightSky/Panorama");
                 if (shader != null)
                 {
@@ -721,7 +746,7 @@ public partial class DynamicSequenceController : MonoBehaviour, IInSceneSequence
                         tex.wrapModeU = TextureWrapMode.Repeat;
                         tex.wrapModeV = TextureWrapMode.Clamp;
                         tex.filterMode = FilterMode.Bilinear;
-                        var mat = new Material(shader) { mainTexture = tex };
+                        var mat = new Material(shader) { name = "DynamicSequence Skybox (" + vrId + ")", mainTexture = tex };
                         NightSkyController.ConfigurePanoramaAspect(mat, tex.width, tex.height);
 
                         if (rigSkyboxMaterials.TryGetValue(vrId, out var oldMat) && oldMat != null) Destroy(oldMat);
@@ -902,17 +927,48 @@ public partial class DynamicSequenceController : MonoBehaviour, IInSceneSequence
         {
             foreach (var so in spawned)
             {
-                if (so.Renderer == null || so.Spec.swapColor == null || so.Spec.swapColor.Length < 3)
+                if (so.Spec.swapColor == null || so.Spec.swapColor.Length < 3)
                     continue;
-                so.Renderer.sharedMaterial.color = ToColor(so.Spec.swapColor);
+                Color targetColor = ToColor(so.Spec.swapColor);
+                Renderer[] targets = so.Renderers != null && so.Renderers.Length > 0
+                    ? so.Renderers
+                    : (so.Renderer != null ? new[] { so.Renderer } : Array.Empty<Renderer>());
+                foreach (var r in targets)
+                {
+                    if (r == null) continue;
+                    Material owned = RuntimeMaterialOwner.Assign(r, r.sharedMaterial);
+                    if (owned != null) owned.color = targetColor;
+                }
             }
         }
         else if (spawned.Count >= 2)
         {
-            Color c0 = spawned[0].Renderer ? spawned[0].Renderer.sharedMaterial.color : Color.black;
-            Color c1 = spawned[1].Renderer ? spawned[1].Renderer.sharedMaterial.color : Color.black;
-            if (spawned[0].Renderer) spawned[0].Renderer.sharedMaterial.color = c1;
-            if (spawned[1].Renderer) spawned[1].Renderer.sharedMaterial.color = c0;
+            Color c0 = spawned[0].Renderer != null && spawned[0].Renderer.sharedMaterial != null
+                ? spawned[0].Renderer.sharedMaterial.color
+                : Color.black;
+            Color c1 = spawned[1].Renderer != null && spawned[1].Renderer.sharedMaterial != null
+                ? spawned[1].Renderer.sharedMaterial.color
+                : Color.black;
+
+            Renderer[] r0 = spawned[0].Renderers != null && spawned[0].Renderers.Length > 0
+                ? spawned[0].Renderers
+                : (spawned[0].Renderer != null ? new[] { spawned[0].Renderer } : Array.Empty<Renderer>());
+            foreach (var r in r0)
+            {
+                if (r == null) continue;
+                Material owned = RuntimeMaterialOwner.Assign(r, r.sharedMaterial);
+                if (owned != null) owned.color = c1;
+            }
+
+            Renderer[] r1 = spawned[1].Renderers != null && spawned[1].Renderers.Length > 0
+                ? spawned[1].Renderers
+                : (spawned[1].Renderer != null ? new[] { spawned[1].Renderer } : Array.Empty<Renderer>());
+            foreach (var r in r1)
+            {
+                if (r == null) continue;
+                Material owned = RuntimeMaterialOwner.Assign(r, r.sharedMaterial);
+                if (owned != null) owned.color = c0;
+            }
         }
     }
 

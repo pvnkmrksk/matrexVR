@@ -37,9 +37,10 @@ public sealed class RugositySurface : MonoBehaviour
             if (Vector3.Angle(terrain.transform.up, Vector3.up) > .01f)
                 throw new InvalidOperationException("Unity Terrain sampling requires a world-up terrain: " + terrain.name);
             var data = terrain.terrainData;
+            if (data.size.x <= 0f || data.size.z <= 0f || data.holesResolution <= 0) continue;
             var p = terrain.transform.InverseTransformPoint(world);
             float x = p.x / data.size.x, z = p.z / data.size.z;
-            if (x < 0 || x > 1 || z < 0 || z > 1) continue;
+            if (float.IsNaN(x) || float.IsNaN(z) || x < 0f || x > 1f || z < 0f || z > 1f) continue;
             if (data.IsHole(Mathf.Min((int)(x * data.holesResolution), data.holesResolution - 1),
                 Mathf.Min((int)(z * data.holesResolution), data.holesResolution - 1))) continue;
             float y = terrain.transform.TransformPoint(new Vector3(p.x, data.GetInterpolatedHeight(x, z), p.z)).y;
@@ -66,6 +67,7 @@ public sealed class RugositySurface : MonoBehaviour
 
     public float SmoothedHeight(Vector3 world, float centerHeight, float spacing)
     {
+        if (!(spacing > 0f) || float.IsInfinity(spacing)) return centerHeight;
         var cell = new Vector2(world.x / spacing, world.z / spacing);
         int x = Mathf.FloorToInt(cell.x), z = Mathf.FloorToInt(cell.y);
         Vector4 wx = SplineWeights(cell.x - x), wz = SplineWeights(cell.y - z);
@@ -144,10 +146,11 @@ public sealed class RugositySurface : MonoBehaviour
             var candidates = cells[Z(p.z) * resolution + X(p.x)];
             if (candidates == null) return false;
 
-            // Step-up ceiling distinguishes walkable floors below eye height from overhanging roofs/canopies.
-            // Single-sheet heightfields return the exact same surface because only one triangle covers (x, z).
-            float stepUpMargin = Mathf.Max(2.5f, bounds.size.y * 0.25f);
-            float walkableCeiling = p.y + stepUpMargin;
+            // Bounded physical step-up ceiling distinguishes walkable floors below eye height from overhanging
+            // roofs/canopies without scaling with total mesh height (e.g. tall multi-story/forest meshes).
+            // Single-sheet heightfields still return their exact surface via fallbackMaxY.
+            const float MaxStepUpUnits = 1.25f;
+            float walkableCeiling = p.y + MaxStepUpUnits;
 
             float bestWalkableY = float.NegativeInfinity;
             Vector3 bestWalkableNormal = Vector3.up;

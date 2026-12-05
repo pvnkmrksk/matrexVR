@@ -151,15 +151,17 @@ public static class ChoiceNightSkyValidation
             sheet.Apply(); File.WriteAllBytes(Path.Combine(Application.dataPath, "../choice-night-sky-six-faces.png"), sheet.EncodeToPNG()); Object.Destroy(sheet);
             typeof(NightSkyController).GetField("startRealtime", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(sky, Time.realtimeSinceStartupAsDouble - 1801);
             typeof(NightSkyController).GetMethod("Update", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(sky, null);
-            Check(NightSkyController.CurrentId != first && DateTimeOffset.Parse(NightSkyController.CurrentSampleUtc) == sample.AddMinutes(30), "Choice regenerates after 30 minutes.");
+            NightSkyController.DrainPendingArchives();
+            string second = NightSkyController.CurrentId;
+            Check(second != first && DateTimeOffset.Parse(NightSkyController.CurrentSampleUtc) == sample.AddMinutes(30), "Choice regenerates after 30 minutes.");
             Check(File.ReadAllLines(Path.Combine(archive, "loads.csv")).Length == 3, "Both activations are logged.");
-            // File precedence and transitions must clear generated IDs and restore local overrides.
+            // File precedence and transitions archive explicit photospheres, clear astronomical timestamps, and restore local overrides when disabled.
             string transition = "choice-night-sky-transition-validation.json";
             File.WriteAllText(Path.Combine(Application.streamingAssetsPath, transition), "{\"skyboxPath\":\"Photosphere/adaminaby.png\",\"nightSky\":{\"enabled\":true}}");
             controller.AdvanceStep(Parameters(transition));
-            Check(NightSkyController.CurrentId == "" && RenderSettings.skybox.mainTexture.width == 3024, "Legacy explicit image wins and clears the generated ID.");
+            Check(NightSkyController.CurrentId != "" && NightSkyController.CurrentId != second && NightSkyController.CurrentSampleUtc == "" && RenderSettings.skybox.mainTexture.width == 3024, "Explicit photosphere wins over nightSky, archives its ID, and clears astronomical sampleUtc.");
             controller.AdvanceStep(Parameters(configFile));
-            Check(NightSkyController.CurrentId != "" && RenderSettings.skybox.mainTexture.width == 4096, "Generated sky can follow a legacy image.");
+            Check(NightSkyController.CurrentId != "" && NightSkyController.CurrentSampleUtc != "" && RenderSettings.skybox.mainTexture.width == 4096, "Generated sky can follow an explicit image.");
             File.WriteAllText(Path.Combine(Application.streamingAssetsPath, transition), "{\"objects\":null,\"nightSky\":{\"enabled\":false}}");
             controller.AdvanceStep(Parameters(transition));
             Check(NightSkyController.CurrentId == "", "Disabled sky works with explicit null objects.");
