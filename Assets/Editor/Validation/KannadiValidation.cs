@@ -62,8 +62,17 @@ public static class KannadiValidation
                 }
             }
         }
-        string legacyFixtureDir = Path.GetFullPath(Path.Combine(Application.dataPath, "../tests/fixtures/legacy-configs/Legacy"));
-        if (Directory.Exists(legacyFixtureDir))
+        string legacyFixtureDir = null;
+        for (var d = new DirectoryInfo(Application.dataPath); d != null; d = d.Parent)
+        {
+            string candidate = Path.Combine(d.FullName, "tests", "fixtures", "legacy-configs", "Legacy");
+            if (Directory.Exists(candidate))
+            {
+                legacyFixtureDir = candidate;
+                break;
+            }
+        }
+        if (legacyFixtureDir != null)
         {
             string archiveLegacyDir = Path.Combine(configRoot, "Archive", "Legacy");
             Directory.CreateDirectory(archiveLegacyDir);
@@ -71,7 +80,7 @@ public static class KannadiValidation
             {
                 string src = Path.Combine(legacyFixtureDir, name);
                 string dst = Path.Combine(archiveLegacyDir, name);
-                if (File.Exists(src) && !File.Exists(dst)) File.Copy(src, dst, false);
+                if (File.Exists(src)) File.Copy(src, dst, true);
             }
         }
         File.Copy(Path.Combine(Application.streamingAssetsPath, "Templates", "system_config.template.json"),
@@ -698,6 +707,13 @@ public static class KannadiValidation
         try
         {
             spawner.Rebuild();
+            Check(spawner.Spawned.Count == 6 && spawner.GetComponentsInChildren<BogongSwarmRenderer>().Length == 1,
+                "Batched Bogong mode creates six lightweight agents and one shared BogongSwarmRenderer");
+            Check(spawner.Spawned.All(a => Mathf.Abs(a.transform.position.x) <= 2 && Mathf.Abs(a.transform.position.y) <= 3 && Mathf.Abs(a.transform.position.z) <= 4),
+                "Batched 3D Bogong agents spawn inside the configured volume");
+
+            spawner.useBatchedBogongRendering = false;
+            spawner.Rebuild();
             Bogong[] agents = Object.FindObjectsOfType<Bogong>();
             Check(agents.Length == 6, "Bogong mode creates the requested procedural population without a prefab");
             Check(agents.All(a => Mathf.Abs(a.transform.position.x) <= 2 && Mathf.Abs(a.transform.position.y) <= 3 && Mathf.Abs(a.transform.position.z) <= 4),
@@ -933,6 +949,7 @@ public static class KannadiValidation
                     CheckViewports("JuliusTree dynamic sequence");
                     main.HandleEscape(); Later(); break;
                 case 11:
+                    if (main.SequenceStopping || (MasterDataLogger.Instance != null && MasterDataLogger.Instance.IsFinalizing)) return;
                     Check(Object.FindObjectsOfType<SimpleOverheadCamera>().Length == 0 && GameObject.Find("Overhead Camera Canvas") == null, "overview resources cleaned up on exit");
                     Check(Directory.GetFiles(logDirectory, "*Kannadi*Clones.matpop").Length >= 8, "Kannadi clone logging across reloads");
                     Check(!Resources.FindObjectsOfTypeAll<EditorWindow>().Any(w => w.GetType().Name == "TMP_PackageResourceImporterWindow"), "TMP import prompt does not reopen");
@@ -979,6 +996,7 @@ public static class KannadiValidation
                     Check(!Field<bool>(disabledRig, "closedLoopPosition") && !Field<bool>(disabledRig, "closedLoopOrientation"), "dynamic step respects both tracking flags false");
                     main.HandleEscape(); Later(); break;
                 case 16:
+                    if (main.SequenceStopping || (MasterDataLogger.Instance != null && MasterDataLogger.Instance.IsFinalizing)) return;
                     Finish(); break;
             }
         }
