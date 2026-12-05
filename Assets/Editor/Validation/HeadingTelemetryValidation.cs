@@ -158,6 +158,8 @@ public static class HeadingTelemetryValidation
     }
     private static void Fixture()
     {
+        string configRoot = RuntimePaths.ConfigRoot;
+        Directory.CreateDirectory(configRoot);
         var system = JObject.Parse(File.ReadAllText(Path.Combine(Application.streamingAssetsPath, "Templates/system_config.template.json")));
         system["telemetry"] = JObject.FromObject(new { enabled = true, bindAddress = "127.0.0.1", port = 19880, rateHz = 30, topic = "matrex.telemetry.v1" });
         system["overheadCamera"]["enabled"] = false;
@@ -167,14 +169,17 @@ public static class HeadingTelemetryValidation
             rig["zmqPort"] = 19870 + index;
             rig["closedLoopMode"] = index == 1 ? "Kinefly" : "FicTrac";
         }
-        File.WriteAllText(Path.Combine(Application.streamingAssetsPath, "system_config.json"), system.ToString());
+        File.WriteAllText(Path.Combine(configRoot, "system_config.json"), system.ToString());
         var config = new { numberOfLocusts = 2, mu = 90, kappa = 100000, locustSpeed = 0,
             closedLoopPosition = 0, closedLoopOrientation = 0, autopilotEnabled = false, useHeadingReference = true,
             headingReference = new { enabled = true, windowSeconds = 1.0 },
             vrConfigs = Enumerable.Range(1, 4).Select(i => new { vrIndex = i,
                 initialPosition = new { x = i * 3, y = 1, z = 0 }, initialRotation = new { x = 0, y = (i - 1) * 90, z = 0 } }) };
-        File.WriteAllText(Path.Combine(Application.streamingAssetsPath, "heading-validation.json"), JsonConvert.SerializeObject(config));
-        File.WriteAllText(Path.Combine(Application.streamingAssetsPath, "sequenceConfig.json"), JsonConvert.SerializeObject(new {
+        string headingJson = JsonConvert.SerializeObject(config);
+        File.WriteAllText(Path.Combine(configRoot, "heading-validation.json"), headingJson);
+        if (!string.Equals(Path.GetFullPath(configRoot), Path.GetFullPath(Application.streamingAssetsPath), StringComparison.Ordinal))
+            File.WriteAllText(Path.Combine(Application.streamingAssetsPath, "heading-validation.json"), headingJson);
+        File.WriteAllText(Path.Combine(configRoot, "sequenceConfig.json"), JsonConvert.SerializeObject(new {
             autoStart = true, loop = false, sequences = new[] {
                 new { sceneName = "Swarm", duration = 1000, gain = 2.5, reloadScene = true, parameters = new { configFile = "heading-validation.json" } },
                 new { sceneName = "Swarm", duration = 1000, gain = -2.0, reloadScene = false, parameters = new { configFile = "heading-validation.json" } }
@@ -233,7 +238,7 @@ public static class HeadingTelemetryValidation
                     UnitChecks(); SceneManager.LoadScene("ControlScene"); Later(1); break;
                 case 1:
                     main = MainController.Instance;
-                    if (SceneManager.GetActiveScene().name != "Swarm" || main.VRClosedLoops.Count < 4) return;
+                    if (main == null || SceneManager.GetActiveScene().name != SceneCompatibility.Resolve("Swarm") || main.VRClosedLoops.Count < 4) return;
                     rigs = main.VRClosedLoops.OrderBy(kv => kv.Key).Select(kv => kv.Value).ToArray();
                     originalRigId = rigs[0].GetInstanceID();
                     Check(main.AssessmentPending, "MainController holds duration during assessment");
@@ -277,7 +282,7 @@ public static class HeadingTelemetryValidation
                         "Flight threshold converted to squared degrees");
                     Check(!first["closedLoop"].Children<JProperty>().Any(p => p.Name.Contains("Radians")), "Schema 2 exposes no radian DC fields");
                     rigs[0].GetComponent<ClosedLoop>().SetYawDCOffset(0);
-                    Check(snapshot["system"].Value<int>("trialNumber") == 1 && snapshot["system"].Value<string>("sceneName") == "Swarm", "trial and scene state");
+                    Check(snapshot["system"].Value<int>("trialNumber") == 1 && snapshot["system"].Value<string>("sceneName") == SceneCompatibility.Resolve("Swarm"), "trial and scene state");
                     var timing = snapshot["frameTiming"];
                     Check(timing != null && timing.Type == JTokenType.Object && timing.Value<double>("framesPerSecond") > 0,
                         "Wire snapshot includes real frame timing summary");
@@ -287,9 +292,11 @@ public static class HeadingTelemetryValidation
                     File.WriteAllText(Path.Combine(Application.dataPath, "../telemetry-example.json"), snapshot.ToString());
                     Check(File.ReadAllLines(Path.Combine(MasterDataLogger.Instance.directoryPath, "heading_reference.jsonl")).Length == 4, "onset context saved separately for every rig");
                     rigs[0].transform.position = new Vector3(17, 2, 23); rigs[0].transform.rotation = Quaternion.Euler(0, 45, 0);
-                    var continuation = JObject.Parse(File.ReadAllText(Path.Combine(Application.streamingAssetsPath, "heading-validation.json")));
+                    string headingConfigPath = Path.Combine(RuntimePaths.ConfigRoot, "heading-validation.json");
+                    var continuation = JObject.Parse(File.ReadAllText(headingConfigPath));
                     continuation["resetPositionOnStart"] = false; continuation["resetRotationOnStart"] = false;
-                    File.WriteAllText(Path.Combine(Application.streamingAssetsPath, "heading-validation.json"), continuation.ToString());
+                    File.WriteAllText(headingConfigPath, continuation.ToString());
+                    Set(main, "stepSetupFrame", -1);
                     Set(main, "timer", 0f); Call(main, "ManageTimerAndTransitions");
                     Check(main.currentStep == 1 && rigs[0].GetInstanceID() == originalRigId, "in-place trial retains rig instance");
                     Check(rigs[0].transform.position == new Vector3(17, 2, 23) && Angle(rigs[0].transform.eulerAngles.y, 45), "next assessment does not reset pose");

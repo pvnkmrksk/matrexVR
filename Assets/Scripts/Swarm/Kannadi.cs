@@ -214,7 +214,7 @@ public class Kannadi : MonoBehaviour, IInSceneSequencer
         try
         {
             KannadiConfig next = KannadiConfig.Load(parameters);
-            Kannadi[] rigs = FindObjectsOfType<Kannadi>().Where(r => r.isActiveAndEnabled && r.gameObject.scene == gameObject.scene).OrderBy(r => r.VRIndex).ToArray();
+            Kannadi[] rigs = FindObjectsByType<Kannadi>(FindObjectsSortMode.None).Where(r => r.isActiveAndEnabled && r.gameObject.scene == gameObject.scene).OrderBy(r => r.VRIndex).ToArray();
             var shared = sharedSwarm ?? rigs.FirstOrDefault()?.sharedSwarm;
             if (next.IsMixed)
             {
@@ -242,30 +242,28 @@ public class Kannadi : MonoBehaviour, IInSceneSequencer
             }
             foreach (var rig in rigs) rig.mirrorBatch = batch;
             bool phased = ExperimentPhases.IsPhase(parameters);
-            bool holdForHeading = !next.IsMixed && !phased && next.headingReference?.enabled == true && !next.headingReference.measureDuringPresentation;
             for (int i = 0; i < rigs.Length; i++)
             {
                 var rig = rigs[i];
                 var tracking = rig.GetComponent<ClosedLoop>();
-                using (ExperimentRandom.ScopeFor(rig, "kannadi-initialization")) rig.Apply(next, selected[i], i, rigs.Length, holdForHeading);
                 if (!next.IsMixed && !phased && tracking != null && next.headingReference?.enabled == true)
                 {
-                    var capturedPrefab = selected[i];
                     StimulusHeadingReference.For(tracking).Begin(next.headingReference, result =>
                     {
-                        if (result == null) return;
+                        if (result == null || next.headingReference.measureDuringPresentation) return;
                         if (rig.IsSwarm)
                         {
-                            if (next.SwarmEnabled && (next.useHeadingReference || holdForHeading) && rig.swarmSpawner != null)
+                            if (next.SwarmEnabled && next.useHeadingReference && rig.swarmSpawner != null)
                                 SwarmConfiguration.Apply(rig.swarmSpawner, next, tracking);
                         }
-                        else if (next.useHeadingReference || holdForHeading)
+                        else if (next.useHeadingReference)
                         {
                             rig.GenerateHexGrid();
                             rig.mirrorBatch?.RebuildIfPending();
                         }
                     });
                 }
+                using (ExperimentRandom.ScopeFor(rig, "kannadi-initialization")) rig.Apply(next, selected[i], i, rigs.Length);
             }
             if (next.IsMixed)
             {
@@ -308,7 +306,7 @@ public class Kannadi : MonoBehaviour, IInSceneSequencer
         return prefab;
     }
 
-    private void Apply(KannadiConfig next, GameObject prefab, int ordinal, int rigCount, bool holdForHeading = false)
+    private void Apply(KannadiConfig next, GameObject prefab, int ordinal, int rigCount)
     {
         bool wasSwarm = IsSwarm;
         bool wasMixed = IsMixed;
@@ -386,7 +384,7 @@ public class Kannadi : MonoBehaviour, IInSceneSequencer
             swarmSpawner.RuntimeLayer = RuntimeRigRegistry.StimulusLayer(VRIndex);
             swarmSpawner.layerName = "SimulatedLocustsVR" + VRIndex;
             swarmSpawner.loadConfigFromJsonFile = false;
-            if (!next.SwarmEnabled || holdForHeading) swarmSpawner.PrepareObservation();
+            if (!next.SwarmEnabled) swarmSpawner.PrepareObservation();
             else if (!preserve) SwarmConfiguration.Apply(swarmSpawner, next, closedLoop);
             swarmPopulationKey = next.SwarmEnabled ? key : null;
             var logger = GetComponent<SwarmLogger>() ?? gameObject.AddComponent<SwarmLogger>();
@@ -409,12 +407,7 @@ public class Kannadi : MonoBehaviour, IInSceneSequencer
                 next.animationSpeedThreshold, next.hideStationaryAnimals, next.periodicBoundary, next.boundaryLengthX, next.boundaryLengthZ,
                 next.useHeadingReference, watchIndex });
             string appearanceKey = JsonConvert.SerializeObject(next.modelAppearance);
-            if (holdForHeading)
-            {
-                CleanupClones();
-                mirrorPopulationKey = null;
-            }
-            else if (!(initialized && !wasSwarm && !next.resetPositionOnStart && mirrorPopulationKey == key)) GenerateHexGrid();
+            if (!(initialized && !wasSwarm && !next.resetPositionOnStart && mirrorPopulationKey == key)) GenerateHexGrid();
             else if (mirrorAppearanceKey != appearanceKey)
             {
                 mirrorBatch?.Invalidate();
@@ -465,7 +458,7 @@ public class Kannadi : MonoBehaviour, IInSceneSequencer
     public void SetVRCameraCullingMask(int vrIndex, int index)
     {
         if (index < 1 || RuntimeRigRegistry.StimulusLayer(index) < 0) throw new ArgumentOutOfRangeException(nameof(index));
-        foreach (Kannadi rig in FindObjectsOfType<Kannadi>())
+        foreach (Kannadi rig in FindObjectsByType<Kannadi>(FindObjectsSortMode.None))
             if (rig.VRIndex == vrIndex) { rig.watchIndex = index; rig.ConfigureCameras(); }
     }
 
