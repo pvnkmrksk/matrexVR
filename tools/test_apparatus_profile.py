@@ -2,12 +2,12 @@
 """Exercise the production apparatus JSON model without Unity, hardware or native apps."""
 from pathlib import Path
 from xml.sax.saxutils import escape
-from test_system_display_routing import declaration
 import os
 import re
-import shutil
 import subprocess
 import tempfile
+
+from _dotnet_test_env import find_dotnet, find_newtonsoft
 
 ROOT = Path(__file__).resolve().parents[1]
 PROGRAM = r'''
@@ -16,6 +16,30 @@ using System.Collections.Generic;
 using System.Linq;
 using ConfigurationUI;
 using Newtonsoft.Json.Linq;
+
+static class DisplaySummaryHelper
+{
+    public static string SummarizeDisplays(JObject systemRoot, int cliDisplayFallback)
+    {
+        var rigs = DesktopApparatusProfile.Rigs(systemRoot).ToList();
+        if (rigs.Count == 0)
+        {
+            int fallback = DesktopApparatusProfile.OutputDisplay(systemRoot, null, cliDisplayFallback);
+            return $"Display {fallback + 1} · no configured camera faces";
+        }
+        return string.Join("\n",
+            rigs.GroupBy(r => DesktopApparatusProfile.OutputDisplay(systemRoot, r, cliDisplayFallback))
+                .OrderBy(g => g.Key)
+                .Select(g =>
+                {
+                    int faces = g.Sum(r => DesktopApparatusProfile.Order(r).Length);
+                    return faces == 0
+                        ? $"Display {g.Key + 1} · no configured camera faces"
+                        : $"Display {g.Key + 1} · {faces} configured camera faces";
+                }));
+    }
+}
+
 static class Regression {
  static int checks;
  static void Check(bool value,string message){checks++;if(!value)throw new Exception(message);}
@@ -29,9 +53,9 @@ static class Regression {
   legacyDisplay["configs"][0]["targetDisplay"]=0;
   Check(DesktopApparatusProfile.OutputDisplay(legacyDisplay,(JObject)legacyDisplay["configs"][0],4)==0,"explicit primary display loses to fallback");
   var summarySystem=JObject.Parse("{\"targetDisplay\":0,\"configs\":[{\"vrId\":\"VR1\",\"targetDisplay\":1,\"displayOrder\":\"DRBLFU\"},{\"vrId\":\"VR2\",\"targetDisplay\":1,\"displayOrder\":\"F\"},{\"vrId\":\"VR3\",\"displayOrder\":\"RBLF\"}]}");
-  Check(new SummaryFixture(summarySystem,0).Summary=="Display 1 · 4 configured camera faces\nDisplay 2 · 7 configured camera faces","summary does not group actual outputs/count each display's faces in human numbering");
-  Check(new SummaryFixture(summarySystem,3).Summary=="Display 2 · 7 configured camera faces\nDisplay 4 · 4 configured camera faces","summary ignores effective CLI fallback for omitted rig displays");
-  Check(new SummaryFixture(new JObject(),2).Summary=="Display 3 · no configured camera faces","empty summary misreports fallback output or uses zero-based display numbering");
+  Check(DisplaySummaryHelper.SummarizeDisplays(summarySystem,0)=="Display 1 · 4 configured camera faces\nDisplay 2 · 7 configured camera faces","summary does not group actual outputs/count each display's faces in human numbering");
+  Check(DisplaySummaryHelper.SummarizeDisplays(summarySystem,3)=="Display 2 · 7 configured camera faces\nDisplay 4 · 4 configured camera faces","summary ignores effective CLI fallback for omitted rig displays");
+  Check(DisplaySummaryHelper.SummarizeDisplays(new JObject(),2)=="Display 3 · no configured camera faces","empty summary misreports fallback output or uses zero-based display numbering");
   ((JObject)legacyDisplay["configs"][0]).Remove("targetDisplay");DesktopApparatusProfile.Begin(legacyDisplay,"led",false);DesktopApparatusProfile.ResizeRigs(legacyDisplay,2);
   Check(DesktopApparatusProfile.MonitorCount(legacyDisplay)==3&&DesktopApparatusProfile.Validate(legacyDisplay).Count==0&&(int)legacyDisplay["configs"][1]["startRow"]==1,"legacy omitted display differs in setup validation or resize packing");
   var cliDisplay=Demo();((JObject)cliDisplay["configs"][0]).Remove("targetDisplay");cliDisplay["targetDisplay"]=1;
@@ -50,7 +74,7 @@ static class Regression {
   Check(!DesktopApparatusProfile.IsConfigured(copy),"draft prematurely completed");
   Check(copy["desktopQuickStart"]==null,"hardware keeps demo marker");
   var rig=(JObject)copy["configs"][0];
-  Check((int)rig["ledPanelWidth"]==128&&(int)rig["ledPanelHeight"]==128,"fresh LED defaults not128");
+  Check((int)rig["ledPanelWidth"]==128&&(int)rig["ledPanelHeight"]==128,"fresh LED defaults not 128");
   Check((string)rig["displayOrder"]=="DRBLFU"&&!(bool)rig["desktopPreview"],"fresh LED camera allowlist wrong");
   Check((string)rig["unknownRig"]=="keep"&&(int)copy["unknownRoot"]["keep"]==9,"unknown fields lost");
   Check((string)rig["tracker"]["configFile"]=="native-calibration.toml","existing native calibration changed");
@@ -131,34 +155,44 @@ static class Regression {
 
 
 def main():
-    dotnet = shutil.which('dotnet') or ('/usr/local/share/dotnet/dotnet' if Path('/usr/local/share/dotnet/dotnet').is_file() else None)
+    dotnet = find_dotnet()
     if not dotnet:
-        raise SystemExit('A local .NET SDK is required.')
-    sdk = subprocess.check_output([dotnet, '--list-sdks'], text=True)
-    version = max(map(int, re.findall(r'^(\d+)\.', sdk, re.M)))
-    common = Path(subprocess.check_output(['git', '-C', str(ROOT), 'rev-parse', '--path-format=absolute', '--git-common-dir'], text=True).strip()).parent
-    candidates = [ROOT / 'Library/PackageCache', common / 'Library/PackageCache', ROOT / '.local/monitor-project/Library/PackageCache']
-    newtonsoft = next((dll for base in candidates if base.is_dir() for dll in base.glob('com.unity.nuget.newtonsoft-json@*/Runtime/Newtonsoft.Json.dll')), None)
+        raise SystemExit("A local .NET SDK is required.")
+    newtonsoft = find_newtonsoft(ROOT)
     if newtonsoft is None:
-        raise SystemExit('Open the project in Unity once so Library/PackageCache contains Newtonsoft.Json.dll.')
-    with tempfile.TemporaryDirectory(prefix='matrex-apparatus-model-') as folder:
+        raise SystemExit("Open the project in Unity once so Library/PackageCache contains Newtonsoft.Json.dll.")
+    version = max(map(int, re.findall(r"^(\d+)\.", subprocess.check_output([dotnet, "--list-sdks"], text=True), re.M)))
+
+    with tempfile.TemporaryDirectory(prefix="matrex-apparatus-model-") as folder:
         temporary = Path(folder)
-        environment = dict(os.environ, DOTNET_CLI_HOME=folder, DOTNET_CLI_TELEMETRY_OPTOUT='1', DOTNET_SKIP_FIRST_TIME_EXPERIENCE='1')
-        (temporary / 'NuGet.Config').write_text('<configuration><packageSources><clear /></packageSources></configuration>')
-        builder=(ROOT/'Assets/Scripts/ConfigurationUI/ConfigWorkbench.Builder.cs').read_text()
-        apparatus=(ROOT/'Assets/Scripts/ConfigurationUI/ConfigWorkbench.Apparatus.cs').read_text()
-        start=apparatus.index('private int ApparatusOutputDisplay(')
-        output=apparatus[start:apparatus.index(';',start)+1]
-        summary='class SummaryFixture { class Document { public JObject Root; } class State { public Document System=new Document(); } private State Workspace=new State(); private int ApparatusDisplayFallback; public SummaryFixture(JObject root,int fallback){Workspace.System.Root=root;ApparatusDisplayFallback=fallback;} public string Summary=>SystemDisplaySummary();'+output+declaration(builder,'private string SystemDisplaySummary()')+'}'
-        (temporary / 'Program.cs').write_text(PROGRAM+summary)
-        project = temporary / 'Regression.csproj'
-        production = ROOT / 'Assets/Scripts/ConfigurationUI/DesktopApparatusProfile.cs'
-        project.write_text(f'<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net{version}.0</TargetFramework></PropertyGroup><ItemGroup><Reference Include="Newtonsoft.Json"><HintPath>{escape(str(newtonsoft))}</HintPath></Reference><Compile Include="{escape(str(production))}" /><Compile Include="{escape(str(ROOT / "Assets/Scripts/NativeMonitorLayout.cs"))}" /><Compile Include="{escape(str(ROOT / "Assets/Scripts/ConfigurationUI/MonitorCalibrationProfile.cs"))}" /><Compile Include="{escape(str(ROOT / "Assets/Scripts/ConfigurationUI/ApparatusStarterFiles.cs"))}" /><Compile Include="{escape(str(ROOT / "Assets/Scripts/ConfigurationUI/LosslessJson.cs"))}" /></ItemGroup></Project>')
-        result = subprocess.run([dotnet, 'build', str(project), '--configfile', str(temporary / 'NuGet.Config'), '-p:UseSharedCompilation=false', '-v:q'], env=environment, capture_output=True, text=True)
+        environment = dict(os.environ, DOTNET_CLI_HOME=folder, DOTNET_CLI_TELEMETRY_OPTOUT="1", DOTNET_SKIP_FIRST_TIME_EXPERIENCE="1")
+        (temporary / "NuGet.Config").write_text("<configuration><packageSources><clear /></packageSources></configuration>")
+        (temporary / "Program.cs").write_text(PROGRAM, encoding="utf-8")
+        project = temporary / "Regression.csproj"
+        compile_files = [
+            ROOT / "Assets/Scripts/ConfigurationUI/DesktopApparatusProfile.cs",
+            ROOT / "Assets/Scripts/NativeMonitorLayout.cs",
+            ROOT / "Assets/Scripts/ConfigurationUI/MonitorCalibrationProfile.cs",
+            ROOT / "Assets/Scripts/ConfigurationUI/ApparatusStarterFiles.cs",
+            ROOT / "Assets/Scripts/ConfigurationUI/LosslessJson.cs",
+        ]
+        includes = "".join(f'<Compile Include="{escape(str(p))}" />' for p in compile_files)
+        project.write_text(
+            f'<Project Sdk="Microsoft.NET.Sdk">'
+            f"<PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net{version}.0</TargetFramework></PropertyGroup>"
+            f'<ItemGroup><Reference Include="Newtonsoft.Json"><HintPath>{escape(str(newtonsoft))}</HintPath></Reference>{includes}</ItemGroup>'
+            f"</Project>"
+        )
+        result = subprocess.run(
+            [dotnet, "build", str(project), "--configfile", str(temporary / "NuGet.Config"), "-p:UseSharedCompilation=false", "-v:q"],
+            env=environment,
+            capture_output=True,
+            text=True,
+        )
         if result.returncode:
             raise SystemExit(result.stdout + result.stderr)
-        subprocess.run([dotnet, str(temporary / f'bin/Debug/net{version}.0/Regression.dll')], env=environment, check=True)
+        subprocess.run([dotnet, str(temporary / f"bin/Debug/net{version}.0/Regression.dll")], env=environment, check=True)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

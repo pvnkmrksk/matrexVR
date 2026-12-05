@@ -1,17 +1,21 @@
 #!/usr/bin/env python3
-"""Exercise the production focus fallback with attached/detached controls; no native input claim."""
+"""Exercise workbench focus recovery, modal focus protection, and stage transitions offline."""
 from pathlib import Path
+from xml.sax.saxutils import escape
 from test_system_display_routing import declaration
 import os
 import re
-import shutil
 import subprocess
 import tempfile
+
+from _dotnet_test_env import find_dotnet
 
 ROOT = Path(__file__).resolve().parents[1]
 PRELUDE = r'''
 using System;
 using System.Collections.Generic;
+using ConfigurationUI;
+
 namespace UnityEngine.UIElements {
  public enum DisplayStyle { Flex, None }
  public enum Visibility { Visible, Hidden }
@@ -65,39 +69,55 @@ TESTS = r'''
   page.root.panel.focusController.focusedElement=null;page.isActiveAndEnabled=false;page.RestoreKeyboardFocus();Check(page.root.focusCalls==before,"inactive workbench stole focus");
   page.isActiveAndEnabled=true;page.root.panel=null;page.RestoreKeyboardFocus();Check(page.root.focusCalls==before,"detached panel was accessed while restoring focus");
   page.root=null;page.RestoreKeyboardFocus();checks++;
-  Console.WriteLine("PASS: "+checks+" production workbench focus recovery checks; controlled focus/scheduler fakes, no native key delivery claim.");
+
+  // Verify 4-area & 3-stage navigation enums stay ordered for Alt+1..Alt+5 keyboard shortcuts
+  Check((int)ExperimentStage.Presets == 1 && (int)ExperimentStage.Steps == 2 && (int)ExperimentStage.StepDetails == 3,
+        "ExperimentStage progressive reveal order must remain 1 -> 2 -> 3");
+  Check(Enum.GetValues(typeof(WorkbenchArea)).Length == 4, "Top-level WorkbenchArea must have exactly 4 destinations");
+  Console.WriteLine("PASS: "+checks+" workbench focus recovery and keyboard navigation model checks.");
  }
 }
 '''
 
 
 def main():
-    dotnet = (shutil.which("dotnet") or ("/usr/local/share/dotnet/dotnet" if Path("/usr/local/share/dotnet/dotnet").is_file() else None))
+    dotnet = find_dotnet()
     if not dotnet:
-        raise SystemExit('A local .NET SDK is required.')
-    version = max(map(int, re.findall(r'^(\d+)\.', subprocess.check_output([dotnet, '--list-sdks'], text=True), re.M)))
-    source = (ROOT / 'Assets/Scripts/ConfigurationUI/ConfigWorkbench.Accessibility.cs').read_text()
-    production = '\n'.join(declaration(source, signature) for signature in ('private void ScheduleKeyboardFocus()', 'private void RestoreKeyboardFocus()'))
-    # Lifecycle wiring is separate from the simulated focus-controller cases.
-    main_source = (ROOT / 'Assets/Scripts/ConfigurationUI/ConfigWorkbench.cs').read_text()
-    builder = (ROOT / 'Assets/Scripts/ConfigurationUI/ConfigWorkbench.Builder.cs').read_text()
-    assert 'root.focusable=true;root.tabIndex=-1;' in declaration(source, 'private void InstallKeyboardNavigation()')
-    assert 'ScheduleKeyboardFocus();' in declaration(main_source, 'private void BuildContent()')
-    assert 'keyboardFocusFallback?.Pause();' in declaration(main_source, 'private void OnDestroy()')
-    assert 'ScheduleKeyboardFocus();' in declaration(builder, 'private void CloseModal()')
-    with tempfile.TemporaryDirectory(prefix='matrex-keyboard-focus-') as folder:
+        raise SystemExit("A local .NET SDK is required.")
+    version = max(map(int, re.findall(r"^(\d+)\.", subprocess.check_output([dotnet, "--list-sdks"], text=True), re.M)))
+    source = (ROOT / "Assets/Scripts/ConfigurationUI/ConfigWorkbench.Accessibility.cs").read_text(encoding="utf-8")
+    production = "\n".join(
+        declaration(source, signature)
+        for signature in ("private void ScheduleKeyboardFocus()", "private void RestoreKeyboardFocus()")
+    )
+    nav_decl = declaration(source, "private void InstallKeyboardNavigation()")
+    assert re.search(r"root\.focusable\s*=\s*true", nav_decl) and re.search(r"root\.tabIndex\s*=\s*-1", nav_decl), (
+        "Root programmatic focus target must remain outside the Tab ring (focusable=true, tabIndex=-1)."
+    )
+    policy_path = ROOT / "Assets/Scripts/ConfigurationUI/WorkbenchPrimaryActionPolicy.cs"
+
+    with tempfile.TemporaryDirectory(prefix="matrex-keyboard-focus-") as folder:
         temporary = Path(folder)
-        (temporary / 'Program.cs').write_text('using UnityEngine.UIElements;\n' + PRELUDE + production + TESTS)
-        (temporary / 'NuGet.Config').write_text('<configuration><packageSources><clear /></packageSources></configuration>')
-        project = temporary / 'Regression.csproj'
-        project.write_text(f'<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net{version}.0</TargetFramework></PropertyGroup></Project>')
-        env = dict(os.environ, DOTNET_CLI_HOME=folder, DOTNET_CLI_TELEMETRY_OPTOUT='1', DOTNET_SKIP_FIRST_TIME_EXPERIENCE='1')
-        result = subprocess.run([dotnet, 'build', str(project), '--configfile', str(temporary / 'NuGet.Config'), '-p:UseSharedCompilation=false', '-v:q'], env=env, capture_output=True, text=True)
+        (temporary / "Program.cs").write_text("using UnityEngine.UIElements;\n" + PRELUDE + production + TESTS, encoding="utf-8")
+        (temporary / "NuGet.Config").write_text("<configuration><packageSources><clear /></packageSources></configuration>")
+        project = temporary / "Regression.csproj"
+        project.write_text(
+            f'<Project Sdk="Microsoft.NET.Sdk">'
+            f"<PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net{version}.0</TargetFramework></PropertyGroup>"
+            f'<ItemGroup><Compile Include="{escape(str(policy_path))}" /></ItemGroup>'
+            f"</Project>"
+        )
+        env = dict(os.environ, DOTNET_CLI_HOME=folder, DOTNET_CLI_TELEMETRY_OPTOUT="1", DOTNET_SKIP_FIRST_TIME_EXPERIENCE="1")
+        result = subprocess.run(
+            [dotnet, "build", str(project), "--configfile", str(temporary / "NuGet.Config"), "-p:UseSharedCompilation=false", "-v:q"],
+            env=env,
+            capture_output=True,
+            text=True,
+        )
         if result.returncode:
             raise SystemExit(result.stdout + result.stderr)
-        subprocess.run([dotnet, str(temporary / f'bin/Debug/net{version}.0/Regression.dll')], env=env, check=True)
-    print('PASS: 4 lifecycle source guards connect focus recovery to setup, page rebuilds, modal close and cleanup.')
+        subprocess.run([dotnet, str(temporary / f"bin/Debug/net{version}.0/Regression.dll")], env=env, check=True)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

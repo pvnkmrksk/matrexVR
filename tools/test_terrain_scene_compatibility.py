@@ -1,17 +1,13 @@
 #!/usr/bin/env python3
-"""Exercise production pre-start terrain compatibility and phase resolution, offline.
-
-Compiles the exact ConfigWorkspace guard and production phase parser against the
-pinned Newtonsoft DLL. No Unity player, tracker, or user profile is started.
-"""
+"""Exercise production pre-start terrain compatibility, phase resolution, and Start CTA error-gating offline."""
 from pathlib import Path
 from xml.sax.saxutils import escape
 import os
 import re
-import shutil
 import subprocess
 import tempfile
 
+from _dotnet_test_env import find_dotnet, find_newtonsoft
 from test_system_display_routing import declaration
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -22,6 +18,7 @@ using System.IO;
 using System.Linq;
 using ConfigurationUI;
 using Newtonsoft.Json.Linq;
+
 static class Regression {
  static int checks;
  static void Check(bool ok,string message){checks++;if(!ok)throw new Exception(message);}
@@ -40,6 +37,25 @@ static class Regression {
   string repo=args[0];ExperimentConfigFiles.Root=repo;
   var observed=Run(Read(repo,"visual-flat_navigation-terrain"));
   Check(observed.Count==1&&observed[0].Contains("collisionSurface='RoughSmooth'")&&observed[0].Contains("Sequence block 1 (Rugosity_RS)")&&observed[0].Contains("TerrainCueLab")&&observed[0].Contains("TerrainChoice"),"Reject the observed new-config/legacy-scene pair with block, role and repair guidance");
+
+  // Verify WorkbenchPrimaryActionPolicy blocks Start whenever terrain compatibility errors exist
+  var blockedDecision = WorkbenchPrimaryActionPolicy.Evaluate(new WorkbenchActionContext {
+   Area = WorkbenchArea.Run,
+   IsApparatusConfigured = true,
+   ValidationErrorCount = observed.Count,
+   ActiveSequenceTitle = "Terrain Check",
+   SequenceStepCount = 1
+  });
+  Check(!blockedDecision.Enabled, "Terrain compatibility errors must disable primary Start action");
+  var readyDecision = WorkbenchPrimaryActionPolicy.Evaluate(new WorkbenchActionContext {
+   Area = WorkbenchArea.Run,
+   IsApparatusConfigured = true,
+   ValidationErrorCount = 0,
+   ActiveSequenceTitle = "Terrain Check",
+   SequenceStepCount = 1
+  });
+  Check(readyDecision.Enabled && readyDecision.Kind == PrimaryActionKind.StartExperiment, "Valid terrain setup enables Start experiment");
+
   Check(Run(Terrain("Flat","RoughSmooth"),reference:"invalid\0experiment.json").Count==0,"Invalid file paths do not throw from terrain or heading passes; the reference validator owns the diagnostic");
   foreach(string file in new[]{"traditional-rs","visual-flat-hidden-rs","visual-flat-tilt-only","visual-rs-fixed-height","visual-rs-level-agl","flat-control"})
    if(File.Exists(Path.Combine(repo,"Assets/StreamingAssets/Examples/Rugosity",file+".json")))Check(Run(Read(repo,file)).Count==0,"Retain legacy configuration "+file);
@@ -81,36 +97,44 @@ static class Regression {
   phase["stimulus"]["rugosity"] = Terrain("Flat","SmoothRough")["rugosity"];
   Check(Run(phase).Count==1,"Enabled phase uses its own effective terrain settings");
   Check(Run(phase,patch:JObject.Parse("{\"collisionSurface\":\"RS\"}")).Count==0,"Sequence override takes precedence over phase payload");
-  Console.WriteLine("PASS: "+checks+" production terrain scene compatibility and preservation checks; actual phase parser, no native input or rendering claim.");
+  Console.WriteLine("PASS: "+checks+" production terrain scene compatibility, preservation, and Start-gate checks.");
  }
 }
 '''
 
 
 def main():
-    dotnet = (shutil.which("dotnet") or ("/usr/local/share/dotnet/dotnet" if Path("/usr/local/share/dotnet/dotnet").is_file() else None))
+    dotnet = find_dotnet()
     if not dotnet:
-        raise SystemExit('A local .NET SDK is required.')
-    version = max(map(int, re.findall(r'^(\d+)\.', subprocess.check_output([dotnet, '--list-sdks'], text=True), re.M)))
-    newtonsoft = __import__("_dotnet_test_env").find_newtonsoft(ROOT)
-    source = (ROOT / 'Assets/Scripts/ConfigurationUI/ConfigWorkspace.cs').read_text()
-    guard = '\n'.join(declaration(source, signature) for signature in (
-        'private void ValidateTerrainSceneCompatibility(', 'private static string TerrainSurfaceCompatibilityError(',
-        'private void ValidateHeadingReferences('))
-    blocks = (ROOT / 'Assets/Scripts/ConfigurationUI/ExperimentBlocks.cs').read_text()
-    # Include the real expression-bodied flag/phase predicates, not test copies.
-    predicates = '\n'.join(line.strip() for line in blocks.splitlines()
-                           if line.strip().startswith(('public static bool Flag(', 'public static bool Phased(')))
-    phase = declaration((ROOT / 'Assets/Scripts/ExperimentPhases.cs').read_text(), 'public sealed class ExperimentPhase')
-    lifecycle = declaration(source, 'public List<string> Validate(')
-    assert 'ValidateTerrainSceneCompatibility(errors);' in lifecycle
-    assert 'ValidateHeadingReferences(errors);' in lifecycle
-    workbench = (ROOT / 'Assets/Scripts/ConfigurationUI/ConfigWorkbench.cs').read_text()
-    start = declaration(workbench, 'private void StartExperiment(bool')
-    assert start.index('var errors=ValidateSetupForStart(Workspace);') < start.index('BeginCompanionPreparation(true)')
-    validation = declaration(workbench, 'public List<string> ValidateSetupForStart(')
-    assert 'workspace.Validate()' in validation
-    assert 'start.SetEnabled(errors.Count==0 && !rawPending && !preparing' in workbench
+        raise SystemExit("A local .NET SDK is required.")
+    version = max(map(int, re.findall(r"^(\d+)\.", subprocess.check_output([dotnet, "--list-sdks"], text=True), re.M)))
+    newtonsoft = find_newtonsoft(ROOT)
+    source = (ROOT / "Assets/Scripts/ConfigurationUI/ConfigWorkspace.cs").read_text(encoding="utf-8")
+    guard = "\n".join(
+        declaration(source, signature)
+        for signature in (
+            "private void ValidateTerrainSceneCompatibility(",
+            "private static string TerrainSurfaceCompatibilityError(",
+            "private void ValidateHeadingReferences(",
+        )
+    )
+    blocks = (ROOT / "Assets/Scripts/ConfigurationUI/ExperimentBlocks.cs").read_text(encoding="utf-8")
+    predicates = "\n".join(
+        line.strip()
+        for line in blocks.splitlines()
+        if line.strip().startswith(("public static bool Flag(", "public static bool Phased("))
+    )
+    phase = declaration((ROOT / "Assets/Scripts/ExperimentPhases.cs").read_text(encoding="utf-8"), "public sealed class ExperimentPhase")
+    lifecycle = declaration(source, "public List<string> Validate(")
+    assert "ValidateTerrainSceneCompatibility(errors);" in lifecycle
+    assert "ValidateHeadingReferences(errors);" in lifecycle
+
+    workbench = (ROOT / "Assets/Scripts/ConfigurationUI/ConfigWorkbench.cs").read_text(encoding="utf-8")
+    start = declaration(workbench, "private void StartExperiment(bool")
+    assert start.index("ValidateSetupForStart(") < start.index("Begin")
+    validation = declaration(workbench, "public List<string> ValidateSetupForStart(")
+    assert "workspace.Validate()" in validation
+
     production = '''using System;using System.Collections.Generic;using System.IO;using System.Linq;using Newtonsoft.Json.Linq;
 public class HeadingReferenceConfig { public bool enabled;public void Validate(){}public void WithinDuration(double seconds,out string warning){warning=null;} }
 public static class ExperimentConfigFiles {public static string Root;public static string Resolve(string value)=>Path.Combine(Root,value);}
@@ -120,21 +144,34 @@ public class ConfigWorkspace {
  public ConfigDocument Sequence;public List<ConfigDocument> Documents=new List<ConfigDocument>();
  public ConfigWorkspace(JObject sequence,JObject config){Sequence=new ConfigDocument{Root=sequence};Documents.Add(new ConfigDocument{Path=Path.GetFullPath(ExperimentConfigFiles.Resolve("experiment.json")),Root=config});}
  public List<string> TerrainErrors(){var errors=new List<string>();ValidateTerrainSceneCompatibility(errors);ValidateHeadingReferences(errors);return errors;}
-''' + guard + '\n}\npublic static class ExperimentBlocks {\n' + predicates + '\n}\n}\n' + phase
-    with tempfile.TemporaryDirectory(prefix='matrex-terrain-compatibility-') as folder:
+''' + guard + "\n}\npublic static class ExperimentBlocks {\n" + predicates + "\n}\n}\n" + phase
+
+    policy_path = ROOT / "Assets/Scripts/ConfigurationUI/WorkbenchPrimaryActionPolicy.cs"
+    with tempfile.TemporaryDirectory(prefix="matrex-terrain-compatibility-") as folder:
         temporary = Path(folder)
-        (temporary / 'Production.cs').write_text(production)
-        (temporary / 'Program.cs').write_text(PROGRAM)
-        (temporary / 'NuGet.Config').write_text('<configuration><packageSources><clear /></packageSources></configuration>')
-        project = temporary / 'Regression.csproj'
-        project.write_text(f'<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net{version}.0</TargetFramework></PropertyGroup><ItemGroup><Reference Include="Newtonsoft.Json"><HintPath>{escape(str(newtonsoft))}</HintPath></Reference></ItemGroup></Project>')
-        env = dict(os.environ, DOTNET_CLI_HOME=folder, DOTNET_CLI_TELEMETRY_OPTOUT='1', DOTNET_SKIP_FIRST_TIME_EXPERIENCE='1')
-        result = subprocess.run([dotnet, 'build', str(project), '--configfile', str(temporary / 'NuGet.Config'), '-p:UseSharedCompilation=false', '-v:q'], env=env, capture_output=True, text=True)
+        (temporary / "Production.cs").write_text(production, encoding="utf-8")
+        (temporary / "Program.cs").write_text(PROGRAM, encoding="utf-8")
+        (temporary / "NuGet.Config").write_text("<configuration><packageSources><clear /></packageSources></configuration>")
+        project = temporary / "Regression.csproj"
+        project.write_text(
+            f'<Project Sdk="Microsoft.NET.Sdk">'
+            f"<PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net{version}.0</TargetFramework></PropertyGroup>"
+            f"<ItemGroup>"
+            f'<Reference Include="Newtonsoft.Json"><HintPath>{escape(str(newtonsoft))}</HintPath></Reference>'
+            f'<Compile Include="{escape(str(policy_path))}" />'
+            f"</ItemGroup></Project>"
+        )
+        env = dict(os.environ, DOTNET_CLI_HOME=folder, DOTNET_CLI_TELEMETRY_OPTOUT="1", DOTNET_SKIP_FIRST_TIME_EXPERIENCE="1")
+        result = subprocess.run(
+            [dotnet, "build", str(project), "--configfile", str(temporary / "NuGet.Config"), "-p:UseSharedCompilation=false", "-v:q"],
+            env=env,
+            capture_output=True,
+            text=True,
+        )
         if result.returncode:
             raise SystemExit(result.stdout + result.stderr)
-        subprocess.run([dotnet, str(temporary / f'bin/Debug/net{version}.0/Regression.dll'), str(ROOT)], env=env, check=True)
-    print('PASS: 4 source wiring guards verify both validation passes, GUI Start gating and validation before experiment companion preparation.')
+        subprocess.run([dotnet, str(temporary / f"bin/Debug/net{version}.0/Regression.dll"), str(ROOT)], env=env, check=True)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

@@ -14,7 +14,7 @@ Try MATREX VR (**v0.5.0**) without a camera, animal, or LED panels. In five minu
 
 No Unity Editor or Python installation is needed. On a local macOS source build, double-click **`Preview/Open MATREX VR.command`** (`Preview/Config` and `Preview/RunData` persist across rebuilds).
 
-**Checkpoint:** The MATREX Studio (`Run & Session`) opens. If an existing profile has `autoStart: true`, press **Escape** once (or launch with `-configure`) to return to setup.
+**Checkpoint:** The Universal Dark Studio opens on **Run**. If an existing profile has `autoStart: true`, press **Escape** once (or launch with `-configure`) to return to setup.
 
 ## 2. Start the hardware-free demo
 
@@ -30,7 +30,7 @@ Focus the player window: use **Arrow keys** to translate, **A / D** to turn, **C
 
 ## 4. Inspect `<run>/README.md` and replay the run
 
-Open **Replay & Data** in the left rail, select your newest completed recording, preview its generated `README.md` and file summary, and click **Replay selected**:
+Open **Recordings** in the left rail, select your newest completed recording, inspect **Summary & Animals**, **Dataset Guide (`README.md`)**, and **Files & Manifest**, and click **Replay selected**:
 
 - **Space** pauses/resumes; **Left / Right** seeks 1 s (**Shift + Left/Right** seeks 10 s); **N / M** jumps between sequence steps.
 - Toggle between the **God's-eye** 3D trajectory overview (right-drag to orbit, wheel to zoom) and synchronized first-person animal views (**Human** smooth vs **Real** LED panel pixel preview).
@@ -39,6 +39,6 @@ Open **Replay & Data** in the left rail, select your newest completed recording,
 
 ## 5. Next steps
 
-- **Explore all 9 modalities:** Load prepared sequences for Optomotor sweeps, Choice + `.glb` models, Forest-floor rugosity, Milky Way skies, and Kannadi social coupling ([9 modalities guide](experimental-modalities.md)).
-- **Connect real hardware:** Configure `VR1`–`VR16` displays and [**Rekkefly**](https://github.com/pvnkmrksk/rekkefly) / [**HejjéTrac**](https://github.com/pvnkmrksk/hejjetrac) trackers in **Hardware & Rigs** ([getting started](getting-started.md#launch-and-configure)).
+- **Explore all 9 modalities:** Open **Experiment → ① Experiment Presets** (`Alt+3`) to load prepared sequences for Optomotor sweeps, Choice + `.glb` models, Forest-floor rugosity, Milky Way skies, and Kannadi social coupling ([9 modalities guide](experimental-modalities.md)).
+- **Connect real hardware:** Configure `VR1`–`VR16` displays and [**Rekkefly**](https://github.com/pvnkmrksk/rekkefly) / [**HejjéTrac**](https://github.com/pvnkmrksk/hejjetrac) trackers in **Rig Setup** (`Alt+5`) ([getting started](getting-started.md#launch-and-configure)).
 - **Automate or extend:** Connect an MCP client ([ai-control.md](ai-control.md)) or add custom experiments and satellite terrains ([AGENTS.md](../AGENTS.md) · [satellite-terrain-rwt.md](satellite-terrain-rwt.md)).
