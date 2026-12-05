@@ -323,14 +323,22 @@ public static class ConfigurationStudioValidation
                 Call(ui, "OpenSequenceSteps");
                 string oldReference = (string)ui.Workspace.Sequence.Root["sequences"][0]["parameters"]["configFile"];
                 Call(ui, "ShowVariation", 0);
-                var destination = ui.Document.rootVisualElement.Query<TextField>().ToList().FirstOrDefault(t => t.label == "New path") ??
-                                  ui.Document.rootVisualElement.Q<VisualElement>(className: "modal-shade")?.Q<TextField>();
+                var shade = ui.Document.rootVisualElement.Q<VisualElement>(className: "modal-shade");
+                var destination = shade?.Query<TextField>().ToList().FirstOrDefault(t => t.label == "New path") ??
+                                  shade?.Q<TextField>() ??
+                                  ui.Document.rootVisualElement.Query<TextField>().ToList().FirstOrDefault(t => t.label == "New path");
                 if (destination != null)
                 {
                     string variation = "UserConfigs/studio-variation-" + Guid.NewGuid().ToString("N") + ".json";
                     destination.value = variation;
                     string originalConfig = experiment.Root.ToString(Formatting.None);
-                    Submit(ui.Document.rootVisualElement.Query<Button>().ToList().First(b => b.Query<Label>().ToList().Any(l => l.text.Contains("Create variation") || l.text.Contains("Save"))));
+                    var modalScope = shade ?? ui.Document.rootVisualElement;
+                    var confirmBtn = modalScope.Q<Button>("confirm-create-variation") ??
+                                     modalScope.Query<Button>().ToList().FirstOrDefault(b =>
+                                         string.Equals((b.Q<Label>()?.text ?? b.text)?.Trim(), "Create variation", StringComparison.OrdinalIgnoreCase)) ??
+                                     modalScope.Query<Button>().ToList().First(b =>
+                                         (b.Q<Label>()?.text ?? b.text ?? "").IndexOf("Cancel", StringComparison.OrdinalIgnoreCase) < 0);
+                    Submit(confirmBtn);
                     Check((string)ui.Workspace.Sequence.Root["sequences"][0]["parameters"]["configFile"] == variation &&
                           LosslessJson.Parse(File.ReadAllText(Path.Combine(Application.streamingAssetsPath, variation))).ToString(Formatting.None) == originalConfig,
                         "Creating a variation copies every config value losslessly and relinks only that step");

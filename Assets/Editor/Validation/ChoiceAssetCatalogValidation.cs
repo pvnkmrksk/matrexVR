@@ -42,8 +42,27 @@ public static class ChoiceAssetCatalogValidation
         if (!File.Exists("KANNADI_VALIDATION_COPY")) throw new Exception("Use a marked disposable project.");
         Directory.CreateDirectory(Output); ChoiceAssetCatalogBuilder.Generate();
         var data = JObject.Parse(File.ReadAllText("Assets/Resources/ConfigurationUI/choice-assets.json"));
+        var population = Resources.Load<KannadiPrefabCatalog>("KannadiPrefabCatalog");
         foreach (var property in ((JObject)data["scenes"]).Properties())
         {
+            if (property.Name == "Kannadi" && population != null)
+            {
+                var names = (population.prefabs ?? Array.Empty<GameObject>())
+                    .Where(p => p != null && !p.GetComponentsInChildren<WindZone>(true).Any(wind => wind.gameObject.activeSelf && (wind.windMain != 0 || wind.windTurbulence != 0 || wind.windPulseMagnitude != 0)))
+                    .Select(p => p.name)
+                    .ToList();
+                for (int i = 0; i < (population.prefabs?.Length ?? 0); i++)
+                {
+                    if (population.prefabs[i] != null && population.names != null && i < population.names.Length && !string.IsNullOrEmpty(population.names[i]))
+                        names.Add(population.names[i]);
+                }
+                var expectedPopulationObjects = names.Distinct(StringComparer.Ordinal).OrderBy(p => p, StringComparer.Ordinal);
+                Check(expectedPopulationObjects.SequenceEqual(property.Value["objects"].Select(p => (string)p["name"])),
+                    "Catalog object names match KannadiPrefabCatalog population prefabs and aliases: Kannadi");
+                Check(!property.Value["materials"].Any(),
+                    "Catalog material names match Kannadi population catalog: Kannadi");
+                continue;
+            }
             var scene = EditorSceneManager.OpenPreviewScene("Assets/Scenes/" + property.Name + ".unity");
             try
             {

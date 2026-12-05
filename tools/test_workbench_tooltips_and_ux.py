@@ -348,13 +348,38 @@ def verify_static_assets() -> int:
         ("--bg-canvas", "#0B0F14", "rgb(11, 15, 20)"),
         ("--bg-shell", "#10161E", "rgb(16, 22, 30)"),
         ("--bg-card", "#151D27", "rgb(21, 29, 39)"),
-        ("--accent-solid", "#0D9488", "rgb(13, 148, 136)"),
+        ("--accent-solid", "#0F766E", "rgb(15, 118, 110)", "#0D7A70"),
         ("--accent-bright", "#2DD4BF", "rgb(45, 212, 191)"),
     ]:
         assert any(tok.lower() in workbench_uss.lower() for tok in token_group), (
             f"Missing Universal Dark v2 palette token {token_group[0]} in workbench.uss"
         )
         count += 1
+
+    # Verify WCAG 2.1 AA contrast (>= 4.5:1) of --accent-solid against #FFFFFF
+    accent_match = re.search(r"--accent-solid\s*:\s*([^;]+);", workbench_uss)
+    assert accent_match, "Missing --accent-solid declaration in workbench.uss"
+    accent_raw = accent_match.group(1).strip()
+    rgb_match = re.match(r"rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)", accent_raw, re.I)
+    hex_match = re.match(r"#([0-9a-f]{6})\b", accent_raw, re.I)
+    if rgb_match:
+        ar, ag, ab = (int(rgb_match.group(1)), int(rgb_match.group(2)), int(rgb_match.group(3)))
+    elif hex_match:
+        hx = hex_match.group(1)
+        ar, ag, ab = int(hx[0:2], 16), int(hx[2:4], 16), int(hx[4:6], 16)
+    else:
+        raise AssertionError(f"Unrecognized --accent-solid color syntax in workbench.uss: {accent_raw}")
+
+    def _srgb_linear(channel_255: int) -> float:
+        c = channel_255 / 255.0
+        return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+    accent_lum = 0.2126 * _srgb_linear(ar) + 0.7152 * _srgb_linear(ag) + 0.0722 * _srgb_linear(ab)
+    white_contrast = (1.0 + 0.05) / (accent_lum + 0.05)
+    assert white_contrast >= 4.5, (
+        f"--accent-solid ({accent_raw}) vs #FFFFFF contrast is {white_contrast:.2f}:1 (< 4.5:1 WCAG AA)"
+    )
+    count += 1
 
     for selector in [
         ".hierarchy-stepper", ".hierarchy-step",
@@ -387,6 +412,9 @@ def verify_static_assets() -> int:
         "Set value",
         "Inherited / scene default",
         "sky-background-mode",
+        "(①)",
+        "(②)",
+        "(③)",
     ]
     for cs_path in sorted((ROOT / "Assets/Scripts/ConfigurationUI").glob("*.cs")):
         code = strip_cs_comments(cs_path.read_text(encoding="utf-8"))

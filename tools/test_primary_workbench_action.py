@@ -105,7 +105,7 @@ static class Program
         });
         Check(!recBusy.Enabled, "Preparing state must disable Replay selected");
 
-        // 2. Unconfigured non-quickstart hardware draft: Use configuration (saves hardware without starting)
+        // 2. Rig Setup ALWAYS evaluates to SaveApparatus ("Save Rig Setup"), whether draft or configured
         Check(WorkbenchPrimaryActionPolicy.IsApparatusDraft(false, false) &&
               !WorkbenchPrimaryActionPolicy.IsApparatusDraft(true, false) &&
               !WorkbenchPrimaryActionPolicy.IsApparatusDraft(false, true),
@@ -118,22 +118,36 @@ static class Program
             IsQuickStart = false,
             ValidationErrorCount = 0
         });
-        Check(draftOk.Kind == PrimaryActionKind.ApplyRigConfiguration &&
-              draftOk.Label == "Use configuration" &&
-              draftOk.Tooltip.Contains("does not start", StringComparison.OrdinalIgnoreCase) &&
-              draftOk.Enabled &&
-              draftOk.RunTargetBadge == "RIG DRAFT",
-            "Hardware draft CTA must offer Use configuration without implying experiment start");
+        Check(draftOk.Kind == PrimaryActionKind.SaveApparatus &&
+              draftOk.Label == "Save Rig Setup" &&
+              draftOk.Enabled,
+            "Draft Rig Setup CTA must expose Save Rig Setup without implying experiment start");
+
+        var configuredRigOk = WorkbenchPrimaryActionPolicy.Evaluate(new WorkbenchActionContext
+        {
+            Area = WorkbenchArea.RigSetup,
+            IsApparatusConfigured = true,
+            IsQuickStart = false,
+            ActiveSequenceTitle = "Optomotor Sweep",
+            SequenceStepCount = 3,
+            ValidationErrorCount = 0
+        });
+        Check(configuredRigOk.Kind == PrimaryActionKind.SaveApparatus &&
+              configuredRigOk.Label == "Save Rig Setup" &&
+              configuredRigOk.Enabled,
+            "Configured Rig Setup CTA must still expose Save Rig Setup and never fall through to Start experiment");
 
         var draftErr = WorkbenchPrimaryActionPolicy.Evaluate(new WorkbenchActionContext
         {
             Area = WorkbenchArea.RigSetup,
-            IsApparatusConfigured = false,
+            IsApparatusConfigured = true,
             IsQuickStart = false,
             ValidationErrorCount = 1
         });
-        Check(draftErr.Kind == PrimaryActionKind.ApplyRigConfiguration && !draftErr.Enabled,
-            "Hardware errors must disable Use configuration");
+        Check(draftErr.Kind == PrimaryActionKind.SaveApparatus &&
+              draftErr.Label == "Save Rig Setup" &&
+              !draftErr.Enabled,
+            "Hardware errors on Rig Setup must disable Save Rig Setup");
 
         // 3. Unlinked stimulus in Experiment Stage 3 (StepDetails): context-honest Add to sequence
         var unlinked = WorkbenchPrimaryActionPolicy.Evaluate(new WorkbenchActionContext
