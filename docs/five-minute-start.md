@@ -1,53 +1,44 @@
 # Five minutes: demo → recording → replay
 
-Try MATREX VR without a camera, animal or LED panels. By the end, you will have run a visual environment, saved a short demonstration and replayed it. Allow about five minutes **after downloading and extracting a desktop archive**; source compilation is a separate task.
-
-This guide follows the **0.4.1 desktop Home workflow**. Archived versions can use different labels or startup defaults; the `START-HERE.txt` in your archive is authoritative. [Release history and limitations](releases.md) identify version-specific capabilities.
+Try MATREX VR (**v0.5.0**) without a camera, animal, or LED panels. In five minutes after extracting a desktop archive, you will run a closed-loop visual world, inspect its auto-generated dataset `README.md`, and scrub its **Same-Build Replay**.
 
 ## 1. Extract and open
 
-[Download an archive for your operating system](https://github.com/pvnkmrksk/matrexVR/releases/latest). Extract the **entire ZIP** to a writable folder and keep its supporting files together.
+[Download the latest archive for your operating system](https://github.com/pvnkmrksk/matrexVR/releases/latest), extract the **entire ZIP** to a writable folder, and keep all extracted files together:
 
 | System | Open |
 | --- | --- |
-| Windows | The `.exe`, beside its `_Data` folder and DLLs. |
-| macOS | `MATREX VR.app`. If macOS prompts because the app is not notarized, use Finder's Open action and the corresponding Privacy & Security option. |
-| Linux | The `.x86_64` player in a graphical desktop. Restore executable permission if needed. |
+| Windows | `MATREX VR.exe` (keep its adjacent `_Data` folder and DLLs together). |
+| macOS | `MATREX VR.app` (if macOS Gatekeeper prompts on an ad-hoc signed build, use Finder's **Open** action or Privacy & Security → **Open Anyway**). |
+| Linux | `MATREX VR.x86_64` (or `Open MATREX VR.sh`) in a graphical desktop (`chmod +x` if needed). |
 
-You need no Unity Editor or Python to run the player. If you already built the local macOS preview, open **`Preview/Open MATREX VR.command`** instead; it selects the visible `Preview/Config` and `Preview/RunData` folders.
+No Unity Editor or Python installation is needed. On a local macOS source build, double-click **`Preview/Open MATREX VR.command`** (`Preview/Config` and `Preview/RunData` persist across rebuilds).
 
-**Checkpoint:** Home/setup is visible. If a saved sequence auto-starts, press **Escape once** to return to setup. Escape from setup quits the player.
+**Checkpoint:** The MATREX Studio (`Run & Session`) opens. If an existing profile has `autoStart: true`, press **Escape** once (or launch with `-configure`) to return to setup.
 
 ## 2. Start the hardware-free demo
 
-On a fresh desktop profile, leave **Night sky** and the flying demonstration selected, then choose **Start demo**. Optional Forest and walking examples live under **Demo options**. Use the keyboard to move through either demonstration.
+On a fresh desktop profile, leave **Night sky** (or **Forest**) selected and click **Start demo**. Under **Demo options**, you can switch between simulated flying input and keyboard walking controls. To test a clean demo profile without touching an existing calibrated apparatus, pass explicit `--config-dir` and `--data-dir` paths ([storage options](getting-started.md#configuration-and-data-locations)).
 
-**Checkpoint:** the environment appears and the run controls are visible. Demonstration mode leaves installed tracking apps and cameras independent.
+**Checkpoint:** The 3D world renders and the operator HUD appears (`Tab` hides/restores operator overlays).
 
-A configured apparatus can open a different Home screen. To try a disposable fresh profile, launch with separate absolute `--config-dir` and `--data-dir` paths; [launch examples](getting-started.md#configuration-and-data-locations) explain the options. Keep calibrated configurations in their existing directory.
+## 3. Explore, then stop after ~30 seconds
 
-## 3. Move, then stop after 30 seconds
+Focus the player window: use **Arrow keys** to translate, **A / D** to turn, **Ctrl+Space** to toggle forward autopilot, and **R** to reset pose. After ~30 seconds, press **Escape** once (or click **Back to setup**) and wait for the saving indicator to finish draining writers and sealing the run folder.
 
-Focus the player. Use the **arrow keys** to move and **A/D** to turn. **Ctrl+Space** toggles forward autopilot; **R** resets the rig. **Tab** hides/restores the run graphics if they obstruct the view.
+**Checkpoint:** Setup returns with zero errors; pose CSVs, `Configs/Snapshots/`, `Skyboxes/`, `README.md`, and `recording_manifest.json` are sealed.
 
-After about 30 seconds, choose **Back to setup** or press **Escape once**. Wait for this recording to finish saving. In 0.4.1, wait for **Finishing recorders… / Saving recording…** to clear; inspect the error if **Recording needs attention** appears.
+## 4. Inspect `<run>/README.md` and replay the run
 
-**Checkpoint:** setup returns and the recording completes. Pose/configuration recording does not require tracker video. A running scene alone does not confirm that a camera take was recorded.
+Open **Replay & Data** in the left rail, select your newest completed recording, preview its generated `README.md` and file summary, and click **Replay selected**:
 
-## 4. Replay the saved run
+- **Space** pauses/resumes; **Left / Right** seeks 1 s (**Shift + Left/Right** seeks 10 s); **N / M** jumps between sequence steps.
+- Toggle between the **God's-eye** 3D trajectory overview (right-drag to orbit, wheel to zoom) and synchronized first-person animal views (**Human** smooth vs **Real** LED panel pixel preview).
 
-Choose **Replay** in the sidebar (the page is titled **Replay recordings**), select the newest completed recording and choose **Replay selected**. In older builds, use **Replay recordings** or **Browse…** to open the complete saved folder. If the list has not updated, choose **Refresh** after saving completes.
+**Checkpoint:** Scrubbing moves the animal and restores the exact archived sky and world state read-only ([replay guide](replay.md)).
 
-**Space** pauses/resumes; **Left/Right** seeks one second. Hold **Shift** to seek ten seconds. The default **God's-eye view** shows the trajectory; switch to an animal view to inspect its reconstructed stimulus.
+## 5. Next steps
 
-**Checkpoint:** the timeline advances and seeking moves the animal along the recorded trajectory. Missing video can be expected for a demo; inspect the saved evidence before interpreting any absent media. [Replay documentation](replay.md) explains reconstruction limits.
-
-## 5. Find and keep the recording
-
-The library displays its exact RunData root above the list. Normal players save beside the installation in **`MATREX VR RunData`**, with a per-installation application-support fallback if that location is protected. Explicit `--data-dir` overrides this. The local preview launcher uses **`Preview/RunData`**.
-
-Keep the **whole run folder**, including saved configurations, manifests, logs and any media, together with the build that created it. Copying only a CSV loses context needed for replay. [Storage paths](getting-started.md#configuration-and-data-locations) and [data formats](data-formats.md) cover the files.
-
-For a real experiment, continue with [apparatus and tracker setup](getting-started.md#launch-and-configure), verify physical calibration and display routing, then set animal/session labels and save the setup. For agent automation, start at [AGENTS.md](../AGENTS.md) and [JSON/MCP control](ai-control.md).
-
-If a checkpoint fails, use the [startup troubleshooting table](getting-started.md#if-the-first-run-does-not-work). Include the build revision, operating system, visible error and saved run's `runtime_trace.log` when reporting a problem.
+- **Explore all 9 modalities:** Load prepared sequences for Optomotor sweeps, Choice + `.glb` models, Forest-floor rugosity, Milky Way skies, and Kannadi social coupling ([9 modalities guide](experimental-modalities.md)).
+- **Connect real hardware:** Configure `VR1`–`VR16` displays and [**Rekkefly**](https://github.com/pvnkmrksk/rekkefly) / [**HejjéTrac**](https://github.com/pvnkmrksk/hejjetrac) trackers in **Hardware & Rigs** ([getting started](getting-started.md#launch-and-configure)).
+- **Automate or extend:** Connect an MCP client ([ai-control.md](ai-control.md)) or add custom experiments and satellite terrains ([AGENTS.md](../AGENTS.md) · [satellite-terrain-rwt.md](satellite-terrain-rwt.md)).

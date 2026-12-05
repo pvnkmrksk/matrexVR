@@ -1,50 +1,34 @@
 # MATREX VR manual
 
-MATREX VR connects measured animal movement to controlled visual environments in Unity. Use this manual to operate an existing experiment, understand the path from a tracker packet to an LED viewport, interpret saved data, or extend the source.
-
-The manual describes **0.4.1 and the current source**, with historical sections labelled by version. Follow the `START-HERE.txt` included with your installed player and the [release notes](../releases.md) for its exact capabilities. The standalone application, this website, external trackers and analysis tools have separate responsibilities. A documentation update does not change an installed application.
+MATREX VR (**v0.5.0**) connects real-time animal tracking to quantitative closed-loop virtual environments in Unity (`6000.3.16f1`). Use this manual to run experiments from a standalone desktop archive, configure any of the nine experimental modalities, interpret self-documenting recordings, automate runs over MCP, or extend the source.
 
 ## Choose your starting point
 
 | Goal | Start here |
 | --- | --- |
-| Try a hardware-free demo and replay | [Five-minute start](../five-minute-start.md) |
-| Run a supplied experiment | [Getting started](../getting-started.md), then [configuration studio](../configuration-ui.md) |
-| Understand how the application works | [Runtime architecture](architecture.md) and [component index](components.md) |
-| Route camera faces to an LED array | [Rigs and viewports](viewports.md), then [six-camera reference](../six-camera-rig.md) |
-| Connect animal tracking | [Input contracts](input-contracts.md) and [ClosedLoop](closed-loop.md) |
-| Find any exact schema field | [Full generated schema atlas](generated/schema-index.md) |
-| Choose a visual task | [Scenes and capabilities](scenes.md) and [native gallery](gallery.md) |
-| Inspect the original experiment | [Recording pipeline](recording-pipeline.md), [data formats](../data-formats.md) and [replay](../replay.md) |
-| Add an experiment or asset | [Extension guide](extending.md) |
-| Automate configuration, runs and replay | [MCP control](../ai-control.md) and [agent role guides](../agents/README.md) |
-| Connect the wider toolchain | [Trackers and analysis](integrations.md) |
+| Try a hardware-free demo, save a run, and replay it | [Five-minute start](../five-minute-start.md) |
+| Browse all 9 experimental modalities & starter recipes | [Nine experimental modalities](../experimental-modalities.md) and [native gallery](gallery.md) |
+| Quantify optomotor gratings & run parameter sweeps | [Optomotor & parameter sweeps](../optomotor.md) |
+| Install, configure hardware, and connect trackers | [Getting started](../getting-started.md), [Configuration studio](../configuration-ui.md), and [Tracker integration](../tracker-integration.md) |
+| Add a new satellite terrain with Real World Terrain | [Satellite terrains (RWT)](../satellite-terrain-rwt.md) |
+| Extend MATREX VR with custom experiments or AI coding agents | [Custom experiments & agent harness](../agents/custom-experiments.md) and [Agent guides](../agents/README.md) |
+| Automate configuration, runs, and replay via MCP | [Agent and MCP control](../ai-control.md) |
+| Understand runtime ownership, cameras, and motion | [Runtime architecture](architecture.md), [Component index](components.md), [Rigs and viewports](viewports.md), [ClosedLoop](closed-loop.md), and [Input contracts](input-contracts.md) |
+| Look up any schema property path | [Full generated schema atlas](generated/schema-index.md) and [Parameter reference](../configuration-reference.md) |
+| Read exported data, `<run>/README.md`, and Same-Build Replay | [Recording pipeline](recording-pipeline.md), [Saved data formats](../data-formats.md), and [Replay a recorded run](../replay.md) |
 
-## Follow one experiment through the system
+## End-to-end signal flow
 
-1. **Describe it.** The system file assigns hardware, tracker endpoints and rig identities; a sequence selects scenes and experiment files.
-2. **Configure it.** The studio edits those same JSON documents. Opening a default or an unknown field does not rewrite the experiment.
-3. **Run it.** MainController loads the selected scene or advances a compatible scene in place. The scene controller applies stimuli and tracking behavior.
-4. **Present it.** ClosedLoop and manual/autopilot controls update rig poses. ViewportSetter maps the allowed camera faces to configured display rectangles.
-5. **Retain it.** Recordings preserve animal poses, supported virtual populations, the consumed configuration graph and generated sky provenance.
-6. **Inspect it.** Telemetry monitors the running process; replay reconstructs supported recorded evidence on a shared timeline.
+1. **Hardware & Rigs (`system_config.json`):** Assigns `VR1`–`VR16` routing identities, tracker ZMQ endpoints/modes (`Rekkefly`/`Kinefly` flight or `Hejjetrac`/`FicTrac` walking), and `ViewportSetter` LED-panel or monitor layouts.
+2. **Sequence & Stimuli (`sequenceConfig.json` + experiment JSON):** Chains scenes and phases (`preStimulus` → `stimulus` → `postStimulus`) through one shared lossless `ConfigWorkspace` across GUI, JSON, and MCP.
+3. **Closed-loop execution:** `ZmqListener` decodes tracker packets on background workers; `ClosedLoop`, `MigrationMotion`, and `StimulusHeadingReference` update rig poses on the Unity main thread; scene controllers render isolated or shared stimuli.
+4. **Self-documenting archival:** `MasterDataLogger` and `RecordingSessionFinalizer` drain all pose CSVs, `MATPOP02` `.matpop` streams, `Configs/Snapshots/`, and `Skyboxes/`, generate `<run>/README.md` (`DatasetReadmeGenerator`), and seal `recording_manifest.json`.
+5. **Read-only Same-Build Replay:** `ReplayController` reconstructs animal trajectories, first-person views, sky panoramas, populations, and synchronized tracker video without live hardware or source mutation.
 
-An **animal** is the real subject providing movement input. An **agent** is a virtual, mirrored or replayed individual. `VR1`, `VR2`, and other positive `VRn` names are routing identities, not animal names or species.
+An **animal** is the biological subject driving a rig (`AnimalID`, `speciesName`); an **agent** is a simulated, mirrored (**Kannadi · ಕನ್ನಡಿ**), or replayed virtual individual; `VR1`–`VR16` are hardware routing keys.
 
-## What is included
+## Coordinates, units, and evidence boundaries
 
-The compact desktop build includes ControlScene, Choice, Choice_desync, Choice_Selwyn, Kannadi, Optomotor, TerrainCueLab, Rugosity_RS, ReplayScene and four TerrainChoice layouts. The legacy Swarm scene and optional forest/tree environments remain in source and must be enabled in a custom build. The [scene guide](scenes.md) distinguishes a controller family, a particular authored environment and its JSON recipe.
+Unity world axes are **+X right/east**, **+Y up**, and **+Z forward/north**, with positive yaw turning `+Z` clockwise toward `+X`. Arena walking and forest-floor rugosity scenes (`Choice`, `TerrainChoice_*`, `Rugosity_RS`) use **centimetres (`1 unit = 1 cm`)**; satellite terrain and migration scenes (`Choice_Selwyn`, `TerrainCueLab`) use **metres (`1 unit = 1 m`)**.
 
-**Kannadi — ಕನ್ನಡಿ — means “mirror” in Kannada.** It presents a matrix of mirrored animal poses across a hexagonal arrangement. The [Kannadi section](scenes.md#kannadi-the-mirror-matrix) explains visibility and replication; it is more than an isolated animal model.
-
-## Coordinates, units and timing
-
-Unity's world uses +X right/east, +Y up and +Z forward/north. Positive yaw turns +Z toward +X. Walking and rugosity scenes use centimetres; Selwyn/migration terrain uses metres. Keep scene scale, tracker input units and physical moth dimensions distinct.
-
-Presentation and rig logging follow rendered frames. They are not an independent hardware acquisition clock. The input contract identifies raw tracker units; the run's archived JSON records the actual gains and scale. Read [data formats](../data-formats.md) before converting recordings into physical quantities.
-
-## Evidence and limits
-
-The site links the actual runtime source and saved validation reports. Synthetic captures show the software's rendering, not a live animal session. Accelerated repeated-load checks establish behavior in their recorded workload; they do not prove that a long physical acquisition session or the historical Unity crash is resolved. [Hardware checks](hardware.md) and [lifecycle evidence](../scene-lifecycle.md) describe those boundaries.
-
-For a citation, use [the software citation](citation.md). For ready-to-run applications, use the existing [OS downloads](../site/index.html#downloads).
+Software validation suites establish parser, lifecycle, rendering, and replay invariants under synthetic or archived inputs; physical camera calibration, display mapping, and LED scanout timing must always be verified on the experimental apparatus ([hardware checks](hardware.md) · [citation](citation.md) · [downloads](../site/index.html#downloads)).

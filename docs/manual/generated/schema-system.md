@@ -1,6 +1,6 @@
 # System schema fields
 
-This atlas lists **90 emitted property paths** from the current `system` runtime/UI schema. It is generated from the actual bundled JSON rather than a second handwritten parameter list.
+This atlas lists **106 emitted property paths** from the current `system` runtime/UI schema. It is generated from the actual bundled JSON rather than a second handwritten parameter list.
 
 The schema default is a serialized type default, not a guarantee that it overrides an authored scene/prefab or a field retained by an in-place controller. Production loaders also enforce cross-field rules. A UI slider is a convenience range, not a runtime clamp. See [parameter semantics](../../configuration-reference.md) and [the exact emitted schema](schema-source.json).
 
@@ -1109,6 +1109,154 @@ Y component. Unity +Y points up. Distances use scene units: metres on terrain, c
 | Default | `12.0` |
 | `minimum` | `-3.40282347e+38` |
 | `maximum` | `3.40282347e+38` |
+
+## apparatusConfiguration group
+
+### `apparatusConfiguration`
+
+Hardware and display profile marker saved by Apparatus setup (version=1, configured=true).
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `object or null` |
+| Required by parent schema | No |
+| Default | No default emitted at this path. |
+| `additionalProperties` | `true` |
+
+### `apparatusConfiguration.version`
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `integer` |
+| Required by parent schema | No |
+| Default | `1` |
+| `minimum` | `1` |
+
+### `apparatusConfiguration.configured`
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `boolean` |
+| Required by parent schema | No |
+| Default | `false` |
+
+### `apparatusConfiguration.presentation`
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `string or null` |
+| Required by parent schema | No |
+| Default | `"desktop"` |
+| `enum` | `["led","desktop","monitors",null]` |
+
+### `apparatusConfiguration.monitorCount`
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `integer` |
+| Required by parent schema | No |
+| Default | `1` |
+| `minimum` | `1` |
+
+### `apparatusConfiguration.launchInstalledTrackers`
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `boolean` |
+| Required by parent schema | No |
+| Default | `false` |
+
+## desktopQuickStart group
+
+### `desktopQuickStart`
+
+Hardware-free quick-start profile metadata managed by the demo launcher.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `object or null` |
+| Required by parent schema | No |
+| Default | No default emitted at this path. |
+| `additionalProperties` | `true` |
+
+### `desktopQuickStart.version`
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `integer` |
+| Required by parent schema | No |
+| Default | `1` |
+| `minimum` | `1` |
+
+### `desktopQuickStart.mode`
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `string or null` |
+| Required by parent schema | No |
+| Default | `"flying"` |
+
+### `desktopQuickStart.scene`
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `string or null` |
+| Required by parent schema | No |
+| Default | `"night-sky"` |
+
+### `desktopQuickStart.demo`
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `boolean` |
+| Required by parent schema | No |
+| Default | `true` |
+
+## quickStart group
+
+### `quickStart`
+
+Hardware-free quick-start profile metadata managed by the demo launcher.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `object or null` |
+| Required by parent schema | No |
+| Default | No default emitted at this path. |
+| `additionalProperties` | `true` |
+
+### `quickStart.version`
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `integer` |
+| Required by parent schema | No |
+| Default | `1` |
+| `minimum` | `1` |
+
+### `quickStart.mode`
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `string or null` |
+| Required by parent schema | No |
+| Default | `"flying"` |
+
+### `quickStart.scene`
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `string or null` |
+| Required by parent schema | No |
+| Default | `"night-sky"` |
+
+### `quickStart.demo`
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `boolean` |
+| Required by parent schema | No |
+| Default | `true` |
 
 ## Source
 

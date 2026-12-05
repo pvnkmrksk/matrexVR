@@ -21,13 +21,16 @@ def schema(properties=None, required=()):
 
 PATHS = {"systemFile": {"type": "string", "description": "Absolute saved system JSON path."},
          "sequenceFile": {"type": "string", "description": "Absolute saved sequence JSON path."}}
+START_OPTIONS = {"respectPreExperiment": {"type": "boolean", "description": "When true and preExperimentScene is enabled in the sequence, open the live pre-experiment placement scene instead of starting timed recording immediately."}}
 TOOLS = [
     ("matrex_status", "status", "Read current scene, draft, experiment and replay state.", schema(), True),
     ("matrex_validate_setup", "validate", "Validate saved setup with production schema/parsers without saving or starting.", schema(PATHS, PATHS), True),
-    ("matrex_start_current", "start_current", "Only on explicit user request: start the current GUI draft using the normal Start action, including saving the draft and metadata.", schema(), False),
-    ("matrex_start_files", "start_files", "Only on explicit user request: select and start saved setup through the normal GUI action. Refuses unsaved GUI changes/dialogs.", schema(PATHS, PATHS), False),
-    ("matrex_stop", "stop", "Only on explicit user request: stop the current experiment/preparation and return to setup. Does not quit the app.", schema(), False),
-    ("matrex_replay_open", "replay_open", "Only on explicit user request: open a saved run read-only; stops current acquisition and refuses unsaved setup changes.", schema({"directory": {"type": "string", "description": "Absolute saved run directory."}}, ["directory"]), False),
+    ("matrex_start_current", "start_current", "Only on explicit user request: start the current GUI draft using the normal Start action, including saving the draft and metadata.", schema(START_OPTIONS), False),
+    ("matrex_start_files", "start_files", "Only on explicit user request: select and start saved setup through the normal GUI action. Refuses unsaved GUI changes/dialogs.", schema(dict(PATHS, **START_OPTIONS), PATHS), False),
+    ("matrex_pre_experiment", "pre_experiment", "Only on explicit user request: open, commit (start timed recording), or cancel the live pre-experiment placement/tracking scene.", schema({"action": {"enum": ["open", "commit", "cancel"]}, "allowMissingTracking": {"type": "boolean", "description": "When action is commit, allow starting even if one or more rigs have missing or stale tracking."}}, ["action"]), False),
+    ("matrex_stop", "stop", "Only on explicit user request: stop the current experiment/preparation (or exit replay) and return to setup. Does not quit the app.", schema(), False),
+    ("matrex_replay_open", "replay_open", "Only on explicit user request: open a saved run read-only from idle setup; refuses active/finalizing runs and unsaved setup changes.", schema({"directory": {"type": "string", "description": "Absolute saved run directory."}}, ["directory"]), False),
+    ("matrex_replay_close", "replay_close", "Close an open saved-run replay and return to idle setup without modifying any saved recording.", schema(), False),
     ("matrex_replay_play", "replay_play", "Only on explicit user request: play or pause the loaded replay.", schema({"playing": {"type": "boolean"}}, ["playing"]), False),
     ("matrex_replay_seek", "replay_seek", "Only on explicit user request: seek the loaded replay to session seconds; never edits recorded data.", schema({"seconds": {"type": "number"}}, ["seconds"]), False),
 ]
@@ -68,8 +71,16 @@ class Mailbox:
     def call(self, method, arguments):
         if not self.directory.is_dir():
             raise ValueError("Control directory is unavailable; launch MATREX with the same --control-dir first.")
-        descriptor_path=self.directory / "endpoint.json"
-        descriptor=json.loads(descriptor_path.read_text(encoding="utf-8"))
+        descriptor_path = self.directory / "endpoint.json"
+        descriptor = None
+        for attempt in range(4):
+            try:
+                descriptor = json.loads(descriptor_path.read_text(encoding="utf-8"))
+                break
+            except (FileNotFoundError, json.JSONDecodeError):
+                if attempt == 3:
+                    raise
+                time.sleep(0.025)
         instance=descriptor.get("instance")
         if descriptor.get("protocolVersion") != 2 or not isinstance(instance,str) or len(instance)!=32:
             raise ValueError("Unsupported endpoint; use a MATREX build with control protocol 2")

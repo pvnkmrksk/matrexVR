@@ -41,7 +41,10 @@ public sealed class ConfigurationSchemaBuilder : IPreprocessBuildWithReport
                 [StimulusResolutionConfig.Field]=Schema(typeof(StimulusResolutionConfig)),
                 ["saveSwarmData"]=Schema(typeof(bool)), ["saveTrackerVideo"]=Schema(typeof(bool)), ["configs"]=Schema(typeof(SystemConfig[])), ["telemetry"]=Schema(typeof(TelemetryConfig)),
                 ["statusOverlay"]=Schema(typeof(StatusOverlayConfig)), ["overheadCamera"]=Schema(typeof(OverheadCameraConfig)),
-                ["frameOverlay"]=Schema(typeof(OverlayPlacementConfig)),["desktopControls"]=Schema(typeof(OverlayPlacementConfig)) } },
+                ["frameOverlay"]=Schema(typeof(OverlayPlacementConfig)),["desktopControls"]=Schema(typeof(OverlayPlacementConfig)),
+                ["apparatusConfiguration"]=ApparatusConfigurationSchema(),
+                ["desktopQuickStart"]=QuickStartMarkerSchema(),
+                ["quickStart"]=QuickStartMarkerSchema() } },
             ["sequence"]=Schema(typeof(SequenceConfig)), ["choice"]=Schema(typeof(SceneConfig)),
             ["swarm"]=Schema(typeof(KannadiConfig)), ["kannadi"]=Schema(typeof(KannadiConfig)),
             ["optomotor"]=Schema(typeof(OptomotorConfig)),
@@ -63,9 +66,13 @@ public sealed class ConfigurationSchemaBuilder : IPreprocessBuildWithReport
                 {
                     var common=(JObject)schema["properties"];
                     if(common["nightSky"]==null)common["nightSky"]=Schema(typeof(NightSkyConfig));
+                    EnsureNightSkyExtensions(common["nightSky"] as JObject);
                     if(common["uniformSkyColor"]==null)common["uniformSkyColor"]=Schema(typeof(ColorConfig));
                     if(common["skyboxPath"]==null)common["skyboxPath"]=new JObject { ["type"]="string",["default"]="" };
+                    EnsureClipPlaneExtensions(common);
                 }
+                EnsureObjectExtensions(schema["properties"]["objects"]?["items"] as JObject);
+                if(property.Name=="optomotor") EnsureOptomotorExtensions(schema["properties"]["stimuli"]?["items"] as JObject);
                 if(property.Name!="sequence")schema["properties"][ExperimentSky.RotationField]=new JObject {
                     ["type"]="number",["minimum"]=0,["maximum"]=360,["default"]=0,
                     ["x-ui"]=new JObject { ["unit"]="degrees",["help"]="Rotate an imported panorama horizontally. Zero preserves its original orientation; 360 is one complete turn." }
@@ -154,6 +161,81 @@ public sealed class ConfigurationSchemaBuilder : IPreprocessBuildWithReport
         string root=Path.Combine(Application.dataPath,"Resources/ConfigurationUI"); Directory.CreateDirectory(root);
         File.WriteAllText(Path.Combine(root,"schemas.json"),schemas.ToString(Formatting.Indented)+"\n");
         AssetDatabase.Refresh();
+    }
+    private static JObject ApparatusConfigurationSchema() => new JObject
+    {
+        ["type"] = new JArray("object", "null"),
+        ["additionalProperties"] = true,
+        ["properties"] = new JObject
+        {
+            ["version"] = new JObject { ["type"] = "integer", ["minimum"] = 1, ["default"] = 1 },
+            ["configured"] = new JObject { ["type"] = "boolean", ["default"] = false },
+            ["presentation"] = new JObject { ["type"] = new JArray("string", "null"), ["enum"] = new JArray("led", "desktop", "monitors", JValue.CreateNull()), ["default"] = "desktop" },
+            ["monitorCount"] = new JObject { ["type"] = "integer", ["minimum"] = 1, ["default"] = 1 },
+            ["launchInstalledTrackers"] = new JObject { ["type"] = "boolean", ["default"] = false }
+        },
+        ["x-ui"] = new JObject { ["help"] = "Hardware and display profile marker saved by Apparatus setup (version=1, configured=true)." }
+    };
+    private static JObject QuickStartMarkerSchema() => new JObject
+    {
+        ["type"] = new JArray("object", "null"),
+        ["additionalProperties"] = true,
+        ["properties"] = new JObject
+        {
+            ["version"] = new JObject { ["type"] = "integer", ["minimum"] = 1, ["default"] = 1 },
+            ["mode"] = new JObject { ["type"] = new JArray("string", "null"), ["default"] = "flying" },
+            ["scene"] = new JObject { ["type"] = new JArray("string", "null"), ["default"] = "night-sky" },
+            ["demo"] = new JObject { ["type"] = "boolean", ["default"] = true }
+        },
+        ["x-ui"] = new JObject { ["help"] = "Hardware-free quick-start profile metadata managed by the demo launcher." }
+    };
+    private static void EnsureClipPlaneExtensions(JObject properties)
+    {
+        if (properties == null) return;
+        if (properties["nearClipPlane"] == null)
+            properties["nearClipPlane"] = new JObject { ["type"] = new JArray("number", "null"), ["exclusiveMinimum"] = 0, ["x-ui"] = new JObject { ["unit"] = "scene units", ["help"] = "Optional rig camera near clip plane override (e.g. 0.05 m on continental terrains)." } };
+        else properties["nearClipPlane"]["exclusiveMinimum"] = 0;
+        if (properties["farClipPlane"] == null)
+            properties["farClipPlane"] = new JObject { ["type"] = new JArray("number", "null"), ["exclusiveMinimum"] = 0, ["x-ui"] = new JObject { ["unit"] = "scene units", ["help"] = "Optional rig camera far clip plane override (e.g. 65000 m on continental terrains)." } };
+        else properties["farClipPlane"]["exclusiveMinimum"] = 0;
+    }
+    private static void EnsureNightSkyExtensions(JObject nightSky)
+    {
+        var props = nightSky?["properties"] as JObject;
+        if (props == null) return;
+        if (props["horizonMaskDegrees"] == null)
+            props["horizonMaskDegrees"] = new JObject { ["type"] = "number", ["minimum"] = -90, ["maximum"] = 90, ["default"] = 0, ["x-ui"] = new JObject { ["unit"] = "degrees", ["help"] = "Elevation angle below which the night sky or panorama is masked when maskBelowHorizon is enabled." } };
+        else { props["horizonMaskDegrees"]["minimum"] = -90; props["horizonMaskDegrees"]["maximum"] = 90; }
+    }
+    private static void EnsureObjectExtensions(JObject itemSchema)
+    {
+        var props = itemSchema?["properties"] as JObject;
+        if (props == null) return;
+        if (props["targetSizeMeters"] == null)
+            props["targetSizeMeters"] = new JObject { ["type"] = new JArray("number", "null"), ["exclusiveMinimum"] = 0, ["x-ui"] = new JObject { ["unit"] = "metres", ["help"] = "Optional physical bounding-box longest-dimension target size for imported .glb or scene objects." } };
+        else props["targetSizeMeters"]["exclusiveMinimum"] = 0;
+        if (props["headingReferenceId"] == null)
+            props["headingReferenceId"] = new JObject { ["type"] = new JArray("string", "null"), ["default"] = "", ["x-ui"] = new JObject { ["help"] = "Optional saved per-animal heading reference ID used to rotate this object's placement." } };
+        if (props["enableCollider"] == null)
+            props["enableCollider"] = new JObject { ["type"] = "boolean", ["default"] = false, ["x-ui"] = new JObject { ["help"] = "Generate MeshColliders on imported .glb geometry so walking or AGL rigs can navigate inside/over scanned meshes." } };
+        if (props["groundOnTerrain"] == null)
+            props["groundOnTerrain"] = new JObject { ["type"] = "boolean", ["default"] = false, ["x-ui"] = new JObject { ["help"] = "Place the object's bottom mesh bound onto the sampled terrain surface below its X/Z coordinates." } };
+    }
+    private static void EnsureOptomotorExtensions(JObject stimulusSchema)
+    {
+        var props = stimulusSchema?["properties"] as JObject;
+        if (props == null) return;
+        if (props["duration"] != null) props["duration"]["exclusiveMinimum"] = 0;
+        if (props["frequency"] != null) props["frequency"]["minimum"] = 0;
+        if (props["speed"] != null) props["speed"]["minimum"] = 0;
+        if (props["waveform"] == null)
+            props["waveform"] = new JObject { ["type"] = "string", ["enum"] = new JArray("Sine", "Square", "Sawtooth", "Checkerboard", "RandomDots"), ["default"] = "Sine", ["x-ui"] = new JObject { ["help"] = "Spatial pattern waveform rendered across the 360-degree optomotor enclosure." } };
+        else props["waveform"]["enum"] = new JArray("Sine", "Square", "Sawtooth", "Checkerboard", "RandomDots");
+        if (props["contrastCurve"] == null)
+            props["contrastCurve"] = new JObject { ["type"] = "string", ["enum"] = new JArray("linear", "legacy"), ["default"] = "linear", ["x-ui"] = new JObject { ["help"] = "Linear uses true Michelson contrast I(theta) = I_mean * (1 + c * waveform); legacy retains the older algebraic sigmoid." } };
+        else props["contrastCurve"]["enum"] = new JArray("linear", "legacy");
+        if (props["resetPhase"] == null)
+            props["resetPhase"] = new JObject { ["type"] = "boolean", ["default"] = false, ["x-ui"] = new JObject { ["help"] = "Reset grating angular phase to zero at the start of this stimulus step instead of preserving continuous drum angle." } };
     }
     private static JObject Rule(string name,params object[] values) => new JObject { ["property"]=name,["oneOf"]=JArray.FromObject(values) };
     private static JObject Schema(Type original)

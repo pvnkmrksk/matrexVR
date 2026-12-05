@@ -76,7 +76,7 @@ for page in pages:
 search = json.loads((SITE / 'manual/search-index.json').read_text())
 assert len(search) > 200, 'Search index omits detailed sections'
 all_text = ' '.join(e['page'] + ' ' + e['title'] + ' ' + e['text'] for e in search)
-for term in ('ViewportSetter', 'ClosedLoop', 'Kannadi', 'ಕನ್ನಡಿ', 'sphereDiameter', 'schemaVersion', 'ReplayController', 'config_manifest.json', 'speciesName', 'Rekkefly', 'HejjéTrac', 'Daari Deepa'):
+for term in ('ViewportSetter', 'ClosedLoop', 'Kannadi', 'ಕನ್ನಡಿ', 'sphereDiameter', 'schemaVersion', 'ReplayController', 'config_manifest.json', 'speciesName', 'Rekkefly', 'HejjéTrac', 'Daari Deepa', 'Michelson contrast', 'Real World Terrain', 'matrex_pre_experiment', 'validate_extension_contracts.py'):
     assert term in all_text, 'Missing indexed concept: ' + term
 for entry in search:
     u = urlsplit(entry['url'])

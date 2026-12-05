@@ -1,7 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
 
@@ -9,6 +12,8 @@ namespace ConfigurationUI
 {
     public sealed class ConfigWorkspace
     {
+        private static readonly Regex HexColorPattern = new Regex(@"^#?(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$", RegexOptions.Compiled);
+        private static readonly string[] UnsupportedGlbExtensions = { "KHR_draco_mesh_compression", "KHR_texture_basisu", "EXT_meshopt_compression" };
         public ConfigSchema Schemas { get; }
         public ConfigDocument System { get; private set; }
         public ConfigDocument Sequence { get; private set; }
@@ -74,6 +79,7 @@ namespace ConfigurationUI
                         {
                             ExperimentSky.Rotation(payload);
                             ExperimentVisibility.Validate(payload,largestRig);
+                            ValidateAdditiveSceneFields(payload,errors,label);
                         }
                     }
                     if(doc.SchemaId=="system")
@@ -126,12 +132,23 @@ namespace ConfigurationUI
                         {
                             payload["autoTrimSettings"]?.ToObject<AutoTrimConfig>()?.Validate();
                             var sky=payload["nightSky"]?.ToObject<NightSkyConfig>();
-                            if(sky?.enabled==true && string.IsNullOrWhiteSpace((string)payload["skyboxPath"])) sky.Validate();
+                            if(sky?.enabled==true && string.IsNullOrWhiteSpace((string)payload["skyboxPath"]))
+                            {
+                                sky.Validate();
+                                sky.ResolveStartUtc(DateTimeOffset.UtcNow);
+                                if(TryOptionalNumber(payload["nightSky"]?["horizonMaskDegrees"],out double horizonMask) && (horizonMask<-90 || horizonMask>90))
+                                    errors.Add(label+": nightSky.horizonMaskDegrees must be in [-90, 90].");
+                            }
                             if(doc.SchemaId=="swarm" || doc.SchemaId=="kannadi")
                                 KannadiConfig.LoadSwarm(new Dictionary<string,object> { [ExperimentPhases.PayloadKey]=payload }).Validate();
                             else if(doc.SchemaId=="choice")
                             {
                                 var config=payload.ToObject<SceneConfig>(); config.headingReference?.Validate(); config.swarm?.ValidateSwarm();
+                            }
+                            else if(doc.SchemaId=="optomotor")
+                            {
+                                payload["headingReference"]?.ToObject<HeadingReferenceConfig>()?.Validate();
+                                ValidateOptomotorPayload(payload,errors,label);
                             }
                         }
                     }
@@ -143,6 +160,57 @@ namespace ConfigurationUI
             ValidateTerrainSceneCompatibility(errors);
             ValidateHeadingReferences(errors);
             return errors;
+        }
+        private static bool TryOptionalNumber(JToken token,out double result)
+        {
+            result=0;
+            if(token==null || token.Type==JTokenType.Null) return false;
+            return double.TryParse(token.ToString(),NumberStyles.Float,CultureInfo.InvariantCulture,out result) && !double.IsNaN(result) && !double.IsInfinity(result);
+        }
+        private static void ValidateAdditiveSceneFields(JObject payload,List<string> errors,string label)
+        {
+            bool hasNear=TryOptionalNumber(payload["nearClipPlane"],out double nearClip);
+            bool hasFar=TryOptionalNumber(payload["farClipPlane"],out double farClip);
+            if(hasNear && nearClip<=0) errors.Add(label+": nearClipPlane must be greater than 0.");
+            if(hasFar && farClip<=0) errors.Add(label+": farClipPlane must be greater than 0.");
+            if(hasNear && hasFar && farClip<=nearClip) errors.Add(label+": farClipPlane must be greater than nearClipPlane.");
+            if(payload["objects"] is JArray objects)
+            {
+                for(int i=0;i<objects.Count;i++)
+                {
+                    if(!(objects[i] is JObject item)) continue;
+                    if((bool?)item["enabled"]==false) continue;
+                    if(TryOptionalNumber(item["targetSizeMeters"],out double targetSize) && targetSize<=0)
+                        errors.Add(label+": objects["+i+"].targetSizeMeters must be greater than 0.");
+                }
+            }
+        }
+        private static void ValidateOptomotorPayload(JObject payload,List<string> errors,string label)
+        {
+            if(!(payload["stimuli"] is JArray stimuli) || stimuli.Count==0)
+            {
+                errors.Add(label+": optomotor stimuli must contain at least one stimulus.");
+                return;
+            }
+            for(int i=0;i<stimuli.Count;i++)
+            {
+                if(!(stimuli[i] is JObject item)) { errors.Add(label+": stimuli["+i+"] must be an object."); continue; }
+                if(TryOptionalNumber(item["duration"],out double duration) && duration<=0)
+                    errors.Add(label+": stimuli["+i+"].duration must be greater than 0.");
+                if(TryOptionalNumber(item["frequency"],out double frequency) && frequency<0)
+                    errors.Add(label+": stimuli["+i+"].frequency must be nonnegative.");
+                if(TryOptionalNumber(item["speed"],out double speed) && speed<0)
+                    errors.Add(label+": stimuli["+i+"].speed must be nonnegative (use clockwise=false for counter-clockwise rotation).");
+                foreach(string colorKey in new[]{"color1","color2"})
+                {
+                    if(item[colorKey]?.Type==JTokenType.String)
+                    {
+                        string hex=((string)item[colorKey]).Trim();
+                        if(!HexColorPattern.IsMatch(hex))
+                            errors.Add(label+": stimuli["+i+"]."+colorKey+" must be a 6- or 8-digit hex color (e.g. #000000).");
+                    }
+                }
+            }
         }
         private void ValidateTerrainSceneCompatibility(List<string> errors)
         {
@@ -217,8 +285,16 @@ namespace ConfigurationUI
                 foreach (var payload in payloads)
                 {
                     var swarm = payload["swarm"] as JObject;
-                    string reference = (string)(swarm?["headingReferenceId"] ?? payload["headingReferenceId"]);
-                    if (!string.IsNullOrWhiteSpace(reference))
+                    var references = new List<string>();
+                    string primary = (string)(swarm?["headingReferenceId"] ?? payload["headingReferenceId"]);
+                    if (!string.IsNullOrWhiteSpace(primary)) references.Add(primary);
+                    if (payload["objects"] is JArray objects)
+                        foreach (var obj in objects.OfType<JObject>().Where(o => ExperimentBlocks.Flag(o["enabled"], true)))
+                        {
+                            string objRef = (string)obj["headingReferenceId"];
+                            if (!string.IsNullOrWhiteSpace(objRef) && !references.Contains(objRef)) references.Add(objRef);
+                        }
+                    foreach (string reference in references)
                     {
                         if (ExperimentBlocks.Flag(Sequence.Root["randomise"]))
                             errors.Add("Named heading references require randomise=false so the measurement runs first.");
@@ -231,6 +307,46 @@ namespace ConfigurationUI
                 }
             }
         }
+        private static void ValidateGlbReference(string reference,string path,List<string> errors,string label)
+        {
+            if(!string.Equals(Path.GetExtension(reference),".glb",StringComparison.OrdinalIgnoreCase))
+            {
+                errors.Add(label+": "+path+" must reference a self-contained .glb file.");
+                return;
+            }
+            string resolved=ExperimentConfigFiles.Resolve(reference);
+            if(!File.Exists(resolved))
+            {
+                errors.Add(label+": "+path+" file does not exist: "+reference);
+                return;
+            }
+            try
+            {
+                using(var stream=new FileStream(resolved,FileMode.Open,FileAccess.Read,FileShare.Read))
+                using(var reader=new BinaryReader(stream))
+                {
+                    if(stream.Length<20) throw new InvalidDataException("Invalid GLB 2.0 header.");
+                    uint magic=reader.ReadUInt32(),version=reader.ReadUInt32(),totalLength=reader.ReadUInt32();
+                    uint jsonLength=reader.ReadUInt32(),chunkType=reader.ReadUInt32();
+                    if(magic!=0x46546c67 || version!=2 || totalLength!=stream.Length || chunkType!=0x4e4f534a)
+                        throw new InvalidDataException("Invalid GLB 2.0 header.");
+                    if(jsonLength>stream.Length-20 || jsonLength>16*1024*1024)
+                        throw new InvalidDataException("Invalid or oversized GLB JSON chunk.");
+                    byte[] chunk=reader.ReadBytes((int)jsonLength);
+                    var gltf=JObject.Parse(Encoding.UTF8.GetString(chunk).TrimEnd('\0',' '));
+                    foreach(string ext in (gltf["extensionsRequired"] as JArray??new JArray()).Values<string>())
+                        if(UnsupportedGlbExtensions.Contains(ext,StringComparer.Ordinal))
+                            throw new InvalidDataException("Unsupported required GLB compression '"+ext+"'; export an uncompressed embedded .glb.");
+                    foreach(var uri in gltf.Descendants().OfType<JProperty>().Where(p=>p.Name=="uri"))
+                        if(uri.Value.Type==JTokenType.String && !((string)uri.Value).StartsWith("data:",StringComparison.OrdinalIgnoreCase))
+                            throw new InvalidDataException("GLB contains external URI '"+uri.Value+"'; embed all buffers and textures inside the .glb.");
+                }
+            }
+            catch(Exception error)
+            {
+                errors.Add(label+": "+path+" ("+reference+"): "+error.GetBaseException().Message);
+            }
+        }
         private static void CheckFiles(JToken token,string path,List<string> errors,string label,bool enabled,bool sequenceDocument)
         {
             if(token is JObject obj)
@@ -239,6 +355,8 @@ namespace ConfigurationUI
                 foreach(var p in obj.Properties())
                 {
                     if(enabled && new[]{"trajectoryFile","skyboxPath"}.Contains(p.Name) && p.Value.Type==JTokenType.String && !string.IsNullOrWhiteSpace((string)p.Value) && !File.Exists(ExperimentConfigFiles.Resolve((string)p.Value))) errors.Add(label+": "+path+"."+p.Name+" file does not exist.");
+                    if(enabled && (p.Name=="modelPath" || p.Name=="kannadiModelPath") && p.Value.Type==JTokenType.String && !string.IsNullOrWhiteSpace((string)p.Value))
+                        ValidateGlbReference((string)p.Value,path+"."+p.Name,errors,label);
                     if (enabled && p.Name == "groundTexturePath" && p.Value.Type == JTokenType.String &&
                         !string.IsNullOrWhiteSpace((string)p.Value))
                     {

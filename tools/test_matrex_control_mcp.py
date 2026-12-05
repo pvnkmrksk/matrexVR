@@ -22,19 +22,36 @@ class ProtocolTests(unittest.IsolatedAsyncioTestCase):
         mailbox=FakeMailbox()
         async with Client(control.create_server(mailbox)) as client:
             tools=await client.list_tools();resources=await client.list_resources()
-            self.assertEqual(len(control.TOOLS),len(tools.tools));self.assertEqual(3,len(resources.resources))
+            self.assertEqual(len(control.TOOLS),len(tools.tools))
+            self.assertEqual(29,len(tools.tools))
+            self.assertEqual(3,len(resources.resources))
             self.assertEqual([],mailbox.calls)
             self.assertTrue(all(tool.output_schema for tool in tools.tools))
     async def test_only_explicit_tool_calls_send_commands(self):
         mailbox=FakeMailbox()
         async with Client(control.create_server(mailbox)) as client:
-            result=await client.call_tool('matrex_start_current',{})
+            result=await client.call_tool('matrex_start_current',{'respectPreExperiment':True})
             self.assertFalse(result.is_error);self.assertTrue(result.structured_content['ok'])
-            self.assertEqual([('start_current',{})],mailbox.calls)
+            self.assertEqual([('start_current',{'respectPreExperiment':True})],mailbox.calls)
+    async def test_pre_experiment_and_replay_close_tools(self):
+        mailbox=FakeMailbox()
+        async with Client(control.create_server(mailbox)) as client:
+            pre=await client.call_tool('matrex_pre_experiment',{'action':'commit','allowMissingTracking':False})
+            self.assertFalse(pre.is_error)
+            close=await client.call_tool('matrex_replay_close',{})
+            self.assertFalse(close.is_error)
+            self.assertEqual([('pre_experiment',{'action':'commit','allowMissingTracking':False}),('replay_close',{})],mailbox.calls)
     async def test_schema_rejections_do_not_enqueue(self):
         mailbox=FakeMailbox()
         async with Client(control.create_server(mailbox)) as client:
-            for name,args in [('matrex_replay_seek',{}),('matrex_status',{'extra':True}),('matrex_replay_play',{'playing':'false'}),('matrex_config_history',{'path':'/tmp/a','revision':'abc','action':'destroy'})]:
+            for name,args in [
+                ('matrex_replay_seek',{}),
+                ('matrex_status',{'extra':True}),
+                ('matrex_replay_play',{'playing':'false'}),
+                ('matrex_config_history',{'path':'/tmp/a','revision':'abc','action':'destroy'}),
+                ('matrex_pre_experiment',{'action':'launch'}),
+                ('matrex_replay_close',{'force':True}),
+            ]:
                 result=await client.call_tool(name,args)
                 self.assertTrue(result.is_error,(name,args))
             self.assertEqual([],mailbox.calls)
@@ -59,7 +76,7 @@ class ProtocolTests(unittest.IsolatedAsyncioTestCase):
 
 class MailboxTests(unittest.TestCase):
     def endpoint(self,root):
-        (root/'endpoint.json').write_text(json.dumps({'protocolVersion':2,'instance':'a'*32,'methods':['status','stop']}))
+        (root/'endpoint.json').write_text(json.dumps({'protocolVersion':2,'instance':'a'*32,'methods':['status','stop','pre_experiment','replay_close']}))
     def test_atomic_matching_and_cleanup(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);self.endpoint(root);observed=[]
@@ -75,6 +92,22 @@ class MailboxTests(unittest.TestCase):
             worker=threading.Thread(target=run);worker.start()
             self.assertTrue(control.Mailbox(root,2).call('status',{})['ok']);worker.join()
             self.assertEqual('a'*32,observed[0]['instance']);self.assertEqual(['endpoint.json'],[p.name for p in root.iterdir()])
+    def test_transient_endpoint_swap_retries_cleanly(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            def delayed_endpoint():
+                time.sleep(.02)
+                self.endpoint(root)
+                deadline=time.monotonic()+2
+                while time.monotonic()<deadline:
+                    files=list(root.glob('*.request.json'))
+                    if files:
+                        req=json.loads(files[0].read_text())
+                        (root/(req['id']+'.response.json')).write_text(json.dumps({'id':req['id'],'instance':req['instance'],'ok':True,'result':{}}))
+                        return
+                    time.sleep(.005)
+            worker=threading.Thread(target=delayed_endpoint);worker.start()
+            self.assertTrue(control.Mailbox(root,2).call('status',{})['ok']);worker.join()
     def test_timeout_never_retries_mutation(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);self.endpoint(root)

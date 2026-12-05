@@ -1,6 +1,6 @@
 # Dynamic-Choice schema fields
 
-This atlas lists **186 emitted property paths** from the current `dynamic-choice` runtime/UI schema. It is generated from the actual bundled JSON rather than a second handwritten parameter list.
+This atlas lists **195 emitted property paths** from the current `dynamic-choice` runtime/UI schema. It is generated from the actual bundled JSON rather than a second handwritten parameter list.
 
 The schema default is a serialized type default, not a guarantee that it overrides an authored scene/prefab or a field retained by an in-place controller. Production loaders also enforce cross-field rules. A UI slider is a convenience range, not a runtime clamp. See [parameter semantics](../../configuration-reference.md) and [the exact emitted schema](schema-source.json).
 
@@ -601,6 +601,38 @@ black or gray for adaptive decisions.
 | Type | `string or null` |
 | Required by parent schema | No |
 | Default | `null` |
+
+### `intertrial.objects[].targetSizeMeters`
+
+Optional physical bounding-box longest-dimension target size for imported .glb or scene objects.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number or null` |
+| Required by parent schema | No |
+| Default | No default emitted at this path. |
+| UI unit label | metres |
+| `exclusiveMinimum` | `0` |
+
+### `intertrial.objects[].enableCollider`
+
+Generate MeshColliders on imported .glb geometry.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `boolean` |
+| Required by parent schema | No |
+| Default | `false` |
+
+### `intertrial.objects[].groundOnTerrain`
+
+Place the object's bottom mesh bound onto the sampled terrain surface.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `boolean` |
+| Required by parent schema | No |
+| Default | `false` |
 
 ### `intertrial.camera`
 
@@ -1352,6 +1384,38 @@ black or gray for adaptive decisions.
 | Required by parent schema | No |
 | Default | `null` |
 
+### `steps[].objects[].targetSizeMeters`
+
+Optional physical bounding-box longest-dimension target size for imported .glb or scene objects.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number or null` |
+| Required by parent schema | No |
+| Default | No default emitted at this path. |
+| UI unit label | metres |
+| `exclusiveMinimum` | `0` |
+
+### `steps[].objects[].enableCollider`
+
+Generate MeshColliders on imported .glb geometry.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `boolean` |
+| Required by parent schema | No |
+| Default | `false` |
+
+### `steps[].objects[].groundOnTerrain`
+
+Place the object's bottom mesh bound onto the sampled terrain surface.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `boolean` |
+| Required by parent schema | No |
+| Default | `false` |
+
 ### `steps[].camera`
 
 Array of {vrId,clearFlags,bgColor}. clearFlags defaults SolidColor; bgColor is [r,g,b,a] (alpha optional). Changes clear/background, never system camera order.
@@ -2053,6 +2117,19 @@ true: black below zero altitude. False shows the whole celestial sphere. Scene g
 | `minimum` | `-2147483648` |
 | `maximum` | `2147483647` |
 
+### `nightSky.horizonMaskDegrees`
+
+Elevation angle below which the night sky or panorama is masked when maskBelowHorizon is enabled.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number` |
+| Required by parent schema | No |
+| Default | `0` |
+| UI unit label | degrees |
+| `minimum` | `-90` |
+| `maximum` | `90` |
+
 ## uniformSkyColor group
 
 ### `uniformSkyColor`
@@ -2475,6 +2552,34 @@ Enable this feature. Its saved parameters remain in the JSON when disabled.
 | Required by parent schema | No |
 | Default | `null` |
 | `maxItems` | `16` |
+
+## nearClipPlane group
+
+### `nearClipPlane`
+
+Optional rig camera near clip plane override (e.g. 0.05 m on continental terrains).
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number or null` |
+| Required by parent schema | No |
+| Default | No default emitted at this path. |
+| UI unit label | scene units |
+| `exclusiveMinimum` | `0` |
+
+## farClipPlane group
+
+### `farClipPlane`
+
+Optional rig camera far clip plane override (e.g. 65000 m on continental terrains).
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number or null` |
+| Required by parent schema | No |
+| Default | No default emitted at this path. |
+| UI unit label | scene units |
+| `exclusiveMinimum` | `0` |
 
 ## Source
 

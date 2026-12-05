@@ -1,6 +1,6 @@
 # Kannadi schema fields
 
-This atlas lists **1515 emitted property paths** from the current `kannadi` runtime/UI schema. It is generated from the actual bundled JSON rather than a second handwritten parameter list.
+This atlas lists **1539 emitted property paths** from the current `kannadi` runtime/UI schema. It is generated from the actual bundled JSON rather than a second handwritten parameter list.
 
 The schema default is a serialized type default, not a guarantee that it overrides an authored scene/prefab or a field retained by an in-place controller. Production loaders also enforce cross-field rules. A UI slider is a convenience range, not a runtime clamp. See [parameter semantics](../../configuration-reference.md) and [the exact emitted schema](schema-source.json).
 
@@ -741,6 +741,38 @@ Band layout rotation in degrees.
 | Default | `0.0` |
 | `minimum` | `-3.40282347e+38` |
 | `maximum` | `3.40282347e+38` |
+
+### `objects[].targetSizeMeters`
+
+Optional physical bounding-box longest-dimension target size for imported .glb or scene objects.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number or null` |
+| Required by parent schema | No |
+| Default | No default emitted at this path. |
+| UI unit label | metres |
+| `exclusiveMinimum` | `0` |
+
+### `objects[].headingReferenceId`
+
+Optional saved per-animal heading reference ID used to rotate this object's placement.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `string or null` |
+| Required by parent schema | No |
+| Default | `""` |
+
+### `objects[].enableCollider`
+
+Generate MeshColliders on imported .glb geometry so walking or AGL rigs can navigate inside/over scanned meshes.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `boolean` |
+| Required by parent schema | No |
+| Default | `false` |
 
 ## sun group
 
@@ -1570,6 +1602,19 @@ true: black below zero altitude. False shows the whole celestial sphere. Scene g
 | `enum` | `[1024,2048,4096]` |
 | `minimum` | `-2147483648` |
 | `maximum` | `2147483647` |
+
+### `nightSky.horizonMaskDegrees`
+
+Elevation angle below which the night sky or panorama is masked when maskBelowHorizon is enabled.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number` |
+| Required by parent schema | No |
+| Default | `0` |
+| UI unit label | degrees |
+| `minimum` | `-90` |
+| `maximum` | `90` |
 
 ## autopilotEnabled group
 
@@ -4617,6 +4662,38 @@ Band layout rotation in degrees.
 | `minimum` | `-3.40282347e+38` |
 | `maximum` | `3.40282347e+38` |
 
+### `preStimulus.objects[].targetSizeMeters`
+
+Optional physical bounding-box longest-dimension target size for imported .glb or scene objects.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number or null` |
+| Required by parent schema | No |
+| Default | No default emitted at this path. |
+| UI unit label | metres |
+| `exclusiveMinimum` | `0` |
+
+### `preStimulus.objects[].headingReferenceId`
+
+Optional saved per-animal heading reference ID used to rotate this object's placement.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `string or null` |
+| Required by parent schema | No |
+| Default | `""` |
+
+### `preStimulus.objects[].enableCollider`
+
+Generate MeshColliders on imported .glb geometry so walking or AGL rigs can navigate inside/over scanned meshes.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `boolean` |
+| Required by parent schema | No |
+| Default | `false` |
+
 ### `preStimulus.sun`
 
 Optional directional sunlight. Configure brightness, color and angle; position does not affect directional lighting. Omitted preserves the scene’s authored sun.
@@ -5403,6 +5480,19 @@ true: black below zero altitude. False shows the whole celestial sphere. Scene g
 | `enum` | `[1024,2048,4096]` |
 | `minimum` | `-2147483648` |
 | `maximum` | `2147483647` |
+
+### `preStimulus.nightSky.horizonMaskDegrees`
+
+Elevation angle below which the night sky or panorama is masked when maskBelowHorizon is enabled.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number` |
+| Required by parent schema | No |
+| Default | `0` |
+| UI unit label | degrees |
+| `minimum` | `-90` |
+| `maximum` | `90` |
 
 ### `preStimulus.autopilotEnabled`
 
@@ -8895,6 +8985,30 @@ cm/s planar translation; animate only strictly above threshold. Rotation alone d
 
 UI `enabledWhen`: `{"property":"animateOnMove","oneOf":[true]}`. This governs the form, not removal of stored values.
 
+### `preStimulus.nearClipPlane`
+
+Optional rig camera near clip plane override (e.g. 0.05 m on continental terrains).
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number or null` |
+| Required by parent schema | No |
+| Default | No default emitted at this path. |
+| UI unit label | scene units |
+| `exclusiveMinimum` | `0` |
+
+### `preStimulus.farClipPlane`
+
+Optional rig camera far clip plane override (e.g. 65000 m on continental terrains).
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number or null` |
+| Required by parent schema | No |
+| Default | No default emitted at this path. |
+| UI unit label | scene units |
+| `exclusiveMinimum` | `0` |
+
 ## stimulus group
 
 ### `stimulus`
@@ -9635,6 +9749,38 @@ Band layout rotation in degrees.
 | Default | `0.0` |
 | `minimum` | `-3.40282347e+38` |
 | `maximum` | `3.40282347e+38` |
+
+### `stimulus.objects[].targetSizeMeters`
+
+Optional physical bounding-box longest-dimension target size for imported .glb or scene objects.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number or null` |
+| Required by parent schema | No |
+| Default | No default emitted at this path. |
+| UI unit label | metres |
+| `exclusiveMinimum` | `0` |
+
+### `stimulus.objects[].headingReferenceId`
+
+Optional saved per-animal heading reference ID used to rotate this object's placement.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `string or null` |
+| Required by parent schema | No |
+| Default | `""` |
+
+### `stimulus.objects[].enableCollider`
+
+Generate MeshColliders on imported .glb geometry so walking or AGL rigs can navigate inside/over scanned meshes.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `boolean` |
+| Required by parent schema | No |
+| Default | `false` |
 
 ### `stimulus.sun`
 
@@ -10422,6 +10568,19 @@ true: black below zero altitude. False shows the whole celestial sphere. Scene g
 | `enum` | `[1024,2048,4096]` |
 | `minimum` | `-2147483648` |
 | `maximum` | `2147483647` |
+
+### `stimulus.nightSky.horizonMaskDegrees`
+
+Elevation angle below which the night sky or panorama is masked when maskBelowHorizon is enabled.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number` |
+| Required by parent schema | No |
+| Default | `0` |
+| UI unit label | degrees |
+| `minimum` | `-90` |
+| `maximum` | `90` |
 
 ### `stimulus.autopilotEnabled`
 
@@ -13914,6 +14073,30 @@ cm/s planar translation; animate only strictly above threshold. Rotation alone d
 
 UI `enabledWhen`: `{"property":"animateOnMove","oneOf":[true]}`. This governs the form, not removal of stored values.
 
+### `stimulus.nearClipPlane`
+
+Optional rig camera near clip plane override (e.g. 0.05 m on continental terrains).
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number or null` |
+| Required by parent schema | No |
+| Default | No default emitted at this path. |
+| UI unit label | scene units |
+| `exclusiveMinimum` | `0` |
+
+### `stimulus.farClipPlane`
+
+Optional rig camera far clip plane override (e.g. 65000 m on continental terrains).
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number or null` |
+| Required by parent schema | No |
+| Default | No default emitted at this path. |
+| UI unit label | scene units |
+| `exclusiveMinimum` | `0` |
+
 ## postStimulus group
 
 ### `postStimulus`
@@ -14654,6 +14837,38 @@ Band layout rotation in degrees.
 | Default | `0.0` |
 | `minimum` | `-3.40282347e+38` |
 | `maximum` | `3.40282347e+38` |
+
+### `postStimulus.objects[].targetSizeMeters`
+
+Optional physical bounding-box longest-dimension target size for imported .glb or scene objects.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number or null` |
+| Required by parent schema | No |
+| Default | No default emitted at this path. |
+| UI unit label | metres |
+| `exclusiveMinimum` | `0` |
+
+### `postStimulus.objects[].headingReferenceId`
+
+Optional saved per-animal heading reference ID used to rotate this object's placement.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `string or null` |
+| Required by parent schema | No |
+| Default | `""` |
+
+### `postStimulus.objects[].enableCollider`
+
+Generate MeshColliders on imported .glb geometry so walking or AGL rigs can navigate inside/over scanned meshes.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `boolean` |
+| Required by parent schema | No |
+| Default | `false` |
 
 ### `postStimulus.sun`
 
@@ -15441,6 +15656,19 @@ true: black below zero altitude. False shows the whole celestial sphere. Scene g
 | `enum` | `[1024,2048,4096]` |
 | `minimum` | `-2147483648` |
 | `maximum` | `2147483647` |
+
+### `postStimulus.nightSky.horizonMaskDegrees`
+
+Elevation angle below which the night sky or panorama is masked when maskBelowHorizon is enabled.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number` |
+| Required by parent schema | No |
+| Default | `0` |
+| UI unit label | degrees |
+| `minimum` | `-90` |
+| `maximum` | `90` |
 
 ### `postStimulus.autopilotEnabled`
 
@@ -18933,6 +19161,30 @@ cm/s planar translation; animate only strictly above threshold. Rotation alone d
 
 UI `enabledWhen`: `{"property":"animateOnMove","oneOf":[true]}`. This governs the form, not removal of stored values.
 
+### `postStimulus.nearClipPlane`
+
+Optional rig camera near clip plane override (e.g. 0.05 m on continental terrains).
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number or null` |
+| Required by parent schema | No |
+| Default | No default emitted at this path. |
+| UI unit label | scene units |
+| `exclusiveMinimum` | `0` |
+
+### `postStimulus.farClipPlane`
+
+Optional rig camera far clip plane override (e.g. 65000 m on continental terrains).
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number or null` |
+| Required by parent schema | No |
+| Default | No default emitted at this path. |
+| UI unit label | scene units |
+| `exclusiveMinimum` | `0` |
+
 ## swarm group
 
 ### `swarm`
@@ -20229,6 +20481,34 @@ cm/s planar translation; animate only strictly above threshold. Rotation alone d
 | UI soft slider range | `{"min":0.0,"max":5.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `enabledWhen`: `{"property":"animateOnMove","oneOf":[true]}`. This governs the form, not removal of stored values.
+
+## nearClipPlane group
+
+### `nearClipPlane`
+
+Optional rig camera near clip plane override (e.g. 0.05 m on continental terrains).
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number or null` |
+| Required by parent schema | No |
+| Default | No default emitted at this path. |
+| UI unit label | scene units |
+| `exclusiveMinimum` | `0` |
+
+## farClipPlane group
+
+### `farClipPlane`
+
+Optional rig camera far clip plane override (e.g. 65000 m on continental terrains).
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number or null` |
+| Required by parent schema | No |
+| Default | No default emitted at this path. |
+| UI unit label | scene units |
+| `exclusiveMinimum` | `0` |
 
 ## Source
 
