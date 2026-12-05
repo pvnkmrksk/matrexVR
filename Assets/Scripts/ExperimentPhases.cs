@@ -57,6 +57,7 @@ public sealed class ExperimentPhases : MonoBehaviour
     private Action<Exception> fail;
     private readonly List<StimulusHeadingReference> references = new List<StimulusHeadingReference>();
     private int index;
+    private int enteredFrame = -1;
     private double phaseStarted;
     public bool Active => phases != null;
     public bool Finished { get; private set; }
@@ -65,6 +66,7 @@ public sealed class ExperimentPhases : MonoBehaviour
     public double RemainingPhaseSeconds => Active && !Finished ? Math.Max(0, phases[index].Duration - (Time.timeAsDouble - phaseStarted)) : 0;
     public double RemainingSeconds => Active && !Finished ? RemainingPhaseSeconds + phases.Skip(index + 1).Sum(p => p.Duration) : 0;
 
+    /// <summary>Begins phased execution when <paramref name="source"/> references a phased experiment document.</summary>
     public bool TryBegin(Dictionary<string, object> source, Action<Dictionary<string, object>> applyConfig, Action<Exception> onError)
     {
         Cancel();
@@ -91,8 +93,9 @@ public sealed class ExperimentPhases : MonoBehaviour
         ExperimentPhase phase = phases[index];
         var payload = new Dictionary<string, object>(parameters) { [PayloadKey] = phase.Config };
         apply(payload);
-        // Start the observation and phase clock only after sky generation/configuration completes.
+        // Latch the setup frame so synchronous sky/model bakes do not consume the first frame's deltaTime.
         phaseStarted = Time.timeAsDouble;
+        enteredFrame = Time.frameCount;
         if (phase.Heading.enabled)
         {
             if (references.Count == 0) throw new InvalidOperationException("Heading reference requires at least one ClosedLoop rig.");
@@ -112,6 +115,11 @@ public sealed class ExperimentPhases : MonoBehaviour
         if (!Active || Finished) return;
         try
         {
+            if (enteredFrame >= 0 && Time.frameCount > enteredFrame)
+            {
+                if (Time.frameCount == enteredFrame + 1) phaseStarted = Time.timeAsDouble;
+                enteredFrame = -1;
+            }
             if (references.Any(r => r != null && r.Phase == "error")) throw new InvalidOperationException("Heading reference measurement failed.");
             if (RemainingPhaseSeconds > 0 || references.Any(r => r != null && r.IsObserving)) return;
             if (index + 1 == phases.Count) { Finished = true; return; }
@@ -120,10 +128,11 @@ public sealed class ExperimentPhases : MonoBehaviour
         catch (Exception error) { var report = fail; Cancel(); report?.Invoke(error); }
     }
 
+    /// <summary>Cancels active phase timing and per-rig heading observations.</summary>
     public void Cancel()
     {
         foreach (var reference in references) if (reference != null) reference.Cancel();
-        references.Clear(); phases = null; apply = null; fail = null; Finished = false;
+        references.Clear(); phases = null; apply = null; fail = null; enteredFrame = -1; Finished = false;
     }
     private void OnDestroy() => Cancel();
 

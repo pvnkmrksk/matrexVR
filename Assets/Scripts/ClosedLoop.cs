@@ -1,5 +1,6 @@
 using UnityEngine;
 
+/// <summary>Applies per-rig closed-loop tracking kinematics across flight, walking, and force/torque backends.</summary>
 public class ClosedLoop : MonoBehaviour
 {
     [SerializeField][Tooltip("The diameter of the sphere in cm")] private float sphereDiameter = 1f;
@@ -44,6 +45,9 @@ public class ClosedLoop : MonoBehaviour
     public long PoseContinuityId { get; private set; }
     public KineflyAutoTrim AutoTrim { get; } = new KineflyAutoTrim();
     public bool SupportsAutoTrim => TrackerBackend.IsFlight(currentMode) && !useLocustGains && useYawMode && !useForceMode;
+    /// <summary>Snapshot of the ZMQ tracker sample observed at the start of the current Unity frame.</summary>
+    public ZmqListener.RawSample CurrentFrameSample { get; private set; }
+    /// <summary>Snapshot of the ZMQ tracker sample most recently consumed by closed-loop integration.</summary>
     public ZmqListener.RawSample LastConsumedSample { get; private set; }
     public Vector3 LastAppliedPositionDelta { get; private set; }
     public float LastAppliedYawDeltaDegrees { get; private set; }
@@ -79,7 +83,7 @@ public class ClosedLoop : MonoBehaviour
 
     private void Start()
     {
-        MainController main = FindObjectOfType<MainController>();
+        MainController main = MainController.Instance != null ? MainController.Instance : FindFirstObjectByType<MainController>();
         currentMode = main != null ? main.GetSystemConfigForGameObject(gameObject).closedLoopMode : ClosedLoopMode.Kinefly;
         if (!System.Enum.IsDefined(typeof(ClosedLoopMode), currentMode)) currentMode = ClosedLoopMode.FicTrac;
         if (TrackerBackend.IsFlight(currentMode) || currentMode == ClosedLoopMode.Tirbala) useLocustGains = false;
@@ -112,38 +116,44 @@ public class ClosedLoop : MonoBehaviour
         AppliedTrackingThisFrame = false;
         LastAppliedPositionDelta = Vector3.zero;
         LastAppliedYawDeltaDegrees = 0;
+        CurrentFrameSample = default;
         if (HandleInput()) return;
 
-        if (_zmqListener != null)
-        {
-            var sample = _zmqListener.ReadRawSample();
-            bool fresh = sample.hasPose && sample.receivedUtcTicks > 0 &&
-                System.TimeSpan.FromTicks(System.DateTime.UtcNow.Ticks - sample.receivedUtcTicks).TotalSeconds <= 1;
-            bool sessionActive = MainController.Instance == null ||
-                (MainController.Instance.SequenceRunning && MainController.Instance.SequenceError == null && !MainController.Instance.AssessmentFailed);
-            if (AutoTrim.Tick(Time.realtimeSinceStartupAsDouble, sample.sequence, sample.rotation.y, fresh,
-                SupportsAutoTrim, closedLoopOrientation && sessionActive && _isInitialized, yawGain, yawDCOffset, out float offset))
-                SetYawDCOffset(offset);
-        }
+        if (_zmqListener == null) return;
 
-        if (_zmqListener == null || (useLocustGains && !_zmqListener.HasPose))
+        var sample = _zmqListener.ReadRawSample();
+        CurrentFrameSample = sample;
+        double sampleAgeSeconds = sample.hasPose && sample.receivedUtcTicks > 0
+            ? System.TimeSpan.FromTicks(System.DateTime.UtcNow.Ticks - sample.receivedUtcTicks).TotalSeconds
+            : double.PositiveInfinity;
+        bool fresh = sampleAgeSeconds <= 1.0;
+        bool sessionActive = MainController.Instance == null ||
+            (MainController.Instance.SequenceRunning && MainController.Instance.SequenceError == null && !MainController.Instance.AssessmentFailed);
+        if (AutoTrim.Tick(Time.realtimeSinceStartupAsDouble, sample.sequence, sample.rotation.y, fresh,
+            SupportsAutoTrim, closedLoopOrientation && sessionActive && _isInitialized, yawGain, yawDCOffset, out float offset))
+            SetYawDCOffset(offset);
+
+        if (useLocustGains && !sample.hasPose)
             return;
 
-        if(!useLocustGains && TrackerBackend.IsWalking(currentMode) && _zmqListener.ReadRawSample().ficTracRow)
+        if (!useLocustGains && TrackerBackend.IsWalking(currentMode) && sample.ficTracRow)
         {
             // Native FT rows identify walking unambiguously; legacy FicTrac-named
             // Bogong JSON keeps its previous flight behavior.
-            useLocustGains=true;ApplySphereDiameterFromSystemConfig();_initialWorldRotation=_initialRotation;
-            _isInitialized=false;_initializationTimer=0;
+            useLocustGains = true;
+            ApplySphereDiameterFromSystemConfig();
+            _initialWorldRotation = _initialRotation;
+            _isInitialized = false;
+            _initializationTimer = 0;
         }
 
-        if (useLocustGains && !_zmqListener.HasFreshPose())
+        if (useLocustGains && !fresh)
         {
             if (!reportedStalePose)
             {
                 reportedStalePose = true;
                 Debug.LogWarning(
-                    $"[{gameObject.name}] FicTrac/ZMQ pose is stale ({_zmqListener.SecondsSinceLastPose:F2}s since last update)."
+                    $"[{gameObject.name}] FicTrac/ZMQ pose is stale ({sampleAgeSeconds:F2}s since last update)."
                 );
             }
             return;
@@ -155,7 +165,7 @@ public class ClosedLoop : MonoBehaviour
             _initializationTimer += Time.deltaTime;
             if (initializeOnFreshSample)
             {
-                if (!_zmqListener.HasFreshPose()) return;
+                if (!fresh) return;
                 InitializeFicTracData();
             }
             else if (_initializationTimer >= initializationDelay)
@@ -230,13 +240,12 @@ public class ClosedLoop : MonoBehaviour
 
     private void ApplyBogongOrientation(Vector3 current, Vector3 delta, float seconds)
     {
-        // Exact arithmetic and branch order from BogongAustralia ef8a68b, UpdateTransform.
         if (useForceMode)
         {
             if (closedLoopOrientation)
             {
-                transform.Translate(new Vector3(current.x * forceGain, 0, 0) * sphereRadius, Space.World);
-                transform.Rotate(0, current.z * torqueGain, 0, HeadingSpace);
+                transform.Translate(new Vector3(current.x * forceGain, 0, 0) * (sphereRadius * seconds), Space.World);
+                transform.Rotate(0, current.z * torqueGain * seconds, 0, HeadingSpace);
             }
         }
         else if (useYawMode)
@@ -253,7 +262,8 @@ public class ClosedLoop : MonoBehaviour
         }
         else
         {
-            lastYawInput = lastYawOutput = closedLoopOrientation ? delta.z * Mathf.Rad2Deg : 0;
+            float wrappedDeltaDegrees = Mathf.DeltaAngle(_lastFicTracData.z * Mathf.Rad2Deg, current.z * Mathf.Rad2Deg);
+            lastYawInput = lastYawOutput = closedLoopOrientation ? wrappedDeltaDegrees : 0;
             if (closedLoopOrientation) transform.Rotate(0, lastYawOutput, 0, HeadingSpace);
         }
     }
@@ -272,6 +282,8 @@ public class ClosedLoop : MonoBehaviour
         _ficTracRotationOffset = Quaternion.identity;
         _initializationTimer = 0f;
         _lastFicTracData = Vector3.zero;
+        LastConsumedSample = default;
+        CurrentFrameSample = default;
         reportedStalePose = false;
         lastYawInput = lastYawOutput = 0;
         Debug.Log("Reset to initial position and rotation. Waiting for re-initialization...");
@@ -294,7 +306,7 @@ public class ClosedLoop : MonoBehaviour
             throw new System.ArgumentOutOfRangeException("Walking gains must be finite and nonnegative.");
         locustPositionGain = positionGain;
         locustOrientationGain = orientationGain;
-        MainController main = FindObjectOfType<MainController>();
+        MainController main = MainController.Instance != null ? MainController.Instance : FindFirstObjectByType<MainController>();
         currentMode = main != null ? main.GetSystemConfigForGameObject(gameObject).closedLoopMode : ClosedLoopMode.FicTrac;
         useLocustGains = !TrackerBackend.IsFlight(currentMode) && currentMode != ClosedLoopMode.Tirbala;
         if (useLocustGains) ApplySphereDiameterFromSystemConfig();
@@ -310,7 +322,7 @@ public class ClosedLoop : MonoBehaviour
 
     private void ApplySphereDiameterFromSystemConfig()
     {
-        MainController main = FindObjectOfType<MainController>();
+        MainController main = MainController.Instance != null ? MainController.Instance : FindFirstObjectByType<MainController>();
         if (main == null)
             return;
 
@@ -321,9 +333,16 @@ public class ClosedLoop : MonoBehaviour
 
     private Vector3 GetCurrentFicTracData()
     {
-        LastConsumedSample = _zmqListener.ReadRawSample();
-        return new Vector3(LastConsumedSample.position.y, LastConsumedSample.position.x,
-            !useLocustGains ? LastConsumedSample.rotation.y : LastConsumedSample.convertedRotation.eulerAngles.y * Mathf.Deg2Rad);
+        var sample = CurrentFrameSample.hasPose ? CurrentFrameSample
+            : (_zmqListener != null ? _zmqListener.ReadRawSample() : default);
+        CurrentFrameSample = sample;
+        LastConsumedSample = sample;
+        // Read wire yaw directly instead of decomposing Quaternion.Euler.eulerAngles.y,
+        // which flips yaw by 180 degrees whenever |pitch| exceeds 90 degrees.
+        float yawRadians = !useLocustGains || sample.ficTracRow
+            ? sample.rotation.y
+            : sample.rotation.y * Mathf.Deg2Rad;
+        return new Vector3(sample.position.y, sample.position.x, yawRadians);
     }
 
     // New methods
@@ -393,6 +412,7 @@ public class ClosedLoop : MonoBehaviour
     private bool HandleInput()
     {
         if (MainController.Instance?.AcceptsManualInput(manualRigIndex) == false) return false;
+        if (MainController.Instance?.ManualControlsEnabledForRig(registeredVrId) == false) return false;
         if (ExperimentInput.Pressed(resetKey, KeyCode.R, "Reset"))
         {
             ResetPositionAndRotation();

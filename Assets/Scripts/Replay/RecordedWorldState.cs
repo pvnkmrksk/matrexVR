@@ -12,6 +12,7 @@ using UnityEngine.Rendering;
 /// <summary>Custom serial effects can join the same seekable snapshot contract without adding replay parsers.</summary>
 public sealed class RecordedPendingDestroy : MonoBehaviour {}
 
+/// <summary>Implemented by scene components whose custom state must be captured and restored per rendered frame in replay.</summary>
 public interface IReplayStateParticipant
 {
     JToken CaptureReplayState();
@@ -616,6 +617,7 @@ public sealed class RecordedWorldStateReader : IDisposable
     }
 
     private static readonly IComparer<Entry> FrameOrder = Comparer<Entry>.Create((a, b) => a.Frame.CompareTo(b.Frame));
+    /// <summary>Applies all active world-state target checkpoints for <paramref name="id"/> at rendered <paramref name="frame"/> and returns frame clock/environment metadata.</summary>
     public JObject Apply(string id, int frame, IEnumerable<RecordedWorldStateTarget> live)
     {
         EnsureSourceUnchanged();

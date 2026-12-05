@@ -27,7 +27,7 @@ SHIMS={
 'DataLogger':r'''public class DataLogger:MonoBehaviour {protected string directoryPath,line;protected string logPath {get;private set;}protected StreamWriter logFile;protected bool logInitialized;private bool closedForArchive;protected List<string> bufferedLines;protected bool isLogging,isBuffering,isFirstLine;protected ZmqListener zmq;protected MainController mainController;public string PathWritten=>logPath;public void Begin()=>Start();public void Append()=>LogData("\npose");private void AddColumns(params string[] headers){}protected virtual string BuildHeader()=>"Time,X,Y";private IEnumerator FlushBufferedLinesRoutine(){yield break;}''',
 'BandLogger':r'''public class BandLogger:MonoBehaviour {public LayerMask targetLayerMask;private string directoryPath,logPath;private AsyncSwarmWriter writer;private BandSpawner bandSpawner;private bool closedForArchive;public void Begin()=>Start();private string GetLayerNames(LayerMask m)=>"VR1";private string GetUniqueFileName(string d,string a,string b)=>a+Guid.NewGuid().ToString("N")+b;private void LogAllInstances(){}''',
 'KannadiLogger':r'''public class KannadiLogger:MonoBehaviour {private string directoryPath,logPath;private AsyncSwarmWriter writer;private Kannadi kannadi;private int vrIndex;private string recordedLayer;private bool closedForArchive;public void Begin()=>Start();''',
-'SwarmLogger':r'''public class SwarmLogger:MonoBehaviour {public LayerMask locustLayerMask;private LocustSpawner spawner;private AsyncSwarmWriter writer;private bool closed;public string LogPath {get;private set;}public void Begin()=>Start();'''
+'SwarmLogger':r'''public class SwarmLogger:MonoBehaviour {public LayerMask locustLayerMask;private LocustSpawner spawner;private AsyncSwarmWriter writer;private bool closed;private static bool sourcesChanged;public string LogPath {get;private set;}public void Begin()=>Start();'''
 }
 TESTS=r'''
 static class Regression {
@@ -37,7 +37,7 @@ static class Regression {
   Application.persistentDataPath=Path.Combine(root,"persistent");Application.temporaryCachePath=Path.Combine(root,"cache");
   var a=Path.Combine(root,"run-a");var b=Path.Combine(root,"run-b");Directory.CreateDirectory(a);Directory.CreateDirectory(b);
   MasterDataLogger.Instance=new MasterDataLogger{AcceptingWrites=true,directoryPath=a};
-  var data=new DataLogger();data.Begin();Check(Files(a)==1,"fresh pose logger must create a file");data.Append();data.Append();data.CloseForArchive();string original=File.ReadAllText(data.PathWritten);Check(original.Contains("pose"),"closing must drain buffered real poses");
+  var data=new DataLogger();data.Begin();Check(Files(a)==1,"fresh pose logger must create a file");data.Append();data.CloseForArchive();string original=File.ReadAllText(data.PathWritten);Check(original=="Time,X,Y\npose","first buffered frame must be retained rather than dropped");
   data.InitLog();data.Begin();data.Append();data.CloseForArchive();Check(File.ReadAllText(data.PathWritten)==original,"closed pose logger rewrote its finalized file");
   var inactive=new DataLogger();inactive.gameObject.name="Deferred";inactive.CloseForArchive();inactive.Begin();inactive.InitLog();Check(Files(a)==1,"inactive logger closed before Start reopened a file");
   MasterDataLogger.Instance.AcceptingWrites=false;var late=new DataLogger();late.gameObject.name="Late";late.Begin();var lateDirect=new DataLogger();lateDirect.gameObject.name="LateDirect";lateDirect.InitLog();Check(Files(a)==1,"new pose component after finalization reopened the sealed session");

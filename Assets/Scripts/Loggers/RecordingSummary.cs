@@ -298,10 +298,19 @@ public static class RecordingSummary
         catch (Exception error) { reason = "Recording manifest is unreadable: " + error.Message; return false; }
     }
 
+    /// <summary>Enumerates known metadata and journal files present in <paramref name="directory"/> with byte sizes and UTC write ticks.</summary>
     public static JArray MetadataInventory(string directory)
     {
         var result = new JArray();
-        foreach (string name in new[] { "AnimalMetadata.json", "FlyMetaData.json", "config_manifest.json", "companion_provenance.json", "system_config.json", "sequenceConfig.json", "media_manifest.json", "replay_contract.json", "presentations.jsonl", "world_state.jsonl", "replay_evidence_errors.jsonl", "reproducibility.json", "runtime_display_settings.jsonl" })
+        foreach (string name in new[] {
+            "README.md",
+            "AnimalMetadata.json", "FlyMetaData.json", "config_manifest.json", "companion_provenance.json",
+            "system_config.json", "sequenceConfig.json", "media_manifest.json", "replay_contract.json",
+            "presentations.jsonl", "world_state.jsonl", "replay_evidence_errors.jsonl", "reproducibility.json",
+            "random_streams.jsonl", "experiment_start.json", "experiment_phases.jsonl",
+            "heading_reference.jsonl", "rugosity_states.jsonl", "runtime_display_settings.jsonl",
+            "native_recording_run.json", "native_recording_start.json", "native_recording_control.jsonl",
+            "runtime_trace.log" })
         {
             var file = new FileInfo(Path.Combine(directory, name));
             if (file.Exists) result.Add(new JObject { ["relativePath"] = name, ["bytes"] = file.Length, ["lastWriteUtcTicks"] = file.LastWriteTimeUtc.Ticks });

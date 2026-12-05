@@ -328,13 +328,16 @@ public class DataLogger : MonoBehaviour
         SetData("resolvedRandomSeed", ExperimentRandom.Active ? (object)ExperimentRandom.ResolvedSeed : null);
         SetData("skyboxId", NightSkyController.CurrentId);
         ClosedLoop tracking = GetComponent<ClosedLoop>();
+        ZmqListener.RawSample frameSample = tracking != null && tracking.CurrentFrameSample.hasPose
+            ? tracking.CurrentFrameSample
+            : (zmq != null ? zmq.ReadRawSample() : default);
         if (tracking != null)
         {
             bool bogong = tracking.UsesBogongInput;
             SetData("trackingImplementation", bogong ? "BogongAustralia/ef8a68b" : "walking-delta/11cba7d");
             SetData("trackingMode", !bogong ? "WalkingDelta" : tracking.GetUseForceMode() ? "ForceTorque" : tracking.GetUseYawMode() ? "YawRate" : "RawYawDelta");
             SetData("trackingInputUnits", bogong ? "radians" : "degrees");
-            if (zmq != null) SetData("wireYaw", zmq.ReadRawSample().rotation.y);
+            if (zmq != null) SetData("wireYaw", frameSample.rotation.y);
             if (bogong)
             {
                 SetData("yawGain", tracking.GetYawGain());
@@ -394,9 +397,16 @@ public class DataLogger : MonoBehaviour
             if (step != null)
             {
                 currentSequenceScene = SceneCompatibility.Resolve(step.sceneName);
-                if (step.parameters != null && step.parameters.ContainsKey("configFile"))
+                if (step.parameters != null)
                 {
-                    configFileName = step.parameters["configFile"].ToString();
+                    if (step.parameters.TryGetValue("configFile", out object cfgValue) && cfgValue != null && !string.IsNullOrEmpty(cfgValue.ToString()))
+                    {
+                        configFileName = cfgValue.ToString();
+                    }
+                    else if (step.parameters.TryGetValue("design", out object designValue) && designValue != null)
+                    {
+                        configFileName = designValue.ToString();
+                    }
                 }
             }
             currentTrial = mainController.currentTrial;
@@ -414,24 +424,21 @@ public class DataLogger : MonoBehaviour
         // Add ZMQ data
         if (includeZmqData && zmq != null)
         {
-            Vector3 sensPos, sensRot;
+            Vector3 sensPos = frameSample.position;
+            Vector3 sensRot;
             if (tracking != null && tracking.UsesBogongInput)
             {
-                var sample = zmq.ReadRawSample();
-                sensPos = sample.position;
                 // Same display-angle and raw-radian columns as BogongAustralia's DataLogger.
-                sensRot = Quaternion.Euler(sample.rotation.x * Mathf.Rad2Deg, sample.rotation.y * Mathf.Rad2Deg,
-                    sample.rotation.z * Mathf.Rad2Deg).eulerAngles;
-                SetData("SensRotXRad", sample.rotation.x);
-                SetData("SensRotYRad", sample.rotation.y);
-                SetData("SensRotZRad", sample.rotation.z);
-                SetData("wireYaw", sample.rotation.y);
+                sensRot = Quaternion.Euler(frameSample.rotation.x * Mathf.Rad2Deg, frameSample.rotation.y * Mathf.Rad2Deg,
+                    frameSample.rotation.z * Mathf.Rad2Deg).eulerAngles;
+                SetData("SensRotXRad", frameSample.rotation.x);
+                SetData("SensRotYRad", frameSample.rotation.y);
+                SetData("SensRotZRad", frameSample.rotation.z);
+                SetData("wireYaw", frameSample.rotation.y);
             }
             else
             {
-                Pose sample = zmq.pose;
-                sensPos = sample.position;
-                sensRot = sample.rotation.eulerAngles;
+                sensRot = frameSample.hasPose ? frameSample.convertedRotation.eulerAngles : Vector3.zero;
             }
             AppendCsv(sensPos.x); AppendCsv(sensPos.y); AppendCsv(sensPos.z);
             AppendCsv(sensRot.x); AppendCsv(sensRot.y); AppendCsv(sensRot.z);
@@ -504,14 +511,8 @@ public class DataLogger : MonoBehaviour
         if (closedForArchive || !isLogging || logFile == null) return;
         if (isBuffering)
         {
-            if (isFirstLine)
-            {
-                isFirstLine = false;
-            }
-            else
-            {
-                bufferedLines.Add(line);
-            }
+            isFirstLine = false;
+            bufferedLines.Add(line);
         }
         else
         {

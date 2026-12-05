@@ -125,6 +125,8 @@ public partial class ReplayController : MonoBehaviour
     private volatile LoadWork loadProgress;
     private Task<LoadedRun> pendingLoad;
     private readonly System.Threading.CancellationTokenSource loadCancellation=new System.Threading.CancellationTokenSource();
+    private System.Threading.CancellationTokenSource activeLoadCancellation;
+    private string queuedSessionDirectory;
     private ReplaySessionArchive.Sample referenceSample;
     private Bounds trajectoryBounds;
     private bool pointerTrace;
@@ -214,11 +216,33 @@ public partial class ReplayController : MonoBehaviour
         return RecordingLibrary.Discover(RuntimePaths.GetReplayLibraryRoots()).FirstOrDefault(entry=>entry.Error==null)?.DirectoryPath;
     }
 
+    /// <summary>Loads <paramref name="directory"/> for replay, cancelling and superseding any in-flight load.</summary>
     public void LoadSession(string directory)
     {
-        if(loading)return;
+        if(string.IsNullOrWhiteSpace(directory))return;
         timelineMouseCaptured=timelineMouseUpSeen=false;
+        if(loading)
+        {
+            queuedSessionDirectory=directory;
+            activeLoadCancellation?.Cancel();
+            return;
+        }
+        queuedSessionDirectory=null;
         StartCoroutine(LoadRun(directory));
+    }
+    private void FinishOrStartQueuedLoad(CancellationTokenSource completedSource)
+    {
+        if(ReferenceEquals(activeLoadCancellation,completedSource))activeLoadCancellation=null;
+        completedSource?.Dispose();
+        if(!loadCancellation.IsCancellationRequested && !string.IsNullOrWhiteSpace(queuedSessionDirectory))
+        {
+            string next=queuedSessionDirectory;
+            queuedSessionDirectory=null;
+            StartCoroutine(LoadRun(next));
+            return;
+        }
+        loading=false;
+        loadProgress=null;
     }
     private void ReportLoadProgress(string message, long completed = 0, long total = 0, string unit = null)
     {
@@ -228,20 +252,23 @@ public partial class ReplayController : MonoBehaviour
     private IEnumerator LoadRun(string directory)
     {
         loading=true;LoadError=null;
+        var runCancellation=CancellationTokenSource.CreateLinkedTokenSource(loadCancellation.Token);
+        activeLoadCancellation=runCancellation;
         ReportLoadProgress("Reading saved run information…");
         var saving=MasterDataLogger.Instance;
         string selectedPath=null;
         try {selectedPath=Path.GetFullPath(directory.Trim().Trim('"'));}catch(Exception failure){LoadError=failure.Message;}
-        if(LoadError!=null){loading=false;loadProgress=null;yield break;}
+        if(LoadError!=null){FinishOrStartQueuedLoad(runCancellation);yield break;}
         if(saving!=null && saving.IsFinalizing && string.Equals(selectedPath,Path.GetFullPath(saving.directoryPath),Application.platform==RuntimePlatform.WindowsPlayer || Application.platform==RuntimePlatform.OSXPlayer?StringComparison.OrdinalIgnoreCase:StringComparison.Ordinal))
         {
             ReportLoadProgress("Finishing this recording before replay…");
-            while(saving!=null && saving.IsFinalizing)yield return null;
+            while(saving!=null && saving.IsFinalizing && !runCancellation.IsCancellationRequested)yield return null;
         }
+        if(runCancellation.IsCancellationRequested || queuedSessionDirectory!=null){FinishOrStartQueuedLoad(runCancellation);yield break;}
         string cache=cacheDirectory??Path.Combine(Application.temporaryCachePath,"MatrexReplay",Guid.NewGuid().ToString("N"));
         string poseCacheRoot = ReplayPoseCache.DefaultRoot;
         bool includeAgents=loadRecordedAgents;
-        var cancellation = loadCancellation.Token;
+        var cancellation = runCancellation.Token;
         pendingLoad=Task.Run(()=>
         {
             var run=new LoadedRun();
@@ -306,13 +333,30 @@ public partial class ReplayController : MonoBehaviour
             catch {run.worldState?.Dispose();foreach(var stream in run.agents)stream.Dispose();throw;}
         });
         while(!pendingLoad.IsCompleted)yield return null;
-        if(pendingLoad.IsCanceled){loading=false;loadProgress=null;pendingLoad=null;yield break;}
+        if(runCancellation.IsCancellationRequested || queuedSessionDirectory!=null || pendingLoad.IsCanceled)
+        {
+            if(pendingLoad.Status==TaskStatus.RanToCompletion && pendingLoad.Result!=null)
+            {
+                pendingLoad.Result.worldState?.Dispose();
+                foreach(var stream in pendingLoad.Result.agents)stream.Dispose();
+            }
+            pendingLoad=null;
+            FinishOrStartQueuedLoad(runCancellation);
+            yield break;
+        }
         if(pendingLoad.IsFaulted)
-        {LoadError=pendingLoad.Exception?.GetBaseException().Message;loading=false;loadProgress=null;pendingLoad=null;yield break;}
+        {LoadError=pendingLoad.Exception?.GetBaseException().Message;pendingLoad=null;FinishOrStartQueuedLoad(runCancellation);yield break;}
         var loaded=pendingLoad.Result;pendingLoad=null;
         ReportLoadProgress("Restoring the first scene…");
         // Finish the preceding additive scene operation before replacing its archive.
         while(environmentLoader!=null && environmentLoader.Loading)yield return null;
+        if(runCancellation.IsCancellationRequested || queuedSessionDirectory!=null)
+        {
+            loaded.worldState?.Dispose();
+            foreach(var stream in loaded.agents)stream.Dispose();
+            FinishOrStartQueuedLoad(runCancellation);
+            yield break;
+        }
         ClearSessionVisuals();archive=loaded.archive;
         if(archive.Presentations.IsCurrentContract)interpolateAnimalPoses=false;
         foreach(var stream in loaded.agents)populations.Add(new Population{stream=stream});
@@ -323,10 +367,10 @@ public partial class ReplayController : MonoBehaviour
         FitOverview();ApplyView();RenderFrame();
         if (environmentLoader.Loading)
         {
-            while (environmentLoader.Loading) yield return null;
-            RenderFrame();
+            while (environmentLoader.Loading && !runCancellation.IsCancellationRequested) yield return null;
+            if (!runCancellation.IsCancellationRequested && queuedSessionDirectory == null) RenderFrame();
         }
-        loading=false;loadProgress=null;
+        FinishOrStartQueuedLoad(runCancellation);
     }
 
     private void BuildMarkers()
@@ -628,7 +672,17 @@ public partial class ReplayController : MonoBehaviour
         int recordedFrame=-1;
         if(archive.Presentations.IsCurrentContract && rigOrder.Count>0)
         {
-            var authority=archive.Rigs[rigOrder[0]];
+            List<ReplaySessionArchive.Sample> authority=null;
+            foreach(string rigId in rigOrder)
+            {
+                var candidate=archive.Rigs[rigId];
+                if(candidate.Count>0 && replayTime>=candidate[0].time && replayTime<=candidate[candidate.Count-1].time+.05)
+                {
+                    authority=candidate;
+                    break;
+                }
+            }
+            if(authority==null)authority=archive.Rigs[rigOrder[0]];
             recordedFrame=authority[AtOrBefore(authority,replayTime)].unityFrame;
         }
         bool pathsChanged=false;
@@ -813,6 +867,14 @@ public partial class ReplayController : MonoBehaviour
         int lo=0,hi=samples.Count-1;
         while(lo<hi){int mid=(lo+hi+1)/2;if(samples[mid].time<=time)lo=mid;else hi=mid-1;}return lo;
     }
+    internal void ApplyRecordedCameraMasks()
+    {
+        if (environmentLoader == null) return;
+        foreach (var pair in camerasByRig)
+            if (pair.Value != null)
+                pair.Value.cullingMask = environmentLoader.RecordedAnimalCameraMask(pair.Key, AnimalCameraMask(pair.Key));
+    }
+
     public static int AnimalCameraMask(string id)
     {
         int isolated=RuntimeRigRegistry.StimulusMask|LayerMask.GetMask("ChoiceVR1","ChoiceVR2","ChoiceVR3","ChoiceVR4",Kannadi.SharedSwarmLayerName);
@@ -881,6 +943,8 @@ public partial class ReplayController : MonoBehaviour
         if(animalPreviewTexture!=null){animalPreviewTexture.Release();Destroy(animalPreviewTexture);}
         replayInterface?.Dispose();
         foreach(var population in populations)population.stream.Dispose();populations.Clear();
+        queuedSessionDirectory=null;
+        activeLoadCancellation?.Cancel();
         loadCancellation.Cancel();
         if(pendingLoad!=null)
             pendingLoad.ContinueWith(task=>{if(task.Status==TaskStatus.RanToCompletion){task.Result.worldState?.Dispose();foreach(var stream in task.Result.agents)stream.Dispose();}});
