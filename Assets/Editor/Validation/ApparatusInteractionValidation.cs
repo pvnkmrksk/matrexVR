@@ -184,8 +184,8 @@ public static class ApparatusInteractionValidation
                     ownedSystem = ui.Workspace.System.Path;
                     Check(ownedSystem.Replace('\\', '/').EndsWith("/Apparatus/system.json"), "New hardware uses its own Apparatus/system.json");
                     Check(!DesktopApparatusProfile.IsConfigured(ui.Workspace.System.Root), "Draft apparatus is not prematurely completed");
-                    Check(root.Q<Button>("start-experiment").Q<Label>().text == "Use configuration",
-                        "Draft footer completes configuration instead of offering Start");
+                    Check(root.Q<Button>("start-experiment").Q<Label>().text == "Save Rig Setup",
+                        "Draft Rig Setup footer saves rig configuration instead of offering Start");
                     Check(ui.Workspace.Documents.Any(d => d.Root.ToString(Formatting.None) == originalDemo),
                         "Creating apparatus retains exact source demo document");
                     Check(ui.Workspace.Sequence.Path.Replace('\\', '/').EndsWith("/Apparatus/sequence.json") &&
