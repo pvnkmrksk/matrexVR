@@ -100,7 +100,8 @@ namespace ConfigurationUI
             void Format(VisualElement field,Label label)
             {
                 field.name="topic-"+topic.Scope+"-"+topic.Key;
-                field.tooltip=topic.Label;
+                string unitHint=string.IsNullOrEmpty(topic.Unit)?"":" ("+topic.Unit+")";
+                field.tooltip=topic.Label+unitHint+" — saved in "+topic.Scope.ToLowerInvariant()+" session metadata.";
                 if(compact)CompactPreparationField(field,label);
                 parent.Add(field);
             }
@@ -160,7 +161,7 @@ namespace ConfigurationUI
                 if(!units.Contains(selectedUnit))units.Add(selectedUnit);
                 var unitField=TopicChoice("Unit",units,selectedUnit);
                 unitField.RegisterValueChangedCallback(e=>{selectedUnit=e.newValue;CommitNumber(input.value);});
-                if(compact){input.label=topic.Label+" ("+selectedUnit+")";input.tooltip=input.label;}
+                if(compact){input.label=topic.Label+" ("+selectedUnit+")";input.tooltip=topic.Label+" ("+selectedUnit+") — saved in "+topic.Scope.ToLowerInvariant()+" session metadata.";}
                 else parent.Add(unitField);
             }
         }

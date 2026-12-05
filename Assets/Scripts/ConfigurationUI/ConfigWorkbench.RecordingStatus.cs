@@ -61,9 +61,10 @@ namespace ConfigurationUI
             string error=main?.RecordingTransitionError??recorder?.FinalizationError;
             bool preparingRecording=main?.SequencePreparing==true;
             bool pending=stopping||finishing||preparingRecording;
-            recordingFinalizationBanner.style.display=DisplayStyle.Flex;
-            recordingFinalizationBanner.style.color=string.IsNullOrWhiteSpace(error)?new Color(.74f,.89f,.84f):new Color(.95f,.72f,.52f);
             string[] warnings=(main?.RecordingWarnings??Array.Empty<string>()).Concat(companionWarnings).Distinct().ToArray();
+            bool shouldShow=pending||!string.IsNullOrWhiteSpace(error)||warnings.Length>0;
+            recordingFinalizationBanner.style.display=shouldShow?DisplayStyle.Flex:DisplayStyle.None;
+            recordingFinalizationBanner.style.color=string.IsNullOrWhiteSpace(error)?new Color(.74f,.89f,.84f):new Color(.95f,.72f,.52f);
             string ready=warnings.Length==0?"VR ready":warnings.Any(warning=>warning.IndexOf("record",StringComparison.OrdinalIgnoreCase)>=0)?"VR ready · recording unavailable":"VR ready · tracking unavailable";
             recordingFinalizationBanner.text=preparingRecording?(main.PreparationStatus??"Preparing…"):stopping?(main.PreparationStatus??"Finishing recorders…"):finishing?"Saving recording…":!string.IsNullOrWhiteSpace(error)?"Recording needs attention":ready;
             recordingFinalizationBanner.tooltip=!string.IsNullOrWhiteSpace(error)?error:warnings.Length>0?string.Join("\n",warnings):"Tracking data and configuration snapshots are saved with each experiment. Tracker availability does not prevent the VR from starting.";

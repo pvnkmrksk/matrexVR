@@ -63,17 +63,17 @@ public class fps : MonoBehaviour
         box.anchorMin = box.anchorMax = box.pivot = Vector2.zero;
         box.anchoredPosition = new Vector2(12, 12);
         box.sizeDelta = new Vector2(360, 116);
-        box.GetComponent<Image>().color = new Color(0, 0, 0, 0.65f);
+        box.GetComponent<Image>().color = new Color(0.059f, 0.086f, 0.118f, 0.88f);
         box.GetComponent<Image>().raycastTarget = true;
         var editCap=box.GetComponent<Button>();editCap.targetGraphic=box.GetComponent<Image>();editCap.onClick.AddListener(ConfigurationUI.ConfigWorkbench.RequestFrameRateSetting);
         label = new GameObject("FPS Label", typeof(RectTransform), typeof(Text)).GetComponent<Text>();
         label.transform.SetParent(box, false);
         label.rectTransform.anchorMin = label.rectTransform.anchorMax = label.rectTransform.pivot = new Vector2(0, 1);
-        label.rectTransform.anchoredPosition = new Vector2(8, -8);
-        label.rectTransform.sizeDelta = new Vector2(344, 100);
-        label.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        label.rectTransform.anchoredPosition = new Vector2(10, -8);
+        label.rectTransform.sizeDelta = new Vector2(340, 100);
+        label.font = Resources.Load<Font>("ConfigurationUI/Fonts/Inter-Regular") ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         label.fontSize = 12;
-        label.color = new Color(.71f,.79f,.85f);
+        label.color = new Color(.84f,.90f,.95f);
         label.alignment = TextAnchor.UpperLeft;
         label.supportRichText = false;
         label.verticalOverflow = VerticalWrapMode.Overflow;
@@ -191,12 +191,12 @@ public class fps : MonoBehaviour
             processCpuMsPerFrame=processCpuMsPerFrame,processCpuPercentOfOneCore=processCpuPercent
         };
         string target = QualitySettings.vSyncCount > 0 ? $"VSync /{QualitySettings.vSyncCount}"
-            : Application.targetFrameRate > 0 ? $"target {Application.targetFrameRate} | VSync OFF" : "uncapped | VSync OFF";
-        label.text = $"{Latest.framesPerSecond:0} FPS | {target}\n" +
-            $"Frame {Latest.frameMeanMs:F1} / peak {Latest.framePeakMs:F1} ms" + (Latest.budgetMs.HasValue ? $" | budget {Latest.budgetMs:F1} ms\n" : "\n") +
+            : Application.targetFrameRate > 0 ? $"target {Application.targetFrameRate} · VSync OFF" : "uncapped · VSync OFF";
+        label.text = $"{Latest.framesPerSecond:0} FPS · {target}\n" +
+            $"Frame {Latest.frameMeanMs:F1} / peak {Latest.framePeakMs:F1} ms" + (Latest.budgetMs.HasValue ? $" · budget {Latest.budgetMs:F1} ms\n" : "\n") +
             $"CPU main {Ms(Latest.cpuMainMs)} / render {Ms(Latest.cpuRenderMs)} ms\n" +
-            $"CPU load {(Latest.processCpuPercentOfOneCore.HasValue ? (Latest.processCpuPercentOfOneCore.Value / Math.Max(1, SystemInfo.processorCount)).ToString("F1") + "% of PC" : "unavailable")} | wait {Ms(Latest.presentWaitMs)} ms\n" +
-            $"GPU {(Latest.gpuMs.HasValue ? Ms(Latest.gpuMs) + " ms" : "timing unavailable")} | {graphicsApi}\n" + graphicsDevice;
+            $"CPU load {(Latest.processCpuPercentOfOneCore.HasValue ? (Latest.processCpuPercentOfOneCore.Value / Math.Max(1, SystemInfo.processorCount)).ToString("F1") + "% of PC" : "unavailable")} · wait {Ms(Latest.presentWaitMs)} ms\n" +
+            $"GPU {(Latest.gpuMs.HasValue ? Ms(Latest.gpuMs) + " ms" : "timing unavailable")} · {graphicsApi}\n" + graphicsDevice;
         elapsed = peakInterval = cpuMain = cpuRender = gpu = presentWait = 0;
         frames = timingSamples = gpuSamples = 0;
     }

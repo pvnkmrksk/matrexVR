@@ -31,7 +31,7 @@ namespace ConfigurationUI
                 if(button.userData is ConfigDocument document && button.Q<Label>() is Label label)
                     label.text=ExperimentBlocks.Title(document.Root as JObject,document.Path)+(document.Dirty?" •":"");
             if(pageLocation!=null&&!homeMode&&!experimentIndexMode&&!replayLibraryMode&&selected!=null&&selected!=Workspace.System&&selected!=Workspace.Sequence)
-                pageLocation.text=ExperimentBlocks.Title(selected.Root as JObject,selected.Path);
+                pageLocation.text="Stimulus Studio · "+ExperimentBlocks.Title(selected.Root as JObject,selected.Path);
         }
 
         private static bool BooleanControl(JToken value, JObject schema) =>

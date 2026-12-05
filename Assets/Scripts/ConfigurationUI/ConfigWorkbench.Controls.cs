@@ -11,8 +11,12 @@ namespace ConfigurationUI
     {
         private void ApplyResponsiveLayout(float width)
         {
-            root.EnableInClassList("compact-layout",width<1440);root.EnableInClassList("narrow-layout",width<1020);
-            if(inspector!=null) inspector.style.display=homeMode || experimentIndexMode || replayLibraryMode || selected!=Workspace.Sequence || width<1440?DisplayStyle.None:DisplayStyle.Flex;
+            bool wasCompact=root.ClassListContains("compact-layout");
+            bool nowCompact=width>0 && width<1440;
+            root.EnableInClassList("compact-layout",nowCompact);root.EnableInClassList("narrow-layout",width>0 && width<1020);
+            if(inspector!=null) inspector.style.display=homeMode || experimentIndexMode || replayLibraryMode || selected!=Workspace.Sequence || nowCompact?DisplayStyle.None:DisplayStyle.Flex;
+            if(wasCompact!=nowCompact && selected==Workspace.Sequence && !homeMode && !experimentIndexMode && !replayLibraryMode && !advancedMode && !jsonMode && !metadataMode && path.Count==0)
+                BuildStudioOverview();
         }
         private void AddTimingWarnings(VisualElement target,ConfigDocument doc)
         {

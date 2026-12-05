@@ -143,7 +143,7 @@ public sealed class RuntimeStatusOverlay : MonoBehaviour
         rect.anchoredPosition = new Vector2(-12, 12);
         rect.sizeDelta = new Vector2(650, 340);
         var background = panel.GetComponent<Image>();
-        background.color = new Color(.047f,.075f,.102f,.96f); background.raycastTarget = false;
+        background.color = new Color(.059f,.086f,.118f,.95f); background.raycastTarget = false;
         var textObject = new GameObject("Status text", typeof(RectTransform), typeof(Text));
         textObject.transform.SetParent(panel.transform, false);
         rect = textObject.GetComponent<RectTransform>();
@@ -196,23 +196,23 @@ public sealed class RuntimeStatusOverlay : MonoBehaviour
         flightCheckButtonText.color = new Color(.84f,.9f,.93f); flightCheckButtonText.raycastTarget = false;
         var detailsObject=new GameObject("Diagnostics details",typeof(RectTransform),typeof(Image),typeof(Button));detailsObject.transform.SetParent(panel.transform,false);
         var detailsRect=detailsObject.GetComponent<RectTransform>();detailsRect.anchorMin=detailsRect.anchorMax=detailsRect.pivot=Vector2.zero;detailsRect.anchoredPosition=new Vector2(12,10);detailsRect.sizeDelta=new Vector2(104,28);
-        var detailsButton=detailsObject.GetComponent<Button>();detailsButton.targetGraphic=detailsObject.GetComponent<Image>();detailsButton.targetGraphic.color=new Color(.13f,.18f,.24f);
+        var detailsButton=detailsObject.GetComponent<Button>();detailsButton.targetGraphic=detailsObject.GetComponent<Image>();detailsButton.targetGraphic.color=new Color(.098f,.137f,.180f);
         var detailsLabel=new GameObject("Label",typeof(RectTransform),typeof(Text));detailsLabel.transform.SetParent(detailsObject.transform,false);
         var detailsLabelRect=detailsLabel.GetComponent<RectTransform>();detailsLabelRect.anchorMin=Vector2.zero;detailsLabelRect.anchorMax=Vector2.one;detailsLabelRect.offsetMin=detailsLabelRect.offsetMax=Vector2.zero;
-        var detailsText=detailsLabel.GetComponent<Text>();detailsText.font=label.font;detailsText.fontSize=13;detailsText.alignment=TextAnchor.MiddleCenter;detailsText.color=new Color(.72f,.83f,.9f);detailsText.raycastTarget=false;detailsText.text="More details";
+        var detailsText=detailsLabel.GetComponent<Text>();detailsText.font=label.font;detailsText.fontSize=12;detailsText.alignment=TextAnchor.MiddleCenter;detailsText.color=new Color(.82f,.90f,.96f);detailsText.raycastTarget=false;detailsText.text="More details";
         detailsButton.onClick.AddListener(()=>{showDetails=!showDetails;detailsText.text=showDetails?"Less details":"More details";layoutLineCount=-1;nextRefresh=0;});
         var nextAnimal = new GameObject("Next animal", typeof(RectTransform), typeof(Image), typeof(Button));
         nextAnimal.transform.SetParent(panel.transform, false);
         var nextRect = nextAnimal.GetComponent<RectTransform>();
         nextRect.anchorMin = nextRect.anchorMax = nextRect.pivot = Vector2.zero;
-        nextRect.anchoredPosition = new Vector2(124, 10); nextRect.sizeDelta = new Vector2(110, 28);
+        nextRect.anchoredPosition = new Vector2(124, 10); nextRect.sizeDelta = new Vector2(114, 28);
         var nextButton = nextAnimal.GetComponent<Button>(); nextButton.targetGraphic = nextAnimal.GetComponent<Image>();
-        nextButton.targetGraphic.color = new Color(.13f, .18f, .24f);
+        nextButton.targetGraphic.color = new Color(.098f, .137f, .180f);
         var nextLabel = new GameObject("Label", typeof(RectTransform), typeof(Text)); nextLabel.transform.SetParent(nextAnimal.transform, false);
         var nextLabelRect = nextLabel.GetComponent<RectTransform>(); nextLabelRect.anchorMin = Vector2.zero; nextLabelRect.anchorMax = Vector2.one;
         nextLabelRect.offsetMin = nextLabelRect.offsetMax = Vector2.zero;
-        var nextText = nextLabel.GetComponent<Text>(); nextText.font = label.font; nextText.fontSize = 11;
-        nextText.alignment = TextAnchor.MiddleCenter; nextText.color = new Color(.72f, .83f, .9f); nextText.raycastTarget = false; nextText.text = "VR controls";
+        var nextText = nextLabel.GetComponent<Text>(); nextText.font = label.font; nextText.fontSize = 12;
+        nextText.alignment = TextAnchor.MiddleCenter; nextText.color = new Color(.82f, .90f, .96f); nextText.raycastTarget = false; nextText.text = "Select rig";
         nextButton.onClick.AddListener(() => { MainController.Instance?.SelectNextAnimal(); nextRefresh = 0; });
         selectedRigText = nextText;
         Configure();
@@ -266,12 +266,12 @@ public sealed class RuntimeStatusOverlay : MonoBehaviour
         autoTrimButton.gameObject.SetActive(showDetails&&available);
         bool enabled = available && selectedRig.AutoTrim.Enabled;
         autoTrimButtonText.text = selected + (enabled ? " · Stop auto-trim" : " · Start auto-trim");
-        autoTrimButton.targetGraphic.color = !available ? new Color(.1f,.13f,.16f) : enabled ? new Color(.08f,.28f,.23f) : new Color(.13f,.18f,.24f);
+        autoTrimButton.targetGraphic.color = !available ? new Color(.09f,.12f,.15f) : enabled ? new Color(.059f,.463f,.431f) : new Color(.098f,.137f,.180f);
         flightCheckButton.interactable = available;
         flightCheckButton.gameObject.SetActive(showDetails&&available);
         bool flightCheck = !available || selectedRig.AutoTrim.FlightCheckEnabled;
         flightCheckButtonText.text = selected + (flightCheck ? " · Bypass flight check" : " · Restore flight check");
-        flightCheckButton.targetGraphic.color = !available ? new Color(.1f,.13f,.16f) : flightCheck ? new Color(.13f,.18f,.24f) : new Color(.3f,.22f,.12f);
+        flightCheckButton.targetGraphic.color = !available ? new Color(.09f,.12f,.15f) : flightCheck ? new Color(.098f,.137f,.180f) : new Color(.35f,.24f,.10f);
         if (main != null)
             selectedRigText.text = main.SelectedVRIndex == 0 ? "All VRs · next" : $"VR{main.SelectedVRIndex} · next";
         label.text = BuildText();
@@ -444,7 +444,7 @@ public sealed class RuntimeStatusOverlay : MonoBehaviour
     private string BuildDetailedText()
     {
         var main = MainController.Instance;
-        var text = new StringBuilder("<size=19><b><color=#E8EEF3>EXPERIMENT</color></b></size>   <size=12><color=#8898AA>[Tab] hide · [1–9] select · [0] next · [ / ] DC</color></size>\n");
+        var text = new StringBuilder("<size=18><b><color=#F0F6FC>EXPERIMENT</color></b></size>   <size=11><color=#94AECA>Tab hide · 1–9 select rig · 0 all · [ / ] trim</color></size>\n");
         AppendRunContext(text,main);
         if (main != null)
         {
@@ -525,7 +525,7 @@ public sealed class RuntimeStatusOverlay : MonoBehaviour
         }
     }
 
-    private static string Badge(string value, string color) => $"<color=#{color}><b>[{value}]</b></color> ";
+    private static string Badge(string value, string color) => $"<color=#{color}><b>● {value}</b></color>  ";
     private static string Signed(double value) => value.ToString("+0.00;-0.00;0.00", System.Globalization.CultureInfo.InvariantCulture);
     private static string EscapeRich(string value) => (value ?? "").Replace("<", "‹").Replace(">", "›");
 

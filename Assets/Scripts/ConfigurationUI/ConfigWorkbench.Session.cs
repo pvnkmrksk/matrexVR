@@ -397,8 +397,16 @@ namespace ConfigurationUI
         }
         private void BuildExperimentConfigs()
         {
-            body.Add(SessionLabel("Experiment configs","title"));
-            body.Add(SessionLabel("The reusable configs in the current sequence. Changes apply to every block using the same file.","studio-subtitle"));
+            body.Add(SessionLabel("Stimulus Studio","title"));
+            body.Add(SessionLabel("Select a stimulus configuration from the current sequence to edit its world, objects, sky, motion, or phase timeline.","studio-subtitle"));
+            var quickRow=Row(); quickRow.style.marginBottom=8;
+            var browsePresets=StudioButton("Browse Presets & Templates","file",()=>ShowExperimentLibrary(null,false),"quiet");
+            browsePresets.tooltip="Browse built-in experiment templates and saved presets to add to your sequence.";
+            quickRow.Add(browsePresets);
+            var openJson=StudioButton("Open JSON File…","code",ShowOpenFile,"quiet");
+            openJson.tooltip="Open any stimulus or sequence JSON file from disk.";
+            quickRow.Add(openJson);
+            body.Add(quickRow);
             var references=BuilderSteps.OfType<JObject>().Select((step,i)=>new { step,i,doc=BlockDocument(i) }).Where(x=>x.doc!=null).ToList();
             var scroll=new ScrollView(); scroll.AddToClassList("settings-scroll"); body.Add(scroll);
             foreach(var group in references.GroupBy(x=>x.doc.Path))
@@ -407,9 +415,10 @@ namespace ConfigurationUI
                 var text=new VisualElement(); text.style.flexGrow=1; card.Add(text);
                 text.Add(SessionLabel(ExperimentBlocks.Title(doc.Root as JObject,doc.Path),"session-plan-title"));
                 text.Add(SessionLabel(ExperimentBlocks.Describe(doc.Root as JObject),"session-plan-description"));
-                card.Add(Pill(group.Count()+" block"+(group.Count()==1?"":"s"))); card.Add(new Label("Configure  ›")); card.tooltip=doc.Path;
+                card.Add(Pill(doc.SchemaId,"accent"));
+                card.Add(Pill(group.Count()+" block"+(group.Count()==1?"":"s"))); card.Add(new Label("Open Studio  ›")); card.tooltip="Open in Stimulus Studio: "+doc.Path;
             }
-            if(references.Count==0) scroll.Add(new Label("No referenced experiment configs yet. Add a block in Sequence config."));
+            if(references.Count==0) scroll.Add(new Label("No stimulus configurations are linked yet. Add an experiment block in Experiment Sequence."));
             UpdateStatus();
         }
         private Label SessionLabel(string text,string css) { var label=new Label(text); label.AddToClassList(css); return label; }

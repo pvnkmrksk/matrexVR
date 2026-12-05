@@ -44,7 +44,7 @@ namespace ConfigurationUI
         private Action<CompanionCatalog.Prepared> launchCompanionForValidation;
         private Action startExperimentForValidation;
 #endif
-        private Label pageLocation,frameRate;
+        private Label pageLocation,frameRate,statusBadge;
         private VisualElement hoverHelp;
         private Label hoverHelpText;
         private VisualElement helpTarget;
@@ -128,11 +128,14 @@ namespace ConfigurationUI
             });navigation.name="toggle-navigation";navigation.AddToClassList("navigation-toggle");header.Add(navigation);
             root.EnableInClassList("navigation-collapsed",navigationCollapsed);
             var identity=new VisualElement(); identity.AddToClassList("identity"); header.Add(identity);
-            var brand=new Label("MATREX"){name="about-matrex",focusable=true,tooltip="About MATRIX, design credits and open-source notices"}; brand.AddToClassList("brand"); brand.AddToClassList("clickable"); identity.Add(brand);
+            var brand=new Label("MATREX"){name="about-matrex",focusable=true,tooltip="About MATREX VR, design credits and open-source notices"}; brand.AddToClassList("brand"); brand.AddToClassList("clickable"); identity.Add(brand);
             brand.RegisterCallback<ClickEvent>(_=>Guard(ShowAbout));brand.RegisterCallback<NavigationSubmitEvent>(evt=>{Guard(ShowAbout);evt.StopPropagation();});
-            var descriptor=new Label("EXPERIMENT CONTROL"); descriptor.AddToClassList("brand-detail"); identity.Add(descriptor);
+            var descriptor=new Label("VR STUDIO"); descriptor.AddToClassList("brand-detail"); identity.Add(descriptor);
             pageLocation=new Label(); pageLocation.AddToClassList("page-location"); header.Add(pageLocation);
-            var badge=new Label("●  SETUP"); badge.AddToClassList("badge"); badge.tooltip="Setup is open. The experiment starts when you choose Start experiment."; header.Add(badge);
+            statusBadge=new Label("●  SETUP"){name="header-status-badge",focusable=true}; statusBadge.AddToClassList("badge"); statusBadge.AddToClassList("clickable");
+            statusBadge.tooltip="Setup is open. The experiment starts when you choose Start experiment.";
+            statusBadge.RegisterCallback<ClickEvent>(_=>Guard(JumpToValidationIssue));
+            header.Add(statusBadge);
             frameRate=new Label("— FPS"){name="setup-frame-rate"}; frameRate.AddToClassList("frame-rate");frameRate.AddToClassList("clickable");frameRate.focusable=true;
             frameRate.RegisterCallback<ClickEvent>(_=>Guard(OpenFrameRateSetting));frameRate.RegisterCallback<NavigationSubmitEvent>(evt=>{Guard(OpenFrameRateSetting);evt.StopPropagation();});header.Add(frameRate);
             root.Add(header);AddRecordingFinalizationBanner();
@@ -201,7 +204,7 @@ namespace ConfigurationUI
             body.EnableInClassList("session-body",homeMode || experimentIndexMode || replayLibraryMode);
             side.style.display=DisplayStyle.Flex;
             inspector.style.display=homeMode || experimentIndexMode || replayLibraryMode || selected!=Workspace.Sequence || root.resolvedStyle.width<1440?DisplayStyle.None:DisplayStyle.Flex;
-            pageLocation.text=replayLibraryMode?"Recording library":homeMode?"Start":experimentIndexMode?"Experiment settings":selected==Workspace.System?"Apparatus setup":selected==Workspace.Sequence?"Experiment sequence":ExperimentBlocks.Title(selected.Root as JObject,selected.Path);
+            pageLocation.text=replayLibraryMode?"Replay & Data":homeMode?"Run & Session":experimentIndexMode?"Stimulus Studio":selected==Workspace.System?"Hardware & Rigs":selected==Workspace.Sequence?"Experiment Sequence":"Stimulus Studio · "+ExperimentBlocks.Title(selected.Root as JObject,selected.Path);
             save.style.display=replayLibraryMode?DisplayStyle.None:DisplayStyle.Flex;
             undo.style.display=redo.style.display=homeMode||replayLibraryMode?DisplayStyle.None:DisplayStyle.Flex;
             RefreshStartCaption();
@@ -214,9 +217,16 @@ namespace ConfigurationUI
             var title=new Label(selected.SchemaId=="system"?"System & VR rigs":selected.SchemaId=="sequence"?"Experiment sequence":Path.GetFileNameWithoutExtension(selected.Path)); title.AddToClassList("title"); body.Add(title);
             var location=new Label(selected.Path); location.AddToClassList("location"); body.Add(location);
             var toolbar=Row(); body.Add(toolbar);
-            toolbar.Add(Button("← Builder",()=>{ RequireApplied(); jsonMode=false; advancedMode=false; path.Clear(); BuildContent(); }));
-            toolbar.Add(Button("JSON",()=>{ RequireApplied(); jsonMode=true; BuildContent(); }));
-            toolbar.Add(Button("Reload disk (undoable)",()=>{ RequireApplied(); selected.Reload(true); path.Clear(); BuildContent(); BuildNavigation(); }));
+            var backToStudio=StudioButton("Back to Studio","back",()=>{ RequireApplied(); jsonMode=false; advancedMode=false; path.Clear(); BuildContent(); });
+            backToStudio.tooltip="Return to the structured visual editor for this configuration."; toolbar.Add(backToStudio);
+            if(!jsonMode)
+            {
+                var openJson=StudioButton("JSON","code",()=>{ RequireApplied(); jsonMode=true; BuildContent(); },"quiet");
+                openJson.tooltip="Inspect or edit the underlying JSON text directly."; toolbar.Add(openJson);
+            }
+            else toolbar.Add(Pill("Lossless JSON Editor","accent"));
+            var reloadDisk=StudioButton("Reload disk","refresh",()=>{ RequireApplied(); selected.Reload(true); path.Clear(); BuildContent(); BuildNavigation(); },"quiet");
+            reloadDisk.tooltip="Reload the saved file from disk as an undoable edit."; toolbar.Add(reloadDisk);
             if(jsonMode)
             {
                 if(selected.LoadError!=null)body.Add(WarningStrip("Invalid JSON: "+selected.LoadError+". Defaults remain visible in the form. Repair this draft before saving or running."));
@@ -379,6 +389,7 @@ namespace ConfigurationUI
             if(preparing)
             {
                 status.text=preparationStatus;status.RemoveFromClassList("error");status.RemoveFromClassList("warning");
+                UpdateHeaderBadge(null,null);
                 start.SetEnabled(false);save.SetEnabled(false);undo.SetEnabled(false);redo.SetEnabled(false);return;
             }
             List<string> errors=PrimaryActionErrors();
@@ -390,11 +401,52 @@ namespace ConfigurationUI
                 var doc=Workspace.Documents.FirstOrDefault(d=>d.Path==Path.GetFullPath(ExperimentConfigFiles.Resolve(file)));
                 if(doc?.Root is JObject payload) warnings.AddRange(ExperimentBlocks.TimingWarnings(payload,ExperimentBlocks.Number(step["duration"])));
             }
+            UpdateHeaderBadge(errors,warnings);
             if(summary!=null) summary.text=errors.Count==0?(ApparatusDraft?"Review apparatus configuration\n\nChoose Use configuration to save this setup and return to the experiment workspace. This does not start an experiment.\n\n":"✓  Configuration ready\n\n")+Workspace.Documents.Count+" files loaded\n"+(Workspace.System.Root["configs"] as JArray)?.Count+" VR entries\n"+(Workspace.Sequence.Root["sequences"] as JArray)?.Count+" sequence steps":string.Join("\n\n",errors.Take(12));
             status.text=message??(errors.Count>0?string.Join(" · ",errors.Take(2)):ApparatusDraft?"Review hardware settings, then choose Use configuration to save and continue.":warnings.Count>0?warnings[0]:HasUnsavedChanges?"Unsaved changes · saved on Start":"Ready");
             status.EnableInClassList("error",errors.Count>0);
             status.EnableInClassList("warning",errors.Count==0 && warnings.Count>0);
             start.SetEnabled(errors.Count==0 && !rawPending && !preparing && MainController.Instance?.SequenceStopping!=true); save.SetEnabled(!rawPending && HasUnsavedChanges); undo.SetEnabled(selected.CanUndo && !rawPending); redo.SetEnabled(selected.CanRedo && !rawPending);
+        }
+        private void UpdateHeaderBadge(List<string> errors,List<string> warnings)
+        {
+            if(statusBadge==null)return;
+            statusBadge.RemoveFromClassList("badge-warn");statusBadge.RemoveFromClassList("badge-error");
+            if(preparing)
+            {
+                statusBadge.text="●  PREPARING";statusBadge.AddToClassList("badge-warn");
+                statusBadge.tooltip=preparationStatus??"Preparing experiment session…";return;
+            }
+            if(replayLibraryMode)
+            {
+                statusBadge.text="●  REPLAY LIBRARY";
+                statusBadge.tooltip="Inspect recorded sessions, dataset documentation, and launch same-build replay.";return;
+            }
+            if(errors!=null && errors.Count>0)
+            {
+                statusBadge.text="⚠  "+errors.Count+(errors.Count==1?" ISSUE":" ISSUES");statusBadge.AddToClassList("badge-error");
+                statusBadge.tooltip=string.Join("\n",errors.Take(6))+"\n\nClick to open the affected configuration.";return;
+            }
+            if(CurrentDemo)
+            {
+                statusBadge.text="●  DEMO MODE";
+                statusBadge.tooltip="Hardware-free desktop demo active (keyboard/simulated input). Open Hardware & Rigs to configure physical panels and trackers.";return;
+            }
+            if(warnings!=null && warnings.Count>0)
+            {
+                statusBadge.text="●  CHECK TIMING";statusBadge.AddToClassList("badge-warn");
+                statusBadge.tooltip=string.Join("\n",warnings.Take(4));return;
+            }
+            statusBadge.text=HasUnsavedChanges?"●  DRAFT · READY":"●  READY";
+            statusBadge.tooltip=HasUnsavedChanges?"Configuration is valid with unsaved edits. Changes are saved automatically when starting.":"All hardware, sequence and stimulus checks passed.";
+        }
+        private void JumpToValidationIssue()
+        {
+            var errors=PrimaryActionErrors();
+            if(errors.Count==0){ShowSessionHome();return;}
+            if(ApparatusDraft || errors.Any(e=>e.IndexOf("system",StringComparison.OrdinalIgnoreCase)>=0 || e.IndexOf("display",StringComparison.OrdinalIgnoreCase)>=0 || e.IndexOf("VR",StringComparison.Ordinal)>=0))
+                Select(Workspace.System);
+            else Select(Workspace.Sequence);
         }
         private void PollFiles()
         {

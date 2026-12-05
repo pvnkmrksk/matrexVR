@@ -27,10 +27,14 @@ public sealed class MainController {
  public static MainController Instance;
  public Dictionary<string,SystemConfig> SystemConfigs=new Dictionary<string,SystemConfig>();
 }
+public sealed class MonitorFaceConfig { public int targetDisplay; }
+public sealed class MonitorLayoutConfig { public bool enabled; public MonitorFaceConfig[] faces; }
 public sealed class SystemConfig {
  public bool desktopPreview,horizontal=true;public int targetDisplay,ledPanelWidth=128,ledPanelHeight=128,startRow,startCol;
  public string displayOrder="DRBLFU";
+ public MonitorLayoutConfig monitorLayout;
 }
+public static class DisplayBackgroundClear { public static bool CoversDisplay(int display)=>false; }
 public static class DisplayFrameClear {public static int requests;public static void ClearOnce(int display){requests++;}}
 '''
 PROGRAM = r'''
@@ -99,6 +103,8 @@ static class Regression {
   MainController.Instance=new MainController();
   MainController.Instance.SystemConfigs["VR1"]=new SystemConfig{desktopPreview=true};
   Check(OperatorOverlayLayout.ProtectedRects(0,1920,1080).Count==0,"desktop preview falsely reserves LED panel pixels");
+  MainController.Instance.SystemConfigs["VR1"]=new SystemConfig{monitorLayout=new MonitorLayoutConfig{enabled=true,faces=new[]{new MonitorFaceConfig{targetDisplay=1}}}};
+  Check(OperatorOverlayLayout.ProtectedRects(1,1920,1080).Count==1&&OperatorOverlayLayout.ProtectedRects(0,1920,1080).Count==0,"calibrated monitor face must protect only its assigned display");
   MainController.Instance.SystemConfigs["VR1"]=new SystemConfig{displayOrder="F",ledPanelWidth=1920,ledPanelHeight=1080};
   Check(!OperatorOverlayLayout.Reserve("test-full",0,new Rect(12,12,100,100),out _),"operator widget covers full LED display");
   Check(OperatorOverlayLayout.Reserve("test-dialog",0,new Rect(-100,-100,100,100),out var modal,allowOverlapWhenNoSpace:true)&&modal==new Rect(0,0,100,100),"explicit settings dialog can remain accessible on a fully occupied display");

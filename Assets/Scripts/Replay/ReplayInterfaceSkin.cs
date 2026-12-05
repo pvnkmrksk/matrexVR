@@ -9,13 +9,14 @@ internal sealed class ReplayInterfaceSkin : IDisposable
     public GUIStyle Title { get; }
     public GUIStyle Small { get; }
     public GUIStyle PrimaryButton { get; }
+    public GUIStyle TooltipBox { get; }
     private readonly List<Texture2D> textures=new List<Texture2D>();
     private readonly Font semibold;
     private float appliedScale=-1;
     private bool disposed;
-    private static readonly Color Text=new Color32(222,233,241,255),Muted=new Color32(157,178,195,255);
-    private static readonly Color Teal=new Color32(23,111,99,255),TealDark=new Color32(18,90,81,255);
-    private static readonly Color Border=new Color32(65,84,101,255),Focus=new Color32(35,121,167,255);
+    private static readonly Color Text=new Color32(236,243,250,255),Muted=new Color32(158,179,198,255);
+    private static readonly Color Teal=new Color32(15,118,110,255),TealDark=new Color32(13,148,136,255);
+    private static readonly Color Border=new Color32(44,62,80,255),Focus=new Color32(20,184,166,255);
     public ReplayInterfaceSkin(GUISkin source)
     {
         Skin=UnityEngine.Object.Instantiate(source);Skin.name="MATREX replay interface";
@@ -24,23 +25,29 @@ internal sealed class ReplayInterfaceSkin : IDisposable
         Title=new GUIStyle(Skin.label){fontStyle=FontStyle.Bold};
         Small=new GUIStyle(Skin.label){wordWrap=true};
         PrimaryButton=new GUIStyle(Skin.button){font=semibold,fontStyle=FontStyle.Normal};
+        TooltipBox=new GUIStyle(Skin.box){wordWrap=true,alignment=TextAnchor.UpperLeft};
     }
     public void ApplyScale(float scale)
     {
         if(disposed||Mathf.Approximately(appliedScale,scale))return;
         appliedScale=scale;ClearTextures();
         int P(float value)=>Mathf.Max(1,Mathf.RoundToInt(value*scale));
-        var panel=Rounded(P(48),P(48),P(7),new Color32(20,29,40,248),Border,P(1));
-        var normal=Rounded(P(40),P(40),P(5),new Color32(31,45,60,255),Border,P(1));
-        var hover=Rounded(P(40),P(40),P(5),new Color32(43,61,79,255),new Color32(88,133,164,255),P(1));
-        var active=Rounded(P(40),P(40),P(5),new Color32(36,74,89,255),Focus,P(1));
-        var focused=Rounded(P(40),P(40),P(5),new Color32(37,57,75,255),Focus,P(1));
-        var selected=Rounded(P(40),P(40),P(5),new Color32(26,74,65,255),new Color32(94,159,144,255),P(1));
-        var primary=Rounded(P(40),P(40),P(5),Teal,Teal,P(1));
-        var primaryHover=Rounded(P(40),P(40),P(5),TealDark,TealDark,P(1));
-        var primaryFocus=Rounded(P(40),P(40),P(5),Teal,Focus,P(2));
+        var panel=Rounded(P(48),P(48),P(8),new Color32(18,25,33,248),Border,P(1));
+        var tooltipBg=Rounded(P(48),P(48),P(7),new Color32(11,16,22,252),new Color32(62,90,114,255),P(1));
+        var normal=Rounded(P(40),P(40),P(6),new Color32(25,35,46,255),Border,P(1));
+        var hover=Rounded(P(40),P(40),P(6),new Color32(34,48,64,255),new Color32(76,108,136,255),P(1));
+        var active=Rounded(P(40),P(40),P(6),new Color32(22,60,64,255),Focus,P(1));
+        var focused=Rounded(P(40),P(40),P(6),new Color32(28,44,58,255),Focus,P(1));
+        var selected=Rounded(P(40),P(40),P(6),new Color32(18,62,58,255),new Color32(45,212,191,255),P(1));
+        var primary=Rounded(P(40),P(40),P(6),Teal,new Color32(20,184,166,255),P(1));
+        var primaryHover=Rounded(P(40),P(40),P(6),TealDark,new Color32(45,212,191,255),P(1));
+        var primaryFocus=Rounded(P(40),P(40),P(6),Teal,Focus,P(2));
         States(Skin.box,panel,panel,panel,panel,Text);Skin.box.border=new RectOffset(P(8),P(8),P(8),P(8));
         Skin.box.padding=new RectOffset(P(12),P(12),P(10),P(10));
+        States(TooltipBox,tooltipBg,tooltipBg,tooltipBg,tooltipBg,new Color32(232,240,248,255));
+        TooltipBox.border=new RectOffset(P(8),P(8),P(8),P(8));
+        TooltipBox.padding=new RectOffset(P(10),P(10),P(8),P(8));
+        TooltipBox.font=Skin.font;TooltipBox.fontSize=P(12);
         States(Skin.label,null,null,null,null,Text);Skin.label.padding=new RectOffset();
         States(Title,null,null,null,null,Text);States(Small,null,null,null,null,Muted);
         States(Skin.button,normal,hover,active,focused,Text,selected,Teal);
@@ -63,7 +70,7 @@ internal sealed class ReplayInterfaceSkin : IDisposable
         Skin.toggle.border=new RectOffset(P(21),0,0,0);Skin.toggle.padding=new RectOffset(P(25),0,0,0);
         var rail=Rail(P(32),P(18),new Color32(65,89,107,255),false);
         var verticalRail=Rail(P(18),P(32),new Color32(45,63,80,255),true);
-        var thumb=Rounded(P(22),P(22),P(10),new Color32(40,127,136,255),new Color32(40,127,136,255),0);
+        var thumb=Rounded(P(22),P(22),P(10),new Color32(45,212,191,255),new Color32(45,212,191,255),0);
         var thumbHover=Rounded(P(22),P(22),P(10),TealDark,TealDark,0);
         States(Skin.horizontalSlider,rail,rail,rail,rail,Text);Skin.horizontalSlider.border=new RectOffset(P(4),P(4),0,0);Skin.horizontalSlider.padding=new RectOffset();
         States(Skin.horizontalSliderThumb,thumb,thumbHover,thumbHover,thumbHover,Text);Skin.horizontalSliderThumb.border=new RectOffset(P(8),P(8),P(8),P(8));

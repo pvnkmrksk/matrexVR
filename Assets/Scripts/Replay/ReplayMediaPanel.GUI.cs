@@ -66,7 +66,7 @@ public sealed partial class ReplayMediaPanel
         if(GUI.Button(resetRect,new GUIContent("","Restore the default camera panel size.")))
             previewScale=previewHeightScale=1;
         ReplayController.DrawReplayIcon(new Rect(resetRect.x+6*scale,y+6*scale,16*scale,16*scale),"refresh-cw",Color.white);
-        if(GUI.Button(new Rect(x+w-60*scale,y,60*scale,row),expanded?"Hide":"Show"))expanded=!expanded;
+        if(GUI.Button(new Rect(x+w-60*scale,y,60*scale,row),new GUIContent(expanded?"Hide":"Show",expanded?"Collapse camera preview panel.":"Expand animal camera and tracker video previews.")))expanded=!expanded;
         var resizeRect=new Rect(visibleRect.x,visibleRect.yMax-20*scale,20*scale,20*scale);
         if(ReplayController.DragReplayHandle(resizeRect,ResizeMediaCard,GUI.enabled && expanded,true,ref mediaResizePointer,out var delta))
         {
@@ -97,16 +97,16 @@ public sealed partial class ReplayMediaPanel
             GUI.Label(new Rect(x,y,w,captionHeight),caption,mediaCaption);
             float buttonsY=visibleRect.yMax-actionsHeight;
             GUI.enabled=interactable && !HasModal && pendingOperation==null && pendingArchive==null;
-            if(GUI.Button(new Rect(x,buttonsY,w,row),showMediaTools?"Hide media tools":"Media tools…"))showMediaTools=!showMediaTools;
+            if(GUI.Button(new Rect(x,buttonsY,w,row),new GUIContent(showMediaTools?"Hide media tools":"Media tools…","Import external tracker videos, collect finished recordings, or adjust video sync offset.")))showMediaTools=!showMediaTools;
             if(showMediaTools)
             {
                 buttonsY+=row+6*scale;
                 if(GUI.Button(new Rect(x,buttonsY,(w-6*scale)*.5f,row),new GUIContent("Import footage…","Copy finished tracker footage and logs into this run. Original files are preserved.")))ChooseImportFolder();
                 if(GUI.Button(new Rect(x+w*.5f+3*scale,buttonsY,(w-6*scale)*.5f,row),new GUIContent("Collect media","Collect app-launched footage after the recorder has closed cleanly. Running trackers are never stopped here.")))RunOperation(token=>MediaArchive.CollectPendingAsync(runDirectory,token));
                 buttonsY+=row+6*scale;
-                if(GUI.Button(new Rect(x,buttonsY,(w-6*scale)*.5f,row),"Refresh"))Load(runDirectory,originTicks);
+                if(GUI.Button(new Rect(x,buttonsY,(w-6*scale)*.5f,row),new GUIContent("Refresh","Rescan media files in this recording folder.")))Load(runDirectory,originTicks);
                 GUI.enabled=GUI.enabled && clip!=null && clip.Complete && clip.State=="ready";
-                if(GUI.Button(new Rect(x+w*.5f+3*scale,buttonsY,(w-6*scale)*.5f,row),"Set offset…"))
+                if(GUI.Button(new Rect(x+w*.5f+3*scale,buttonsY,(w-6*scale)*.5f,row),new GUIContent("Set offset…","Manually align video playback to the recorded experiment timeline using a known event.")))
                 {offsetClipId=clip.Id;offsetFrameCount=avi!=null?avi.FrameCount:videoPrepared&&player!=null?(long)player.frameCount:clip.FrameCount;offsetFps=avi!=null?avi.NominalFramesPerSecond:videoPrepared&&player!=null?player.frameRate:clip.NominalFps;offsetForm=true;formOpen=true;offsetText="";formError=null;pause?.Invoke();}
             }
         }
