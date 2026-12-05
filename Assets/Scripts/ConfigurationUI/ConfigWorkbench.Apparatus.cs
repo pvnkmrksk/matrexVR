@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using Newtonsoft.Json;
@@ -11,393 +12,1005 @@ namespace ConfigurationUI
 {
     public sealed partial class ConfigWorkbench
     {
-        private string unconfiguredSystem,unconfiguredSequence;
-        private static readonly string[] InputLabels={"Flying · Rekkefly","Walking · HejjéTrac","Flying · Kinefly (legacy)","Walking · FicTrac (legacy)","Playback · Tirbala"};
-        private static readonly string[] InputValues={"Rekkefly","Hejjetrac","Kinefly","FicTrac","Tirbala"};
+        private string unconfiguredSystem, unconfiguredSequence;
+        private int selectedApparatusRigIndex;
+
+        private static readonly string[] InputLabels =
+        {
+            "Flying · Rekkefly",
+            "Walking · HejjéTrac",
+            "Flying · Kinefly (legacy)",
+            "Walking · FicTrac (legacy)",
+            "Playback · Tirbala"
+        };
+        private static readonly string[] InputValues = { "Rekkefly", "Hejjetrac", "Kinefly", "FicTrac", "Tirbala" };
+
+        internal int SelectedApparatusRigIndex =>
+            Mathf.Clamp(selectedApparatusRigIndex, 0, Math.Max(0, DesktopApparatusProfile.Rigs(Workspace.System.Root).Count() - 1));
+
+        internal void SelectApparatusRig(int index)
+        {
+            selectedApparatusRigIndex = Mathf.Clamp(index, 0, Math.Max(0, DesktopApparatusProfile.Rigs(Workspace.System.Root).Count() - 1));
+            BuildContent();
+        }
+
         private void UseApparatusStyles()
         {
-            var sheet=Resources.Load<StyleSheet>("ConfigurationUI/apparatus");
-            if(sheet!=null&&!root.styleSheets.Contains(sheet))root.styleSheets.Add(sheet);
+            var sheet = Resources.Load<StyleSheet>("ConfigurationUI/apparatus");
+            if (sheet != null && !root.styleSheets.Contains(sheet))
+                root.styleSheets.Add(sheet);
         }
-        private int ApparatusDisplayFallback => MainController.DefaultTargetDisplay((JObject)ConfigSchema.EffectiveValue(Workspace.System.Root,Workspace.Schemas.Get("system"),true),Environment.GetCommandLineArgs());
-        private int ApparatusOutputDisplay(JObject rig) => DesktopApparatusProfile.OutputDisplay(Workspace.System.Root,rig,ApparatusDisplayFallback);
+
+        private int ApparatusDisplayFallback =>
+            MainController.DefaultTargetDisplay(
+                (JObject)ConfigSchema.EffectiveValue(Workspace.System.Root, Workspace.Schemas.Get("system"), true),
+                Environment.GetCommandLineArgs());
+
+        private int ApparatusOutputDisplay(JObject rig) =>
+            DesktopApparatusProfile.OutputDisplay(Workspace.System.Root, rig, ApparatusDisplayFallback);
+
         private bool ApparatusConfigured => DesktopApparatusProfile.IsConfigured(Workspace.System.Root);
+
         private void EnsureDailyWorkspace()
         {
-            if(ApparatusConfigured)return;
-            bool quick=DesktopQuickStart.IsQuickStart(Workspace);
-            if(quick&&DesktopQuickStart.IsDemo(Workspace))return;
-            if(!quick){unconfiguredSystem=Workspace.System.Path;unconfiguredSequence=Workspace.Sequence.Path;}
-            DesktopQuickStart.ApplyToWorkspace(Workspace,"flying","night-sky",true);
-            selected=Workspace.Sequence;path.Clear();
+            if (ApparatusConfigured) return;
+            bool quick = DesktopQuickStart.IsQuickStart(Workspace);
+            if (quick && DesktopQuickStart.IsDemo(Workspace)) return;
+            if (!quick)
+            {
+                unconfiguredSystem = Workspace.System.Path;
+                unconfiguredSequence = Workspace.Sequence.Path;
+            }
+            DesktopQuickStart.ApplyToWorkspace(Workspace, "flying", "night-sky", true);
+            selected = Workspace.Sequence;
+            path.Clear();
         }
-        private string OwnedApparatusPath => Path.Combine(RuntimePaths.ConfigRoot,"Apparatus","system.json");
-        private void OpenApparatusConfiguration()
-        { Select(Workspace.System); }
+
+        private string OwnedApparatusPath => Path.Combine(RuntimePaths.ConfigRoot, "Apparatus", "system.json");
+
+        private void OpenApparatusConfiguration() => Select(Workspace.System);
+
+        private void SwitchPhysicalHardwareMode(string targetPresentation)
+        {
+            RequireApplied();
+            bool demo = DesktopQuickStart.IsQuickStart(Workspace) && DesktopQuickStart.IsDemo(Workspace);
+            if (demo)
+            {
+                if (File.Exists(OwnedApparatusPath))
+                {
+                    ReviewExistingApparatus(OwnedApparatusPath, Path.Combine(RuntimePaths.ConfigRoot, "Apparatus", "sequence.json"));
+                    if (DesktopApparatusProfile.Presentation(Workspace.System.Root) != targetPresentation)
+                    {
+                        if (targetPresentation == "monitors" && DesktopDisplay.SelectedDisplay != 0)
+                            DesktopDisplay.SelectDisplay(0);
+                        StudioEdit(Workspace.System, r => DesktopApparatusProfile.SetPresentation((JObject)r, targetPresentation), rebuild: true);
+                    }
+                }
+                else
+                {
+                    BeginOwnedApparatus(targetPresentation);
+                }
+                return;
+            }
+
+            if (targetPresentation == "monitors" && DesktopDisplay.SelectedDisplay != 0)
+                DesktopDisplay.SelectDisplay(0);
+            StudioEdit(Workspace.System, r => DesktopApparatusProfile.SetPresentation((JObject)r, targetPresentation), rebuild: true);
+        }
+
         private void BeginOwnedApparatus(string presentation)
         {
             RequireApplied();
-            string destination=OwnedApparatusPath;
-            if(!File.Exists(destination))
+            string destination = OwnedApparatusPath;
+            if (!File.Exists(destination))
             {
-                string mode=CurrentMovement,world=CurrentWorld;
-                var sourceSystem=Workspace.System;var sourceSequence=Workspace.Sequence;
-                var system=(JObject)sourceSystem.Root.DeepClone();DesktopApparatusProfile.Begin(system,presentation,true,ApparatusDisplayFallback);
-                var fork=ApparatusStarterFiles.Fork((JObject)sourceSequence.Root,RuntimePaths.ConfigRoot,(reference,scene)=>(JObject)Workspace.Open(reference,ConfigSchema.ForScene(scene)).Root,
-                    DesktopQuickStart.SequenceDefaults(mode,world,true),DesktopQuickStart.EnvironmentDefaults(mode,world));
-                var marker=DesktopApparatusProfile.Marker(system);marker["createdFromDemo"]=true;marker["starterWorld"]=world;
-                marker["starterSequence"]=Path.GetRelativePath(RuntimePaths.ConfigRoot,fork.SequencePath).Replace('\\','/');marker["starterSequenceFingerprint"]=fork.SequenceFingerprint;
-                marker["starterExperiment"]=fork.ExperimentReference;marker["starterExperimentFingerprint"]=fork.ExperimentFingerprint;marker["factoryStarter"]=fork.FactoryStarter;
+                string mode = CurrentMovement, world = CurrentWorld;
+                var sourceSystem = Workspace.System;
+                var sourceSequence = Workspace.Sequence;
+                var system = (JObject)sourceSystem.Root.DeepClone();
+                DesktopApparatusProfile.Begin(system, presentation, true, ApparatusDisplayFallback);
+                var fork = ApparatusStarterFiles.Fork(
+                    (JObject)sourceSequence.Root,
+                    RuntimePaths.ConfigRoot,
+                    (reference, scene) => (JObject)Workspace.Open(reference, ConfigSchema.ForScene(scene)).Root,
+                    DesktopQuickStart.SequenceDefaults(mode, world, true),
+                    DesktopQuickStart.EnvironmentDefaults(mode, world));
+                var marker = DesktopApparatusProfile.Marker(system);
+                marker["createdFromDemo"] = true;
+                marker["starterWorld"] = world;
+                marker["starterSequence"] = Path.GetRelativePath(RuntimePaths.ConfigRoot, fork.SequencePath).Replace('\\', '/');
+                marker["starterSequenceFingerprint"] = fork.SequenceFingerprint;
+                marker["starterExperiment"] = fork.ExperimentReference;
+                marker["starterExperimentFingerprint"] = fork.ExperimentFingerprint;
+                marker["factoryStarter"] = fork.FactoryStarter;
                 Directory.CreateDirectory(Path.GetDirectoryName(destination));
-                using(var file=new FileStream(destination,FileMode.CreateNew,FileAccess.Write,FileShare.None))
-                using(var writer=new StreamWriter(file,new System.Text.UTF8Encoding(false)))writer.Write(system.ToString(Formatting.Indented)+"\n");
-                // Edits were transferred to the new files. Keep every original demo
-                // byte intact when SaveAll later saves this hardware workspace.
-                if(sourceSystem.Dirty)sourceSystem.RevertToSaved();if(sourceSequence.Dirty)sourceSequence.RevertToSaved();
-                foreach(var path in fork.CopiedSources){var source=Workspace.Documents.FirstOrDefault(d=>d.Path==path);if(source?.Dirty==true)source.RevertToSaved();}
+                using (var file = new FileStream(destination, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                using (var writer = new StreamWriter(file, new System.Text.UTF8Encoding(false)))
+                    writer.Write(system.ToString(Formatting.Indented) + "\n");
+
+                if (sourceSystem.Dirty) sourceSystem.RevertToSaved();
+                if (sourceSequence.Dirty) sourceSequence.RevertToSaved();
+                foreach (var srcPath in fork.CopiedSources)
+                {
+                    var source = Workspace.Documents.FirstOrDefault(d => d.Path == srcPath);
+                    if (source?.Dirty == true) source.RevertToSaved();
+                }
             }
-            Workspace.SelectPrimary("system",destination);
-            string sequence=Path.Combine(RuntimePaths.ConfigRoot,"Apparatus","sequence.json");
-            if(File.Exists(sequence))Workspace.SelectPrimary("sequence",sequence);
+            Workspace.SelectPrimary("system", destination);
+            string sequence = Path.Combine(RuntimePaths.ConfigRoot, "Apparatus", "sequence.json");
+            if (File.Exists(sequence) && DesktopQuickStart.IsQuickStart(Workspace))
+                Workspace.SelectPrimary("sequence", sequence);
             Select(Workspace.System);
         }
+
         private void ApplyUntouchedStarterMotion()
         {
-            var system=(JObject)Workspace.System.Root;var marker=system[DesktopApparatusProfile.MarkerName] as JObject;
-            if(marker==null||!DesktopApparatusProfile.Flag(marker["factoryStarter"]))return;
-            string expectedSequence=(string)marker["starterSequenceFingerprint"],reference=(string)marker["starterExperiment"];
-            string savedSequence=(string)marker["starterSequence"];
-            if(string.IsNullOrEmpty(reference)||string.IsNullOrEmpty(savedSequence)||Workspace.Sequence.Path!=Path.GetFullPath(Path.Combine(RuntimePaths.ConfigRoot,savedSequence))||ApparatusStarterFiles.Fingerprint(Workspace.Sequence.Root)!=expectedSequence)return;
-            var experiment=Workspace.Documents.FirstOrDefault(d=>d.Path==Path.GetFullPath(ExperimentConfigFiles.Resolve(reference)));
-            if(experiment==null||!File.Exists(experiment.Path))return; // Missing/invalid experiment files do not prevent hardware completion.
-            if(ApparatusStarterFiles.Fingerprint(experiment.Root)!=(string)marker["starterExperimentFingerprint"])return;
-            var modes=DesktopApparatusProfile.Rigs(system).Select(r=>TrackerBackend.TryParse(r["closedLoopMode"]?.ToString(),out var value)?TrackerBackend.IsWalking(value)?"walking":TrackerBackend.IsFlight(value)?"flying":"other":"other").Distinct().ToList();
-            if(modes.Count!=1||modes[0]=="other")return;
-            var defaults=DesktopQuickStart.EnvironmentDefaults(modes[0],(string)marker["starterWorld"]??"night-sky");
-            experiment.Edit(r=>{foreach(string key in new[]{"closedLoopOrientation","closedLoopPosition","walkingPositionGain","walkingOrientationGain","autopilotEnabled","autopilotSpeed","aglHeight"})r[key]=defaults[key].DeepClone();});
-            Workspace.System.Edit(r=>DesktopApparatusProfile.Marker((JObject)r)["starterExperimentFingerprint"]=ApparatusStarterFiles.Fingerprint(experiment.Root));
+            var system = (JObject)Workspace.System.Root;
+            var marker = system[DesktopApparatusProfile.MarkerName] as JObject;
+            if (marker == null || !DesktopApparatusProfile.Flag(marker["factoryStarter"])) return;
+            string expectedSequence = (string)marker["starterSequenceFingerprint"], reference = (string)marker["starterExperiment"];
+            string savedSequence = (string)marker["starterSequence"];
+            if (string.IsNullOrEmpty(reference) || string.IsNullOrEmpty(savedSequence) ||
+                Workspace.Sequence.Path != Path.GetFullPath(Path.Combine(RuntimePaths.ConfigRoot, savedSequence)) ||
+                ApparatusStarterFiles.Fingerprint(Workspace.Sequence.Root) != expectedSequence) return;
+            var experiment = Workspace.Documents.FirstOrDefault(d => d.Path == Path.GetFullPath(ExperimentConfigFiles.Resolve(reference)));
+            if (experiment == null || !File.Exists(experiment.Path)) return;
+            if (ApparatusStarterFiles.Fingerprint(experiment.Root) != (string)marker["starterExperimentFingerprint"]) return;
+            var modes = DesktopApparatusProfile.Rigs(system).Select(r =>
+                TrackerBackend.TryParse(r["closedLoopMode"]?.ToString(), out var value)
+                    ? TrackerBackend.IsWalking(value) ? "walking" : TrackerBackend.IsFlight(value) ? "flying" : "other"
+                    : "other").Distinct().ToList();
+            if (modes.Count != 1 || modes[0] == "other") return;
+            var defaults = DesktopQuickStart.EnvironmentDefaults(modes[0], (string)marker["starterWorld"] ?? "night-sky");
+            experiment.Edit(r =>
+            {
+                foreach (string key in new[] { "closedLoopOrientation", "closedLoopPosition", "walkingPositionGain", "walkingOrientationGain", "autopilotEnabled", "autopilotSpeed", "aglHeight" })
+                    r[key] = defaults[key].DeepClone();
+            });
+            Workspace.System.Edit(r => DesktopApparatusProfile.Marker((JObject)r)["starterExperimentFingerprint"] = ApparatusStarterFiles.Fingerprint(experiment.Root));
         }
-        private void ReviewExistingApparatus(string system,string sequence=null)
+
+        private void ReviewExistingApparatus(string system, string sequence = null)
         {
             RequireApplied();
-            Workspace.SelectPrimary("system",system);
-            if(!string.IsNullOrEmpty(sequence)&&File.Exists(sequence))Workspace.SelectPrimary("sequence",sequence);
+            string currentSeq = Workspace.Sequence.Path;
+            Workspace.SelectPrimary("system", system);
+            bool usingQuickStartSeq = currentSeq.Replace('\\', '/').IndexOf("/QuickStart/", StringComparison.OrdinalIgnoreCase) >= 0;
+            if (usingQuickStartSeq && !string.IsNullOrEmpty(sequence) && File.Exists(sequence))
+                Workspace.SelectPrimary("sequence", sequence);
             Select(Workspace.System);
         }
+
         private List<string> ApparatusConfigurationErrors()
         {
-            var errors=DesktopApparatusProfile.Validate(Workspace.System.Root,ApparatusDisplayFallback);
-            if(Workspace.System.LoadError!=null)errors.Add("Repair the system JSON before saving: "+Workspace.System.LoadError);
-            errors.AddRange(ConfigSchema.Validate(Workspace.System.Root,Workspace.Schemas.Get("system")));
+            var errors = DesktopApparatusProfile.Validate(Workspace.System.Root, ApparatusDisplayFallback);
+            if (Workspace.System.LoadError != null) errors.Add("Repair the system JSON before saving: " + Workspace.System.LoadError);
+            errors.AddRange(ConfigSchema.Validate(Workspace.System.Root, Workspace.Schemas.Get("system")));
             return errors;
         }
+
         private void FinishApparatusConfiguration()
         {
             RequireApplied();
-            var errors=ApparatusConfigurationErrors();
-            if(errors.Count>0)throw new InvalidOperationException(string.Join("\n",errors));
+            var errors = ApparatusConfigurationErrors();
+            if (errors.Count > 0) throw new InvalidOperationException(string.Join("\n", errors));
             ApplyUntouchedStarterMotion();
-            Workspace.System.Edit(r=>DesktopApparatusProfile.Complete((JObject)r,ApparatusDisplayFallback));Workspace.SaveAll();
+            Workspace.System.Edit(r => DesktopApparatusProfile.Complete((JObject)r, ApparatusDisplayFallback));
+            Workspace.SaveAll();
             MainController.Instance?.ApplyIdleFrameTiming((JObject)Workspace.System.Root);
-            DesktopQuickStart.RememberWorkspace(Workspace.System.Path,Workspace.Sequence.Path);
-            ShowSessionHome();UpdateStatus("Configuration saved. Review your experiment sequence before starting.");
+            DesktopQuickStart.RememberWorkspace(Workspace.System.Path, Workspace.Sequence.Path);
+            ShowSessionHome();
+            UpdateStatus("Rig setup saved. Review cohort animal IDs or start your experiment.");
         }
+
+        private Button BuildRigModeCard(string title, string subtitle, string name, bool isSelected, Action onClick)
+        {
+            var card = Button("", onClick, "rig-mode-card");
+            card.name = name;
+            card.EnableInClassList("is-selected", isSelected);
+            var titleLbl = new Label(title) { pickingMode = PickingMode.Ignore };
+            titleLbl.AddToClassList("rig-mode-title");
+            card.Add(titleLbl);
+            var subLbl = new Label(subtitle) { pickingMode = PickingMode.Ignore };
+            subLbl.AddToClassList("rig-mode-sub");
+            card.Add(subLbl);
+            card.tooltip = $"{title} — {subtitle}";
+            return card;
+        }
+
         private void BuildApparatusEditor()
         {
             UseApparatusStyles();
-            var scroll=new ScrollView {name="apparatus-scroll",horizontalScrollerVisibility=ScrollerVisibility.Hidden};scroll.AddToClassList("apparatus-scroll");body.Add(scroll);
-            bool demo=DesktopQuickStart.IsQuickStart(Workspace)&&DesktopQuickStart.IsDemo(Workspace);
-            if(demo)
+            var scroll = new ScrollView { name = "apparatus-scroll", horizontalScrollerVisibility = ScrollerVisibility.Hidden };
+            scroll.AddToClassList("apparatus-scroll");
+            body.Add(scroll);
+
+            bool demo = DesktopQuickStart.IsQuickStart(Workspace) && DesktopQuickStart.IsDemo(Workspace);
+            string output = demo ? "demo" : DesktopApparatusProfile.Presentation(Workspace.System.Root);
+
+            // 1. Top 3-Mode Progressive Hardware Switcher
+            scroll.Add(WorkbenchComponents.GroupEyebrow("1 · CHOOSE HARDWARE MODE"));
+            var modeGrid = new VisualElement { name = "rig-mode-grid" };
+            modeGrid.AddToClassList("rig-mode-grid");
+            modeGrid.Add(BuildRigModeCard(
+                demo ? "Desktop Demo (No Hardware)" : "Desktop / Single-Screen",
+                demo
+                    ? "1 virtual rig on your screen with keyboard & simulated flight/walking. Saved physical rig files stay untouched."
+                    : "Render each station's front view full-screen on a standard display while retaining saved LED & monitor calibrations.",
+                "apparatus-output-desktop",
+                demo || output == "desktop",
+                () => { if (!demo) SwitchPhysicalHardwareMode("desktop"); }));
+
+            modeGrid.Add(BuildRigModeCard(
+                "LED Panel Arena",
+                "Route VR1–VR16 camera faces (D/R/B/L/F/U) into exact pixel strips on physical LED outputs + native trackers.",
+                "apparatus-output-led",
+                !demo && output == "led",
+                () => SwitchPhysicalHardwareMode("led")));
+
+            modeGrid.Add(BuildRigModeCard(
+                "Multi-Monitor Enclosure",
+                "Calibrate 3- or 4-monitor enclosures per rig with native resolution & portrait/landscape orientation + live tracking.",
+                "apparatus-output-monitors",
+                !demo && output == "monitors",
+                () => SwitchPhysicalHardwareMode("monitors")));
+            scroll.Add(modeGrid);
+
+            if (demo)
             {
-                var intro=new VisualElement();intro.AddToClassList("apparatus-intro");scroll.Add(intro);
-                intro.Add(SessionHeading("Configure your apparatus","system"));
-                intro.Add(SessionLabel("Define the hardware and tracking inputs here. Experiment sequences and their parameters stay in the everyday workspace.","apparatus-copy"));
-                if(File.Exists(OwnedApparatusPath))
-                    intro.Add(StudioButton("Review saved apparatus","system",()=>ReviewExistingApparatus(OwnedApparatusPath,Path.Combine(RuntimePaths.ConfigRoot,"Apparatus","sequence.json")),"primary"));
-                else
+                var introActions = Row();
+                if (File.Exists(OwnedApparatusPath))
                 {
-                    var types=Row("apparatus-type-choices");intro.Add(types);
-                    types.Add(StudioButton("Configure LED panels","led-panels",()=>BeginOwnedApparatus("led"),"primary"));
-                    types.Add(StudioButton("Configure monitors","monitor-array",()=>BeginOwnedApparatus("monitors"),"quiet"));
+                    var resumeBtn = StudioButton(
+                        "Resume Saved Rig Setup →",
+                        "system",
+                        () => ReviewExistingApparatus(OwnedApparatusPath, Path.Combine(RuntimePaths.ConfigRoot, "Apparatus", "sequence.json")),
+                        "primary");
+                    resumeBtn.name = "apparatus-resume-saved";
+                    introActions.Add(resumeBtn);
                 }
-                if(!string.IsNullOrEmpty(unconfiguredSystem)&&File.Exists(unconfiguredSystem))
+                if (!string.IsNullOrEmpty(unconfiguredSystem) && File.Exists(unconfiguredSystem) &&
+                    !string.Equals(Path.GetFullPath(unconfiguredSystem), Path.GetFullPath(OwnedApparatusPath), StringComparison.OrdinalIgnoreCase))
                 {
-                    var existing=StudioButton("Review existing system JSON","file",()=>ReviewExistingApparatus(unconfiguredSystem,unconfiguredSequence),"quiet");existing.name="apparatus-review-existing";
-                    existing.tooltip="Review "+unconfiguredSystem+" without resetting its geometry or native calibration.";intro.Add(existing);
+                    var existing = StudioButton("Review existing system JSON", "file", () => ReviewExistingApparatus(unconfiguredSystem, unconfiguredSequence), "quiet");
+                    existing.name = "apparatus-review-existing";
+                    existing.tooltip = "Review " + unconfiguredSystem + " without resetting its geometry or native calibration.";
+                    introActions.Add(existing);
                 }
-                intro.Add(SessionLabel("LED setups use the existing system JSON, including D/R/B/L/F/U camera order, pixel dimensions, output display and tracker endpoints. Monitor calibration maps each Front/Left/Right/Back view to a full-resolution output, with a saved three- or four-face arrangement.","apparatus-copy"));
-                intro.Add(SessionLabel("Until you save a configuration, Start runs the hardware-free demo.","apparatus-note"));
+
+                var demoActiveCard = WorkbenchComponents.SectionCard(
+                    "Desktop Demo Mode Active",
+                    "Start runs with keyboard & simulated movement on Display 1. Select 'LED Panel Arena' or 'Multi-Monitor Enclosure' above whenever you are ready to configure physical hardware.",
+                    "play",
+                    headerActions: introActions,
+                    wide: true,
+                    name: "apparatus-demo-card");
+
+                int moveIdx = CurrentMovement == "walking" ? 1 : 0;
+                var demoMoveSeg = WorkbenchComponents.SegmentedControl(
+                    new[] { "Flying · Simulated + Arrows", "Walking · Keyboard WASD / Arrows" },
+                    moveIdx,
+                    idx =>
+                    {
+                        RequireApplied();
+                        DesktopQuickStart.ApplyToWorkspace(Workspace, idx == 1 ? "walking" : "flying", CurrentWorld, true);
+                        Select(Workspace.System);
+                    },
+                    "rig-demo-movement");
+                demoActiveCard.Add(WorkbenchComponents.FormRow("Simulated input contract", demoMoveSeg, isLast: true, compact: true));
+
+                var startConfigureRow = Row("apparatus-type-choices");
+                startConfigureRow.Add(StudioButton("Configure LED Panels", "led-panels", () => SwitchPhysicalHardwareMode("led"), File.Exists(OwnedApparatusPath) ? "quiet" : "primary"));
+                startConfigureRow.Add(StudioButton("Configure Monitors", "monitor-array", () => SwitchPhysicalHardwareMode("monitors"), "quiet"));
+                startConfigureRow.Add(StudioButton("Go to Run Launchpad →", "home", OpenRun, "quiet"));
+                demoActiveCard.Add(startConfigureRow);
+
+                scroll.Add(demoActiveCard);
+                BuildApparatusOperatorOptions(scroll, (JObject)Workspace.System.Root, "desktop");
                 return;
             }
-            var system=(JObject)Workspace.System.Root;
-            scroll.Add(SessionLabel(ApparatusConfigured?"Your apparatus":"Review and configure","apparatus-eyebrow"));
-            scroll.Add(SessionLabel("Hardware, species and tracker routing. These settings are kept with the system JSON.","apparatus-copy"));
-            var overview=Row("apparatus-overview-controls");scroll.Add(overview);
-            overview.Add(ApparatusInteger("VR count","apparatus-vr-count",DesktopApparatusProfile.Rigs(system).Count(),value=>{
-                StudioEdit(Workspace.System,r=>DesktopApparatusProfile.ResizeRigs((JObject)r,value,ApparatusDisplayFallback));
-            },"Number of real animals/VR rigs. Adding a rig assigns a unique tracker port and a separate LED strip; existing calibration files are retained. Removing rigs is undoable.",1,DesktopApparatusProfile.MaximumRigCount));
-            overview.Add(ApparatusInteger("Display count","apparatus-monitor-count",DesktopApparatusProfile.MonitorCount(system,ApparatusDisplayFallback),value=>StudioEdit(Workspace.System,r=>DesktopApparatusProfile.Marker((JObject)r)["monitorCount"]=value,false),"Displays used by the apparatus, including any operator display. Rig output display numbers below are 1-based here and zero-based in JSON. Unattached outputs can be planned before connecting hardware.",1,32));
-            string output=DesktopApparatusProfile.Presentation(system);
-            var presentation=new VisualElement {name="apparatus-presentation"};presentation.AddToClassList("apparatus-output-choices");
-            presentation.Add(SessionLabel("Output","apparatus-copy"));var outputButtons=Row("apparatus-output-buttons");presentation.Add(outputButtons);
-            foreach(string mode in new[]{"led","desktop","monitors"})
+
+            var system = (JObject)Workspace.System.Root;
+            var rigs = DesktopApparatusProfile.Rigs(system).ToList();
+            selectedApparatusRigIndex = Mathf.Clamp(selectedApparatusRigIndex, 0, Math.Max(0, rigs.Count - 1));
+
+            // 2. Unified Apparatus Topology & Fleet Controls Card
+            var fleetActions = Row();
+            var sandboxBtn = StudioButton("QuickStart Sandbox", "play", () => SwitchToDesktopDemoMode(stayOnRigSetup: true), "quiet");
+            sandboxBtn.name = "rig-switch-quickstart";
+            sandboxBtn.tooltip = "Park physical hardware files untouched and run in the standalone keyboard QuickStart sandbox.";
+            fleetActions.Add(sandboxBtn);
+            if (rigs.Count > 1)
             {
-                string selectedMode=mode;string caption=mode=="led"?"LED panels":mode=="desktop"?"Single view":"Monitors";
-                var button=StudioButton(caption,mode=="led"?"led-panels":"monitor-array",()=>{if(selectedMode=="monitors"&&DesktopDisplay.SelectedDisplay!=0)DesktopDisplay.SelectDisplay(0);StudioEdit(Workspace.System,r=>DesktopApparatusProfile.SetPresentation((JObject)r,selectedMode),false);},"apparatus-output-choice");
-                button.name="apparatus-output-"+mode;BindViewState(button,()=>button.EnableInClassList("is-on",DesktopApparatusProfile.Presentation(Workspace.System.Root)==selectedMode));
-                button.tooltip=mode=="led"?"Render the configured camera faces into exact LED pixel rectangles.":mode=="desktop"?"Render one full-screen Front view on each rig’s assigned display.":"Calibrate three monitors around a triangular prism, or four around a cuboid. Map each camera to its own native-resolution output.";
-                button.Q<WorkbenchIcon>().style.width=36;button.Q<WorkbenchIcon>().style.height=30;outputButtons.Add(button);
-            }
-            overview.Add(presentation);
-            var native=Row("apparatus-native-option");scroll.Add(native);
-            native.Add(StateSwitch(DesktopApparatusProfile.LaunchInstalledWithStart(system),value=>StudioEdit(Workspace.System,r=>DesktopApparatusProfile.Marker((JObject)r)[DesktopApparatusProfile.LaunchInstalledKey]=value,false),"apparatus-native-trackers"));
-            var nativeLabel=SessionLabel("Launch installed trackers with Start","apparatus-copy");nativeLabel.tooltip="Launch local Rekkefly or HejjéTrac rigs using their installed launcher and individual calibration files. Disable this when another app manages your tracker. Remote and legacy inputs remain independent.";native.Add(nativeLabel);
-            var layout=new Foldout {name="apparatus-layout-details",text="Display layout",value=output=="led"};layout.AddToClassList("editor-disclosure");scroll.Add(layout);
-            var maps=new VisualElement {name="apparatus-map-host"};layout.Add(maps);BindViewState(maps,()=>{maps.Clear();BuildApparatusDisplayMap(maps,(JObject)Workspace.System.Root);});
-            var rigs=DesktopApparatusProfile.Rigs(system).ToList();
-            if(rigs.Count>1)
-            {
-                var shared=Row("apparatus-shared-options");
-                shared.Add(StudioButton("Apply common VR settings…","system",ShowCommonRigSettings,"quiet"));
-                if(output=="led")
+                fleetActions.Add(StudioButton("Apply Common Settings…", "system", ShowCommonRigSettings, "quiet"));
+                if (output == "led")
                 {
-                    var stack=StudioButton("Stack LED rows","led-panels",()=>StudioEdit(Workspace.System,r=>DesktopApparatusProfile.StackRows((JObject)r,ApparatusDisplayFallback)),"quiet");
-                    stack.tooltip="Set column 0 and place each LED strip after the previous rig on its output display. Undo restores the existing offsets.";
-                    shared.Add(stack);
+                    var stackBtn = StudioButton("Stack LED Rows", "led-panels", () =>
+                        StudioEdit(Workspace.System, r => DesktopApparatusProfile.StackRows((JObject)r, ApparatusDisplayFallback)), "quiet");
+                    stackBtn.name = "apparatus-stack-rows";
+                    stackBtn.tooltip = "Place each rig's LED strip on successive non-overlapping rows starting at column 0.";
+                    fleetActions.Add(stackBtn);
                 }
-                scroll.Add(shared);
             }
-            for(int i=0;i<rigs.Count;i++)BuildApparatusRig(scroll,rigs[i],i,output);
-            var monitorOptions=new Foldout {name="apparatus-operator-options",text="Operator display & monitoring",value=false};monitorOptions.AddToClassList("apparatus-advanced");scroll.Add(monitorOptions);
-            var displayNames=DesktopDisplay.DisplayNames.ToList();
-            if(displayNames.Count>0)
+
+            var topologyCard = WorkbenchComponents.SectionCard(
+                "Apparatus Topology & Fleet Controls",
+                "Global station count, display count & automatic native tracker launch (system_config.json)",
+                "system",
+                headerActions: fleetActions,
+                wide: true,
+                name: "apparatus-presentation");
+
+            var vrCountField = ApparatusInteger(
+                "",
+                "apparatus-vr-count",
+                rigs.Count,
+                value =>
+                {
+                    selectedApparatusRigIndex = Mathf.Clamp(selectedApparatusRigIndex, 0, Math.Max(0, value - 1));
+                    StudioEdit(Workspace.System, r => DesktopApparatusProfile.ResizeRigs((JObject)r, value, ApparatusDisplayFallback));
+                },
+                "Number of VR stations (VR1–VR16). Adding a station assigns a dedicated ZMQ port and LED strip.",
+                1,
+                DesktopApparatusProfile.MaximumRigCount);
+            vrCountField.style.marginRight = 0;
+
+            var dispCountField = ApparatusInteger(
+                "",
+                "apparatus-monitor-count",
+                DesktopApparatusProfile.MonitorCount(system, ApparatusDisplayFallback),
+                value => StudioEdit(Workspace.System, r => DesktopApparatusProfile.Marker((JObject)r)["monitorCount"] = value, false),
+                "Total displays used by the apparatus (including operator screen). 1-based here, 0-based in JSON.",
+                1,
+                32);
+            dispCountField.style.marginRight = 0;
+
+            topologyCard.Add(WorkbenchComponents.FormPairRow(
+                "Active VR stations (1–16)",
+                vrCountField,
+                "Connected / planned displays",
+                dispCountField));
+
+            var nativeSwitch = StateSwitch(
+                DesktopApparatusProfile.LaunchInstalledWithStart(system),
+                value => StudioEdit(Workspace.System, r => DesktopApparatusProfile.Marker((JObject)r)[DesktopApparatusProfile.LaunchInstalledKey] = value, false),
+                "apparatus-native-trackers");
+            topologyCard.Add(WorkbenchComponents.FormRow(
+                "Launch installed trackers with Start",
+                nativeSwitch,
+                "Automatically launch local Rekkefly / HejjéTrac instances with each rig's calibration file",
+                isLast: true,
+                compact: true));
+
+            scroll.Add(topologyCard);
+
+            // 3. Single Unified Interactive Display Pixel Map (LED mode only — zero double wrapper!)
+            if (output == "led")
             {
-                var display=new DropdownField("Open MATREX on",displayNames,Mathf.Clamp(DesktopDisplay.SelectedDisplay,0,displayNames.Count-1)){name="application-display"};
-                display.tooltip="Select the application window’s monitor. It stays native fullscreen; this is separate from calibrated LED output display routing.";
-                display.RegisterValueChangedCallback(e=>DesktopDisplay.SelectDisplay(displayNames.IndexOf(e.newValue)));monitorOptions.Add(display);
-                BindViewState(display,()=>display.SetEnabled(DesktopApparatusProfile.Presentation(Workspace.System.Root)!="monitors"));
-                if(output=="monitors"){display.tooltip="Keep the operator window on the primary output while using calibrated monitor outputs. Restart after changing OS display arrangement.";}
+                var mapsHost = new VisualElement { name = "apparatus-map-host" };
+                scroll.Add(mapsHost);
+                BindViewState(mapsHost, () =>
+                {
+                    mapsHost.Clear();
+                    BuildApparatusDisplayMap(mapsHost, (JObject)Workspace.System.Root);
+                });
             }
-            var schema=Workspace.Schemas.Get("system");
-            Section(monitorOptions,"Rendering & timing","system",system,schema,Array.Empty<string>(),new[]{"targetDisplay",StimulusResolutionConfig.Field,"targetFrameRate","vSyncCount","saveSwarmData"});
-            Section(monitorOptions,"Telemetry & overview","radio",system,schema,Array.Empty<string>(),new[]{"telemetry","overheadCamera"});
-            AddOverlayAdvancedSettings(monitorOptions);
-            foreach(string warning in DesktopApparatusProfile.SharedInputWarnings(system))scroll.Add(SessionLabel(warning,"apparatus-validation"));
-            if(DesktopApparatusProfile.Rigs(system).Select(RigMode).Distinct().Count()>1)scroll.Add(SessionLabel("Mixed input contracts: review motion settings in each experiment block. A shared block can apply different walking/flight gains, but its movement options are not guessed from one rig.","apparatus-validation"));
-            var errors=DesktopApparatusProfile.Validate(system,ApparatusDisplayFallback);
-            if(errors.Count>0){var validation=SessionLabel(string.Join("\n",errors),"apparatus-validation");validation.AddToClassList("error");scroll.Add(validation);}
-            var complete=StudioButton(ApparatusConfigured?"Save & return to Run":"Use this configuration","system",FinishApparatusConfiguration,ApparatusConfigured?"quiet":"primary");complete.name="apparatus-complete";scroll.Add(complete);
-            complete.tooltip="Validate and save this system JSON, then return to Run & Session without starting an experiment. Unknown JSON fields and untouched calibration settings are retained.";
-            scroll.Add(SessionLabel("Panel cells start at row 0 / column 0. Letters match the runtime cameras: D Down, R Right, B Back, L Left, F Front, U Up.","apparatus-note"));
+
+            // 4. Tabbed Rig Bar ([VR1] [VR2] ...) + Single Unclipped 2-Column Rig Inspector
+            scroll.Add(WorkbenchComponents.GroupEyebrow($"2 · CONFIGURE STATION ({rigs.Count} {(rigs.Count == 1 ? "RIG" : "RIGS")})"));
+            var tabBar = new VisualElement { name = "apparatus-rig-tabs" };
+            tabBar.AddToClassList("rig-tab-bar");
+            for (int i = 0; i < rigs.Count; i++)
+            {
+                int rigIdx = i;
+                string rigId = (string)rigs[rigIdx]["vrId"] ?? ("VR" + (rigIdx + 1));
+                var tabBtn = Button($"{rigId} · {RigMode(rigs[rigIdx])}", () => SelectApparatusRig(rigIdx));
+                tabBtn.name = "rig-tab-" + rigId;
+                tabBtn.EnableInClassList("is-selected", rigIdx == selectedApparatusRigIndex);
+                tabBtn.tooltip = $"Inspect and calibrate {rigId} ({rigs[rigIdx]["zmqAddress"] ?? "localhost"}:{rigs[rigIdx]["zmqPort"] ?? 9871}).";
+                tabBar.Add(tabBtn);
+            }
+            if (rigs.Count < DesktopApparatusProfile.MaximumRigCount)
+            {
+                var addRigBtn = StudioButton("+ Add Rig", "plus", () =>
+                {
+                    int nextCount = rigs.Count + 1;
+                    selectedApparatusRigIndex = nextCount - 1;
+                    StudioEdit(Workspace.System, r => DesktopApparatusProfile.ResizeRigs((JObject)r, nextCount, ApparatusDisplayFallback));
+                }, "quiet");
+                addRigBtn.name = "apparatus-add-rig";
+                addRigBtn.tooltip = "Append a new VR station with an automatic unique port and LED strip.";
+                tabBar.Add(addRigBtn);
+            }
+            scroll.Add(tabBar);
+
+            if (rigs.Count > 0)
+            {
+                BuildSelectedApparatusRigColumns(scroll, rigs[selectedApparatusRigIndex], selectedApparatusRigIndex, output);
+            }
+
+            // 5. Progressive Collapsible System Timing, Telemetry & Operator Display Card
+            BuildApparatusOperatorOptions(scroll, system, output);
+
+            // Validation warnings & Save CTA
+            foreach (string warning in DesktopApparatusProfile.SharedInputWarnings(system))
+                scroll.Add(SessionLabel(warning, "apparatus-validation"));
+            if (rigs.Select(RigMode).Distinct().Count() > 1)
+                scroll.Add(SessionLabel("Mixed input contracts across rigs: verify motion gains on each sequence step.", "apparatus-validation"));
+
+            var errors = DesktopApparatusProfile.Validate(system, ApparatusDisplayFallback);
+            if (errors.Count > 0)
+            {
+                var validation = SessionLabel(string.Join("\n", errors), "apparatus-validation");
+                validation.AddToClassList("error");
+                scroll.Add(validation);
+            }
+
+            var footerActions = Row();
+            footerActions.style.marginTop = 8;
+            var complete = StudioButton(
+                ApparatusConfigured ? "Save Rig Setup & Return to Run" : "Use This Rig Configuration",
+                "system",
+                FinishApparatusConfiguration,
+                "primary");
+            complete.name = "apparatus-complete";
+            complete.tooltip = "Validate and save system.json, then return to the Run launchpad without starting an experiment.";
+            footerActions.Add(complete);
+            scroll.Add(footerActions);
         }
+
+        private void BuildApparatusOperatorOptions(VisualElement parent, JObject system, string output)
+        {
+            const string operatorCardKey = "apparatus-operator-expanded";
+            var cardShell = new VisualElement();
+            cardShell.AddToClassList("ui-card");
+            cardShell.AddToClassList("ui-card-wide");
+
+            var fold = new Foldout
+            {
+                text = "Operator Display, Frame Timing & Telemetry  ·  " + SystemSyncSummary(),
+                value = expandedSections.Contains(operatorCardKey),
+                name = "apparatus-operator-options",
+                viewDataKey = "apparatus-operator-options"
+            };
+            fold.AddToClassList("apparatus-rig");
+            fold.RegisterValueChangedCallback(e =>
+            {
+                if (!ReferenceEquals(e.target, fold)) return;
+                if (e.newValue) expandedSections.Add(operatorCardKey);
+                else expandedSections.Remove(operatorCardKey);
+            });
+            BindViewState(fold, () => fold.text = "Operator Display, Frame Timing & Telemetry  ·  " + SystemSyncSummary());
+
+            var displayNames = DesktopDisplay.DisplayNames.ToList();
+            if (displayNames.Count > 0)
+            {
+                var display = new DropdownField(displayNames, Mathf.Clamp(DesktopDisplay.SelectedDisplay, 0, displayNames.Count - 1))
+                {
+                    name = "application-display",
+                    tooltip = "Select the operator window's monitor (separate from stimulus output display routing)."
+                };
+                display.style.width = 240;
+                display.RegisterValueChangedCallback(e => DesktopDisplay.SelectDisplay(displayNames.IndexOf(e.newValue)));
+                BindViewState(display, () => display.SetEnabled(DesktopApparatusProfile.Presentation(Workspace.System.Root) != "monitors"));
+                fold.Add(WorkbenchComponents.FormRow(
+                    "Open MATREX operator UI on",
+                    display,
+                    output == "monitors" ? "Pinned to primary output while calibrated monitor enclosures are active" : null,
+                    compact: true));
+            }
+
+            var schema = Workspace.Schemas.Get("system");
+            Section(fold, "Rendering & frame pacing", "system", system, schema, Array.Empty<string>(),
+                new[] { "targetDisplay", StimulusResolutionConfig.Field, "targetFrameRate", "vSyncCount", "saveSwarmData" });
+            Section(fold, "ZMQ telemetry & overview camera", "radio", system, schema, Array.Empty<string>(),
+                new[] { "telemetry", "overheadCamera" });
+            AddOverlayAdvancedSettings(fold);
+            cardShell.Add(fold);
+            parent.Add(cardShell);
+        }
+
+        private void BuildSelectedApparatusRigColumns(VisualElement parent, JObject rig, int index, string presentation)
+        {
+            string id = (string)rig["vrId"] ?? "VR" + (index + 1);
+            string[] RigPath(string key) => new[] { "configs", index.ToString(CultureInfo.InvariantCulture), key };
+            Action<string, JToken, bool> set = (key, value, rebuild) =>
+                StudioEdit(Workspace.System, r => r["configs"][index][key] = value, (key == "vrId" || key == "closedLoopMode" || key == "zmqAddress") && rebuild);
+
+            var columns = new VisualElement { name = "apparatus-rig-" + id };
+            columns.AddToClassList("rig-two-col");
+            columns.viewDataKey = "apparatus-rig-slot-" + index;
+            parent.Add(columns);
+
+            // Left Column: Input, Routing & Native Tracker
+            var leftCol = new VisualElement();
+            leftCol.AddToClassList("rig-col");
+            columns.Add(leftCol);
+
+            var inputCard = WorkbenchComponents.SectionCard(
+                $"{id} · Input & Native Tracker",
+                $"{RigMode(rig)} · {(rig["zmqAddress"] ?? "localhost")}:{(rig["zmqPort"] ?? 9871)}",
+                "motion",
+                wide: false,
+                name: "apparatus-connections-" + id);
+
+            var idField = ApparatusText("VR ID", "apparatus-id-" + id, id, value =>
+            {
+                if (!System.Text.RegularExpressions.Regex.IsMatch(value ?? "", @"^VR([1-9]|1[0-6])$") ||
+                    DesktopApparatusProfile.Rigs(Workspace.System.Root).Where((r, n) => n != index).Any(r => (string)r["vrId"] == value))
+                    throw new ArgumentException("Use a unique VR ID from VR1 through VR16.");
+                set("vrId", value, true);
+            }, "Hardware station identifier (VR1–VR16). Subject IDs are entered on the Run launchpad.");
+            idField.label = "";
+            idField.style.width = 160;
+            idField.style.marginRight = 0;
+            inputCard.Add(WorkbenchComponents.FormRow("Station ID", idField, compact: true));
+
+            int modeIdx = Array.FindIndex(InputValues, m => string.Equals(m, rig["closedLoopMode"]?.ToString(), StringComparison.OrdinalIgnoreCase));
+            var labels = InputLabels.ToList();
+            var values = InputValues.ToList();
+            if (modeIdx < 0)
+            {
+                labels.Add(RigMode(rig) + " · current JSON value");
+                values.Add(rig["closedLoopMode"]?.ToString() ?? "FicTrac");
+                modeIdx = labels.Count - 1;
+            }
+            var movement = new DropdownField(labels, modeIdx)
+            {
+                name = "apparatus-mode-" + id,
+                tooltip = "Closed-loop tracking contract for this station. Legacy values remain untouched until changed."
+            };
+            movement.style.width = 220;
+            movement.RegisterValueChangedCallback(e => set("closedLoopMode", values[labels.IndexOf(e.newValue)], true));
+            inputCard.Add(WorkbenchComponents.FormRow("Movement & input", movement, compact: true));
+
+            var speciesField = ApparatusText("", "apparatus-species-" + id, (string)rig["speciesName"],
+                value => set("speciesName", value, false),
+                "Species name stored in system JSON and copied into recording metadata.");
+            speciesField.textEdition.placeholder = "e.g. Bogong moth, Desert locust";
+            speciesField.style.width = 220;
+            speciesField.style.marginRight = 0;
+            inputCard.Add(WorkbenchComponents.FormRow("Species", speciesField, compact: true));
+
+            var hostField = ApparatusText("", "apparatus-host-" + id, (string)rig["zmqAddress"] ?? "localhost",
+                value => set("zmqAddress", value, true),
+                "Tracker publisher host ('localhost' or '127.0.0.1' for local trackers launched by MATREX).");
+            hostField.style.width = 136;
+            hostField.style.marginRight = 0;
+
+            var portField = ApparatusInteger("", "apparatus-port-" + id, DesktopApparatusProfile.Integer(rig["zmqPort"], 9871),
+                value => set("zmqPort", value, true),
+                "Unique ZeroMQ SUB port for this station.", 1, 65535);
+            portField.style.width = 104;
+            portField.style.marginRight = 0;
+            inputCard.Add(WorkbenchComponents.FormPairRow("Tracker host", hostField, "ZMQ port", portField));
+
+            if (presentation != "monitors")
+            {
+                var outDisp = ApparatusInteger("", "apparatus-display-" + id, ApparatusOutputDisplay(rig) + 1,
+                    value => set("targetDisplay", value - 1, true),
+                    "1-based physical output display index (stored 0-based in system JSON).", 1, 32);
+                outDisp.style.marginRight = 0;
+                inputCard.Add(WorkbenchComponents.FormRow("Stimulus output display #", outDisp, compact: true));
+            }
+
+            inputCard.Add(WorkbenchComponents.GroupEyebrow("NATIVE TRACKER & CALIBRATION"));
+            AddTrackerControls(inputCard, rig);
+
+            string advRigKey = "rig-adv-" + index;
+            var advFold = WorkbenchComponents.AdvancedDisclosure(
+                "Treadmill sphere, manual keys & launch options",
+                expandedSections.Contains(advRigKey),
+                open => { if (open) expandedSections.Add(advRigKey); else expandedSections.Remove(advRigKey); },
+                name: "apparatus-rig-advanced-" + id);
+            var rigSchema = (JObject)Workspace.Schemas.Get("system")["properties"]["configs"]["items"];
+            foreach (string key in new[] { "sphereDiameter", "manualControls" })
+                advFold.Add(Setting(Workspace.System, RigPath(key), ConfigSchema.Child(rigSchema, key), rig, rigSchema));
+
+            var trackerSchema = ConfigSchema.Child(rigSchema, "tracker");
+            foreach (var option in ((JObject)trackerSchema["properties"]).Properties().Where(o => o.Name != "executablePath" && o.Name != "configFile"))
+                advFold.Add(Setting(Workspace.System, new[] { "configs", index.ToString(CultureInfo.InvariantCulture), "tracker", option.Name }, (JObject)option.Value, rig["tracker"] as JObject, trackerSchema));
+            inputCard.Add(advFold);
+            leftCol.Add(inputCard);
+
+            // Right Column: Active-Mode-Only Display Geometry (Zero dead disabled foldouts!)
+            var rightCol = new VisualElement();
+            rightCol.AddToClassList("rig-col");
+            rightCol.style.marginRight = 0;
+            columns.Add(rightCol);
+
+            if (presentation == "led")
+            {
+                var ledCard = WorkbenchComponents.SectionCard(
+                    $"{id} · LED Panel Geometry & Face Order",
+                    "Exact pixel dimensions, display offset, and camera face strip (D/R/B/L/F/U)",
+                    "led-panels",
+                    wide: false,
+                    name: "apparatus-led-controls-" + id);
+
+                var sizeRow = Row();
+                var wField = ApparatusInteger("", "apparatus-width-" + id, DesktopApparatusProfile.Integer(rig["ledPanelWidth"], 128),
+                    value => set("ledPanelWidth", value, true), "Pixels across one LED panel face.", 1);
+                wField.style.width = 82;
+                wField.style.marginRight = 6;
+                sizeRow.Add(wField);
+                sizeRow.Add(new Label("×") { style = { marginRight = 6 } });
+                var hField = ApparatusInteger("", "apparatus-height-" + id, DesktopApparatusProfile.Integer(rig["ledPanelHeight"], 128),
+                    value => set("ledPanelHeight", value, true), "Pixels down one LED panel face.", 1);
+                hField.style.width = 82;
+                hField.style.marginRight = 8;
+                sizeRow.Add(hField);
+                foreach (int sz in new[] { 64, 128 })
+                {
+                    int chosen = sz;
+                    var presetBtn = StudioButton($"{chosen}×{chosen}", null, () => StudioEdit(Workspace.System, r =>
+                    {
+                        r["configs"][index]["ledPanelWidth"] = chosen;
+                        r["configs"][index]["ledPanelHeight"] = chosen;
+                    }, false), "mini");
+                    sizeRow.Add(presetBtn);
+                }
+                ledCard.Add(WorkbenchComponents.FormRow("Panel face size (px)", sizeRow, compact: true));
+
+                var rowField = ApparatusInteger("", "apparatus-row-" + id, DesktopApparatusProfile.Integer(rig["startRow"], 0),
+                    value => set("startRow", value, true), "Zero-based panel row offset from top (PixelY = startRow × panelHeight).", 0);
+                rowField.style.width = 88;
+                rowField.style.marginRight = 0;
+
+                var colField = ApparatusInteger("", "apparatus-col-" + id, DesktopApparatusProfile.Integer(rig["startCol"], 0),
+                    value => set("startCol", value, true), "Zero-based panel column offset from left (PixelX = startCol × panelWidth).", 0);
+                colField.style.width = 88;
+                colField.style.marginRight = 0;
+                ledCard.Add(WorkbenchComponents.FormPairRow("Start row", rowField, "Start col", colField));
+
+                var packing = new DropdownField(
+                    new List<string> { "Horizontal strip", "Vertical strip" },
+                    rig["horizontal"] == null || DesktopApparatusProfile.Flag(rig["horizontal"]) ? 0 : 1)
+                {
+                    name = "apparatus-packing-" + id,
+                    tooltip = "Pack rendered camera faces left-to-right or top-to-bottom."
+                };
+                packing.style.width = 180;
+                packing.RegisterValueChangedCallback(e => set("horizontal", e.newValue == "Horizontal strip", true));
+                ledCard.Add(WorkbenchComponents.FormRow("Strip packing", packing, compact: true));
+
+                var orderControls = Row();
+                var orderField = ApparatusText("", "apparatus-order-" + id, DesktopApparatusProfile.Order(rig),
+                    value => StudioEdit(Workspace.System, r => DesktopApparatusProfile.SetOrder((JObject)r["configs"][index], value), false),
+                    "Unique camera letters sent to the LED strip: D (Down), R (Right), B (Back), L (Left), F (Front), U (Up).");
+                orderField.style.width = 104;
+                orderField.style.marginRight = 6;
+                orderControls.Add(orderField);
+                orderControls.Add(StudioButton("4 walls", null, () => StudioEdit(Workspace.System, r => DesktopApparatusProfile.SetOrder((JObject)r["configs"][index], "RBLF"), false), "mini"));
+                orderControls.Add(StudioButton("6 faces", null, () => StudioEdit(Workspace.System, r => DesktopApparatusProfile.SetOrder((JObject)r["configs"][index], "DRBLFU"), false), "mini"));
+                ledCard.Add(WorkbenchComponents.FormRow("Face sequence", orderControls, compact: true));
+
+                var preview = new VisualElement { name = "apparatus-face-preview-" + id };
+                ledCard.Add(preview);
+                BindViewState(preview, () =>
+                {
+                    preview.Clear();
+                    BuildFaceNet(preview, (JObject)Workspace.System.Root["configs"][index], index, id);
+                });
+                BindViewState(orderField, () => RefreshBoundText(orderField, DesktopApparatusProfile.Order((JObject)Workspace.System.Root["configs"][index])));
+
+                ledCard.Add(SessionLabel("Click any face on the cube net to toggle it on/off in the output strip.", "apparatus-note"));
+                rightCol.Add(ledCard);
+            }
+            else if (presentation == "monitors")
+            {
+                BuildMonitorCalibration(rightCol, rig, index);
+            }
+            else
+            {
+                var singleCard = WorkbenchComponents.SectionCard(
+                    $"{id} · Single Full-Screen Front View",
+                    $"Renders {id}'s forward perspective full-screen on Display #{ApparatusOutputDisplay(rig) + 1}.",
+                    "monitor-array",
+                    wide: false,
+                    name: "apparatus-single-view-" + id);
+                singleCard.Add(SessionLabel(
+                    "Saved LED strip and multi-monitor calibration settings remain preserved in system.json so you can switch back without re-entering geometry.",
+                    "apparatus-copy"));
+                rightCol.Add(singleCard);
+            }
+
+            foreach (var element in columns.Query<VisualElement>().ToList())
+                if (!string.IsNullOrEmpty(element.name) && element.name.Contains("-" + id))
+                    element.viewDataKey = element.name.Replace("-" + id, "-slot-" + index);
+        }
+
         private void ShowCommonRigSettings()
         {
             RequireApplied();
-            var first=DesktopApparatusProfile.Rigs(Workspace.System.Root).First();
-            bool led=DesktopApparatusProfile.Presentation(Workspace.System.Root)=="led";
-            var dialog=OpenModal("Common VR settings","Start with the first VR’s settings. The checked groups are copied to every VR in one undoable edit.");
-            var useHost=new Toggle("Tracker host"){value=true};
-            var host=new TextField("Host or IP address"){value=(string)first["zmqAddress"]??"localhost"};
-            dialog.Add(useHost);dialog.Add(host);
-            useHost.RegisterValueChangedCallback(e=>host.SetEnabled(e.newValue));
-            var usePanels=new Toggle("LED panel geometry"){value=led};
-            var panelFields=Row("apparatus-grid");
-            var width=new IntegerField("Width (px)"){value=DesktopApparatusProfile.Integer(first["ledPanelWidth"],128)};
-            var height=new IntegerField("Height (px)"){value=DesktopApparatusProfile.Integer(first["ledPanelHeight"],128)};
-            var order=new TextField("Face order"){value=DesktopApparatusProfile.Order(first)};
-            width.AddToClassList("apparatus-input"); height.AddToClassList("apparatus-input"); order.AddToClassList("apparatus-input");
-            panelFields.Add(width);panelFields.Add(height);panelFields.Add(order);
-            if(led){dialog.Add(usePanels);dialog.Add(panelFields);}
-            usePanels.RegisterValueChangedCallback(e=>panelFields.SetEnabled(e.newValue));
-            var useDisplay=new Toggle("Output display");
-            var display=new IntegerField("Physical display number"){value=ApparatusOutputDisplay(first)+1};
-            display.AddToClassList("apparatus-input"); display.SetEnabled(false);
-            if(led){dialog.Add(useDisplay);dialog.Add(display);}
-            useDisplay.RegisterValueChangedCallback(e=>display.SetEnabled(e.newValue));
-            dialog.Add(SessionLabel("Tracker ports, calibration files and panel offsets stay individual. Use Stack LED rows to recalculate offsets after resizing panels.","apparatus-note"));
-            dialog.Add(StudioButton("Apply to all VRs","system",()=>{
-                string address=host.value.Trim();
-                if(useHost.value&&string.IsNullOrEmpty(address))throw new ArgumentException("Enter a tracker host or IP address.");
-                if(usePanels.value&&(width.value<1||height.value<1))throw new ArgumentException("Enter positive panel dimensions.");
-                if(useDisplay.value&&(display.value<1||display.value>DesktopApparatusProfile.MonitorCount(Workspace.System.Root,ApparatusDisplayFallback)))
+            var first = DesktopApparatusProfile.Rigs(Workspace.System.Root).First();
+            bool led = DesktopApparatusProfile.Presentation(Workspace.System.Root) == "led";
+            var dialog = OpenModal("Apply Common Settings to All Rigs", "Checked groups are copied from VR1 to every configured station as one undoable edit.");
+            var useHost = new Toggle("Tracker host") { value = true };
+            var host = new TextField("Host or IP address") { value = (string)first["zmqAddress"] ?? "localhost" };
+            dialog.Add(useHost);
+            dialog.Add(host);
+            useHost.RegisterValueChangedCallback(e => host.SetEnabled(e.newValue));
+
+            var usePanels = new Toggle("LED panel geometry") { value = led };
+            var panelFields = Row("apparatus-grid");
+            var width = new IntegerField("Width (px)") { value = DesktopApparatusProfile.Integer(first["ledPanelWidth"], 128) };
+            var height = new IntegerField("Height (px)") { value = DesktopApparatusProfile.Integer(first["ledPanelHeight"], 128) };
+            var order = new TextField("Face order") { value = DesktopApparatusProfile.Order(first) };
+            width.AddToClassList("apparatus-input");
+            height.AddToClassList("apparatus-input");
+            order.AddToClassList("apparatus-input");
+            panelFields.Add(width);
+            panelFields.Add(height);
+            panelFields.Add(order);
+            if (led) { dialog.Add(usePanels); dialog.Add(panelFields); }
+            usePanels.RegisterValueChangedCallback(e => panelFields.SetEnabled(e.newValue));
+
+            var useDisplay = new Toggle("Output display");
+            var display = new IntegerField("Physical display number") { value = ApparatusOutputDisplay(first) + 1 };
+            display.AddToClassList("apparatus-input");
+            display.SetEnabled(false);
+            if (led) { dialog.Add(useDisplay); dialog.Add(display); }
+            useDisplay.RegisterValueChangedCallback(e => display.SetEnabled(e.newValue));
+
+            dialog.Add(SessionLabel("Tracker ports, calibration files, and start row/column offsets remain unique per station. Use 'Stack LED Rows' afterward to repack strips.", "apparatus-note"));
+            dialog.Add(StudioButton("Apply to all stations", "system", () =>
+            {
+                string address = host.value.Trim();
+                if (useHost.value && string.IsNullOrEmpty(address)) throw new ArgumentException("Enter a tracker host or IP address.");
+                if (usePanels.value && (width.value < 1 || height.value < 1)) throw new ArgumentException("Enter positive panel dimensions.");
+                if (useDisplay.value && (display.value < 1 || display.value > DesktopApparatusProfile.MonitorCount(Workspace.System.Root, ApparatusDisplayFallback)))
                     throw new ArgumentException("Choose a configured display number.");
-                StudioEdit(Workspace.System,root=>{
-                    foreach(var rig in DesktopApparatusProfile.Rigs(root))
+                StudioEdit(Workspace.System, rootToken =>
+                {
+                    foreach (var rig in DesktopApparatusProfile.Rigs(rootToken))
                     {
-                        if(useHost.value)rig["zmqAddress"]=address;
-                        if(usePanels.value)
+                        if (useHost.value) rig["zmqAddress"] = address;
+                        if (usePanels.value)
                         {
-                            DesktopApparatusProfile.SetOrder(rig,order.value);
-                            rig["ledPanelWidth"]=width.value;rig["ledPanelHeight"]=height.value;
+                            DesktopApparatusProfile.SetOrder(rig, order.value);
+                            rig["ledPanelWidth"] = width.value;
+                            rig["ledPanelHeight"] = height.value;
                         }
-                        if(useDisplay.value)rig["targetDisplay"]=display.value-1;
+                        if (useDisplay.value) rig["targetDisplay"] = display.value - 1;
                     }
                 });
                 CloseModal();
-            },"primary"));
+            }, "primary"));
         }
 
-        private IntegerField ApparatusInteger(string label,string name,int value,Action<int> change,string help,int minimum=0,int maximum=int.MaxValue)
+        private IntegerField ApparatusInteger(string label, string name, int value, Action<int> change, string help, int minimum = 0, int maximum = int.MaxValue)
         {
-            var field=new IntegerField(label){name=name,value=value,isDelayed=true,tooltip=help};field.AddToClassList("apparatus-input");
-            BindDelayedInteger(field,number=>{
-                if(number<minimum||number>maximum)throw new ArgumentException(label+" must be between "+minimum+" and "+maximum+".");change(number);
-            });return field;
-        }
-        private TextField ApparatusText(string label,string name,string value,Action<string> change,string help)
-        {
-            var field=new TextField(label){name=name,value=value??"",isDelayed=true,tooltip=help};field.AddToClassList("apparatus-input");
-            BindDelayedText(field,change);return field;
-        }
-        private void BuildApparatusRig(VisualElement parent,JObject rig,int index,string presentation)
-        {
-            string id=(string)rig["vrId"]??"VR"+(index+1);string[] RigPath(string key)=>new[]{"configs",index.ToString(),key};
-            Action<string,JToken,bool> set=(key,value,rebuild)=>StudioEdit(Workspace.System,r=>r["configs"][index][key]=value,(key=="vrId"||key=="closedLoopMode"||key=="zmqAddress")&&rebuild);
-            var fold=new Foldout {name="apparatus-rig-"+id,text=id+" · "+RigMode(rig)+" · "+DesktopApparatusProfile.Order(rig).Length+" faces · "+rig["zmqAddress"]+":"+rig["zmqPort"],value=index==0};fold.AddToClassList("apparatus-rig");parent.Add(fold);
-            BindViewState(fold,()=>{var current=(JObject)Workspace.System.Root["configs"][index];fold.text=(string)current["vrId"]+" · "+RigMode(current)+" · "+DesktopApparatusProfile.Order(current).Length+" faces · "+current["zmqAddress"]+":"+current["zmqPort"];});
-            var identity=Row("apparatus-grid");fold.Add(identity);
-            identity.Add(ApparatusText("VR ID","apparatus-id-"+id,id,value=>{
-                if(!System.Text.RegularExpressions.Regex.IsMatch(value??"",@"^VR([1-9]|1[0-6])$")||DesktopApparatusProfile.Rigs(Workspace.System.Root).Where((r,n)=>n!=index).Any(r=>(string)r["vrId"]==value))throw new ArgumentException("Use a unique VR ID from VR1 through VR16.");
-                set("vrId",value,true);
-            },"Hardware routing identity. Animal IDs are entered separately with the experiment recording details."));
-            int mode=Array.FindIndex(InputValues,m=>string.Equals(m,rig["closedLoopMode"]?.ToString(),StringComparison.OrdinalIgnoreCase));
-            var labels=InputLabels.ToList();var values=InputValues.ToList();
-            if(mode<0){labels.Add(RigMode(rig)+" · current JSON value");values.Add(rig["closedLoopMode"]?.ToString()??"FicTrac");mode=labels.Count-1;}
-            var movement=new DropdownField("Movement / input",labels,mode){name="apparatus-mode-"+id,tooltip="Choose the animal’s input contract. Existing legacy JSON values remain untouched until changed. This does not rewrite a tracker calibration file."};movement.AddToClassList("apparatus-input");
-            movement.RegisterValueChangedCallback(e=>set("closedLoopMode",values[labels.IndexOf(e.newValue)],true));identity.Add(movement);
-            identity.Add(ApparatusText("Species","apparatus-species-"+id,(string)rig["speciesName"],value=>set("speciesName",value,false),"Common or scientific species name stored in system JSON and copied to the animal’s recording metadata."));
-            var connections=new Foldout {name="apparatus-connections-"+id,text="Connections",value=false};connections.AddToClassList("editor-disclosure");fold.Add(connections);
-            var transport=Row("apparatus-grid");connections.Add(transport);
-            transport.Add(ApparatusText("Tracker host","apparatus-host-"+id,(string)rig["zmqAddress"]??"localhost",value=>set("zmqAddress",value,true),"Host running the tracker publisher. Use localhost for a tracker MATREX opens on this computer. A remote tracker stays independently managed."));
-            transport.Add(ApparatusInteger("Tracker port","apparatus-port-"+id,DesktopApparatusProfile.Integer(rig["zmqPort"],9871),value=>set("zmqPort",value,true),"ZeroMQ tracking input port. Each rig on the same host requires its own port.",1,65535));
-            transport.Add(ApparatusInteger("Output display","apparatus-display-"+id,ApparatusOutputDisplay(rig)+1,value=>set("targetDisplay",value-1,true),"Physical output display, numbered from1 here. System JSON stores display0 for the first output. The preview below shows every configured rectangle on that display.",1,32));
+            var field = new IntegerField(label) { name = name, value = value, isDelayed = true, tooltip = help };
+            field.AddToClassList("apparatus-input");
+            BindDelayedInteger(field, number =>
             {
-                var ledControls=new Foldout {name="apparatus-led-controls-"+id,text="LED calibration",value=index==0&&presentation=="led"};ledControls.AddToClassList("editor-disclosure");fold.Add(ledControls);
-                BindViewState(ledControls,()=>ledControls.SetEnabled(DesktopApparatusProfile.Presentation(Workspace.System.Root)=="led"));
-                var pixels=Row("apparatus-grid");ledControls.Add(pixels);
-                pixels.Add(ApparatusInteger("Panel width (px)","apparatus-width-"+id,DesktopApparatusProfile.Integer(rig["ledPanelWidth"],128),value=>set("ledPanelWidth",value,true),"Pixels across one LED panel. Typical panels are64 or128 pixels; any positive integer can be entered.",1));
-                pixels.Add(ApparatusInteger("Panel height (px)","apparatus-height-"+id,DesktopApparatusProfile.Integer(rig["ledPanelHeight"],128),value=>set("ledPanelHeight",value,true),"Pixels down one LED panel. Square and rectangular positive dimensions are supported.",1));
-                var presets=Row("apparatus-presets");pixels.Add(presets);
-                foreach(int size in new[]{64,128}){int chosen=size;presets.Add(StudioButton(size+" × "+size,"system",()=>StudioEdit(Workspace.System,r=>{r["configs"][index]["ledPanelWidth"]=chosen;r["configs"][index]["ledPanelHeight"]=chosen;},false),"quiet"));}
-                var offsets=Row("apparatus-grid");ledControls.Add(offsets);
-                offsets.Add(ApparatusInteger("Start row","apparatus-row-"+id,DesktopApparatusProfile.Integer(rig["startRow"],0),value=>set("startRow",value,true),"Zero-based panel-cell row from the top of the output. PixelY = startRow × panelHeight.",0));
-                offsets.Add(ApparatusInteger("Start column","apparatus-col-"+id,DesktopApparatusProfile.Integer(rig["startCol"],0),value=>set("startCol",value,true),"Zero-based panel-cell column from the left. PixelX = startCol × panelWidth.",0));
-                var direction=new DropdownField("Packing",new List<string>{"Horizontal strip","Vertical strip"},rig["horizontal"]==null||DesktopApparatusProfile.Flag(rig["horizontal"])?0:1){name="apparatus-packing-"+id,tooltip="Pack faces from left to right or from top to bottom, in the exact display-order string."};direction.AddToClassList("apparatus-input");direction.RegisterValueChangedCallback(e=>set("horizontal",e.newValue=="Horizontal strip",true));offsets.Add(direction);
-                var order=Row("apparatus-order-row");ledControls.Add(order);
-                order.Add(ApparatusText("Face order","apparatus-order-"+id,DesktopApparatusProfile.Order(rig),value=>StudioEdit(Workspace.System,r=>DesktopApparatusProfile.SetOrder((JObject)r["configs"][index],value),false),"The exact face sequence sent to the LED output. Valid unique letters: D/R/B/L/F/U. The numbered strip and cube net update together."));
-                order.Add(StudioButton("4 walls","system",()=>StudioEdit(Workspace.System,r=>DesktopApparatusProfile.SetOrder((JObject)r["configs"][index],"RBLF"),false),"quiet"));
-                order.Add(StudioButton("6 faces","system",()=>StudioEdit(Workspace.System,r=>DesktopApparatusProfile.SetOrder((JObject)r["configs"][index],"DRBLFU"),false),"quiet"));
-                var preview=new VisualElement {name="apparatus-face-preview-"+id};ledControls.Add(preview);
-                BindViewState(preview,()=>{preview.Clear();BuildFaceNet(preview,(JObject)Workspace.System.Root["configs"][index],index,id);});
-                var orderField=order.Q<TextField>("apparatus-order-"+id);BindViewState(orderField,()=>RefreshBoundText(orderField,DesktopApparatusProfile.Order((JObject)Workspace.System.Root["configs"][index])));
-            }
-            BuildMonitorCalibration(fold,rig,index);
-            var monitorNote=SessionLabel("Single view uses one full-screen Front camera. Monitors uses the calibration below. LED geometry is retained when switching output modes.","apparatus-note");fold.Add(monitorNote);BindViewState(monitorNote,()=>monitorNote.EnableInClassList("inactive-note",DesktopApparatusProfile.Presentation(Workspace.System.Root)!="desktop"));
-            var advanced=new Foldout {name="apparatus-rig-advanced-"+id,text="Calibration & advanced input",value=false};advanced.AddToClassList("apparatus-advanced");fold.Add(advanced);
-            var rigSchema=(JObject)Workspace.Schemas.Get("system")["properties"]["configs"]["items"];
-            foreach(string key in new[]{"sphereDiameter","manualControls"})advanced.Add(Setting(Workspace.System,RigPath(key),ConfigSchema.Child(rigSchema,key),rig,rigSchema));
-            AddTrackerControls(advanced,rig);
-            var launchOptions=new Foldout {text="Tracker launch options",value=false};launchOptions.AddToClassList("editor-disclosure");advanced.Add(launchOptions);
-            var trackerSchema=ConfigSchema.Child(rigSchema,"tracker");
-            foreach(var option in ((JObject)trackerSchema["properties"]).Properties().Where(option=>option.Name!="executablePath"&&option.Name!="configFile"))
-                launchOptions.Add(Setting(Workspace.System,new[]{"configs",index.ToString(),"tracker",option.Name},(JObject)option.Value,rig["tracker"] as JObject,trackerSchema));
-            // A hardware label may change while editing. View identity follows its
-            // array slot so renaming VR2 does not close its form or lose focus.
-            fold.viewDataKey="apparatus-rig-slot-"+index;
-            foreach(var element in fold.Query<VisualElement>().ToList())
-                if(!string.IsNullOrEmpty(element.name)&&element.name.Contains("-"+id))
-                    element.viewDataKey=element.name.Replace("-"+id,"-slot-"+index);
+                if (number < minimum || number > maximum)
+                    throw new ArgumentException((string.IsNullOrEmpty(label) ? name : label) + " must be between " + minimum + " and " + maximum + ".");
+                change(number);
+            });
+            return field;
         }
-        private void BuildFaceNet(VisualElement parent,JObject rig,int index,string id)
+
+        private TextField ApparatusText(string label, string name, string value, Action<string> change, string help)
         {
-            string order=DesktopApparatusProfile.Order(rig);
-            var previews=Row("apparatus-face-previews");parent.Add(previews);
-            var net=new VisualElement {name="apparatus-net-"+id};net.AddToClassList("apparatus-face-net");previews.Add(net);
-            for(int row=0;row<3;row++)
+            var field = new TextField(label) { name = name, value = value ?? "", isDelayed = true, tooltip = help };
+            field.AddToClassList("apparatus-input");
+            BindDelayedText(field, change);
+            return field;
+        }
+
+        private void BuildFaceNet(VisualElement parent, JObject rig, int index, string id)
+        {
+            string order = DesktopApparatusProfile.Order(rig);
+            var previews = Row("apparatus-face-previews");
+            previews.style.minHeight = 204;
+            parent.Add(previews);
+
+            var net = new VisualElement { name = "apparatus-net-" + id };
+            net.AddToClassList("apparatus-face-net");
+            previews.Add(net);
+
+            for (int r = 0; r < 3; r++)
             {
-                var line=Row("apparatus-net-row");net.Add(line);
-                for(int col=0;col<4;col++)
+                var line = Row("apparatus-net-row");
+                net.Add(line);
+                for (int c = 0; c < 4; c++)
                 {
-                    char face=row==0&&col==1?'U':row==2&&col==1?'D':row==1?new[]{'L','F','R','B'}[col]:'\0';
-                    if(face=='\0'){var blank=new VisualElement();blank.AddToClassList("apparatus-net-blank");line.Add(blank);continue;}
-                    int slot=order.IndexOf(face);char chosen=face;
-                    var button=StudioButton("",null,()=>StudioEdit(Workspace.System,r=>{
-                        var target=(JObject)r["configs"][index];string current=DesktopApparatusProfile.Order(target);
-                        DesktopApparatusProfile.SetOrder(target,current.IndexOf(chosen)>=0?current.Replace(chosen.ToString(),""):current+chosen);
-                    },false),"apparatus-face");button.name="apparatus-face-"+id+"-"+face;button.EnableInClassList("is-enabled",slot>=0);
-                    button.Add(new Label(face.ToString()){pickingMode=PickingMode.Ignore});button.Add(SessionLabel(DesktopApparatusProfile.FaceName(face),"apparatus-face-name"));button.Add(SessionLabel(slot<0?"Off":"Slot "+(slot+1),"apparatus-face-slot"));
-                    button.tooltip=face+" · "+DesktopApparatusProfile.FaceName(face)+(slot<0?" is not rendered. Click to append it to the output order.":" is output slot "+(slot+1)+". Click to remove this face; at least one face remains required.");line.Add(button);
-                }
-            }
-            var strip=new VisualElement();strip.AddToClassList("apparatus-strip-preview");previews.Add(strip);strip.Add(SessionLabel("Output order","apparatus-eyebrow"));
-            var tiles=Row("apparatus-strip-tiles");strip.Add(tiles);
-            tiles.style.flexDirection=rig["horizontal"]==null||DesktopApparatusProfile.Flag(rig["horizontal"])?FlexDirection.Row:FlexDirection.Column;
-            for(int slot=0;slot<6;slot++){var tile=new VisualElement();tile.AddToClassList("apparatus-strip-tile");bool active=slot<order.Length;tile.EnableInClassList("inactive-tile",!active);tile.Add(new Label(active?order[slot].ToString():"—"));tile.Add(SessionLabel(active?(slot+1).ToString():"Off","apparatus-face-slot"));tiles.Add(tile);}
-            strip.Add(SessionLabel((rig["horizontal"]==null||DesktopApparatusProfile.Flag(rig["horizontal"])?"Left → right":"Top → bottom")+" · "+rig["ledPanelWidth"]+" × "+rig["ledPanelHeight"]+" pixels per face","apparatus-note"));
-        }
-        private void BuildApparatusDisplayMap(VisualElement parent,JObject system)
-        {
-            var section=new VisualElement();section.AddToClassList("apparatus-map-section");parent.Add(section);section.Add(SessionHeading("Display layout","system","Exact stimulus pixels, separate from the operator UI."));
-            var rigs=DesktopApparatusProfile.Rigs(system).ToList();
-            foreach(int display in rigs.Select(r=>ApparatusOutputDisplay(r)).Distinct().OrderBy(n=>n))
-            {
-                bool attached=display>=0&&display<Display.displays.Length;
-                int width=attached?Display.displays[display].systemWidth:0,height=attached?Display.displays[display].systemHeight:0;
-                if(display==0){width=Screen.width;height=Screen.height;}
-                bool estimated=width<=0||height<=0;
-                if(estimated){width=Math.Max(1920,rigs.Where(r=>ApparatusOutputDisplay(r)==display).Select(r=>PixelBounds(r).Item3).DefaultIfEmpty(1920).Max());height=Math.Max(1080,rigs.Where(r=>ApparatusOutputDisplay(r)==display).Select(r=>PixelBounds(r).Item4).DefaultIfEmpty(1080).Max());}
-                section.Add(SessionLabel("Display "+(display+1)+" · "+width+" × "+height+" px"+(attached?"":" · not connected")+(estimated?" · preview extent":""),"apparatus-map-label"));
-                var map=new VisualElement {name="apparatus-display-map-"+display};map.AddToClassList("apparatus-display-map");section.Add(map);
-                float aspect=(float)width/height;
-                map.style.width=210f*aspect;
-                map.RegisterCallback<GeometryChangedEvent>(e=>{
-                    float drawnWidth=Mathf.Min(e.newRect.width,e.newRect.height*aspect);
-                    float drawnHeight=drawnWidth/aspect;
-                    float originX=(e.newRect.width-drawnWidth)*.5f,originY=(e.newRect.height-drawnHeight)*.5f;
-                    // Use one pixel scale on both axes. Percentage rectangles
-                    // are independently rounded by Yoga and can turn equal
-                    // panel dimensions into 25 × 26 px rectangles.
-                    float units=drawnWidth/width,backing=panel!=null?panel.scale:1;
-                    float Snap(double pixels)=>Mathf.Round((float)pixels*units*backing)/backing;
-                    foreach(var cell in map.Children())
-                        if(cell.userData is ApparatusPreviewCell bounds)
-                        {
-                            cell.style.left=originX+Snap(bounds.Left);cell.style.top=originY+Snap(bounds.Top);
-                            cell.style.width=Snap(bounds.Width);cell.style.height=Snap(bounds.Height);
-                        }
-                });
-                var legends=new ScrollView {name="apparatus-map-legends-"+display,horizontalScrollerVisibility=ScrollerVisibility.Hidden};
-                legends.AddToClassList("apparatus-map-legends");section.Add(legends);
-                var warnings=new List<string>();
-                foreach(var rig in rigs.Where(r=>ApparatusOutputDisplay(r)==display))
-                {
-                    string id=(string)rig["vrId"];string order=DesktopApparatusProfile.Order(rig);bool horizontal=rig["horizontal"]==null||DesktopApparatusProfile.Flag(rig["horizontal"]);int pw=Math.Max(1,DesktopApparatusProfile.Integer(rig["ledPanelWidth"],128)),ph=Math.Max(1,DesktopApparatusProfile.Integer(rig["ledPanelHeight"],128));
-                    bool desktop=DesktopApparatusProfile.Flag(rig["desktopPreview"]);
-                    for(int slot=0;slot<order.Length;slot++)
+                    char face = r == 0 && c == 1 ? 'U' : r == 2 && c == 1 ? 'D' : r == 1 ? new[] { 'L', 'F', 'R', 'B' }[c] : '\0';
+                    if (face == '\0')
                     {
-                        double left=desktop?0d:(DesktopApparatusProfile.Integer(rig["startCol"],0)+(horizontal?slot:0))*(double)pw;
-                        double top=desktop?0d:(DesktopApparatusProfile.Integer(rig["startRow"],0)+(horizontal?0:slot))*(double)ph;
-                        double panelWidth=desktop?width:pw,panelHeight=desktop?height:ph;
-                        var cell=new Label(order[slot].ToString()){name="apparatus-pixel-"+id+"-"+slot};cell.AddToClassList("apparatus-pixel-cell");
-                        var colors=new[]{new Color(.20f,.43f,.42f),new Color(.23f,.38f,.57f),new Color(.48f,.37f,.20f),new Color(.39f,.29f,.48f),new Color(.49f,.27f,.28f),new Color(.22f,.43f,.49f)};
-                        cell.style.backgroundColor=colors[rigs.IndexOf(rig)%colors.Length];
-                        cell.userData=new ApparatusPreviewCell {Left=left,Top=top,Width=panelWidth,Height=panelHeight};
-                        cell.tooltip=id+" · "+order[slot]+" "+DesktopApparatusProfile.FaceName(order[slot])+" · slot "+(slot+1)+"\n"+panelWidth+" × "+panelHeight+" px at ("+left+", "+top+") from the top-left.";map.Add(cell);
-                        if(left<0||top<0||left+panelWidth>width||top+panelHeight>height)warnings.Add(id+" "+order[slot]+" exceeds this display’s preview bounds. Check panel size and start row/column.");
+                        var blank = new VisualElement();
+                        blank.AddToClassList("apparatus-net-blank");
+                        line.Add(blank);
+                        continue;
                     }
-                    legends.Add(SessionLabel(id+" · "+order+" · "+(desktop?"full display":pw+" × "+ph+" px / face · row "+rig["startRow"]+", column "+rig["startCol"]),"apparatus-map-legend"));
+                    int slot = order.IndexOf(face);
+                    char chosen = face;
+                    var button = StudioButton("", null, () => StudioEdit(Workspace.System, rootToken =>
+                    {
+                        var target = (JObject)rootToken["configs"][index];
+                        string current = DesktopApparatusProfile.Order(target);
+                        DesktopApparatusProfile.SetOrder(target, current.IndexOf(chosen) >= 0 ? current.Replace(chosen.ToString(), "") : current + chosen);
+                    }, false), "apparatus-face");
+                    button.name = "apparatus-face-" + id + "-" + face;
+                    button.EnableInClassList("is-enabled", slot >= 0);
+                    button.Add(new Label(face.ToString()) { pickingMode = PickingMode.Ignore });
+                    button.Add(SessionLabel(DesktopApparatusProfile.FaceName(face), "apparatus-face-name"));
+                    button.Add(SessionLabel(slot < 0 ? "Off" : "Slot " + (slot + 1), "apparatus-face-slot"));
+                    button.tooltip = face + " · " + DesktopApparatusProfile.FaceName(face) +
+                        (slot < 0 ? " is off. Click to append it to the output strip." : " is slot " + (slot + 1) + ". Click to remove.");
+                    line.Add(button);
                 }
-                var validation=SessionLabel(warnings.Count==0?"Panel rectangles fit this display.":warnings[0]+(warnings.Count>1?" ("+warnings.Count+" issues)":""),"apparatus-map-validation");
-                validation.EnableInClassList("has-warning",warnings.Count>0);validation.tooltip=string.Join("\n",warnings);section.Add(validation);
+            }
+
+            var strip = new VisualElement();
+            strip.AddToClassList("apparatus-strip-preview");
+            previews.Add(strip);
+            strip.Add(SessionLabel("OUTPUT STRIP ORDER", "apparatus-eyebrow"));
+            var tiles = Row("apparatus-strip-tiles");
+            strip.Add(tiles);
+            tiles.style.flexDirection = rig["horizontal"] == null || DesktopApparatusProfile.Flag(rig["horizontal"]) ? FlexDirection.Row : FlexDirection.Column;
+            for (int slot = 0; slot < 6; slot++)
+            {
+                var tile = new VisualElement();
+                tile.AddToClassList("apparatus-strip-tile");
+                bool active = slot < order.Length;
+                tile.EnableInClassList("inactive-tile", !active);
+                tile.Add(new Label(active ? order[slot].ToString() : "—"));
+                tile.Add(SessionLabel(active ? (slot + 1).ToString(CultureInfo.InvariantCulture) : "Off", "apparatus-face-slot"));
+                tiles.Add(tile);
+            }
+            strip.Add(SessionLabel(
+                (rig["horizontal"] == null || DesktopApparatusProfile.Flag(rig["horizontal"]) ? "Left → right" : "Top → bottom") +
+                " · " + (rig["ledPanelWidth"] ?? 128) + " × " + (rig["ledPanelHeight"] ?? 128) + " px / face",
+                "apparatus-note"));
+        }
+
+        private void BuildApparatusDisplayMap(VisualElement parent, JObject system)
+        {
+            var section = new VisualElement { name = "apparatus-layout-details" };
+            section.AddToClassList("apparatus-map-section");
+            section.style.maxWidth = 1120;
+            parent.Add(section);
+            section.Add(SessionHeading("Interactive Display Pixel Map", "led-panels", "Exact stimulus pixels (click a rig strip to select and edit that station)."));
+
+            var rigs = DesktopApparatusProfile.Rigs(system).ToList();
+            foreach (int display in rigs.Select(r => ApparatusOutputDisplay(r)).Distinct().OrderBy(n => n))
+            {
+                bool attached = display >= 0 && display < Display.displays.Length;
+                int width = attached ? Display.displays[display].systemWidth : 0, height = attached ? Display.displays[display].systemHeight : 0;
+                if (display == 0) { width = Screen.width; height = Screen.height; }
+                bool estimated = width <= 0 || height <= 0;
+                if (estimated)
+                {
+                    width = Math.Max(1920, rigs.Where(r => ApparatusOutputDisplay(r) == display).Select(r => PixelBounds(r).Item3).DefaultIfEmpty(1920).Max());
+                    height = Math.Max(1080, rigs.Where(r => ApparatusOutputDisplay(r) == display).Select(r => PixelBounds(r).Item4).DefaultIfEmpty(1080).Max());
+                }
+                section.Add(SessionLabel(
+                    "Display " + (display + 1) + " · " + width + " × " + height + " px" +
+                    (attached ? "" : " · not connected") + (estimated ? " · preview extent" : ""),
+                    "apparatus-map-label"));
+
+                var map = new VisualElement { name = "apparatus-display-map-" + display };
+                map.AddToClassList("apparatus-display-map");
+                section.Add(map);
+                float aspect = (float)width / height;
+                map.style.width = 210f * aspect;
+                map.RegisterCallback<GeometryChangedEvent>(e =>
+                {
+                    float drawnWidth = Mathf.Min(e.newRect.width, e.newRect.height * aspect);
+                    float drawnHeight = drawnWidth / aspect;
+                    float originX = (e.newRect.width - drawnWidth) * .5f, originY = (e.newRect.height - drawnHeight) * .5f;
+                    float units = drawnWidth / width, backing = panel != null ? panel.scale : 1;
+                    float Snap(double pixels) => Mathf.Round((float)pixels * units * backing) / backing;
+                    foreach (var cell in map.Children())
+                    {
+                        if (cell.userData is ApparatusPreviewCell bounds)
+                        {
+                            cell.style.left = originX + Snap(bounds.Left);
+                            cell.style.top = originY + Snap(bounds.Top);
+                            cell.style.width = Snap(bounds.Width);
+                            cell.style.height = Snap(bounds.Height);
+                        }
+                    }
+                });
+
+                var legends = new ScrollView { name = "apparatus-map-legends-" + display, horizontalScrollerVisibility = ScrollerVisibility.Hidden };
+                legends.AddToClassList("apparatus-map-legends");
+                section.Add(legends);
+
+                var warnings = new List<string>();
+                foreach (var rig in rigs.Where(r => ApparatusOutputDisplay(r) == display))
+                {
+                    int rigIndex = rigs.IndexOf(rig);
+                    bool isSelectedRig = rigIndex == selectedApparatusRigIndex;
+                    string id = (string)rig["vrId"];
+                    string order = DesktopApparatusProfile.Order(rig);
+                    bool horizontal = rig["horizontal"] == null || DesktopApparatusProfile.Flag(rig["horizontal"]);
+                    int pw = Math.Max(1, DesktopApparatusProfile.Integer(rig["ledPanelWidth"], 128));
+                    int ph = Math.Max(1, DesktopApparatusProfile.Integer(rig["ledPanelHeight"], 128));
+                    bool desktop = DesktopApparatusProfile.Flag(rig["desktopPreview"]);
+
+                    for (int slot = 0; slot < order.Length; slot++)
+                    {
+                        double left = desktop ? 0d : (DesktopApparatusProfile.Integer(rig["startCol"], 0) + (horizontal ? slot : 0)) * (double)pw;
+                        double top = desktop ? 0d : (DesktopApparatusProfile.Integer(rig["startRow"], 0) + (horizontal ? 0 : slot)) * (double)ph;
+                        double panelWidth = desktop ? width : pw, panelHeight = desktop ? height : ph;
+
+                        var cell = new Label(order[slot].ToString()) { name = "apparatus-pixel-" + id + "-" + slot };
+                        cell.AddToClassList("apparatus-pixel-cell");
+                        var colors = new[]
+                        {
+                            new Color(.16f, .45f, .43f),
+                            new Color(.20f, .38f, .57f),
+                            new Color(.46f, .35f, .19f),
+                            new Color(.37f, .28f, .48f),
+                            new Color(.47f, .26f, .28f),
+                            new Color(.20f, .42f, .49f)
+                        };
+                        cell.style.backgroundColor = colors[rigIndex % colors.Length];
+                        if (isSelectedRig)
+                        {
+                            cell.style.borderTopColor = cell.style.borderBottomColor =
+                                cell.style.borderLeftColor = cell.style.borderRightColor = new Color(.18f, .83f, .75f);
+                        }
+                        cell.userData = new ApparatusPreviewCell { Left = left, Top = top, Width = panelWidth, Height = panelHeight };
+                        cell.tooltip = $"{id} · {order[slot]} {DesktopApparatusProfile.FaceName(order[slot])} · slot {slot + 1}\n" +
+                            $"{panelWidth} × {panelHeight} px at ({left}, {top}). Click to select {id}.";
+                        int targetIdx = rigIndex;
+                        cell.RegisterCallback<ClickEvent>(_ => Guard(() => SelectApparatusRig(targetIdx)));
+                        map.Add(cell);
+
+                        if (left < 0 || top < 0 || left + panelWidth > width || top + panelHeight > height)
+                            warnings.Add($"{id} {order[slot]} exceeds Display {display + 1} bounds ({width} × {height} px).");
+                    }
+
+                    legends.Add(SessionLabel(
+                        id + " · " + order + " · " + (desktop ? "full display" : pw + " × " + ph + " px / face · row " + rig["startRow"] + ", col " + rig["startCol"]),
+                        "apparatus-map-legend"));
+                }
+
+                var validationRow = Row();
+                validationRow.style.justifyContent = Justify.SpaceBetween;
+                var validation = SessionLabel(
+                    warnings.Count == 0
+                        ? "✓ All panel rectangles fit cleanly inside this display."
+                        : warnings[0] + (warnings.Count > 1 ? $" ({warnings.Count} bounds issues)" : ""),
+                    "apparatus-map-validation");
+                validation.EnableInClassList("has-warning", warnings.Count > 0);
+                validation.tooltip = string.Join("\n", warnings);
+                validation.style.flexGrow = 1;
+                validationRow.Add(validation);
+
+                if (warnings.Count > 0)
+                {
+                    var autoStackFix = StudioButton("Stack Rows", "led-panels", () =>
+                        StudioEdit(Workspace.System, r => DesktopApparatusProfile.StackRows((JObject)r, ApparatusDisplayFallback)), "mini");
+                    autoStackFix.name = "apparatus-map-stack-fix-" + display;
+                    autoStackFix.tooltip = "Repack rig strips onto non-overlapping rows starting at column 0.";
+                    validationRow.Add(autoStackFix);
+                }
+                section.Add(validationRow);
             }
         }
+
         private sealed class ApparatusPreviewCell
-        { public double Left,Top,Width,Height; }
-        private static Tuple<int,int,int,int> PixelBounds(JObject rig)
         {
-            int width=Math.Max(1,DesktopApparatusProfile.Integer(rig["ledPanelWidth"],128)),height=Math.Max(1,DesktopApparatusProfile.Integer(rig["ledPanelHeight"],128));
-            bool horizontal=rig["horizontal"]==null||DesktopApparatusProfile.Flag(rig["horizontal"]);int faces=DesktopApparatusProfile.Order(rig).Length;
-            return Tuple.Create(DesktopApparatusProfile.Integer(rig["startCol"],0)*width,DesktopApparatusProfile.Integer(rig["startRow"],0)*height,(DesktopApparatusProfile.Integer(rig["startCol"],0)+(horizontal?faces:1))*width,(DesktopApparatusProfile.Integer(rig["startRow"],0)+(horizontal?1:faces))*height);
+            public double Left, Top, Width, Height;
+        }
+
+        private static Tuple<int, int, int, int> PixelBounds(JObject rig)
+        {
+            int width = Math.Max(1, DesktopApparatusProfile.Integer(rig["ledPanelWidth"], 128));
+            int height = Math.Max(1, DesktopApparatusProfile.Integer(rig["ledPanelHeight"], 128));
+            bool horizontal = rig["horizontal"] == null || DesktopApparatusProfile.Flag(rig["horizontal"]);
+            int faces = DesktopApparatusProfile.Order(rig).Length;
+            return Tuple.Create(
+                DesktopApparatusProfile.Integer(rig["startCol"], 0) * width,
+                DesktopApparatusProfile.Integer(rig["startRow"], 0) * height,
+                (DesktopApparatusProfile.Integer(rig["startCol"], 0) + (horizontal ? faces : 1)) * width,
+                (DesktopApparatusProfile.Integer(rig["startRow"], 0) + (horizontal ? 1 : faces)) * height);
         }
     }
 }
