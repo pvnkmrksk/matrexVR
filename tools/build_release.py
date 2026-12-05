@@ -31,6 +31,14 @@ LINUX_STARTUP = ('tools/linux_startup/launch.c', 'tools/linux_startup/launch.sh'
 def git(*args):
     return subprocess.check_output(['git', *args], cwd=ROOT)
 
+
+def revision_tracked_files(revision, *paths):
+    probe = subprocess.run(['git', 'cat-file', '-e', revision + '^{commit}'],
+                           cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    if probe.returncode != 0:
+        return set()
+    return set(git('ls-tree', '-r', '--name-only', revision, '--', *paths).decode().splitlines())
+
 def prepare(ref, project):
     project.mkdir(parents=True, exist_ok=False)
     tracked = set(git('ls-tree', '-r', '--name-only', ref).decode().splitlines())
@@ -111,7 +119,7 @@ def stage_mcp_adapter(stage, platform, revision):
     Historical releases without MCP remain reproducible without adding a new
     endpoint or mismatched current adapter to an old player.
     """
-    tracked = set(git('ls-tree', '-r', '--name-only', revision, '--', *MCP_SOURCE_FILES).decode().splitlines())
+    tracked = revision_tracked_files(revision, *MCP_SOURCE_FILES)
     if not tracked:
         return None
     if tracked != set(MCP_SOURCE_FILES):
@@ -132,7 +140,7 @@ def stage_desktop_entrypoints(stage, platform, revision, project):
     """Ship the pinned data guide and, on Linux, the portable launcher."""
     guide = project / RUN_DATA_GUIDE
     payloads = [('RUN-DATA.md', guide.read_bytes(), 0o644)] if guide.is_file() else []
-    if platform == 'Linux' and git('ls-tree', '-r', '--name-only', revision, '--', LINUX_LAUNCHER).strip():
+    if platform == 'Linux' and revision_tracked_files(revision, LINUX_LAUNCHER):
         payloads.append(('Open MATREX VR.sh', git('show', revision + ':' + LINUX_LAUNCHER), 0o755))
     for name, payload, mode in payloads:
         destination = stage / name
@@ -143,7 +151,7 @@ def stage_desktop_entrypoints(stage, platform, revision, project):
 
 def stage_linux_startup(stage, revision):
     """Replace the package's click target with a native launcher built from the pinned source."""
-    if not git('ls-tree', '-r', '--name-only', revision, '--', LINUX_STARTUP[0]).strip():
+    if not revision_tracked_files(revision, LINUX_STARTUP[0]):
         return []
     source, script = (git('show', revision + ':' + name) for name in LINUX_STARTUP)
     entry = stage / TARGETS['Linux'][2]

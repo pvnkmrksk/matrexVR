@@ -19,6 +19,11 @@ public sealed class ConfigurationSchemaBuilder : IPreprocessBuildWithReport
     public int callbackOrder => 0;
     public void OnPreprocessBuild(BuildReport report) => Generate();
     private static readonly DefaultContractResolver Resolver = new DefaultContractResolver();
+    private const double FloatSchemaLimit = 3.40282347E+38d;
+    private static string FormatEnumDefault(Enum value) =>
+        value is CameraClearFlags flags && flags == CameraClearFlags.SolidColor
+            ? nameof(CameraClearFlags.SolidColor)
+            : value.ToString();
     [MenuItem("Tools/Experiment setup/Open setup screen (Play)")]
     public static void Preview()
     {
@@ -262,7 +267,7 @@ public sealed class ConfigurationSchemaBuilder : IPreprocessBuildWithReport
         else if(type==typeof(float) || type==typeof(double) || type==typeof(decimal))
         {
             result["type"]="number";
-            if(type==typeof(float)) { result["minimum"]=-float.MaxValue; result["maximum"]=float.MaxValue; }
+            if(type==typeof(float)) { result["minimum"]=-FloatSchemaLimit; result["maximum"]=FloatSchemaLimit; }
         }
         else if(typeof(IDictionary).IsAssignableFrom(type)) { result["type"]="object"; result["additionalProperties"]=true; }
         else if(type.IsArray || (type.IsGenericType && typeof(IEnumerable).IsAssignableFrom(type)))
@@ -284,7 +289,7 @@ public sealed class ConfigurationSchemaBuilder : IPreprocessBuildWithReport
                     {
                         object value=instance==null?null:property.ValueProvider.GetValue(instance);
                         if(value==null || value is string || value.GetType().IsPrimitive || value is Enum)
-                            child["default"]=value==null?JValue.CreateNull():value is Enum?new JValue(value.ToString()):JToken.FromObject(value);
+                            child["default"]=value==null?JValue.CreateNull():value is Enum?new JValue(FormatEnumDefault((Enum)value)):value is float f?(f>=float.MaxValue?new JValue(FloatSchemaLimit):f<=-float.MaxValue?new JValue(-FloatSchemaLimit):JToken.FromObject(f)):JToken.FromObject(value);
                         else if(value is Vector3 vector)
                             child["default"]=new JObject { ["x"]=vector.x,["y"]=vector.y,["z"]=vector.z };
                         else if(!property.PropertyType.IsArray && !typeof(IEnumerable).IsAssignableFrom(property.PropertyType))

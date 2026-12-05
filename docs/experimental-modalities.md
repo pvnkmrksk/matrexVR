@@ -28,7 +28,7 @@ Presenting 360° sinusoidal, square-wave, sawtooth, checkerboard, or coherent ra
 ### 2. Simple visual stimuli: dots, vertical bars, and moving bands
 Simple reductionist stimuli require no custom scene—configure them directly in JSON:
 - **Vertical bar fixation / stripe tracking (`Choice` or `Optomotor`):**
-  - *Closed-loop landmark bar in `Choice`:* Add one `ScalingCylinder` or `Cylinder` in `objects[]` with polar coordinates (`"polar": {"radius": 100, "angleDegrees": 0}`), `"material": "Black"` against `"uniformSkyColor": {"r": 1, "g": 1, "b": 1}`, or enable `visualAngleDegrees` on `ScalingCylinder` to hold constant subtended angular width regardless of walking distance!
+  - *Closed-loop landmark bar in `Choice`:* Add one `ScalingCylinder` or `Cylinder` in `objects[]` with polar coordinates (`"position": {"radius": 100, "angle": 0, "height": 0}`), `"material": "Black"` against `"uniformSkyColor": {"r": 1, "g": 1, "b": 1}`, or enable `visualAngleDegrees` on `ScalingCylinder` to hold constant subtended angular width regardless of walking distance!
   - *Pure angular bar on the 360° sphere in `Optomotor`:* Set `frequency: 1`, `waveform: "Square"`, `contrast: 1.0`, and `dutyCycle: 0.0833` (30° / 360° bar) with `closedLoopOrientation: true` and `speed: 0`.
 - **Single or plural dots (`Kannadi`/`Swarm` or `Choice`):**
   - Use `agentVisual: "Bogong"` with `bogongVisual: { "shape": "Dot", "sizeMode": "Angular", "angularSizeDegrees": 2.5, "flickerHz": 0 }` for constant-subtense dots, or `Choice` `Sphere` / Vincent dot-barrage `.glb` recipes (`docs/vincent-dot-barrage.md`).
@@ -38,7 +38,7 @@ Simple reductionist stimuli require no custom scene—configure them directly in
 - **Built-in shapes or custom `.glb` upload:** Set `"type"` to a scene catalog prefab (`Cylinder`, `ScalingCylinder`, `Sphere`, `Cube`, `tree01`, `Lemon Tree 1`, etc.) **or** set `"modelPath": "Models/MyStimulus.glb"` (or import a `.blend` file via **Import Blender…** in the GUI). Self-contained GLB 2.0 files are validated pre-start by `ConfigWorkspace` and archived byte-for-byte in `Configs/Snapshots/` for replay.
 - **Setting physical size, scale, and position:**
   - *Cartesian placement:* `"position": {"x": -40, "y": 0, "z": 120}` and `"rotation": {"x": 0, "y": 0, "z": 0}`.
-  - *Egocentric polar placement:* `"polar"` / angular distance & azimuth around the start origin (visualized live on the 2D Top-Down Arena Map in `Stimulus Studio`).
+  - *Egocentric polar placement:* `"position": {"radius": 100, "angle": 30, "height": 0}` in `Choice` (`SceneObjectConfig`) or `"polar": {"radius": 100, "angle": 30, "height": 0}` in `Choice_desync` (`DynamicSequenceController`), visualized live on the 2D Top-Down Arena Map in `Stimulus Studio`.
   - *Sizing:* Use `"scale": {"x": 1, "y": 1, "z": 1}` for multiplier scaling, `"targetSizeMeters": 0.15` to normalize an imported `.glb`'s longest bounding-box dimension to an exact physical size, or `"visualAngleDegrees": 15` (`ScaleWithDistance`) for distance-invariant angular size. Set `"groundOnTerrain": true` to rest the mesh's lowest vertex (`bounds.min.y`) cleanly on uneven terrain.
 - **Placing who is where across rigs (`VR1`–`VR16`):**
   - Per-rig starting poses (`vrConfigs[]` / `mirrorSpawn`: `"Grid"` or `"Random"`) place each animal independently, while `visibilityMatrix` (`16×16` observer-by-source matrix) controls whether animals run in isolated private arenas or observe specific peers in shared social space.

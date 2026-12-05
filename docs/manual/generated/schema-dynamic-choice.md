@@ -122,8 +122,8 @@ Narrow elevated or textured walking-corridor surface settings for ant/walking pa
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `85.0` |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 
 ### `intertrial.pathGround.pathVisible`
 
@@ -182,8 +182,8 @@ Duration in seconds before a time-based trial step automatically advances.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 
 UI `visibleWhen`: `{"property":"type","oneOf":["time"]}`. This governs the form, not removal of stored values.
 
@@ -232,8 +232,8 @@ Legacy scalar size field retained for compatibility; prefer explicit trigger.siz
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `1.5` |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 | UI soft slider range | `{"min":0.01,"max":5.0,"step":0.01}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"type","oneOf":["area"]}`. This governs the form, not removal of stored values.
@@ -259,8 +259,8 @@ Horizontal radius (in scene units: cm for walking arenas) of a cylindrical spati
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 
 UI `visibleWhen`: `{"property":"type","oneOf":["area"]}`. This governs the form, not removal of stored values.
 
@@ -273,8 +273,8 @@ Vertical height in scene units (for cylindrical zones or polar object elevation)
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 
 UI `visibleWhen`: `{"property":"type","oneOf":["area"]}`. This governs the form, not removal of stored values.
 
@@ -288,8 +288,8 @@ Positive timeout, otherwise wait indefinitely for area event.
 | Required by parent schema | No |
 | Default | `0.0` |
 | UI unit label | seconds |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 
 UI `visibleWhen`: `{"property":"type","oneOf":["area"]}`. This governs the form, not removal of stored values.
 
@@ -364,8 +364,8 @@ Model animation playback multiplier. 1 uses the model's authored timing; 0 freez
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `1.0` |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 
 ### `intertrial.objects[].targetSizeMeters`
 
@@ -376,8 +376,8 @@ Automatic physical bounding-box size in metres: scales imported .glb models or p
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 
 ### `intertrial.objects[].enableCollider`
 
@@ -629,8 +629,8 @@ Horizontal radius (in scene units: cm for walking arenas) of a cylindrical spati
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 
 ### `intertrial.objects[].polar.angle`
 
@@ -641,8 +641,8 @@ Polar angle in degrees. Zero points along Unity +Z/north; positive 90 points +X/
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 
 ### `intertrial.objects[].polar.height`
 
@@ -653,8 +653,8 @@ Vertical height in scene units (for cylindrical zones or polar object elevation)
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 
 ### `intertrial.objects[].scale`
 
@@ -676,8 +676,8 @@ X component. Unity +X points right/east. Distances use scene units: metres on te
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 
 ### `intertrial.objects[].scale.y`
 
@@ -688,8 +688,8 @@ Y component. Unity +Y points up. Distances use scene units: metres on terrain, c
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 
 ### `intertrial.objects[].scale.z`
 
@@ -700,8 +700,8 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 
 ### `intertrial.objects[].material`
 
@@ -753,8 +753,8 @@ Angular size for prefabs with ScaleWithDistance; example 10.
 | Required by parent schema | No |
 | Default | `0.0` |
 | UI unit label | degrees |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 
 ### `intertrial.objects[].randomInitialRotation`
 
@@ -776,8 +776,8 @@ Mean heading or object yaw angle in degrees (0° = +Z / North, +90° = +X / East
 | Required by parent schema | No |
 | Default | `0.0` |
 | UI unit label | degrees |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 | UI soft slider range | `{"min":-180.0,"max":180.0,"step":1.0}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `intertrial.objects[].prefab`
@@ -858,7 +858,7 @@ Camera background clearing mode, such as Skybox or SolidColor. SolidColor uses t
 | --- | --- |
 | Type | `string or integer` |
 | Required by parent schema | No |
-| Default | `"Color"` |
+| Default | `"SolidColor"` |
 | `enum` | `["Skybox","Color","SolidColor","Depth","Nothing",1,2,2,3,4]` |
 
 ### `intertrial.camera[].bgColor`
@@ -1041,8 +1041,8 @@ Positive delay before swapping object colors; 0 disables.
 | Required by parent schema | No |
 | Default | `0.0` |
 | UI unit label | seconds |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 
 ## steps group
 
@@ -1096,8 +1096,8 @@ Narrow elevated or textured walking-corridor surface settings for ant/walking pa
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `85.0` |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 
 ### `steps[].pathGround.pathVisible`
 
@@ -1156,8 +1156,8 @@ Duration in seconds before a time-based trial step automatically advances.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 
 UI `visibleWhen`: `{"property":"type","oneOf":["time"]}`. This governs the form, not removal of stored values.
 
@@ -1206,8 +1206,8 @@ Legacy scalar size field retained for compatibility; prefer explicit trigger.siz
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `1.5` |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 | UI soft slider range | `{"min":0.01,"max":5.0,"step":0.01}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"type","oneOf":["area"]}`. This governs the form, not removal of stored values.
@@ -1233,8 +1233,8 @@ Horizontal radius (in scene units: cm for walking arenas) of a cylindrical spati
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 
 UI `visibleWhen`: `{"property":"type","oneOf":["area"]}`. This governs the form, not removal of stored values.
 
@@ -1247,8 +1247,8 @@ Vertical height in scene units (for cylindrical zones or polar object elevation)
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 
 UI `visibleWhen`: `{"property":"type","oneOf":["area"]}`. This governs the form, not removal of stored values.
 
@@ -1262,8 +1262,8 @@ Positive timeout, otherwise wait indefinitely for area event.
 | Required by parent schema | No |
 | Default | `0.0` |
 | UI unit label | seconds |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 
 UI `visibleWhen`: `{"property":"type","oneOf":["area"]}`. This governs the form, not removal of stored values.
 
@@ -1338,8 +1338,8 @@ Model animation playback multiplier. 1 uses the model's authored timing; 0 freez
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `1.0` |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 
 ### `steps[].objects[].targetSizeMeters`
 
@@ -1350,8 +1350,8 @@ Automatic physical bounding-box size in metres: scales imported .glb models or p
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 
 ### `steps[].objects[].enableCollider`
 
@@ -1603,8 +1603,8 @@ Horizontal radius (in scene units: cm for walking arenas) of a cylindrical spati
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 
 ### `steps[].objects[].polar.angle`
 
@@ -1615,8 +1615,8 @@ Polar angle in degrees. Zero points along Unity +Z/north; positive 90 points +X/
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 
 ### `steps[].objects[].polar.height`
 
@@ -1627,8 +1627,8 @@ Vertical height in scene units (for cylindrical zones or polar object elevation)
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 
 ### `steps[].objects[].scale`
 
@@ -1650,8 +1650,8 @@ X component. Unity +X points right/east. Distances use scene units: metres on te
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 
 ### `steps[].objects[].scale.y`
 
@@ -1662,8 +1662,8 @@ Y component. Unity +Y points up. Distances use scene units: metres on terrain, c
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 
 ### `steps[].objects[].scale.z`
 
@@ -1674,8 +1674,8 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 
 ### `steps[].objects[].material`
 
@@ -1727,8 +1727,8 @@ Angular size for prefabs with ScaleWithDistance; example 10.
 | Required by parent schema | No |
 | Default | `0.0` |
 | UI unit label | degrees |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 
 ### `steps[].objects[].randomInitialRotation`
 
@@ -1750,8 +1750,8 @@ Mean heading or object yaw angle in degrees (0° = +Z / North, +90° = +X / East
 | Required by parent schema | No |
 | Default | `0.0` |
 | UI unit label | degrees |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 | UI soft slider range | `{"min":-180.0,"max":180.0,"step":1.0}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `steps[].objects[].prefab`
@@ -1832,7 +1832,7 @@ Camera background clearing mode, such as Skybox or SolidColor. SolidColor uses t
 | --- | --- |
 | Type | `string or integer` |
 | Required by parent schema | No |
-| Default | `"Color"` |
+| Default | `"SolidColor"` |
 | `enum` | `["Skybox","Color","SolidColor","Depth","Nothing",1,2,2,3,4]` |
 
 ### `steps[].camera[].bgColor`
@@ -2015,8 +2015,8 @@ Positive delay before swapping object colors; 0 disables.
 | Required by parent schema | No |
 | Default | `0.0` |
 | UI unit label | seconds |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 
 ## size group
 
@@ -2029,8 +2029,8 @@ Legacy scalar size field retained for compatibility; prefer explicit trigger.siz
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `1.5` |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 | UI soft slider range | `{"min":0.01,"max":5.0,"step":0.01}`; display/edit convenience, not an extra runtime constraint. |
 
 ## boxSize group
@@ -2077,8 +2077,8 @@ Initial normalized gray for adaptive decision trials. 0 is black and 1 is white.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.5` |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 
 ### `adaptiveDecision.grayStep`
 
@@ -2089,8 +2089,8 @@ Normalized change in adaptive gray after each decision (0–1 luminance channel 
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.05` |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 
 ### `adaptiveDecision.controlEvery`
 
@@ -2114,8 +2114,8 @@ Duration, in seconds, of a no-bar adaptive control trial.
 | Required by parent schema | No |
 | Default | `20.0` |
 | UI unit label | seconds |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 
 ## title group
 
@@ -2174,7 +2174,7 @@ Brightness of the directional sun. Zero gives no direct illumination.
 | Required by parent schema | No |
 | Default | `1.0` |
 | `minimum` | `0` |
-| `maximum` | `3.4028235e+38` |
+| `maximum` | `3.40282347e+38` |
 
 ### `sun.color`
 
@@ -2452,8 +2452,8 @@ false: exact starting instant, then start+30 minutes, start+60 minutes, etc. Opt
 | Required by parent schema | No |
 | Default | `0.0` |
 | UI unit label | degrees |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 | UI soft slider range | `{"min":0.0,"max":360.0,"step":1.0}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `nightSky.skyEulerOffset`
@@ -2476,8 +2476,8 @@ X component. Unity +X points right/east. Distances use scene units: metres on te
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 
 ### `nightSky.skyEulerOffset.y`
 
@@ -2488,8 +2488,8 @@ Y component. Unity +Y points up. Distances use scene units: metres on terrain, c
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 
 ### `nightSky.skyEulerOffset.z`
 
@@ -2500,8 +2500,8 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 
 ### `nightSky.exposure`
 
@@ -2512,8 +2512,8 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `1.0` |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 | UI soft slider range | `{"min":0.1,"max":5.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `nightSky.faintDetailCutoff`
@@ -2525,8 +2525,8 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 | UI soft slider range | `{"min":0.0,"max":1.0,"step":0.01}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `nightSky.maskBelowHorizon`

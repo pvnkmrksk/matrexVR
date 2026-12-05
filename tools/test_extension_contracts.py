@@ -131,6 +131,25 @@ class ExtensionContractValidatorTests(unittest.TestCase):
             errors = harness.check_mcp_parity(root)
             self.assertTrue(any("missing from docs/ai-control.md" in e for e in errors), errors)
 
+    def test_catches_broken_relative_markdown_and_html_links_across_docs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._make_minimal_repo(root)
+            (root / "docs/custom-guide.md").write_text(
+                "# Guide\n\n"
+                "```markdown\n[fenced example](does-not-exist-in-fence.md)\n```\n\n"
+                "See `[inline](ignored.md)` and [broken](missing-target.md).\n",
+                encoding="utf-8",
+            )
+            (root / "README.md").write_text(
+                '# MATREX VR\n<img src="docs/missing-diagram.png" alt="missing" />\n',
+                encoding="utf-8",
+            )
+            errors = harness.check_docs_hygiene(root)
+            self.assertEqual(2, len(errors), errors)
+            self.assertTrue(any("docs/custom-guide.md: missing-target.md" in e for e in errors), errors)
+            self.assertTrue(any("README.md: docs/missing-diagram.png" in e for e in errors), errors)
+
 
 if __name__ == "__main__":
     unittest.main()

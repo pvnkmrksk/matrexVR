@@ -36,7 +36,7 @@ Run a Unity validation method against that disposable project:
   -logFile .local/agent-check/unity.log
 ```
 
-Do not pass `-quit` to runners that enter Play Mode asynchronously. Graphics checks require a display-capable session (`-nographics` alters camera/shader coverage). For end-to-end record $\to$ replay verification:
+Do not pass `-quit` to runners that enter Play Mode asynchronously. Graphics checks require a display-capable session (`-nographics` alters camera/shader coverage). For end-to-end record → replay verification:
 
 ```sh
 python3 tools/run_replay_roundtrip.py \

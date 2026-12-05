@@ -304,8 +304,8 @@ World units/s for full arrow-key/stick input: cm/s walking, m/s terrain.
 | Required by parent schema | No |
 | Default | `10.0` |
 | UI unit label | scene units / s |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 | UI soft slider range | `{"min":0.0,"max":100.0,"step":1.0}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `configs[].manualControls.rotateSpeed`
@@ -317,8 +317,8 @@ Manual operator yaw rotation speed in degrees/s at full keyboard or gamepad inpu
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `50.0` |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 | UI soft slider range | `{"min":0.0,"max":300.0,"step":1.0}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `configs[].manualControls.maxTranslateSpeed`
@@ -330,8 +330,8 @@ World units/s cap for operator speed adjustment.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `100.0` |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 
 ### `configs[].manualControls.maxRotateSpeed`
 
@@ -342,8 +342,8 @@ Maximum manual yaw speed cap in degrees/s when adjusting operator movement speed
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `300.0` |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 
 ### `configs[].manualControls.allowVerticalTranslation`
 
@@ -374,8 +374,8 @@ Walking ball diameter in centimetres. Hidden in wing-angle flight mode.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `1.0` |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 
 UI `visibleWhen`: `{"property":"closedLoopMode","oneOf":["FicTrac","Hejjetrac","HejjéTrac","hejjetrak",0,3]}`. This governs the form, not removal of stored values.
 
@@ -673,8 +673,8 @@ Maximum telemetry snapshots per second. Default 20 Hz; captured on the main thre
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `20.0` |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 | UI soft slider range | `{"min":1.0,"max":120.0,"step":1.0}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `telemetry.topic`
@@ -765,8 +765,8 @@ X component. Unity +X points right/east. Distances use scene units: metres on te
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `12.0` |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 
 ### `statusOverlay.y`
 
@@ -777,8 +777,8 @@ Y component. Unity +Y points up. Distances use scene units: metres on terrain, c
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `12.0` |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 
 ## overheadCamera group
 
@@ -844,8 +844,8 @@ Normalized left edge (0–1) of the operator overview viewport on its target dis
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.58` |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 
 ### `overheadCamera.y`
 
@@ -856,8 +856,8 @@ Normalized bottom edge (0–1) of the operator overview viewport on its target d
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.02` |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 
 ### `overheadCamera.width`
 
@@ -868,8 +868,8 @@ Normalized width (0–1 fraction of display width) of the operator overview view
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.4` |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 
 ### `overheadCamera.height`
 
@@ -880,8 +880,8 @@ Normalized height (0–1 fraction of display height) of the operator overview vi
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.4` |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 
 ### `overheadCamera.resolution`
 
@@ -904,8 +904,8 @@ Fixed screen-size arrow, visible while zooming out.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `14.0` |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 
 ### `overheadCamera.trailDurationSeconds`
 
@@ -917,8 +917,8 @@ Fading history; use 30 for shorter trails.
 | Required by parent schema | No |
 | Default | `60.0` |
 | UI unit label | seconds |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 
 ### `overheadCamera.trailSampleInterval`
 
@@ -929,8 +929,8 @@ Seconds between samples.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.1` |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 
 ### `overheadCamera.trailWidthPixels`
 
@@ -941,8 +941,8 @@ Screen-space trail width.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `1.5` |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 
 ### `overheadCamera.trailBreakDistance`
 
@@ -953,8 +953,8 @@ World-unit jump that breaks a trail at reset/wrap.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `50.0` |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 
 ## frameOverlay group
 
@@ -1019,8 +1019,8 @@ X component. Unity +X points right/east. Distances use scene units: metres on te
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `12.0` |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 
 ### `frameOverlay.y`
 
@@ -1031,8 +1031,8 @@ Y component. Unity +Y points up. Distances use scene units: metres on terrain, c
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `12.0` |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 
 ## desktopControls group
 
@@ -1097,8 +1097,8 @@ X component. Unity +X points right/east. Distances use scene units: metres on te
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `12.0` |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 
 ### `desktopControls.y`
 
@@ -1109,8 +1109,8 @@ Y component. Unity +Y points up. Distances use scene units: metres on terrain, c
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `12.0` |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 
 ## apparatusConfiguration group
 

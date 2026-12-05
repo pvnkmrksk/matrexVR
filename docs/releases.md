@@ -58,7 +58,7 @@ Release: [`v0.4.1`](https://github.com/pvnkmrksk/matrexVR/releases/tag/v0.4.1). 
 
 The 0.4.1 package manifests list **13 compiled scenes**. The legacy `Swarm` scene is disabled in this build; supported swarm populations remain available in the current Choice/Kannadi workflows. Discovery reports the scenes actually compiled into each player.
 
-Existing standalone evidence covers [same-build replay](same-build-validation-20261029.md), [startup/model availability](availability-and-model-workflow-20261030.md), and [MCP control](mcp-control-validation-20261031.json). Release manifests and the attached validation report identify the exact package source, fresh checks and their scope.
+Existing standalone evidence covers [same-build replay](same-build-replay-contract.md) ([roundtrip results](replay-roundtrip-validation-results.json)), [responsive GUI and model availability](responsive-gui-validation-20261030.json), and [MCP control](mcp-control-validation-20261031.json). Release manifests and the attached validation report identify the exact package source, fresh checks and their scope.
 
 Windows/Linux packages are cross-built; their native execution and physical apparatus calibration are separate checks. macOS packages are ad hoc signed and not notarized. Uniform LED presentation timing, camera exposure synchronization and long-run acquisition remain apparatus-dependent. The [0.4.0 limits below](#04-verification-and-known-limits) describe that historical release; its lack of acknowledged recorder control does not describe a capability-enabled 0.4.1 companion.
 
@@ -86,9 +86,9 @@ The compact build enables **14 scenes**: ControlScene, Choice, Choice_desync, Ch
 
 ### 0.4 verification and known limits
 
-The [local Mac review](replay-recording-mac-review-20261027.md) records actual native rendering and keyboard checks. [Terrain/video verification](terrain-tracking-recording-20261027.md) includes fresh native recordings and Unity import/decode/seek checks using generated or attributed prerecorded input. [Camera checks](replay-camera-review-20261027-results.json) passed 82 assertions; [preview resize/header checks](replay-preview-resize-20261027-results.json) passed 48 assertions at Full HD and supplied Retina scale, with actual production IMGUI events. They are distinct from native window input acceptance.
+Local Mac native rendering, keyboard, and terrain/video verification checks ([recording & video replay results](recording-video-replay-validation-results.json)) cover Unity import/decode/seek checks using generated or attributed prerecorded input. [Camera checks](replay-camera-review-20261027-results.json) passed 82 assertions; [preview resize/header checks](replay-preview-resize-20261027-results.json) passed 48 assertions at Full HD and supplied Retina scale, with actual production IMGUI events. They are distinct from native window input acceptance.
 
-**Evenly paced 60 FPS remains unresolved.** High uncapped throughput does not establish uniform presentation intervals. The [pacing investigation](frame-pacing-20261027.md) reproduces engine/platform effects in minimal controls and records additional tails under the four-recorder workload. FPS measurement fixes retain real delayed frames and peaks; they do not certify LED presentation timing.
+**Evenly paced 60 FPS remains unresolved.** High uncapped throughput does not establish uniform presentation intervals. Minimal engine/platform controls reproduce pacing tails and additional variance under the four-recorder workload (see [performance history](performance-history.md)). FPS measurement fixes retain real delayed frames and peaks; they do not certify LED presentation timing.
 
 **Acknowledged per-experiment tracker recording Start/Stop, state reconciliation and manual override are not implemented.** Save tracker video requests recording when an eligible bundled tracker is launched. Recorders remain independent and may span multiple experiment runs; finish them normally, then collect completed media. A VR experiment stopping does not by itself stop its video recorder. See [video workflow](replay.md#record-and-replay-tracker-video).
 

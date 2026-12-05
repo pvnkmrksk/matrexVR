@@ -36,7 +36,7 @@ UI EventSystems are upgraded at scene load from StandaloneInputModule to InputSy
 
 ## Validation and bench checks
 
-`Assets/Editor/KannadiValidation.cs` runs on a disposable project copy with a `KANNADI_VALIDATION_COPY` sentinel. It tests queued keyboard, mouse, and gamepad events; real reset handling with no tracker; rig motion actions; UI module replacement; all current scene regressions; Optomotor startup; wind/AGL; and transitions back to normal Choice. The batch harness forces game input routing only while synthesizing events and restores the editor settings afterwards.
+`Assets/Editor/Validation/KannadiValidation.cs` runs on a disposable project copy with a `KANNADI_VALIDATION_COPY` sentinel. It tests queued keyboard, mouse, and gamepad events; real reset handling with no tracker; rig motion actions; UI module replacement; all current scene regressions; Optomotor startup; wind/AGL; and transitions back to normal Choice. The batch harness forces game input routing only while synthesizing events and restores the editor settings afterwards.
 
 The final run passed **918 checks with zero runtime failures**; the report separately records an existing Unity Editor SearchDatabase cache exception. The report is [kannadi-validation-results.json](kannadi-validation-results.json). Tests do not certify LED scanout timing, live FicTrac latency, a particular physical gamepad, or monitor mapping. For a bench check, focus Game, press R/P/O, move with arrows and a connected controller, edit a metadata field to confirm hotkeys are suppressed, hide/show the overview, and press Escape to return to Control. Compare sensor-driven displacement against the measured 2.6 cm ball before collecting experimental data.
 

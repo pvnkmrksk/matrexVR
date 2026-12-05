@@ -144,22 +144,19 @@ class DashboardPackagingTests(unittest.TestCase):
                 quickstart.write_text('fixture')
                 events = []
                 def trackers(platforms, output, cache):
-                    events.append(('trackers', platforms, output))
-                    output.mkdir(parents=True)
-                    (output / 'catalog.json').write_text(json.dumps({'catalogId': 'fixture', 'entries': []}))
+                    AssertionError('default release should not stage companions')
                 def viewer(platforms, output, cache):
-                    self.assertTrue(output.is_dir())
                     events.append(('dashboard', platforms, output))
                     return [{'sourceRevision': 'fixture', 'platform': p} for p in platforms]
                 def run(arguments, **kwargs):
                     if arguments[0] == '/usr/bin/codesign':
-                        self.assertEqual([e[0] for e in events], ['trackers', 'dashboard'])
+                        self.assertEqual([e[0] for e in events], ['dashboard'])
                         events.append(('sign',))
                         return
                     # Let ditto create the archive; only parent signing is mocked.
                     return real_run(arguments, **kwargs)
                 real_run = build_release.subprocess.run
-                with patch.object(companion_bundles, 'stage', side_effect=trackers), \
+                with patch.object(companion_bundles, 'stage', side_effect=AssertionError('default release staged trackers')), \
                      patch.object(dashboard, 'stage', side_effect=viewer), \
                      patch.object(build_release.subprocess, 'run', side_effect=run):
                     build_release.package(build, root, '0.0.0', platform, 'fixture', root, quickstart)
@@ -167,11 +164,10 @@ class DashboardPackagingTests(unittest.TestCase):
                 stage = root / name
                 manifest = json.loads((stage / 'release-manifest.json').read_text())
                 self.assertTrue(manifest['dashboardBundled'])
-                self.assertTrue(manifest['companionsBundled'])
+                self.assertFalse(manifest['companionsBundled'])
                 self.assertEqual([e['platform'] for e in manifest['dashboardPackages']], dashboard.platforms_for_target(platform))
                 expected = stage / 'MATREX VR.app/Contents/Companions' if platform == 'macOS' else stage / 'Companions'
                 self.assertEqual(events[0][2], expected)
-                self.assertEqual(events[1][2], expected)
 
     def test_release_opt_out_does_not_fetch_dashboard(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -257,6 +253,7 @@ class DashboardPackagingTests(unittest.TestCase):
                      patch.object(dashboard, 'stage_local', side_effect=local), \
                      patch.object(build_release.subprocess, 'run', side_effect=run):
                     build_release.package(build, root, '0.3.1', platform, 'frozen-runtime', root, quickstart,
+                                          with_companions=True,
                                           local_native_camera_fix=True, local_dashboard_archive=local_archive,
                                           verified_native_binary=root / 'unsigned-native',
                                           native_binary_provenance=root / 'native-provenance.json')
