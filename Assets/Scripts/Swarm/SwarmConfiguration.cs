@@ -91,7 +91,7 @@ public static class SwarmConfiguration
             var boundary = spawner.boundaryManager;
             boundary.boundaryLengthX = lengthX;
             boundary.boundaryLengthZ = lengthZ;
-            boundary.preserveOvershoot = true;
+            boundary.preserveOvershoot = config.preserveBoundaryOvershoot;
             boundary.wrapY = is3D && config.wrapY;
             boundary.boundaryHeight = boundary.wrapY ? spawner.boundaryHeight : 0;
             boundary.referenceRotation = rotation;

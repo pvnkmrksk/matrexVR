@@ -20,6 +20,8 @@ public sealed class NightSkyController : MonoBehaviour
     public const string RendererVersion = "nasa-j2000-panorama-v2";
     private static NightSkyController owner;
     private static readonly object ArchiveIoLock = new object();
+    private static readonly object PendingTasksLock = new object();
+    private static readonly List<Task> PendingArchiveTasks = new List<Task>();
 
     public static string CurrentId => IsCurrent ? owner.currentId : "";
     public static string CurrentSampleUtc => IsCurrent ? owner.sampleUtc : "";
@@ -38,7 +40,36 @@ public sealed class NightSkyController : MonoBehaviour
     private readonly Dictionary<Skybox, bool> cameraSkyboxes = new Dictionary<Skybox, bool>();
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetStatics() { owner = null; }
+    private static void ResetStatics()
+    {
+        DrainPendingArchives();
+        owner = null;
+    }
+
+    /// <summary>Await completion of all in-flight background night-sky PNG archive writes.</summary>
+    public static Task DrainPendingArchivesAsync()
+    {
+        Task[] snapshot;
+        lock (PendingTasksLock)
+        {
+            PendingArchiveTasks.RemoveAll(t => t == null || t.IsCompleted);
+            snapshot = PendingArchiveTasks.ToArray();
+        }
+        return snapshot.Length == 0 ? Task.CompletedTask : Task.WhenAll(snapshot);
+    }
+
+    /// <summary>Synchronously wait for any in-flight background night-sky PNG archive writes to complete.</summary>
+    public static void DrainPendingArchives()
+    {
+        DrainPendingArchivesAsync().GetAwaiter().GetResult();
+    }
+
+    /// <summary>Deterministic skybox identifier shared identically across synchronous and asynchronous archive paths.</summary>
+    public static string ComputeDeterministicSkyboxId(object description, int width, int height, string formatName, string rawPixelSha256)
+    {
+        string payload = JsonConvert.SerializeObject(description) + "\n" + width + "x" + height + ":" + formatName + "\n" + rawPixelSha256;
+        return Hash(Encoding.UTF8.GetBytes(payload));
+    }
 
     /// <summary>Configure vertical elevation mapping on NightSky/Panorama for both 2:1 equirectangular and cropped horizon panoramas.</summary>
     public static void ConfigurePanoramaAspect(Material panoramaMaterial, int width, int height)
@@ -99,8 +130,7 @@ public sealed class NightSkyController : MonoBehaviour
             }
             else if (fromFile)
             {
-                string path = Path.IsPathRooted(skyboxPath) ? skyboxPath : Path.Combine(RuntimePaths.ConfigRoot, skyboxPath);
-                byte[] bytes = ExperimentConfigFiles.ReadAllBytes(path, "skybox");
+                byte[] bytes = ExperimentConfigFiles.ReadAllBytes(skyboxPath, "skybox");
                 Texture2D loaded = new Texture2D(2, 2, TextureFormat.RGBA32, false, false);
                 try
                 {
@@ -193,6 +223,10 @@ public sealed class NightSkyController : MonoBehaviour
         string targetArchiveDir = archiveDirectory;
         int texWidth = next.width;
         int texHeight = next.height;
+        GraphicsFormat gfxFormat = next.graphicsFormat;
+        byte[] rawPixels = next.GetRawTextureData();
+        string rawHash = Hash(rawPixels);
+        string id = ComputeDeterministicSkyboxId(description, texWidth, texHeight, gfxFormat.ToString(), rawHash);
         string unityVer = Application.unityVersion;
         string activeColourSpace = QualitySettings.activeColorSpace.ToString();
         string sceneName = gameObject.scene.name;
@@ -206,10 +240,7 @@ public sealed class NightSkyController : MonoBehaviour
 
         if (asyncDiskWrite)
         {
-            byte[] rawPixels = next.GetRawTextureData();
-            GraphicsFormat gfxFormat = next.graphicsFormat;
-            string rawHash = Hash(rawPixels);
-            string id = Hash(Encoding.UTF8.GetBytes(JsonConvert.SerializeObject(description) + "\n" + rawHash));
+            byte[] rawCopy = (byte[])rawPixels.Clone();
 
             Texture2D old = texture;
             texture = next;
@@ -220,11 +251,11 @@ public sealed class NightSkyController : MonoBehaviour
             if (sample.HasValue) lastSample = sample.Value;
             if (old != null) Destroy(old);
 
-            Task.Run(() =>
+            TrackArchiveTask(Task.Run(() =>
             {
                 try
                 {
-                    byte[] png = ImageConversion.EncodeArrayToPNG(rawPixels, gfxFormat, (uint)texWidth, (uint)texHeight);
+                    byte[] png = ImageConversion.EncodeArrayToPNG(rawCopy, gfxFormat, (uint)texWidth, (uint)texHeight);
                     string imageHash = Hash(png);
                     WriteArchiveRecord(targetArchiveDir, id, png, imageHash, texWidth, texHeight, description,
                         unityVer, activeColourSpace, applied, appliedLocal, sampleIso, sampledLocal, resolvedStartIso,
@@ -234,14 +265,14 @@ public sealed class NightSkyController : MonoBehaviour
                 {
                     Debug.LogError("Background night-sky archive write failed: " + ex);
                 }
-            });
+            }));
             return;
         }
 
-        byte[] syncPng = next.EncodeToPNG();
+        byte[] syncPng = ImageConversion.EncodeArrayToPNG(rawPixels, gfxFormat, (uint)texWidth, (uint)texHeight);
+        if (syncPng == null || syncPng.Length == 0) syncPng = next.EncodeToPNG();
         string syncImageHash = Hash(syncPng);
-        string syncId = Hash(Encoding.UTF8.GetBytes(JsonConvert.SerializeObject(description) + "\n" + syncImageHash));
-        WriteArchiveRecord(targetArchiveDir, syncId, syncPng, syncImageHash, texWidth, texHeight, description,
+        WriteArchiveRecord(targetArchiveDir, id, syncPng, syncImageHash, texWidth, texHeight, description,
             unityVer, activeColourSpace, applied, appliedLocal, sampleIso, sampledLocal, resolvedStartIso,
             previousId, sceneName, frame);
 
@@ -249,12 +280,57 @@ public sealed class NightSkyController : MonoBehaviour
         texture = next;
         material.mainTexture = next;
         RenderSettings.skybox = material;
-        currentId = syncId;
+        currentId = id;
         sampleUtc = sampleIso ?? "";
         if (sample.HasValue) lastSample = sample.Value;
         if (previousTex != null) Destroy(previousTex);
-        Debug.Log("Night sky loaded " + appliedLocal + ": " + syncId + ".png in " + targetArchiveDir +
+        Debug.Log("Night sky loaded " + appliedLocal + ": " + id + ".png in " + targetArchiveDir +
             (sample.HasValue ? "; sky time " + sampledLocal + " (" + sampleUtc + ")" : " (explicit image)"));
+    }
+
+    private static void TrackArchiveTask(Task task)
+    {
+        if (task == null) return;
+        lock (PendingTasksLock)
+        {
+            PendingArchiveTasks.RemoveAll(t => t == null || t.IsCompleted);
+            PendingArchiveTasks.Add(task);
+        }
+    }
+
+    /// <summary>Write bytes atomically via a sibling temporary file and atomic rename/replace.</summary>
+    public static void WriteFileAtomic(string destinationPath, byte[] content)
+    {
+        string folder = Path.GetDirectoryName(destinationPath);
+        if (!string.IsNullOrEmpty(folder)) Directory.CreateDirectory(folder);
+        string tempPath = Path.Combine(
+            string.IsNullOrEmpty(folder) ? "." : folder,
+            "." + Path.GetFileName(destinationPath) + "." + Guid.NewGuid().ToString("N") + ".tmp");
+        try
+        {
+            File.WriteAllBytes(tempPath, content);
+            if (File.Exists(destinationPath))
+                File.Replace(tempPath, destinationPath, null);
+            else
+                File.Move(tempPath, destinationPath);
+        }
+        finally
+        {
+            if (File.Exists(tempPath))
+            {
+                try { File.Delete(tempPath); } catch { }
+            }
+        }
+    }
+
+    private static void AppendUtf8Shared(string path, string content)
+    {
+        byte[] data = Encoding.UTF8.GetBytes(content);
+        using (var stream = new FileStream(path, FileMode.Append, FileAccess.Write, FileShare.ReadWrite))
+        {
+            stream.Write(data, 0, data.Length);
+            stream.Flush();
+        }
     }
 
     private static void WriteArchiveRecord(
@@ -265,13 +341,14 @@ public sealed class NightSkyController : MonoBehaviour
         lock (ArchiveIoLock)
         {
             Directory.CreateDirectory(dir);
-            File.WriteAllBytes(Path.Combine(dir, id + ".png"), png);
-            File.WriteAllText(Path.Combine(dir, id + ".json"), JsonConvert.SerializeObject(new {
+            WriteFileAtomic(Path.Combine(dir, id + ".png"), png);
+            byte[] metadataBytes = Encoding.UTF8.GetBytes(JsonConvert.SerializeObject(new {
                 skyboxId = id, imageFile = id + ".png", imageSha256 = imageHash,
                 width, height, description,
                 unityVersion = unityVer, colourSpace
             }, Formatting.Indented));
-            File.AppendAllText(Path.Combine(dir, "usage.jsonl"), JsonConvert.SerializeObject(new {
+            WriteFileAtomic(Path.Combine(dir, id + ".json"), metadataBytes);
+            AppendUtf8Shared(Path.Combine(dir, "usage.jsonl"), JsonConvert.SerializeObject(new {
                 appliedUtc = Iso(applied), appliedLocal, previousSkyboxId = previousId, skyboxId = id, imageFile = id + ".png",
                 sampleUtc = sampleIso, sampleLocal = sampledLocal,
                 resolvedStartUtc = resolvedStartIso,
@@ -281,7 +358,7 @@ public sealed class NightSkyController : MonoBehaviour
             string csv = File.Exists(csvPath) ? "" : "appliedUtc,appliedLocal,sampleUtc,sampleLocal,previousSkyboxId,skyboxId,imageFile,frame\n";
             csv += string.Join(",", Iso(applied), appliedLocal, sampleIso ?? "", sampledLocal,
                 previousId, id, id + ".png", frame.ToString(CultureInfo.InvariantCulture)) + "\n";
-            File.AppendAllText(csvPath, csv);
+            AppendUtf8Shared(csvPath, csv);
         }
     }
 
@@ -317,10 +394,13 @@ public sealed class NightSkyController : MonoBehaviour
     }
 
     private void OnDisable() { Release(); }
+    private void OnDestroy() { Release(); }
+    private void OnApplicationQuit() { Release(); }
 
     private void Release()
     {
         advancing = false;
+        DrainPendingArchives();
         if (material != null && RenderSettings.skybox == material) RenderSettings.skybox = previousMaterial;
         foreach (var entry in cameraFlags) if (entry.Key != null) entry.Key.clearFlags = entry.Value;
         foreach (var entry in cameraSkyboxes) if (entry.Key != null) entry.Key.enabled = entry.Value;

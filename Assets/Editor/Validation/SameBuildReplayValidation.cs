@@ -128,21 +128,28 @@ public static class SameBuildReplayValidation
         var host=new GameObject("original optomotor");var controller=host.AddComponent<OptomotorSceneController>();typeof(OptomotorSceneController).GetField("drumPrefab",Hidden).SetValue(controller,AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/OptomotorDrum.prefab"));Invoke(controller,"Awake");
         var target=Object.FindObjectsByType<RecordedWorldStateTarget>(FindObjectsSortMode.None).Single(value=>value.Key=="optomotor-drum");Invoke(target.GetComponent<SinusoidalGrating>(),"Awake");Invoke(target.GetComponent<DrumRotator>(),"Awake");
         var config=JObject.Parse("{\"stimuli\":[{\"frequency\":3,\"contrast\":0.9,\"dutyCycle\":0.3,\"color1\":\"#FF0000\",\"color2\":\"#FFFFFF\"},{\"frequency\":11,\"contrast\":0.6,\"dutyCycle\":0.7,\"color1\":\"#0000FF\",\"color2\":\"#FFFFFF\"}]}");
+        var grating=target.GetComponent<SinusoidalGrating>();
+        string GratingHash()
+        {
+            var mat=target.GetComponent<Renderer>().sharedMaterial;
+            if(mat.mainTexture is Texture2D tex) return RunConfigArchive.Hash(tex.GetRawTextureData());
+            return RunConfigArchive.Hash(System.Text.Encoding.UTF8.GetBytes(grating.CaptureRealizedSignature()));
+        }
         using(new ReplayExecutionContext(archive,new JObject(),new Dictionary<string,string>(),new Dictionary<string,Texture2D>()))
         {
             controller.InitializeScene(new Dictionary<string,object>{{"configFile","recorded.json"},{"__experimentPhase",config}});target.transform.rotation=Quaternion.Euler(0,37,0);
-            var first=target.Capture(true);string pixels=RunConfigArchive.Hash(((Texture2D)target.GetComponent<Renderer>().sharedMaterial.mainTexture).GetRawTextureData());
+            var first=target.Capture(true);string pixels=GratingHash();
             controller.ApplyReplayStimulus(1);target.transform.rotation=Quaternion.Euler(0,123,0);var second=target.Capture(true);
-            Check(pixels!=RunConfigArchive.Hash(((Texture2D)target.GetComponent<Renderer>().sharedMaterial.mainTexture).GetRawTextureData()),"Original drum controller generates distinct textures for real stimuli");
-            target.Apply(first);Check(controller.ReplayStimulusIndex==0&&Quaternion.Angle(target.transform.rotation,Quaternion.Euler(0,37,0))<.001f&&pixels==RunConfigArchive.Hash(((Texture2D)target.GetComponent<Renderer>().sharedMaterial.mainTexture).GetRawTextureData()),"Original drum controller and state participant restore texture and realized rotation on backward seek");
+            Check(pixels!=GratingHash(),"Original drum controller generates distinct grating parameters/samples for real stimuli");
+            target.Apply(first);Check(controller.ReplayStimulusIndex==0&&Quaternion.Angle(target.transform.rotation,Quaternion.Euler(0,37,0))<.001f&&pixels==GratingHash(),"Original drum controller and state participant restore grating state and realized rotation on backward seek");
             target.Apply(second);Check(controller.ReplayStimulusIndex==1,"Forward seek reinstates second native drum stimulus");
             var nativeSequence=(System.Collections.IEnumerator)typeof(OptomotorSceneController).GetMethod("RunStimulusSequence",Hidden).Invoke(controller,null);
             nativeSequence.MoveNext();nativeSequence.MoveNext();bool running=nativeSequence.MoveNext();
             var completed=target.Capture(true);
             Check(!running&&controller.ReplayStimulusIndex==1,"Non-loop drum completion retains the actually displayed last stimulus rather than next sequence pointer");
-            string finalPixels=RunConfigArchive.Hash(((Texture2D)target.GetComponent<Renderer>().sharedMaterial.mainTexture).GetRawTextureData());
+            string finalPixels=GratingHash();
             target.Apply(first);target.Apply(completed);
-            Check(finalPixels==RunConfigArchive.Hash(((Texture2D)target.GetComponent<Renderer>().sharedMaterial.mainTexture).GetRawTextureData()),"Completed multi-stimulus sequence restores last realized texture after reverse seek");
+            Check(finalPixels==GratingHash(),"Completed multi-stimulus sequence restores last realized grating state after reverse seek");
         }
         Object.DestroyImmediate(target.gameObject);Object.DestroyImmediate(host);
     }

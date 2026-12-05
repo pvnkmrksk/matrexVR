@@ -78,6 +78,21 @@ public class SinusoidalGrating : MonoBehaviour
     public static int ActiveResourceSets { get; private set; }
     private bool countedResources;
 
+    /// <summary>Active spatial frequency in cycles per 360-degree revolution.</summary>
+    public float Frequency => frequency;
+
+    /// <summary>Active Michelson contrast in [0, 1].</summary>
+    public float Contrast => contrast;
+
+    /// <summary>Active duty cycle in [0, 1].</summary>
+    public float DutyCycle => dutyCycle;
+
+    /// <summary>Active first (dark) grating color.</summary>
+    public Color Color1 => color1;
+
+    /// <summary>Active second (light) grating color.</summary>
+    public Color Color2 => color2;
+
     /// <summary>Active waveform name ("Sine", "Square", "Sawtooth", "Checkerboard", or "RandomDots").</summary>
     public string Waveform => waveform;
 
@@ -383,5 +398,26 @@ public class SinusoidalGrating : MonoBehaviour
     public void ForceTextureUpdate()
     {
         needsUpdate = true;
+    }
+
+    /// <summary>Deterministic realized grating state signature covering GPU shader properties or fallback CPU pixels.</summary>
+    public string CaptureRealizedSignature()
+    {
+        EnsureResources();
+        var sb = new System.Text.StringBuilder(256);
+        sb.Append(usesGpuShader ? "gpu:" : "cpu:");
+        sb.AppendFormat(System.Globalization.CultureInfo.InvariantCulture,
+            "f={0:R};c={1:R};d={2:R};w={3};curve={4};c1={5:R},{6:R},{7:R},{8:R};c2={9:R},{10:R},{11:R},{12:R};samples=",
+            frequency, contrast, dutyCycle, waveform, contrastCurve,
+            color1.r, color1.g, color1.b, color1.a,
+            color2.r, color2.g, color2.b, color2.a);
+        for (int i = 0; i < 16; i++)
+        {
+            float u = (i + 0.5f) / 16f;
+            float v = ((i % 4) + 0.5f) / 4f;
+            float s = EvaluateGratingSample(u, v, frequency, contrast, dutyCycle, waveform, contrastCurve);
+            sb.AppendFormat(System.Globalization.CultureInfo.InvariantCulture, "{0:F5},", s);
+        }
+        return sb.ToString();
     }
 }

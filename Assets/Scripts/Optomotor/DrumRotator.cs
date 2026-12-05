@@ -155,6 +155,18 @@ public class DrumRotator : MonoBehaviour
         drum.transform.rotation = baseOrientation;
     }
 
+    /// <summary>Returns whether operator keyboard hotkeys are permitted in the current frame.</summary>
+    public bool CanAcceptManualControl()
+    {
+        if (!allowManualControl || ReplayExecutionContext.Active || ExperimentInput.IsEditingText)
+            return false;
+        var controller = MainController.Instance;
+        if (controller == null)
+            return true;
+        string vrId = controller.SelectedVRIndex > 0 ? "VR" + controller.SelectedVRIndex : null;
+        return controller.ManualControlsEnabledForRig(vrId);
+    }
+
     private void Update()
     {
         if (isRotating && !isPaused && !ReplayExecutionContext.Active)
@@ -167,7 +179,7 @@ public class DrumRotator : MonoBehaviour
             lastRotationAmount = delta;
         }
 
-        if (!allowManualControl || ReplayExecutionContext.Active) return;
+        if (!CanAcceptManualControl()) return;
 
         if (ExperimentInput.Pressed("Reset"))
             ResetRotation();

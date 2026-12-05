@@ -31,6 +31,9 @@ public class OptomotorSceneController : MonoBehaviour, IInSceneSequencer
     /// <summary>Active DrumRotator component.</summary>
     public DrumRotator Rotator => drumRotator;
 
+    /// <summary>Active SinusoidalGrating component.</summary>
+    public SinusoidalGrating Grating => sinusoidalGrating;
+
     /// <summary>Currently applied OptomotorStimulus entry, or null before initialization.</summary>
     public OptomotorStimulus CurrentStimulus =>
         optomotorConfig != null && appliedStimulusIndex >= 0 && appliedStimulusIndex < optomotorConfig.stimuli.Count
@@ -46,7 +49,7 @@ public class OptomotorSceneController : MonoBehaviour, IInSceneSequencer
 
     private void DisableAutopilot()
     {
-        foreach (Keyboard keyboard in FindObjectsOfType<Keyboard>())
+        foreach (Keyboard keyboard in FindObjectsByType<Keyboard>(FindObjectsSortMode.None))
             keyboard.SetAutopilotMode(false);
     }
 
@@ -324,6 +327,17 @@ public sealed class OptomotorRecordedState : MonoBehaviour, IReplayStateParticip
         var state = new JObject { ["stimulusIndex"] = Controller.ReplayStimulusIndex };
         if (Controller.Rotator != null)
             state["spinAngleDegrees"] = Controller.Rotator.SpinAngleDegrees;
+        if (Controller.Grating != null)
+        {
+            SinusoidalGrating g = Controller.Grating;
+            state["frequency"] = g.Frequency;
+            state["contrast"] = g.Contrast;
+            state["dutyCycle"] = g.DutyCycle;
+            state["waveform"] = g.Waveform;
+            state["contrastCurve"] = g.ContrastCurve;
+            state["color1"] = new JArray(g.Color1.r, g.Color1.g, g.Color1.b, g.Color1.a);
+            state["color2"] = new JArray(g.Color2.r, g.Color2.g, g.Color2.b, g.Color2.a);
+        }
         return state;
     }
 
@@ -332,6 +346,25 @@ public sealed class OptomotorRecordedState : MonoBehaviour, IReplayStateParticip
         if (Controller == null) throw new InvalidDataException("Original Optomotor controller is unavailable.");
         float? spinAngle = state?["spinAngleDegrees"] != null ? (float?)state["spinAngleDegrees"] : null;
         Controller.ApplyReplayStimulus((int)state["stimulusIndex"], spinAngle);
+        if (Controller.Grating != null && state?["frequency"] != null)
+        {
+            Color c1 = ReadColor(state["color1"] as JArray, Controller.Grating.Color1);
+            Color c2 = ReadColor(state["color2"] as JArray, Controller.Grating.Color2);
+            Controller.Grating.SetGratingParameters(
+                (float)state["frequency"],
+                (float?)state["contrast"] ?? Controller.Grating.Contrast,
+                (float?)state["dutyCycle"] ?? Controller.Grating.DutyCycle,
+                c1,
+                c2,
+                (string)state["waveform"] ?? Controller.Grating.Waveform,
+                (string)state["contrastCurve"] ?? Controller.Grating.ContrastCurve);
+        }
+    }
+
+    private static Color ReadColor(JArray arr, Color fallback)
+    {
+        if (arr == null || arr.Count < 3) return fallback;
+        return new Color((float)arr[0], (float)arr[1], (float)arr[2], arr.Count > 3 ? (float)arr[3] : 1f);
     }
 }
 
