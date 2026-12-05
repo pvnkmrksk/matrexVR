@@ -278,7 +278,8 @@ public class Kannadi : MonoBehaviour, IInSceneSequencer
             }
             batch.RebuildIfPending();
             NightSkyController.Apply(gameObject, next.nightSky, next.skyboxPath, next.uniformSkyColor);
-            var world = GetComponent<KannadiWorldObjects>() ?? gameObject.AddComponent<KannadiWorldObjects>();
+            var world = GetComponent<KannadiWorldObjects>();
+            if (world == null) world = gameObject.AddComponent<KannadiWorldObjects>();
             world.Apply(next.objects, rigs.Select(r => r.GetComponent<ClosedLoop>()).Where(r => r != null).ToArray());
             SimpleOverheadCamera.EnsureInScene();
         }
@@ -378,8 +379,10 @@ public class Kannadi : MonoBehaviour, IInSceneSequencer
             foreach (var field in typeof(SwarmConfig).GetFields()) population[field.Name] = field.GetValue(next) == null ? JValue.CreateNull() : JToken.FromObject(field.GetValue(next));
             string key = population.ToString(Formatting.None) + ":" + prefab.GetInstanceID();
             bool preserve = initialized && wasSwarm && !next.resetPositionOnStart && swarmPopulationKey == key && swarmSpawner != null;
-            swarmSpawner = GetComponent<LocustSpawner>() ?? gameObject.AddComponent<LocustSpawner>();
-            swarmSpawner.boundaryManager = GetComponent<BoundaryManager>() ?? gameObject.AddComponent<BoundaryManager>();
+            swarmSpawner = GetComponent<LocustSpawner>();
+            if (swarmSpawner == null) swarmSpawner = gameObject.AddComponent<LocustSpawner>();
+            swarmSpawner.boundaryManager = GetComponent<BoundaryManager>();
+            if (swarmSpawner.boundaryManager == null) swarmSpawner.boundaryManager = gameObject.AddComponent<BoundaryManager>();
             swarmSpawner.locustPrefab = prefab;
             swarmSpawner.RuntimeLayer = RuntimeRigRegistry.StimulusLayer(VRIndex);
             swarmSpawner.layerName = "SimulatedLocustsVR" + VRIndex;
@@ -387,7 +390,8 @@ public class Kannadi : MonoBehaviour, IInSceneSequencer
             if (!next.SwarmEnabled) swarmSpawner.PrepareObservation();
             else if (!preserve) SwarmConfiguration.Apply(swarmSpawner, next, closedLoop);
             swarmPopulationKey = next.SwarmEnabled ? key : null;
-            var logger = GetComponent<SwarmLogger>() ?? gameObject.AddComponent<SwarmLogger>();
+            var logger = GetComponent<SwarmLogger>();
+            if (logger == null) logger = gameObject.AddComponent<SwarmLogger>();
             logger.locustLayerMask = 1 << swarmSpawner.RuntimeLayer; logger.enabled = true;
         }
         else if (IsMixed)

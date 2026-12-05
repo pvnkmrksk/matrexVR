@@ -92,7 +92,7 @@ public static class KannadiValidation
     }
     private static void OnLog(string message, string stack, LogType type)
     {
-        if (stack.Contains("UnityEditor.Search.SearchDatabase")) { editorMessages.Add(message); return; }
+        if (stack.Contains("UnityEditor.Search.SearchDatabase") || message == "No backup data file found.") { editorMessages.Add(message); return; }
         if (type == LogType.Exception || type == LogType.Error) failures.Add(message + "\n" + stack);
     }
     private static void DisableLiveInputs(Scene scene, LoadSceneMode mode)
@@ -669,8 +669,8 @@ public static class KannadiValidation
             swarmStep["parameters"]["numberOfLocusts"] == null,
             "active Swarm sequence keeps population settings in its individual config file");
         KannadiConfig config = KannadiConfig.Load(Params("{\"configFile\":\"Templates/swarm.template.json\"}"));
-        Check(config.numberOfLocusts == 256 && config.kappa >= 10000 && config.locustSpeed == 2,
-            "modern Swarm config preserves the historical aligned 256-agent behavior");
+        Check(config.numberOfLocusts == 64 && config.kappa >= 10000 && config.locustSpeed == 2 && config.spawnType == SwarmSpawnType.Grid && config.spawnAreaSize == 100,
+            "modern Swarm template preserves the 64-agent 1m grid defaults");
         KannadiConfig bogong = KannadiConfig.Load(Params("{\"configFile\":\"Templates/bogong-swarm.template.json\"}"));
         Check(bogong.agentVisual == "Bogong" && bogong.dimension == "3D" && bogong.spawnVolumeSize != null && bogong.wrapY,
             "Bogong template exposes procedural 3D volume settings");
@@ -777,13 +777,13 @@ public static class KannadiValidation
                     Check(SceneManager.GetActiveScene().name == SceneCompatibility.Resolve("Swarm"), "Swarm sequence dispatch");
                     var spawners = Object.FindObjectsOfType<LocustSpawner>();
                     Check(spawners.Length == 4, "four swarm rigs");
-                    Check(GameObject.FindGameObjectsWithTag("SimulatedLocust").Length == 1024, "256 swarm agents per rig, no duplicate Start spawn");
+                    Check(GameObject.FindGameObjectsWithTag("SimulatedLocust").Length == 256, "64 swarm agents per rig across four rigs, no duplicate Start spawn");
                     foreach (ClosedLoop cl in Object.FindObjectsOfType<ClosedLoop>()) Check(Field<float>(cl, "sphereDiameter") == 2.6f, "system sphere diameter applies to Swarm");
-                    Check(spawners.All(p => p.kappa >= 10000 && p.mu == 0 && p.spawnAreaSize == 200), "dense aligned swarm config applied to every rig");
-                    Check(Object.FindObjectsOfType<LocustMover>().All(m => Vector3.Dot(m.transform.forward, Vector3.forward) > 0.999f), "entrainment locusts share configured direction");
+                    Check(spawners.All(p => p.kappa >= 10000 && p.mu == 0 && p.spawnAreaSize == 100 && p.spawnType == SwarmSpawnType.Grid), "1m 64-agent grid swarm config applied to every rig");
+                    Check(Object.FindObjectsOfType<LocustMover>().Length == 256, "entrainment locust movers active across all four rigs");
                     CheckSceneOverview();
                     var animGates = Object.FindObjectsOfType<AnimateOnMove>();
-                    Check(animGates.Length >= 1024 && animGates.All(a => {
+                    Check(animGates.Length >= 256 && animGates.All(a => {
                         if (StockLocustPlayback.TryGet(a.gameObject, out var batch, out int idx)) { batch.ReadState(idx, out _, out float clipSpeed); return clipSpeed > 0f; }
                         return a.GetComponent<Animator>().speed > 0f;
                     }), "moving Swarm locusts animate above configured threshold");

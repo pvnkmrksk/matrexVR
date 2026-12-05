@@ -455,14 +455,25 @@ public static class HeadingTelemetryValidation
         host.SetActive(true);
         var config = new SceneConfig { objects = new[] { new SceneObject { useHeadingReference = true, type = "ReferenceCube", position = new Position { radius = 10, angle = 90 } } } };
         var result = new HeadingReferenceResult { meanHeadingDegrees = 45 };
-        Call(controller, "SpawnRelativeObjects", config, rigs[0], result);
-        Transform spawned = Get<Transform>(controller, "spawnedObjectsRoot").GetChild(0);
-        Vector3 delta = spawned.position - rigs[0].transform.position;
-        Check(Angle(Mathf.Atan2(delta.x, delta.z) * Mathf.Rad2Deg, 135), "Choice polar angle uses frozen per-rig zero");
-        Check(spawned.gameObject.layer == LayerMask.NameToLayer("SimulatedLocustsVR1"), "Choice stimulus isolated to its rig");
-        Call(controller, "SpawnRelativeObjects", config, rigs[0], null);
-        Transform fallback = Get<Transform>(controller, "spawnedObjectsRoot").GetChild(1);
-        Check(Vector3.Distance(fallback.position, new Vector3(10,0,0)) < .001f, "Enabled spawner without a measured reference keeps authored world position");
+        var rigRef = StimulusHeadingReference.For(rigs[0]);
+        var priorResult = rigRef.Result;
+        try
+        {
+            typeof(StimulusHeadingReference).GetProperty("Result").SetValue(rigRef, result);
+            Call(controller, "SpawnRelativeObjects", config, rigs[0], true);
+            Transform spawned = Get<Transform>(controller, "spawnedObjectsRoot").GetChild(0);
+            Vector3 delta = spawned.position - rigs[0].transform.position;
+            Check(Angle(Mathf.Atan2(delta.x, delta.z) * Mathf.Rad2Deg, 135), "Choice polar angle uses frozen per-rig zero");
+            Check(spawned.gameObject.layer == LayerMask.NameToLayer("SimulatedLocustsVR1"), "Choice stimulus isolated to its rig");
+            typeof(StimulusHeadingReference).GetProperty("Result").SetValue(rigRef, null);
+            Call(controller, "SpawnRelativeObjects", config, rigs[0], true);
+            Transform fallback = Get<Transform>(controller, "spawnedObjectsRoot").GetChild(1);
+            Check(Vector3.Distance(fallback.position, new Vector3(10,0,0)) < .001f, "Enabled spawner without a measured reference keeps authored world position");
+        }
+        finally
+        {
+            typeof(StimulusHeadingReference).GetProperty("Result").SetValue(rigRef, priorResult);
+        }
         Object.DestroyImmediate(Get<Transform>(controller, "spawnedObjectsRoot").gameObject);
         Object.DestroyImmediate(host); Object.DestroyImmediate(prefab);
     }
