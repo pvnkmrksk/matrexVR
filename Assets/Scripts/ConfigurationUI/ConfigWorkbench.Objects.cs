@@ -211,31 +211,16 @@ namespace ConfigurationUI
                     throw new ArgumentException("Enter a valid angle in degrees.");
                 if (!double.TryParse(hField.value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double h))
                     throw new ArgumentException("Enter a valid height.");
-                var (nx, ny, nz) = ArenaGeometryMath.PolarToCartesian(r, ang, h);
                 StudioEdit(selected, root =>
                 {
                     var targetObj = ConfigDocument.At(root, objectPath) as JObject;
                     if (targetObj == null) return;
-                    if (targetObj["polar"] is JObject pol)
-                    {
-                        pol["radius"] = new JRaw(r.ToString("0.######", System.Globalization.CultureInfo.InvariantCulture));
-                        pol["angle"] = new JRaw(ang.ToString("0.######", System.Globalization.CultureInfo.InvariantCulture));
-                        pol["height"] = new JRaw(h.ToString("0.######", System.Globalization.CultureInfo.InvariantCulture));
-                    }
-                    else
-                    {
-                        targetObj["position"] = new JObject
-                        {
-                            ["x"] = new JRaw(nx.ToString("0.######", System.Globalization.CultureInfo.InvariantCulture)),
-                            ["y"] = new JRaw(ny.ToString("0.######", System.Globalization.CultureInfo.InvariantCulture)),
-                            ["z"] = new JRaw(nz.ToString("0.######", System.Globalization.CultureInfo.InvariantCulture))
-                        };
-                    }
+                    ArenaGeometryMath.ApplyPolarPlacement(targetObj, r, ang, h);
                     if (faceOrigin.value)
                     {
                         double inwardYaw = ((ang + 180.0) % 360.0 + 360.0) % 360.0;
                         if (inwardYaw > 180.0) inwardYaw -= 360.0;
-                        if (targetObj["rotation"] is JObject rot)
+                        if (targetObj["rotation"] is JObject rot && rot["x"] != null && rot["x"].Type != JTokenType.Null && rot["z"] != null && rot["z"].Type != JTokenType.Null)
                             rot["y"] = new JRaw(Math.Round(inwardYaw, 4).ToString("0.####", System.Globalization.CultureInfo.InvariantCulture));
                         else
                             targetObj["mu"] = new JRaw(Math.Round(inwardYaw, 4).ToString("0.####", System.Globalization.CultureInfo.InvariantCulture));

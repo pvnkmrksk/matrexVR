@@ -71,7 +71,7 @@ namespace ConfigurationUI
             foreach(var (key,labelText,iconName,tip) in new[]{
                 ("Basics","Stimulus & World","overview","Configure the primary world, stimulus protocol, arena layout, or population spawn."),
                 ("Appearance","Objects & Sky","palette","Configure 3D objects, custom .glb models, surface textures, and astronomical or panorama sky."),
-                ("Motion","Motion","motion","Motion"),
+                ("Motion","Motion","motion","Configure closed-loop tracking gains, forward autopilot, altitude/terrain clearance, heading alignment, and resets."),
                 ("Advanced","Phases & Advanced","settings","Configure peer visibility matrices, phase timelines, behavioral tuning, and full schema parameters.")
             })
             {
@@ -295,6 +295,10 @@ namespace ConfigurationUI
                 var check=StateSwitch(ExperimentBlocks.Flag(value,ExperimentBlocks.Flag(shown)),v=>assign(BooleanValue(v,ConfigDocument.At(doc.Root,parts),schema),false),"flag-"+string.Join("-",parts)); setting.Add(check);
                 BindViewState(check,()=>check.SetValueWithoutNotify(ExperimentBlocks.Flag(ConfigDocument.At(doc.Root,parts),ExperimentBlocks.Flag(shown))));
             }
+            else if(key=="position" && shown is JObject dualPos && schema["properties"]?["radius"]!=null && schema["properties"]?["x"]!=null)
+            {
+                BuildDualPositionControls(setting,label,doc,parts,schema,dualPos);
+            }
             else if(shown is JObject obj && new[]{"x","y","z"}.All(k=>obj[k]!=null) && obj.Properties().All(p=>new[]{"x","y","z"}.Contains(p.Name)))
             {
                 setting.AddToClassList("vector-setting");
@@ -336,11 +340,12 @@ namespace ConfigurationUI
                     fold.Clear();
                     if(key=="nightSky")
                     {
-                        BuildNightSkyLocationPresets(fold,doc,parts);
+                        var skyToolbar=Row("night-sky-toolbar-row");fold.Add(skyToolbar);
+                        BuildNightSkyLocationPresets(skyToolbar,doc,parts);
                         var currentTime=Row("night-sky-current-time");currentTime.Add(new Label("Use current time"));
                         bool now=string.IsNullOrWhiteSpace((string)nested["localTime"])||string.Equals((string)nested["localTime"],"now",StringComparison.OrdinalIgnoreCase);
                         var timeSwitch=StateSwitch(now,on=>StudioEdit(doc,r=>AssignAt(r,parts.Concat(new[]{"localTime"}).ToArray(),new JValue(on?"now":"22:00:00")),false),"night-sky-use-current-time");
-                        timeSwitch.tooltip="ON samples the current UTC instant at experiment start. OFF uses the configured local date, time and UTC offset.";currentTime.Add(timeSwitch);fold.Add(currentTime);
+                        timeSwitch.tooltip="ON samples the current UTC instant at experiment start. OFF uses the configured local date, time and UTC offset.";currentTime.Add(timeSwitch);skyToolbar.Add(currentTime);
                         BindViewState(timeSwitch,()=>{string time=ConfigDocument.At(doc.Root,parts)?["localTime"]?.ToString();timeSwitch.SetValueWithoutNotify(string.IsNullOrWhiteSpace(time)||string.Equals(time,"now",StringComparison.OrdinalIgnoreCase));});
                     }
                     IEnumerable<string> optional = key=="swarm" && schema["properties"] is JObject fields
@@ -362,6 +367,7 @@ namespace ConfigurationUI
             }
             else if(key=="utcOffsetHours")
             {
+                setting.AddToClassList("choice-setting");
                 double hours=ExperimentBlocks.Number(shown);var offsets=Enumerable.Range(-56,113).Select(i=>i/4d).ToList();
                 if(!offsets.Any(v=>Math.Abs(v-hours)<.000001))offsets.Add(hours);offsets.Sort();
                 Func<double,string> labelOffset=offset=>"UTC"+(offset>=0?"+":"−")+TimeSpan.FromHours(Math.Abs(offset)).ToString(@"hh\:mm",CultureInfo.InvariantCulture);
@@ -423,16 +429,102 @@ namespace ConfigurationUI
                 {var local=ConfigDocument.At(doc.Root,parts.Take(parts.Length-1).ToArray())?["localTime"]?.ToString();active&=!string.IsNullOrWhiteSpace(local)&&!string.Equals(local,"now",StringComparison.OrdinalIgnoreCase);}
                 if(EditingSky)
                 {
-                    if(key=="uniformSkyColor")active&=selectedSkyMode==1;
-                    else if(key=="skyboxPath" || key=="panoramaRotationDegrees")active&=selectedSkyMode==2;
-                    else if(key=="nightSky")active&=selectedSkyMode==3;
+                    if(key=="uniformSkyColor")
+                    {
+                        bool show=selectedSkyMode==1;
+                        setting.style.display=show?DisplayStyle.Flex:DisplayStyle.None;
+                        active&=show;
+                    }
+                    else if(key=="skyboxPath" || key=="panoramaRotationDegrees")
+                    {
+                        bool show=selectedSkyMode==2;
+                        setting.style.display=show?DisplayStyle.Flex:DisplayStyle.None;
+                        active&=show;
+                    }
+                    else if(key=="nightSky")
+                    {
+                        bool show=selectedSkyMode==3;
+                        setting.style.display=show?DisplayStyle.Flex:DisplayStyle.None;
+                        active&=show;
+                    }
                 }
                 if((key=="modelAppearance"||key=="modelPath")&&string.Equals((string)currentOwner?["agentVisual"],"Bogong",StringComparison.OrdinalIgnoreCase))active=false;
-                if(key=="material"&&ChoiceAssetCatalog.IsObjectField(parts)&&currentOwner?["modelPath"] is JValue modelPath&&modelPath.Type==JTokenType.String&&!string.IsNullOrWhiteSpace((string)modelPath))active=false;
+                if(key=="kannadiTilePrefab"&&(!string.IsNullOrWhiteSpace(currentOwner?["kannadiModelPath"]?.ToString())||!string.IsNullOrWhiteSpace(currentOwner?["modelPath"]?.ToString())))active=false;
+                if((key=="type"||key=="material")&&ChoiceAssetCatalog.IsObjectField(parts)&&currentOwner?["modelPath"] is JValue modelPath&&modelPath.Type==JTokenType.String&&!string.IsNullOrWhiteSpace((string)modelPath))active=false;
                 setting.SetEnabled(active);
             };
             if(!buildingObjectCard)AddObjectPreview(setting,doc,parts);
             BindViewState(setting,enable); return setting;
+        }
+
+        private void BuildDualPositionControls(VisualElement setting,VisualElement labelRow,ConfigDocument doc,string[] parts,JObject schema,JObject shown)
+        {
+            setting.AddToClassList("vector-setting");
+            var rawPos=ConfigDocument.At(doc.Root,parts) as JObject;
+            bool isCartesian=rawPos!=null && rawPos["x"]!=null && rawPos["x"].Type!=JTokenType.Null && rawPos["z"]!=null && rawPos["z"].Type!=JTokenType.Null;
+
+            var modeBar=Row("segmented-bar");
+            modeBar.style.marginLeft=8;
+            var xyzBtn=Button("XYZ",()=>StudioEdit(doc,r=>{
+                var ownerObj=ConfigDocument.At(r,parts.Take(parts.Length-1).ToArray()) as JObject;
+                ArenaGeometryMath.ResolveObjectPlanarPose(ownerObj,out double cx,out double cy,out double cz,out _,out _,out _,out _);
+                AssignAt(r,parts,new JObject{
+                    ["x"]=new JRaw(Math.Round(cx,6).ToString("0.######",CultureInfo.InvariantCulture)),
+                    ["y"]=new JRaw(Math.Round(cy,6).ToString("0.######",CultureInfo.InvariantCulture)),
+                    ["z"]=new JRaw(Math.Round(cz,6).ToString("0.######",CultureInfo.InvariantCulture))
+                });
+            },true),"segment-button");
+            xyzBtn.EnableInClassList("is-selected",isCartesian);
+            xyzBtn.tooltip="Edit Cartesian world coordinates (X = East, Y = Height, Z = North).";
+
+            var polBtn=Button("Polar",()=>StudioEdit(doc,r=>{
+                var ownerObj=ConfigDocument.At(r,parts.Take(parts.Length-1).ToArray()) as JObject;
+                if(ownerObj==null)return;
+                ArenaGeometryMath.ResolveObjectPlanarPose(ownerObj,out _,out double cy,out _,out double cr,out double ca,out _,out _);
+                ArenaGeometryMath.ApplyPolarPlacement(ownerObj,cr,ca,cy);
+            },true),"segment-button");
+            polBtn.EnableInClassList("is-selected",!isCartesian);
+            polBtn.tooltip="Edit cylindrical polar coordinates (R = radial distance, θ° = clockwise from +Z North, H = height).";
+            modeBar.Add(xyzBtn);modeBar.Add(polBtn);
+            labelRow.Add(modeBar);
+
+            var vector=Row("vector-controls");setting.Add(vector);
+            if(isCartesian)
+            {
+                foreach(string axis in new[]{"x","y","z"})
+                {
+                    var component=Row("vector-axis");vector.Add(component);
+                    var axisSchema=ConfigSchema.Child(schema,axis);
+                    JToken axisVal=rawPos?[axis]!=null&&rawPos[axis].Type!=JTokenType.Null?rawPos[axis]:new JRaw("0");
+                    var field=NumberControl(axisVal,axisSchema,axis,v=>StudioEdit(doc,r=>{
+                        if(!(ConfigDocument.At(r,parts) is JObject curObj)){curObj=new JObject();AssignAt(r,parts,curObj);}
+                        if(curObj["x"]==null||curObj["x"].Type==JTokenType.Null)curObj["x"]=new JRaw("0");
+                        if(curObj["y"]==null||curObj["y"].Type==JTokenType.Null)curObj["y"]=new JRaw("0");
+                        if(curObj["z"]==null||curObj["z"].Type==JTokenType.Null)curObj["z"]=new JRaw("0");
+                        curObj[axis]=v;
+                    },false),false,76);
+                    field.tooltip=ConfigParameterHelp.Description(axis,parts.Concat(new[]{axis}).ToArray(),axisSchema);
+                    component.Add(new Label(axis.ToUpperInvariant()));component.Add(field);
+                }
+            }
+            else
+            {
+                foreach(var (fieldKey,shortCaption) in new[]{("radius","R"),("angle","θ°"),("height","H")})
+                {
+                    string propName=fieldKey;
+                    var component=Row("vector-axis");vector.Add(component);
+                    var propSchema=ConfigSchema.Child(schema,propName);
+                    JToken propVal=(rawPos?[propName]??shown[propName])??new JRaw("0");
+                    if(propVal.Type==JTokenType.Null)propVal=new JRaw("0");
+                    var field=NumberControl(propVal,propSchema,propName,v=>StudioEdit(doc,r=>{
+                        if(!(ConfigDocument.At(r,parts) is JObject curObj)){curObj=new JObject();AssignAt(r,parts,curObj);}
+                        curObj[propName]=v;
+                        curObj["x"]=JValue.CreateNull();curObj["y"]=JValue.CreateNull();curObj["z"]=JValue.CreateNull();
+                    },false),false,76);
+                    field.tooltip=ConfigParameterHelp.Description(propName,parts.Concat(new[]{propName}).ToArray(),propSchema);
+                    component.Add(new Label(shortCaption));component.Add(field);
+                }
+            }
         }
 
         private void BuildSwarmGroups(VisualElement setting,ConfigDocument document,string[] groupPath,JObject schema)
@@ -675,7 +767,7 @@ namespace ConfigurationUI
                 tile.tooltip=choices[tileMode]+" — "+tileSubtitles[tileMode];
                 var cap=new Label(tileCaptions[tileMode]); cap.AddToClassList("sky-mode-tile-title"); tile.Add(cap);
                 var sub=new Label(tileSubtitles[tileMode]); sub.AddToClassList("sky-mode-tile-sub"); tile.Add(sub);
-                BindViewState(tile,()=>tile.EnableInClassList("is-active",selectedSkyMode==tileMode));
+                BindViewState(tile,()=>tile.EnableInClassList("is-selected",selectedSkyMode==tileMode));
                 tileRow.Add(tile);
             }
             target.Add(chooser);
@@ -841,11 +933,12 @@ namespace ConfigurationUI
             var up=IconButton("up","Increase "+Pretty(key),()=>increment(1,0));up.name="spin-up-"+key;var down=IconButton("down","Decrease "+Pretty(key),()=>increment(-1,0));down.name="spin-down-"+key;arrows.Add(up);arrows.Add(down);
             input.RegisterCallback<KeyDownEvent>(evt=>{
                 if(evt.keyCode!=KeyCode.UpArrow && evt.keyCode!=KeyCode.DownArrow) return;
-                increment(evt.keyCode==KeyCode.UpArrow?1:-1,evt.shiftKey?1:evt.altKey&&!integer?-1:0);evt.StopImmediatePropagation();evt.PreventDefault();
+                increment(evt.keyCode==KeyCode.UpArrow?1:-1,evt.shiftKey?1:evt.altKey&&!integer?-1:0);
+                input.panel?.focusController?.IgnoreEvent(evt);evt.StopImmediatePropagation();
             },TrickleDown.TrickleDown);
             spin.RegisterCallback<WheelEvent>(evt=>{
                 if(input.panel?.focusController.focusedElement!=input && !input.Contains(input.panel?.focusController.focusedElement as VisualElement)) return;
-                increment(evt.delta.y<0?1:-1,evt.shiftKey?1:0);evt.StopPropagation();evt.PreventDefault();
+                increment(evt.delta.y<0?1:-1,evt.shiftKey?1:0);evt.StopPropagation();
             });
             control.tooltip="Exact number · ↑/↓ or arrows to step · Shift ×10 · Alt ÷10 · wheel when focused";
             bool usefulSlider=new[]{"gain","autopilotSpeed","locustSpeed","locustSpeedStdDev","windSpeed","kappa","kappaElevation","angularSizeDegrees","contrast","wingOpacity","exposure","faintDetailCutoff","aggressiveness","flickerDutyCycle"}.Contains(key);

@@ -202,7 +202,47 @@ static class Program
         var objToken = JObject.Parse("{\"type\":\"VerticalBar\",\"polar\":{\"radius\":25,\"angle\":-45,\"height\":0},\"targetSizeMeters\":2.5}");
         ConfigurationUI.ArenaGeometryMath.ResolveObjectPlanarPose(objToken, out double ox, out _, out double oz, out double orad, out double oang, out double ow, out bool oen);
         Check(oen && Math.Abs(orad - 25) < 1e-6 && Math.Abs(oang - (-45)) < 1e-6 && ox < 0 && oz > 0 && Math.Abs(ow - 2.5) < 1e-6,
-            "ResolveObjectPlanarPose resolves NW quadrant polar coordinates and targetSizeMeters");
+            "ResolveObjectPlanarPose resolves NW quadrant Choice_desync polar coordinates and targetSizeMeters");
+
+        // Canonical Choice polar position.{radius, angle, height, x:null, y:null, z:null}
+        var choiceTemplate = JObject.Parse(File.ReadAllText(Path.Combine(repoRoot, "Assets/StreamingAssets/Templates/choice.template.json")));
+        ConfigurationUI.ArenaGeometryMath.ResolveObjectPlanarPose((JObject)choiceTemplate["objects"][0], out double tx, out double ty, out double tz, out double trad, out double tang, out _, out _);
+        Check(Math.Abs(trad - 20.0) < 1e-6 && Math.Abs(tang - 15.0) < 1e-6 && Math.Abs(ty - (-1.0)) < 1e-6 && tx > 5.0 && tz > 19.0,
+            "choice.template.json polar position.{radius,angle,height} resolves to exact non-zero NE coordinates");
+
+        var binaryChoice = JObject.Parse(File.ReadAllText(Path.Combine(repoRoot, "Assets/StreamingAssets/Examples/Choice/binary-cylinders.example.json")));
+        ConfigurationUI.ArenaGeometryMath.ResolveObjectPlanarPose((JObject)binaryChoice["objects"][0], out double bx0, out _, out double bz0, out double br0, out double ba0, out _, out _);
+        ConfigurationUI.ArenaGeometryMath.ResolveObjectPlanarPose((JObject)binaryChoice["objects"][1], out double bx1, out _, out double bz1, out double br1, out double ba1, out _, out _);
+        Check(Math.Abs(br0 - 20.0) < 1e-6 && Math.Abs(ba0 - (-45.0)) < 1e-6 && bx0 < -14.0 && bz0 > 14.0,
+            "binary-cylinders object 0 resolves to r=20, angle=-45 deg");
+        Check(Math.Abs(br1 - 20.0) < 1e-6 && Math.Abs(ba1 - 45.0) < 1e-6 && bx1 > 14.0 && bz1 > 14.0,
+            "binary-cylinders object 1 resolves to r=20, angle=+45 deg");
+
+        var movingBand = JObject.Parse(File.ReadAllText(Path.Combine(repoRoot, "Assets/StreamingAssets/Examples/Choice/moving-band.example.json")));
+        ConfigurationUI.ArenaGeometryMath.ResolveObjectPlanarPose((JObject)movingBand["objects"][0], out _, out _, out double mbz, out double mbr, out _, out _, out _);
+        Check(mbr > 0 && Math.Abs(mbz) > 0, "moving-band.example.json polar position resolves non-zero coordinates");
+
+        // Verify ApplyPolarPlacement preserves Choice polar {radius, angle, height, x:null, y:null, z:null} without overwriting with Cartesian
+        var editableChoiceObj = (JObject)choiceTemplate["objects"][0].DeepClone();
+        ConfigurationUI.ArenaGeometryMath.ApplyPolarPlacement(editableChoiceObj, 35.5, -60.0, 2.25);
+        var editedPos = (JObject)editableChoiceObj["position"];
+        Check(editedPos["x"].Type == JTokenType.Null && editedPos["y"].Type == JTokenType.Null && editedPos["z"].Type == JTokenType.Null,
+            "ApplyPolarPlacement keeps x/y/z null on Choice objects so ChoiceController uses polar coordinates");
+        ConfigurationUI.ArenaGeometryMath.ResolveObjectPlanarPose(editableChoiceObj, out double ex, out double ey, out double ez, out double er, out double ea, out _, out _);
+        Check(Math.Abs(er - 35.5) < 1e-6 && Math.Abs(ea - (-60.0)) < 1e-6 && Math.Abs(ey - 2.25) < 1e-6 && ex < -30.0 && ez > 17.0,
+            "ApplyPolarPlacement round-trips exact Choice polar placement");
+
+        // Verify ApplyPolarPlacement also converts a Cartesian Choice object cleanly to polar {radius, angle, height, x:null, y:null, z:null}
+        var cartChoiceObj = JObject.Parse("{\"type\":\"Cube\",\"position\":{\"x\":3,\"y\":0,\"z\":4}}");
+        ConfigurationUI.ArenaGeometryMath.ApplyPolarPlacement(cartChoiceObj, 18.0, 90.0, 0.5);
+        Check(cartChoiceObj["position"]["x"].Type == JTokenType.Null && (double)cartChoiceObj["position"]["radius"] == 18.0 && (double)cartChoiceObj["position"]["angle"] == 90.0,
+            "ApplyPolarPlacement converts Cartesian Choice object to canonical polar position");
+
+        // Verify ApplyPolarPlacement preserves Choice_desync polar object
+        var desyncObj = JObject.Parse("{\"type\":\"Cylinder\",\"polar\":{\"radius\":10,\"angle\":0,\"height\":0}}");
+        ConfigurationUI.ArenaGeometryMath.ApplyPolarPlacement(desyncObj, 22.0, -30.0, 1.0);
+        Check(desyncObj["position"] == null && (double)desyncObj["polar"]["radius"] == 22.0 && (double)desyncObj["polar"]["angle"] == -30.0,
+            "ApplyPolarPlacement preserves Choice_desync polar container without adding position");
 
         // 5. Pretty() identifier humanization
         Check(ConfigurationUI.PrettyUnderTest.Pretty("2D") == "2D" && ConfigurationUI.PrettyUnderTest.Pretty("3D") == "3D",
@@ -250,12 +290,42 @@ def verify_static_assets() -> int:
 
     workbench_uss = (ROOT / "Assets/Resources/ConfigurationUI/workbench.uss").read_text(encoding="utf-8")
     for selector in [
-        ".switch-track", ".switch-knob", ".arena-map-card", ".grating-card",
-        ".sky-mode-tile", ".dynamic-step-card", ".sequence-compact-inspector",
-        ".hover-help-title", ".hover-help-facts", ".clutter-summary-card"
+        ".switch-track", ".switch-knob", ".visibility-cell-switch",
+        ".arena-map-card", ".grating-card", ".grating-card-header", ".grating-metric-pill",
+        ".property-card", ".property-card-header", ".property-card-title",
+        ".sky-mode-tile", ".sky-mode-tile-title", ".sky-mode-tile-sub",
+        ".badge-warn", ".badge-error", ".is-selected",
+        ".dynamic-step-card", ".sequence-compact-inspector",
+        ".hover-help-title", ".hover-help-facts", ".clutter-summary-card",
+        ".night-sky-current-time"
     ]:
         assert selector in workbench_uss, f"Missing selector {selector} in workbench.uss"
         count += 1
+
+    # 3. Verify zero unstyled .is-active class toggles in ConfigurationUI C# files and descriptive tab tooltips
+    for cs_path in sorted((ROOT / "Assets/Scripts/ConfigurationUI").glob("*.cs")):
+        cs_text = cs_path.read_text(encoding="utf-8")
+        assert '"is-active"' not in cs_text, f"{cs_path.name} uses 'is-active' instead of 'is-selected'"
+        count += 1
+    settings_cs = (ROOT / "Assets/Scripts/ConfigurationUI/ConfigWorkbench.Settings.cs").read_text(encoding="utf-8")
+    assert '("Motion","Motion","motion","Motion")' not in settings_cs, "Motion tab must have a descriptive non-echo tooltip"
+    assert "PreventDefault()" not in settings_cs, "Settings.cs must not call obsolete EventBase.PreventDefault()"
+    assert "BuildDualPositionControls" in settings_cs, "Settings.cs must render inline dual XYZ/Polar position controls"
+    assert 'key=="kannadiTilePrefab"' in settings_cs and 'key=="type"||key=="material"' in settings_cs, "Settings.cs must disable built-in selectors when external GLB is set"
+    count += 4
+
+    opto_cs = (ROOT / "Assets/Scripts/ConfigurationUI/ConfigWorkbench.Optomotor.cs").read_text(encoding="utf-8")
+    assert "new Toggle(" not in opto_cs, "OptomotorSweepModal must use StateSwitch pill switches rather than raw Toggle"
+    assert "wfDropdown.style.width = 276" in opto_cs, "Optomotor Waveform dropdown must have wide unclipped layout"
+    count += 2
+
+    preview_cs = (ROOT / "Assets/Scripts/ConfigurationUI/ConfigurationPreviewRenderer.cs").read_text(encoding="utf-8")
+    assert "panorama.width!=panorama.height*2" not in preview_cs, "ConfigurationPreviewRenderer must accept non-2:1 horizon strips"
+    count += 1
+
+    workbench_cs = (ROOT / "Assets/Scripts/ConfigurationUI/ConfigWorkbench.cs").read_text(encoding="utf-8")
+    assert "ConnectedOutputErrors()" in workbench_cs, "ConfigWorkbench must expose 0-arg ConnectedOutputErrors() for validation"
+    count += 1
 
     rec_uss = (ROOT / "Assets/Resources/ConfigurationUI/recording-library.uss").read_text(encoding="utf-8")
     assert ".dataset-readme-viewer" in rec_uss, "Missing .dataset-readme-viewer in recording-library.uss"

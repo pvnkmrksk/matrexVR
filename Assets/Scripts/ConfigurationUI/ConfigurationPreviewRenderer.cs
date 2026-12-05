@@ -89,7 +89,7 @@ namespace ConfigurationUI
                             string resolved=ExperimentConfigFiles.Resolve(path);
                             if(new FileInfo(resolved).Length>64*1024*1024)throw new ArgumentException("Image preview is limited to 64 MiB. The full image can still be used in an experiment.");
                             panorama=new Texture2D(2,2,TextureFormat.RGBA32,false,choice);
-                            if(!panorama.LoadImage(File.ReadAllBytes(resolved))||panorama.width!=panorama.height*2)throw new ArgumentException("Choose a 2:1 panorama PNG or JPEG.");
+                            if(!panorama.LoadImage(File.ReadAllBytes(resolved))||panorama.width<1||panorama.height<1)throw new ArgumentException("Choose a valid panorama PNG or JPEG.");
                             return PanoramaThumbnail(panorama,ExperimentSky.Rotation(config));
                         }
                         else if(stars!=null&&ExperimentBlocks.Flag(stars["enabled"],true))
@@ -126,8 +126,22 @@ namespace ConfigurationUI
                 panorama.wrapModeU=TextureWrapMode.Repeat;
                 panorama.wrapModeV=TextureWrapMode.Clamp;
                 panorama.filterMode=FilterMode.Bilinear;
-                Graphics.Blit(panorama,target,Vector2.one,new Vector2(rotation/360f,0));
-                RenderTexture.active=target;
+                float verticalSpan=Mathf.Clamp((panorama.height*2f)/Mathf.Max(1f,panorama.width),0.05f,1f);
+                if(Mathf.Abs(verticalSpan-1f)<0.01f)
+                {
+                    Graphics.Blit(panorama,target,Vector2.one,new Vector2(rotation/360f,0));
+                    RenderTexture.active=target;
+                }
+                else
+                {
+                    RenderTexture.active=target;
+                    GL.Clear(true,true,new Color(0.03f,0.05f,0.08f,1f));
+                    GL.PushMatrix();
+                    GL.LoadPixelMatrix(0,Width,Width/2,0);
+                    float fullH=Width/2f,bandH=fullH*verticalSpan,top=(fullH-bandH)*0.5f;
+                    Graphics.DrawTexture(new Rect(0,top,Width,bandH),panorama,new Rect(rotation/360f,0f,1f,1f),0,0,0,0);
+                    GL.PopMatrix();
+                }
                 image=new Texture2D(Width,Width/2,TextureFormat.RGBA32,false);
                 image.ReadPixels(new Rect(0,0,Width,Width/2),0,0);
                 image.Apply(false,false);

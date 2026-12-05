@@ -152,7 +152,7 @@ namespace ConfigurationUI
             var native=Row("apparatus-native-option");scroll.Add(native);
             native.Add(StateSwitch(DesktopApparatusProfile.LaunchInstalledWithStart(system),value=>StudioEdit(Workspace.System,r=>DesktopApparatusProfile.Marker((JObject)r)[DesktopApparatusProfile.LaunchInstalledKey]=value,false),"apparatus-native-trackers"));
             var nativeLabel=SessionLabel("Launch installed trackers with Start","apparatus-copy");nativeLabel.tooltip="Launch local Rekkefly or HejjéTrac rigs using their installed launcher and individual calibration files. Disable this when another app manages your tracker. Remote and legacy inputs remain independent.";native.Add(nativeLabel);
-            var layout=new Foldout {name="apparatus-layout-details",text="Display layout",value=false};layout.AddToClassList("editor-disclosure");scroll.Add(layout);
+            var layout=new Foldout {name="apparatus-layout-details",text="Display layout",value=output=="led"};layout.AddToClassList("editor-disclosure");scroll.Add(layout);
             var maps=new VisualElement {name="apparatus-map-host"};layout.Add(maps);BindViewState(maps,()=>{maps.Clear();BuildApparatusDisplayMap(maps,(JObject)Workspace.System.Root);});
             var rigs=DesktopApparatusProfile.Rigs(system).ToList();
             if(rigs.Count>1)
@@ -272,7 +272,7 @@ namespace ConfigurationUI
             transport.Add(ApparatusInteger("Tracker port","apparatus-port-"+id,DesktopApparatusProfile.Integer(rig["zmqPort"],9871),value=>set("zmqPort",value,true),"ZeroMQ tracking input port. Each rig on the same host requires its own port.",1,65535));
             transport.Add(ApparatusInteger("Output display","apparatus-display-"+id,ApparatusOutputDisplay(rig)+1,value=>set("targetDisplay",value-1,true),"Physical output display, numbered from1 here. System JSON stores display0 for the first output. The preview below shows every configured rectangle on that display.",1,32));
             {
-                var ledControls=new Foldout {name="apparatus-led-controls-"+id,text="LED calibration",value=false};ledControls.AddToClassList("editor-disclosure");fold.Add(ledControls);
+                var ledControls=new Foldout {name="apparatus-led-controls-"+id,text="LED calibration",value=index==0&&presentation=="led"};ledControls.AddToClassList("editor-disclosure");fold.Add(ledControls);
                 BindViewState(ledControls,()=>ledControls.SetEnabled(DesktopApparatusProfile.Presentation(Workspace.System.Root)=="led"));
                 var pixels=Row("apparatus-grid");ledControls.Add(pixels);
                 pixels.Add(ApparatusInteger("Panel width (px)","apparatus-width-"+id,DesktopApparatusProfile.Integer(rig["ledPanelWidth"],128),value=>set("ledPanelWidth",value,true),"Pixels across one LED panel. Typical panels are64 or128 pixels; any positive integer can be entered.",1));
