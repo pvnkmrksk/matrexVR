@@ -8,6 +8,11 @@ using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
 
+/// <summary>
+/// Per-rig trial sequencer for Choice_desync / DynamicChoice assays, supporting
+/// time and spatial-area triggers, adaptive staircases, color swaps, Ant PathGround,
+/// custom .glb models, heading-referenced stimuli/triggers, and per-rig skyboxes.
+/// </summary>
 public partial class DynamicSequenceController : MonoBehaviour, IInSceneSequencer
 {
     [Serializable]
@@ -79,7 +84,13 @@ public partial class DynamicSequenceController : MonoBehaviour, IInSceneSequence
         public string modelPath;
         public string animationClip;
         public float animationSpeed = 1f;
+        public float? targetSizeMeters;
+        public bool enableCollider = false;
+        public bool groundOnTerrain = false;
+        public bool lockAgentWithAnimalPosition = false;
         public bool useHeadingReference = false;
+        public string headingReferenceId = "";
+        public ModelAppearanceConfig appearance;
         public string type;
         public Polar polar;
         public Scale scale;
@@ -150,6 +161,8 @@ public partial class DynamicSequenceController : MonoBehaviour, IInSceneSequence
     private List<Step> orderedSteps;
     private readonly Dictionary<string, Transform> players = new();
     private readonly Dictionary<string, RigState> rigStates = new();
+    private readonly Dictionary<string, Material> rigSkyboxMaterials = new();
+    private readonly Dictionary<string, Texture2D> rigSkyboxTextures = new();
 
     [Header("Drag every prefab that can appear in a step")]
     public GameObject[] prefabs;
@@ -161,15 +174,17 @@ public partial class DynamicSequenceController : MonoBehaviour, IInSceneSequence
     [Tooltip("If true, when a rig reaches the end of its sequence it will loop from the start.")]
     public bool loopSequence = true;
 
-    private readonly Dictionary<string, GameObject> prefabDict = new();
-    private readonly Dictionary<string, Material> materialDict = new();
+    private readonly Dictionary<string, GameObject> prefabDict = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, Material> materialDict = new(StringComparer.OrdinalIgnoreCase);
 
     private void Awake()
     {
-        foreach (var p in prefabs)
-            prefabDict[p.name] = p;
-        foreach (var m in materials)
-            materialDict[m.name] = m;
+        if (prefabs != null)
+            foreach (var p in prefabs)
+                if (p != null) prefabDict[p.name] = p;
+        if (materials != null)
+            foreach (var m in materials)
+                if (m != null) materialDict[m.name] = m;
     }
 
     public void InitializeScene(Dictionary<string, object> parameters)
@@ -199,9 +214,26 @@ public partial class DynamicSequenceController : MonoBehaviour, IInSceneSequence
         pilotRandom = null;
         pilotAppearance = null;
         StopAllCoroutines();
+        ReleaseRigSkyboxes();
         foreach (var state in rigStates.Values)
             if (state.container != null) { state.container.gameObject.SetActive(false); Destroy(state.container.gameObject); }
         rigStates.Clear();
+    }
+
+    private void ReleaseRigSkyboxes()
+    {
+        foreach (var rig in players.Values)
+        {
+            if (rig == null) continue;
+            foreach (var sky in rig.GetComponentsInChildren<Skybox>(true))
+                sky.enabled = false;
+        }
+        foreach (var mat in rigSkyboxMaterials.Values)
+            if (mat != null) Destroy(mat);
+        foreach (var tex in rigSkyboxTextures.Values)
+            if (tex != null) Destroy(tex);
+        rigSkyboxMaterials.Clear();
+        rigSkyboxTextures.Clear();
     }
 
     private void OnDestroy() => CleanupScene();
@@ -209,20 +241,16 @@ public partial class DynamicSequenceController : MonoBehaviour, IInSceneSequence
     public void AdvanceStep(Dictionary<string, object> parameters)
     {
         if (ExperimentPhases.IsPhase(parameters)) InitializeScene(parameters);
-        // Legacy flat sequences continue to advance internally.
     }
 
     private void LoadDesign(string file)
     {
-        string path = ExperimentConfigFiles.Resolve(file);
-        designFile = JsonConvert.DeserializeObject<DesignFile>(ExperimentConfigFiles.ReadAllText(file,"design"));
+        designFile = JsonConvert.DeserializeObject<DesignFile>(ExperimentConfigFiles.ReadAllText(file, "design"));
         orderedSteps = IsAdaptiveDecisionEnabled() ? new List<Step>() : BuildOrdered(designFile, null);
     }
 
-    private bool IsAdaptiveDecisionEnabled()
-    {
-        return designFile?.adaptiveDecision != null && designFile.adaptiveDecision.enabled;
-    }
+    private bool IsAdaptiveDecisionEnabled() =>
+        designFile?.adaptiveDecision != null && designFile.adaptiveDecision.enabled;
 
     private List<Step> BuildOrdered(DesignFile design, int? seedOverride)
     {
@@ -254,9 +282,9 @@ public partial class DynamicSequenceController : MonoBehaviour, IInSceneSequence
         players.Clear();
         foreach (var dl in FindObjectsOfType<DataLogger>())
         {
-            int index=RuntimeRigRegistry.ParseIndex(dl.name);
-            if(index>0 && dl.gameObject.scene==gameObject.scene && dl.GetComponent<ClosedLoop>()!=null)
-                players["VR"+index] = dl.transform;
+            int index = RuntimeRigRegistry.ParseIndex(dl.name);
+            if (index > 0 && dl.gameObject.scene == gameObject.scene && dl.GetComponent<ClosedLoop>() != null)
+                players["VR" + index] = dl.transform;
         }
     }
 
@@ -359,10 +387,14 @@ public partial class DynamicSequenceController : MonoBehaviour, IInSceneSequence
     private IEnumerator RunSingleStep(RigState state, Step step, AreaWaitResult areaResult, Action onStepStarted)
     {
         foreach (Transform child in state.container)
-        { child.gameObject.SetActive(false); child.gameObject.AddComponent<RecordedPendingDestroy>(); Destroy(child.gameObject); }
+        {
+            child.gameObject.SetActive(false);
+            child.gameObject.AddComponent<RecordedPendingDestroy>();
+            Destroy(child.gameObject);
+        }
 
-        var clearedTarget=state.container.GetComponent<RecordedWorldStateTarget>();
-        if(clearedTarget!=null){clearedTarget.Configuration=null;clearedTarget.Invalidate();}
+        var clearedTarget = state.container.GetComponent<RecordedWorldStateTarget>();
+        if (clearedTarget != null) { clearedTarget.Configuration = null; clearedTarget.Invalidate(); }
         yield return null;
 
         if (TickPilotSession()) yield break;
@@ -375,7 +407,7 @@ public partial class DynamicSequenceController : MonoBehaviour, IInSceneSequence
             PathGround.Create(state.container, ResolveChoiceLayer(state.id), step.pathGround, pilotAppearance);
 
         ApplyCameraSettings(state.id, step.camera);
-        ApplySkybox(step.skybox);
+        ApplyRigSkybox(state.id, step.skybox);
         ApplyClosedLoopFlags(state.id, step);
 
         state.rig.GetComponent<DataLogger>()?.SetStep(state.index, step.name, state.loopCount, state.cumulativeStep);
@@ -393,8 +425,6 @@ public partial class DynamicSequenceController : MonoBehaviour, IInSceneSequence
         {
             if (pilotActive)
             {
-                // Unity's frame clock predates ground/texture setup in this frame.
-                // Start pilot durations after setup on the same monotonic clock as events.
                 double end = PilotNow + step.trigger.seconds;
                 while (PilotNow < end) yield return null;
             }
@@ -425,65 +455,102 @@ public partial class DynamicSequenceController : MonoBehaviour, IInSceneSequence
         var step = recordedStep.ToObject<Step>();
         if (trackedRig != null) players[vrId] = trackedRig;
         var container = new GameObject("Rig_" + vrId + "_Objects").transform;
-        container.SetParent(parent,false);
-        var target=container.gameObject.AddComponent<RecordedWorldStateTarget>();target.Key="dynamic:"+vrId;target.Configuration=(JObject)recordedStep.DeepClone();
-        SpawnObjects(vrId,step.objects,container);
+        container.SetParent(parent, false);
+        var target = container.gameObject.AddComponent<RecordedWorldStateTarget>();
+        target.Key = "dynamic:" + vrId;
+        target.Configuration = (JObject)recordedStep.DeepClone();
+        SpawnObjects(vrId, step.objects, container);
         if (step.pathGround != null)
         {
             var appearance = recordedStep["pathGroundAppearance"]?.ToObject<PathGroundAppearance>()
                 ?? throw new InvalidDataException("Recorded pilot ground appearance is missing.");
             PathGround.Create(container, ResolveChoiceLayer(vrId), step.pathGround, appearance);
         }
-        ApplyCameraSettings(vrId,step.camera);
+        ApplyCameraSettings(vrId, step.camera);
+        ApplyRigSkybox(vrId, step.skybox, archive: false);
         return container;
+    }
+
+    private HeadingReferenceResult ResolveSpecHeadingReference(string vrId, SceneObjectSpec obj)
+    {
+        if (obj == null || !players.TryGetValue(vrId, out var observer) || observer == null) return null;
+        if (ReplayExecutionContext.Active)
+        {
+            ClosedLoop replayRig = observer.GetComponent<ClosedLoop>();
+            return replayRig != null ? ReplayExecutionContext.Heading(replayRig) : null;
+        }
+        if (!string.IsNullOrWhiteSpace(obj.headingReferenceId) && MainController.Instance != null)
+            return MainController.Instance.ResolveHeadingReference(observer.gameObject, obj.headingReferenceId);
+        return obj.useHeadingReference ? observer.GetComponent<StimulusHeadingReference>()?.Result : null;
+    }
+
+    private bool ResolveSpecPrefab(SceneObjectSpec obj, out GameObject prefab)
+    {
+        prefab = null;
+        if (obj == null) return false;
+        if (!string.IsNullOrWhiteSpace(obj.modelPath))
+        {
+            prefab = ExternalModelLibrary.GetPrefab(obj.modelPath);
+            return prefab != null;
+        }
+        string prefabName = string.IsNullOrEmpty(obj.type) ? obj.prefab : obj.type;
+        if (string.IsNullOrEmpty(prefabName)) return false;
+        if (prefabDict.TryGetValue(prefabName, out prefab) && prefab != null) return true;
+        var catalog = Resources.Load<KannadiPrefabCatalog>("KannadiPrefabCatalog");
+        prefab = catalog != null ? catalog.Find(prefabName) : null;
+        if (prefab != null) return true;
+        if (ExternalModelLibrary.TryGetSimpleShapePrefab(prefabName, out prefab)) return true;
+        Debug.LogWarning($"Prefab '{prefabName}' missing");
+        return false;
     }
 
     private List<SpawnedObject> SpawnObjects(string vrId, SceneObjectSpec[] specs, Transform parent)
     {
         var spawned = new List<SpawnedObject>();
-        if (specs == null)
-            return spawned;
+        if (specs == null) return spawned;
 
         foreach (var obj in specs)
         {
             if (obj == null || !obj.enabled) continue;
-            string prefabName = string.IsNullOrEmpty(obj.type) ? obj.prefab : obj.type;
-            GameObject prefab;
-            if (!string.IsNullOrWhiteSpace(obj.modelPath)) prefab = ExternalModelLibrary.GetPrefab(obj.modelPath);
-            else if (string.IsNullOrEmpty(prefabName) || !prefabDict.TryGetValue(prefabName, out prefab))
-            {
-                Debug.LogWarning($"Prefab '{prefabName}' missing");
-                continue;
-            }
+            if (!ResolveSpecPrefab(obj, out GameObject prefab)) continue;
 
             int vrIndex = RuntimeRigRegistry.ParseIndex(vrId);
             string layerName = $"ChoiceVR{vrIndex}";
             int layerId = ResolveChoiceLayer(vrId);
-            if(layerId<0)throw new InvalidOperationException("No isolated stimulus layer is allocated for "+vrId);
+            if (layerId < 0) throw new InvalidOperationException("No isolated stimulus layer is allocated for " + vrId);
 
             Vector3 position = obj.polar != null ? PolarToXZ(obj.polar) : ToVector3(obj.pos);
             Quaternion rotation = obj.randomInitialRotation
                 ? Quaternion.Euler(0, UnityEngine.Random.Range(0f, 360f), 0)
                 : obj.rot != null && obj.rot.Length >= 3 ? Quaternion.Euler(ToVector3(obj.rot)) : Quaternion.Euler(0, obj.mu, 0);
 
+            bool isCustomGlb = !string.IsNullOrWhiteSpace(obj.modelPath);
             GameObject instance = ExternalModelLibrary.InstantiatePrefab(prefab, parent);
             instance.transform.SetPositionAndRotation(position, rotation);
-            if (!string.IsNullOrWhiteSpace(obj.modelPath) || !string.IsNullOrWhiteSpace(obj.animationClip) || obj.animationSpeed != 1)
+
+            if (isCustomGlb || !string.IsNullOrWhiteSpace(obj.animationClip) || obj.animationSpeed != 1f)
                 ExternalModelLibrary.ConfigureAnimation(instance, obj.animationClip, obj.animationSpeed);
-            if (obj.useHeadingReference && players.TryGetValue(vrId, out var observer))
+
+            HeadingReferenceResult reference = ResolveSpecHeadingReference(vrId, obj);
+            bool hasObserver = players.TryGetValue(vrId, out var observer) && observer != null;
+
+            if (obj.lockAgentWithAnimalPosition && hasObserver)
             {
-                var reference = observer.GetComponent<StimulusHeadingReference>()?.Result;
                 if (reference != null)
-                {
-                    instance.transform.position += observer.position;
-                    StimulusHeadingReference.RotateStimulus(instance.transform, observer.position, reference);
-                }
+                    StimulusHeadingReference.RotateStimulus(instance.transform, Vector3.zero, reference);
+                ChoicePlanarAnchor.Place(instance.transform, observer);
             }
-            if(vrIndex>=1 && vrIndex<=4)
+            else if (reference != null && hasObserver)
             {
-                try{instance.tag=layerName;}catch(UnityException){instance.tag="Untagged";}
+                instance.transform.position += observer.position;
+                StimulusHeadingReference.RotateStimulus(instance.transform, observer.position, reference);
             }
-            else instance.tag="Untagged";
+
+            if (vrIndex >= 1 && vrIndex <= 4)
+            {
+                try { instance.tag = layerName; } catch (UnityException) { instance.tag = "Untagged"; }
+            }
+            else instance.tag = "Untagged";
             SetLayerRecursively(instance, layerId);
 
             Vector3 scale = obj.scale != null
@@ -492,6 +559,15 @@ public partial class DynamicSequenceController : MonoBehaviour, IInSceneSequence
             if (obj.flip)
                 scale.x *= -1;
             instance.transform.localScale = scale;
+
+            if (obj.targetSizeMeters.HasValue && obj.targetSizeMeters.Value > 0f)
+                ExternalModelLibrary.ApplyTargetSize(instance, obj.targetSizeMeters, scale, SwarmConfiguration.SceneUnitsPerMetre(gameObject));
+
+            if (isCustomGlb && obj.enableCollider)
+                ExternalModelLibrary.EnsureMeshColliders(instance, true);
+
+            if (obj.groundOnTerrain)
+                ExternalModelLibrary.GroundInstanceOnTerrain(instance, alignMeshBottom: isCustomGlb);
 
             Renderer rend = instance.GetComponentInChildren<Renderer>(true);
             foreach (var childRenderer in instance.GetComponentsInChildren<Renderer>(true))
@@ -504,10 +580,26 @@ public partial class DynamicSequenceController : MonoBehaviour, IInSceneSequence
                     instanceMaterial.color = ToColor(obj.color);
             }
 
-            if (instance.TryGetComponent<ScaleWithDistance>(out var swd))
+            if (obj.appearance != null)
+                ModelAppearance.Apply(instance, obj.appearance);
+
+            ScaleWithDistance swd = instance.GetComponent<ScaleWithDistance>();
+            if (obj.visualAngleDegrees > 0f && swd == null)
+                swd = instance.AddComponent<ScaleWithDistance>();
+
+            if (swd != null)
             {
-                swd.visualAngleDegrees = obj.visualAngleDegrees;
-                if(players.TryGetValue(vrId,out var owningAnimal))swd.playerCamera=owningAnimal;
+                if (obj.visualAngleDegrees <= 0f)
+                {
+                    swd.enabled = false;
+                }
+                else
+                {
+                    swd.visualAngleDegrees = obj.visualAngleDegrees;
+                    if (hasObserver) swd.playerCamera = observer;
+                    swd.CaptureBaseline();
+                    swd.enabled = true;
+                }
             }
 
             spawned.Add(new SpawnedObject
@@ -588,21 +680,81 @@ public partial class DynamicSequenceController : MonoBehaviour, IInSceneSequence
 
         ClosedLoop cl = rig.GetComponent<ClosedLoop>();
         if (cl != null)
-        {
             cl.ApplyStartPose(step.initialPosition, initialRotation, step.resetPositionOnStart, step.resetRotationOnStart);
-        }
     }
 
-    private void ApplySkybox(string skyboxName)
+    private void ApplyRigSkybox(string vrId, string skyboxName, bool archive = true)
     {
         if (string.IsNullOrEmpty(skyboxName))
+        {
+            if (players.TryGetValue(vrId, out var rigTransform) && rigTransform != null)
+            {
+                foreach (var localSky in rigTransform.GetComponentsInChildren<Skybox>(true))
+                    localSky.enabled = false;
+            }
             return;
+        }
 
-        Material sky = Resources.Load<Material>(skyboxName);
-        if (sky)
-            RenderSettings.skybox = sky;
+        bool perRig = designFile != null && !designFile.sync;
+        Material resolvedMaterial = Resources.Load<Material>(skyboxName);
+
+        if (resolvedMaterial == null)
+        {
+            if (!perRig && archive && !ReplayExecutionContext.Active)
+            {
+                NightSkyController.Apply(gameObject, null, skyboxName);
+                return;
+            }
+
+            string path = Path.IsPathRooted(skyboxName) ? skyboxName : Path.Combine(RuntimePaths.ConfigRoot, skyboxName);
+            if (File.Exists(path))
+            {
+                byte[] bytes = archive && !ReplayExecutionContext.Active
+                    ? ExperimentConfigFiles.ReadAllBytes(path, "skybox")
+                    : File.ReadAllBytes(path);
+                Shader shader = Resources.Load<Shader>("NightSky/Panorama");
+                if (shader != null)
+                {
+                    var tex = new Texture2D(2, 2, TextureFormat.RGBA32, false, false);
+                    if (tex.LoadImage(bytes))
+                    {
+                        tex.wrapModeU = TextureWrapMode.Repeat;
+                        tex.wrapModeV = TextureWrapMode.Clamp;
+                        tex.filterMode = FilterMode.Bilinear;
+                        var mat = new Material(shader) { mainTexture = tex };
+                        NightSkyController.ConfigurePanoramaAspect(mat, tex.width, tex.height);
+
+                        if (rigSkyboxMaterials.TryGetValue(vrId, out var oldMat) && oldMat != null) Destroy(oldMat);
+                        if (rigSkyboxTextures.TryGetValue(vrId, out var oldTex) && oldTex != null) Destroy(oldTex);
+                        rigSkyboxMaterials[vrId] = mat;
+                        rigSkyboxTextures[vrId] = tex;
+                        resolvedMaterial = mat;
+                    }
+                    else Destroy(tex);
+                }
+            }
+        }
+
+        if (resolvedMaterial == null)
+        {
+            Debug.LogWarning($"Skybox '{skyboxName}' not found in Resources or ConfigRoot.");
+            return;
+        }
+
+        if (perRig && players.TryGetValue(vrId, out var targetRig) && targetRig != null)
+        {
+            foreach (Camera cam in targetRig.GetComponentsInChildren<Camera>(true))
+            {
+                cam.clearFlags = CameraClearFlags.Skybox;
+                var local = cam.GetComponent<Skybox>() ?? cam.gameObject.AddComponent<Skybox>();
+                local.material = resolvedMaterial;
+                local.enabled = true;
+            }
+        }
         else
-            Debug.LogWarning($"Skybox '{skyboxName}' not found in Resources");
+        {
+            RenderSettings.skybox = resolvedMaterial;
+        }
     }
 
     private IEnumerator WaitForArea(RigState state, Step step, AreaWaitResult result)
@@ -624,18 +776,29 @@ public partial class DynamicSequenceController : MonoBehaviour, IInSceneSequence
             var go = new GameObject($"Trigger_{state.id}_{state.index}_{i++}");
             go.transform.parent = state.container;
             string targetTag = string.IsNullOrEmpty(step.trigger.areaTag) ? "Untagged" : step.trigger.areaTag;
-            try
-            {
-                go.tag = targetTag;
-            }
-            catch (UnityException)
-            {
-                go.tag = "Untagged";
-            }
+            try { go.tag = targetTag; }
+            catch (UnityException) { go.tag = "Untagged"; }
 
             go.transform.position = obj.polar != null ? PolarToXZ(obj.polar) : ToVector3(obj.pos);
+            HeadingReferenceResult reference = ResolveSpecHeadingReference(state.id, obj);
+            if (reference != null && players.TryGetValue(state.id, out var observer) && observer != null)
+            {
+                if (obj.lockAgentWithAnimalPosition)
+                {
+                    StimulusHeadingReference.RotateStimulus(go.transform, Vector3.zero, reference);
+                    ChoicePlanarAnchor.Place(go.transform, observer);
+                }
+                else
+                {
+                    go.transform.position += observer.position;
+                    StimulusHeadingReference.RotateStimulus(go.transform, observer.position, reference);
+                }
+            }
+            else if (obj.lockAgentWithAnimalPosition && players.TryGetValue(state.id, out var trackingObserver) && trackingObserver != null)
+            {
+                ChoicePlanarAnchor.Place(go.transform, trackingObserver);
+            }
 
-            Collider triggerCollider;
             bool useCylinder = string.Equals(step.trigger.shape, "cylinder", StringComparison.OrdinalIgnoreCase);
             if (useCylinder)
             {
@@ -649,13 +812,12 @@ public partial class DynamicSequenceController : MonoBehaviour, IInSceneSequence
 
                 if (obj.scale != null)
                 {
-                    radius = Mathf.Max(radius, Mathf.Max(obj.scale.x, obj.scale.z) * 0.5f);
-                    height = Mathf.Max(height, obj.scale.y);
+                    radius = Mathf.Max(radius, Mathf.Max(Mathf.Abs(obj.scale.x), Mathf.Abs(obj.scale.z)) * 0.5f);
+                    height = Mathf.Max(height, Mathf.Abs(obj.scale.y));
                 }
 
                 cap.radius = radius;
                 cap.height = Mathf.Max(cap.radius * 2f, height);
-                triggerCollider = cap;
             }
             else
             {
@@ -670,13 +832,12 @@ public partial class DynamicSequenceController : MonoBehaviour, IInSceneSequence
                 else if (obj.scale != null)
                 {
                     size = new Vector3(
-                        Mathf.Max(size.x, obj.scale.x),
-                        Mathf.Max(size.y, obj.scale.y),
-                        Mathf.Max(size.z, obj.scale.z)
+                        Mathf.Max(size.x, Mathf.Abs(obj.scale.x)),
+                        Mathf.Max(size.y, Mathf.Abs(obj.scale.y)),
+                        Mathf.Max(size.z, Mathf.Abs(obj.scale.z))
                     );
                 }
                 box.size = size;
-                triggerCollider = box;
             }
 
             void Handler(Collider c)
@@ -685,27 +846,21 @@ public partial class DynamicSequenceController : MonoBehaviour, IInSceneSequence
                     ? state.id
                     : step.trigger.vrId;
 
-                int targetIndex=RuntimeRigRegistry.ParseIndex(targetVr);
-                if (targetIndex>0 && c && c.transform.root && RuntimeRigRegistry.ParseIndex(c.transform.root.name) == targetIndex)
+                int targetIndex = RuntimeRigRegistry.ParseIndex(targetVr);
+                if (targetIndex > 0 && c && c.transform.root && RuntimeRigRegistry.ParseIndex(c.transform.root.name) == targetIndex)
                 {
                     result.Triggered = true;
                     result.TriggeredObjectIndex = localIndex;
                     if (!step.trigger.advanceOnTrigger)
-                    {
                         ResetVR(targetVr, step);
-                    }
                     else
-                    {
                         done = true;
-                    }
                 }
             }
 
             bool useExit = step.trigger != null && step.trigger.triggerOnExit;
             go.AddComponent<TriggerRelay>().Init(useExit ? null : Handler, useExit ? Handler : null);
             triggers.Add(go);
-
-            _ = triggerCollider;
         }
 
         float deadline = step.trigger.timeoutSeconds > 0
@@ -740,19 +895,15 @@ public partial class DynamicSequenceController : MonoBehaviour, IInSceneSequence
 
     private void ApplySwapColors(List<SpawnedObject> spawned, Step step)
     {
-        if (spawned == null || spawned.Count == 0)
-            return;
+        if (spawned == null || spawned.Count == 0) return;
 
         bool hasExplicit = spawned.Any(s => s.Spec.swapColor != null && s.Spec.swapColor.Length >= 3);
-
         if (hasExplicit)
         {
             foreach (var so in spawned)
             {
                 if (so.Renderer == null || so.Spec.swapColor == null || so.Spec.swapColor.Length < 3)
                     continue;
-                // SpawnObjects installed an owned per-object material. Renderer.material
-                // would clone it again here, leaving the rendered clone without that owner.
                 so.Renderer.sharedMaterial.color = ToColor(so.Spec.swapColor);
             }
         }
@@ -760,20 +911,15 @@ public partial class DynamicSequenceController : MonoBehaviour, IInSceneSequence
         {
             Color c0 = spawned[0].Renderer ? spawned[0].Renderer.sharedMaterial.color : Color.black;
             Color c1 = spawned[1].Renderer ? spawned[1].Renderer.sharedMaterial.color : Color.black;
-
-            if (spawned[0].Renderer)
-                spawned[0].Renderer.sharedMaterial.color = c1;
-            if (spawned[1].Renderer)
-                spawned[1].Renderer.sharedMaterial.color = c0;
+            if (spawned[0].Renderer) spawned[0].Renderer.sharedMaterial.color = c1;
+            if (spawned[1].Renderer) spawned[1].Renderer.sharedMaterial.color = c0;
         }
     }
 
     private void LogSwapEvent(RigState state, float elapsedSeconds)
     {
         var logger = state.rig.GetComponent<DataLogger>();
-        if (logger == null)
-            return;
-
+        if (logger == null) return;
         logger.SetData("swapElapsedSec", elapsedSeconds);
         logger.SetData("swapWallClock", DateTime.Now.ToString("HH:mm:ss.fff"));
         logger.UpdateLogger();
@@ -782,9 +928,7 @@ public partial class DynamicSequenceController : MonoBehaviour, IInSceneSequence
     private void LogAdaptiveTrialStart(RigState state, float gray, string blackSide)
     {
         var logger = state.rig.GetComponent<DataLogger>();
-        if (logger == null)
-            return;
-
+        if (logger == null) return;
         logger.SetData("grayAtTrialStart", gray);
         logger.SetData("blackSideAtTrialStart", blackSide);
         logger.UpdateLogger();
@@ -795,7 +939,6 @@ public partial class DynamicSequenceController : MonoBehaviour, IInSceneSequence
         Step step = CloneStep(GetAdaptiveTemplateStep());
         bool blackOnLeft = UnityEngine.Random.value < 0.5f;
         blackSide = blackOnLeft ? "left" : "right";
-
         step.name = $"AdaptiveDecision_Normal_{state.adaptiveTrialCount:D4}_{(blackOnLeft ? "blackL" : "blackR")}";
 
         if (step.objects == null || step.objects.Length < 2)
@@ -822,7 +965,6 @@ public partial class DynamicSequenceController : MonoBehaviour, IInSceneSequence
             step.objects[rightIndex].color = black;
             step.objects[rightIndex].role = "black";
         }
-
         return step;
     }
 
@@ -868,7 +1010,6 @@ public partial class DynamicSequenceController : MonoBehaviour, IInSceneSequence
                 };
                 break;
         }
-
         return step;
     }
 
@@ -899,10 +1040,8 @@ public partial class DynamicSequenceController : MonoBehaviour, IInSceneSequence
         };
     }
 
-    private SceneObjectSpec[] BuildDefaultPairObjects()
-    {
-        return new[] { BuildDefaultObject(-20f), BuildDefaultObject(20f) };
-    }
+    private SceneObjectSpec[] BuildDefaultPairObjects() =>
+        new[] { BuildDefaultObject(-20f), BuildDefaultObject(20f) };
 
     private SceneObjectSpec BuildDefaultObject(float angleDeg)
     {
@@ -926,22 +1065,16 @@ public partial class DynamicSequenceController : MonoBehaviour, IInSceneSequence
 
     private float ResolveTemplateRadius(SceneObjectSpec[] objects)
     {
-        if (objects == null || objects.Length == 0)
-            return 60f;
-
+        if (objects == null || objects.Length == 0) return 60f;
         foreach (var obj in objects)
-        {
             if (obj?.polar != null && obj.polar.radius > 0f)
                 return obj.polar.radius;
-        }
         return 60f;
     }
 
     private int GetLeftObjectIndex(SceneObjectSpec[] objects)
     {
-        if (objects == null || objects.Length < 2)
-            return 0;
-
+        if (objects == null || objects.Length < 2) return 0;
         float a0 = objects[0]?.polar != null ? objects[0].polar.angle : 0f;
         float a1 = objects[1]?.polar != null ? objects[1].polar.angle : 0f;
         return a0 <= a1 ? 0 : 1;
@@ -949,12 +1082,11 @@ public partial class DynamicSequenceController : MonoBehaviour, IInSceneSequence
 
     private Step CloneStep(Step s)
     {
-        if (s == null)
-            return null;
-
+        if (s == null) return null;
         return new Step
         {
             name = s.name,
+            pathGround = s.pathGround,
             trigger = s.trigger == null
                 ? null
                 : new Trigger
@@ -994,16 +1126,20 @@ public partial class DynamicSequenceController : MonoBehaviour, IInSceneSequence
 
     private SceneObjectSpec CloneObject(SceneObjectSpec obj)
     {
-        if (obj == null)
-            return null;
-
+        if (obj == null) return null;
         return new SceneObjectSpec
         {
             enabled = obj.enabled,
             modelPath = obj.modelPath,
             animationClip = obj.animationClip,
             animationSpeed = obj.animationSpeed,
+            targetSizeMeters = obj.targetSizeMeters,
+            enableCollider = obj.enableCollider,
+            groundOnTerrain = obj.groundOnTerrain,
+            lockAgentWithAnimalPosition = obj.lockAgentWithAnimalPosition,
             useHeadingReference = obj.useHeadingReference,
+            headingReferenceId = obj.headingReferenceId,
+            appearance = obj.appearance,
             type = obj.type,
             polar = obj.polar == null ? null : new Polar { radius = obj.polar.radius, angle = obj.polar.angle, height = obj.polar.height },
             scale = obj.scale == null ? null : new Scale { x = obj.scale.x, y = obj.scale.y, z = obj.scale.z },
@@ -1022,22 +1158,17 @@ public partial class DynamicSequenceController : MonoBehaviour, IInSceneSequence
         };
     }
 
-    private static Vector3 ToVector3(float[] arr)
-    {
-        return arr != null && arr.Length >= 3 ? new Vector3(arr[0], arr[1], arr[2]) : Vector3.zero;
-    }
+    private static Vector3 ToVector3(float[] arr) =>
+        arr != null && arr.Length >= 3 ? new Vector3(arr[0], arr[1], arr[2]) : Vector3.zero;
 
-    private static Color ToColor(float[] arr)
-    {
-        return arr != null && arr.Length >= 3
+    private static Color ToColor(float[] arr) =>
+        arr != null && arr.Length >= 3
             ? new Color(arr[0], arr[1], arr[2], arr.Length > 3 ? arr[3] : 1)
             : Color.black;
-    }
 
     private static Vector3 PolarToXZ(Polar p)
     {
-        if (p == null)
-            return Vector3.zero;
+        if (p == null) return Vector3.zero;
         float x = p.radius * Mathf.Sin(p.angle * Mathf.Deg2Rad);
         float z = p.radius * Mathf.Cos(p.angle * Mathf.Deg2Rad);
         return new Vector3(x, p.height, z);

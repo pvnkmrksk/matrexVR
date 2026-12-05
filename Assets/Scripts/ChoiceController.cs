@@ -1,51 +1,87 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
-using UnityEngine;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
 using System.Globalization;
 using System.IO;
 using System.Linq;
 using InSceneSequence;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+using UnityEngine;
+using UnityEngine.SceneManagement;
 
+/// <summary>
+/// Primary world and multi-object Choice controller supporting 2-object (A/B) and N-object assays,
+/// simple geometric shapes, self-contained .glb models with physical sizing and bottom grounding,
+/// moving bands, embedded swarms, rugosity, unified NightSky/Photosphere skies, and heading references.
+/// </summary>
 public class ChoiceController : MonoBehaviour, IInSceneSequencer
 {
     public GameObject[] prefabs;
-    private Dictionary<string, GameObject> prefabDict = new Dictionary<string, GameObject>();
+    private readonly Dictionary<string, GameObject> prefabDict = new Dictionary<string, GameObject>(StringComparer.OrdinalIgnoreCase);
 
     public Material[] materials;
-    private Dictionary<string, Material> materialDict = new Dictionary<string, Material>();
+    private readonly Dictionary<string, Material> materialDict = new Dictionary<string, Material>(StringComparer.OrdinalIgnoreCase);
+
     private Transform spawnedObjectsRoot;
     private bool phased;
     private readonly List<StimulusHeadingReference> headingReferences = new List<StimulusHeadingReference>();
-    private Material defaultSkyboxMaterial;
-    private Material runtimeSkyboxMaterial;
-    private Texture2D runtimeSkyboxTexture;
-    private readonly Dictionary<Camera, CameraClearFlags> skyboxCameraFlags = new Dictionary<Camera, CameraClearFlags>();
-    private readonly Dictionary<Skybox, bool> cameraSkyboxOverrides = new Dictionary<Skybox, bool>();
-    internal object[] AuthoredTargets { get; private set; } = System.Array.Empty<object>();
+    private readonly Dictionary<Camera, Vector2> originalCameraClips = new Dictionary<Camera, Vector2>();
+    internal object[] AuthoredTargets { get; private set; } = Array.Empty<object>();
 
     private void Awake()
     {
-        // Initialize prefab dictionary
-        foreach (var prefab in prefabs)
+        if (prefabs != null)
         {
-            prefabDict[prefab.name] = prefab;
+            foreach (var prefab in prefabs)
+                if (prefab != null) prefabDict[prefab.name] = prefab;
         }
 
-        // Initialize material dictionary
-        foreach (var material in materials)
+        if (materials != null)
         {
-            materialDict[material.name] = material;
+            foreach (var material in materials)
+                if (material != null) materialDict[material.name] = material;
         }
 
-        defaultSkyboxMaterial = RenderSettings.skybox;
         spawnedObjectsRoot = new GameObject("ChoiceSpawnedObjects").transform;
-        UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(spawnedObjectsRoot.gameObject, gameObject.scene);
+        SceneManager.MoveGameObjectToScene(spawnedObjectsRoot.gameObject, gameObject.scene);
         spawnedObjectsRoot.position = Vector3.zero;
         spawnedObjectsRoot.rotation = Quaternion.identity;
         spawnedObjectsRoot.localScale = Vector3.one;
         spawnedObjectsRoot.gameObject.AddComponent<RecordedWorldStateTarget>().Key = "choice";
+
+        ConnectTerrainNeighbors(gameObject.scene);
+    }
+
+    /// <summary>Auto-connect multi-tile Unity Terrains in the scene to prevent LOD horizon seam cracks.</summary>
+    public static void ConnectTerrainNeighbors(Scene scene)
+    {
+        Terrain[] tiles = Terrain.activeTerrains.Where(t => t != null && t.terrainData != null && t.gameObject.scene == scene).ToArray();
+        if (tiles.Length < 2) return;
+
+        foreach (Terrain tile in tiles)
+        {
+            tile.allowAutoConnect = true;
+            Vector3 pos = tile.transform.position;
+            Vector3 size = tile.terrainData.size;
+            float tolX = Mathf.Max(1f, size.x * 0.01f);
+            float tolZ = Mathf.Max(1f, size.z * 0.01f);
+
+            Terrain left = tiles.FirstOrDefault(o => o != tile &&
+                Mathf.Abs((o.transform.position.x + o.terrainData.size.x) - pos.x) <= tolX &&
+                Mathf.Abs(o.transform.position.z - pos.z) <= tolZ);
+            Terrain right = tiles.FirstOrDefault(o => o != tile &&
+                Mathf.Abs(o.transform.position.x - (pos.x + size.x)) <= tolX &&
+                Mathf.Abs(o.transform.position.z - pos.z) <= tolZ);
+            Terrain bottom = tiles.FirstOrDefault(o => o != tile &&
+                Mathf.Abs(o.transform.position.x - pos.x) <= tolX &&
+                Mathf.Abs((o.transform.position.z + o.terrainData.size.z) - pos.z) <= tolZ);
+            Terrain top = tiles.FirstOrDefault(o => o != tile &&
+                Mathf.Abs(o.transform.position.x - pos.x) <= tolX &&
+                Mathf.Abs(o.transform.position.z - (pos.z + size.z)) <= tolZ);
+
+            tile.SetNeighbors(left, top, right, bottom);
+        }
     }
 
     public void InitializeScene(Dictionary<string, object> parameters)
@@ -71,16 +107,16 @@ public class ChoiceController : MonoBehaviour, IInSceneSequencer
         phased = ExperimentPhases.IsPhase(parameters);
         JObject document = phased ? ExperimentPhases.Read(parameters) : LoadSceneConfig(parameters["configFile"].ToString());
         SceneConfig config = document?.ToObject<SceneConfig>();
-        if (config == null)
-        {
-            return;
-        }
+        if (config == null) return;
 
         config.headingReference?.Validate();
-        if (!ReplayExecutionContext.Active) Keyboard.ApplyAutopilotConfig(config.autopilotEnabled, config.autopilotSpeed);
+        if (!ReplayExecutionContext.Active)
+            Keyboard.ApplyAutopilotConfig(config.autopilotEnabled, config.autopilotSpeed);
 
         CleanupSpawnedObjects();
+        ConnectTerrainNeighbors(gameObject.scene);
         ApplyConfig(config);
+
         JObject rugosityOverride = null;
         if (parameters.TryGetValue("rugosity", out var patch) && patch != null)
             rugosityOverride = patch as JObject ?? JObject.FromObject(patch);
@@ -91,57 +127,62 @@ public class ChoiceController : MonoBehaviour, IInSceneSequencer
     private JObject LoadSceneConfig(string configFile)
     {
         string jsonPath = ExperimentConfigFiles.Resolve(configFile);
-
         string jsonString = ExperimentConfigFiles.ReadAllText(jsonPath);
         return JsonConvert.DeserializeObject<JObject>(jsonString);
     }
 
-    // Project the same authored ground-plane geometry used by the saved dashboard.
-    // Capture only display labels and numeric geometry, independent of model files.
-    private static object[] CaptureAuthoredTargets(JObject document)
+    /// <summary>Capture all enabled authored ground-plane targets without artificial object count limits.</summary>
+    public static object[] CaptureAuthoredTargets(JObject document)
     {
-        if (!(document?["objects"] is JArray objects)) return System.Array.Empty<object>();
+        if (!(document?["objects"] is JArray objects)) return Array.Empty<object>();
         var targets = new List<object>();
         foreach (var item in objects.OfType<JObject>())
         {
+            if ((bool?)item["enabled"] == false) continue;
             if (!(item["position"] is JObject position)) continue;
             double x, z, angle, radius;
             var polarRadius = AuthoredNumber(position, "radius");
             var polarAngle = AuthoredNumber(position, "angle");
-            if (polarRadius.HasValue && polarAngle.HasValue)
+            var authoredX = AuthoredNumber(position, "x");
+            var authoredZ = AuthoredNumber(position, "z");
+
+            if (authoredX.HasValue && authoredZ.HasValue)
             {
-                radius = polarRadius.Value;
-                if (radius <= 0) continue;
-                angle = polarAngle.Value;
-                x = radius * System.Math.Sin(angle * System.Math.PI / 180);
-                z = radius * System.Math.Cos(angle * System.Math.PI / 180);
-            }
-            else
-            {
-                var authoredX = AuthoredNumber(position, "x");
-                var authoredZ = AuthoredNumber(position, "z");
-                if (!authoredX.HasValue || !authoredZ.HasValue) continue;
                 x = authoredX.Value;
                 z = authoredZ.Value;
-                radius = System.Math.Sqrt(x * x + z * z);
-                angle = System.Math.Atan2(x, z) * 180 / System.Math.PI;
+                radius = Math.Sqrt(x * x + z * z);
+                angle = Math.Atan2(x, z) * 180.0 / Math.PI;
             }
-            double scale = AuthoredNumber(item["scale"] as JObject, "x") ?? 1;
-            if (scale == 0) scale = 1;
+            else if (polarRadius.HasValue && polarAngle.HasValue)
+            {
+                radius = polarRadius.Value;
+                if (radius < 0) continue;
+                angle = polarAngle.Value;
+                x = radius * Math.Sin(angle * Math.PI / 180.0);
+                z = radius * Math.Cos(angle * Math.PI / 180.0);
+            }
+            else continue;
+
+            double scale = AuthoredNumber(item["scale"] as JObject, "x") ?? 1.0;
+            if (scale == 0) scale = 1.0;
             if (new[] { x, z, angle, radius, scale }.Any(value => double.IsNaN(value) || double.IsInfinity(value))) continue;
             string type = item.Value<string>("type");
+            if (string.IsNullOrWhiteSpace(type))
+            {
+                string modelPath = item.Value<string>("modelPath");
+                type = !string.IsNullOrWhiteSpace(modelPath) ? Path.GetFileNameWithoutExtension(modelPath) : "object";
+            }
             if (string.IsNullOrWhiteSpace(type) || type.Length > 64 || type.Contains('/') || type.Contains('\\') || type.Contains(':') || type.Any(char.IsControl))
                 type = "object";
             string side = x < -1e-6 ? "left" : x > 1e-6 ? "right" : "centre";
-            targets.Add(new { x, z, angle, r = radius, scale = System.Math.Abs(scale), type, side });
-            if (targets.Count == 32) break;
+            targets.Add(new { x, z, angle, r = radius, scale = Math.Abs(scale), type, side });
         }
         return targets.ToArray();
     }
 
     private static double? AuthoredNumber(JObject value, string field)
     {
-        if (!(value?[field] is JValue token)) return null;
+        if (!(value?[field] is JValue token) || token.Type == JTokenType.Null) return null;
         var culture = CultureInfo.InvariantCulture;
         return double.TryParse(token.ToString(culture), NumberStyles.Float, culture, out double number)
             ? number : (double?)null;
@@ -156,17 +197,10 @@ public class ChoiceController : MonoBehaviour, IInSceneSequencer
         }
 
         ClosedLoop[] closedLoopComponents = ReplayExecutionContext.Rigs(gameObject.scene);
-        Debugger.Log("Number of ClosedLoop scripts found: " + closedLoopComponents.Length, 4);
+        ApplyCameraClipPlanes(closedLoopComponents, config.nearClipPlane, config.farClipPlane);
 
-        // if randomInitialRotation is true, then set the rotation to a random value for y axis and the rest to initialRotation value
-        Quaternion initialRandRotation = Quaternion.Euler(config.initialRotation.x, Random.Range(0, 360), config.initialRotation.z);
-        // Quaternion initialRandRotation = Quaternion.Euler(0, Random.Range(0, 360), 0);
         foreach (ClosedLoop cl in closedLoopComponents)
         {
-            Debugger.Log(
-                "Setting values for ClosedLoop script..." + config.closedLoopOrientation,
-                4
-            );
             cl.SetClosedLoopOrientation(config.closedLoopOrientation);
             cl.SetClosedLoopPosition(config.closedLoopPosition);
             var system = MainController.Instance?.GetSystemConfigForGameObject(cl.gameObject);
@@ -181,82 +215,113 @@ public class ChoiceController : MonoBehaviour, IInSceneSequencer
             var migration = cl.GetComponent<MigrationMotion>();
             if (migration == null && (config.windSpeed > 0 || config.aglHeight > 0))
                 migration = cl.gameObject.AddComponent<MigrationMotion>();
-            if (migration != null) migration.Configure(config.windSpeed, config.windDirection, config.aglHeight, config.groundLayerMask);
+            if (migration != null)
+                migration.Configure(config.windSpeed, config.windDirection, config.aglHeight, config.groundLayerMask);
 
-            // Set the initial position and rotation in one go, convert the rotation to a quaternion
-            //if randomInitialRotation is true, then set the rotation to a random value
-            Quaternion initialRotation;
-            if (config.randomInitialRotation)
-            {
-                //random angle
-                initialRotation = initialRandRotation;
-                Debug.Log("Initial rotation: " + initialRotation.eulerAngles);
-            }
-            else
-            {
-                initialRotation = Quaternion.Euler(config.initialRotation);
-            }
+            int rigIndex = Mathf.Max(1, RuntimeRigRegistry.ParseIndex(cl.name));
+            Quaternion initialRotation = config.randomInitialRotation
+                ? Quaternion.Euler(
+                    config.initialRotation.x,
+                    ExperimentRandom.InitialHeadingSample(null, rigIndex) * 360f,
+                    config.initialRotation.z)
+                : Quaternion.Euler(config.initialRotation);
+
             cl.ApplyStartPose(config.initialPosition, initialRotation, config.resetPositionOnStart, config.resetRotationOnStart);
         }
-        // Read and set the background color of cameras
+
         if (config.backgroundColor != null)
         {
             Color bgColor = new Color(
                 config.backgroundColor.r,
                 config.backgroundColor.g,
                 config.backgroundColor.b,
-                config.backgroundColor.a
-            );
-            Camera[] cameras = GameObject
-                .FindGameObjectsWithTag("MainCamera")
-                .Select(obj => obj.GetComponent<Camera>())
-                .ToArray();
-
-            foreach (Camera cam in cameras)
+                config.backgroundColor.a);
+            foreach (Camera cam in GameObject.FindGameObjectsWithTag("MainCamera")
+                         .Where(obj => obj.scene == gameObject.scene)
+                         .Select(obj => obj.GetComponent<Camera>()))
             {
-                if (cam != null)
-                {
-                    cam.backgroundColor = bgColor;
-                }
+                if (cam != null) cam.backgroundColor = bgColor;
             }
         }
+
+        bool holdObjectsForBaseline = !phased && config.headingReference?.enabled == true && !config.headingReference.measureDuringPresentation;
+
         if (!phased && config.headingReference?.enabled == true)
         {
             foreach (ClosedLoop rig in closedLoopComponents)
             {
                 var heading = StimulusHeadingReference.For(rig);
                 headingReferences.Add(heading);
-                heading.Begin(config.headingReference, reference => {
+                heading.Begin(config.headingReference, _ =>
+                {
                     if (config.headingReference.measureDuringPresentation) return;
                     if (headingReferences.Any(h => h != null && h.IsObserving)) return;
-                    ClearObjects(); SpawnConfiguredObjects(config, closedLoopComponents);
+                    ClearObjects();
+                    SpawnConfiguredObjects(config, closedLoopComponents);
                 });
             }
         }
-        SpawnConfiguredObjects(config, closedLoopComponents);
-        // Retain the legacy delayed initialization only for old full-reset configs.
-        if (!phased && config.rugosity?.enabled != true && config.headingReference?.enabled != true && config.resetPositionOnStart && config.resetRotationOnStart)
+
+        if (!holdObjectsForBaseline)
+            SpawnConfiguredObjects(config, closedLoopComponents);
+
+        if (!phased && config.rugosity?.enabled != true && config.headingReference?.enabled != true &&
+            config.resetPositionOnStart && config.resetRotationOnStart)
             StartCoroutine(DelayedOnLoaded(0.05f));
-        if (ReplayExecutionContext.Active) return; // Recorded sky image is restored after canonical configuration.
-        if (config.uniformSkyColor != null)
-            NightSkyController.Apply(gameObject, null, null, config.uniformSkyColor);
-        else if (!string.IsNullOrEmpty(config.skyboxPath)) SetSkybox(config.skyboxPath);
-        else NightSkyController.Apply(gameObject, config.nightSky, null);
+
+        if (ReplayExecutionContext.Active) return;
+
+        NightSkyController.Apply(gameObject, config.nightSky, config.skyboxPath, config.uniformSkyColor);
+    }
+
+    private void ApplyCameraClipPlanes(ClosedLoop[] rigs, float? nearClip, float? farClip)
+    {
+        if (!nearClip.HasValue && !farClip.HasValue) return;
+        foreach (ClosedLoop rig in rigs ?? Array.Empty<ClosedLoop>())
+        {
+            if (rig == null) continue;
+            foreach (Camera cam in rig.GetComponentsInChildren<Camera>(true))
+            {
+                if (!originalCameraClips.ContainsKey(cam))
+                    originalCameraClips[cam] = new Vector2(cam.nearClipPlane, cam.farClipPlane);
+                float nextNear = nearClip ?? cam.nearClipPlane;
+                float nextFar = farClip ?? cam.farClipPlane;
+                if (nextNear > 0f && nextFar > nextNear)
+                {
+                    if (nextNear >= cam.farClipPlane) cam.farClipPlane = nextFar;
+                    cam.nearClipPlane = nextNear;
+                    cam.farClipPlane = nextFar;
+                }
+            }
+        }
+    }
+
+    private void RestoreCameraClipPlanes()
+    {
+        foreach (var kv in originalCameraClips)
+        {
+            if (kv.Key == null) continue;
+            if (kv.Value.x >= kv.Key.farClipPlane) kv.Key.farClipPlane = kv.Value.y;
+            kv.Key.nearClipPlane = kv.Value.x;
+            kv.Key.farClipPlane = kv.Value.y;
+        }
+        originalCameraClips.Clear();
     }
 
     private void SpawnConfiguredObjects(SceneConfig config, ClosedLoop[] rigs)
     {
-        SpawnAbsoluteObjects(config);
-        bool privateObjects = config.objects?.Any(NeedsRigInstance) == true;
-        // Configured world replay addresses children by sibling index. The
-        // disabled replay rigs can be discovered in a different engine order.
+        bool multiRig = rigs != null && rigs.Length > 1;
+        SpawnAbsoluteObjects(config, rigs, multiRig);
+
+        bool privateObjects = config.objects?.Any(o => NeedsRigInstance(o, multiRig)) == true;
         if (privateObjects && ReplayExecutionContext.Active)
             rigs = rigs.OrderBy(rig => RuntimeRigRegistry.ParseIndex(rig.name)).ToArray();
-        foreach (ClosedLoop rig in rigs)
+
+        foreach (ClosedLoop rig in rigs ?? Array.Empty<ClosedLoop>())
         {
-            var reference = ReplayExecutionContext.Active ? ReplayExecutionContext.Heading(rig) : rig.GetComponent<StimulusHeadingReference>()?.Result;
             if (privateObjects)
-                SpawnRelativeObjects(config, rig, reference);
+                SpawnRelativeObjects(config, rig, multiRig);
+
             if (config.swarm == null || ReplayExecutionContext.Active) continue;
             int vrIndex = Kannadi.ParseVRIndex(rig.name);
             var host = new GameObject("VR" + vrIndex + "_EmbeddedSwarm");
@@ -272,30 +337,45 @@ public class ChoiceController : MonoBehaviour, IInSceneSequencer
             foreach (Camera camera in rig.GetComponentsInChildren<Camera>(true))
                 camera.cullingMask = (camera.cullingMask & ~layers) | (1 << spawner.ResolvedLayer);
             SwarmConfiguration.Apply(spawner, config.swarm, rig);
-            host.AddComponent<SwarmLogger>().locustLayerMask = (1 << spawner.ResolvedLayer);
+            host.AddComponent<SwarmLogger>().locustLayerMask = 1 << spawner.ResolvedLayer;
         }
     }
 
     private static bool FollowsRigPosition(SceneObject obj) =>
-        obj.lockAgentWithAnimalPosition && !string.IsNullOrWhiteSpace(obj.modelPath);
+        obj != null && obj.lockAgentWithAnimalPosition && !string.IsNullOrWhiteSpace(obj.modelPath);
 
-    private static bool NeedsRigInstance(SceneObject obj) =>
-        obj != null && obj.enabled && (obj.useHeadingReference || FollowsRigPosition(obj));
+    private static bool UsesHeadingReference(SceneObject obj) =>
+        obj != null && (obj.useHeadingReference || !string.IsNullOrWhiteSpace(obj.headingReferenceId));
 
-    private void SpawnAbsoluteObjects(SceneConfig config)
+    private static bool NeedsRigInstance(SceneObject obj, bool multiRig) =>
+        obj != null && obj.enabled &&
+        (UsesHeadingReference(obj) || FollowsRigPosition(obj) || (multiRig && obj.visualAngleDegrees > 0f));
+
+    private static HeadingReferenceResult ResolveObjectHeadingReference(SceneObject obj, ClosedLoop rig)
     {
-        foreach (var obj in config.objects ?? System.Array.Empty<SceneObject>())
-        {
-            if (obj == null || !obj.enabled || NeedsRigInstance(obj) || (string.IsNullOrEmpty(obj.type) && string.IsNullOrEmpty(obj.modelPath)))
-            {
-                continue; // Skip objects with no type specified
-            }
+        if (obj == null || rig == null) return null;
+        if (ReplayExecutionContext.Active) return ReplayExecutionContext.Heading(rig);
+        if (!string.IsNullOrWhiteSpace(obj.headingReferenceId) && MainController.Instance != null)
+            return MainController.Instance.ResolveHeadingReference(rig.gameObject, obj.headingReferenceId);
+        return obj.useHeadingReference ? rig.GetComponent<StimulusHeadingReference>()?.Result : null;
+    }
 
-            bool isBandObject = string.IsNullOrEmpty(obj.modelPath) && obj.type.ToLowerInvariant().Contains("band");
+    private void SpawnAbsoluteObjects(SceneConfig config, ClosedLoop[] rigs, bool multiRig)
+    {
+        ClosedLoop singleRig = rigs != null && rigs.Length == 1 ? rigs[0] : null;
+        foreach (var obj in config.objects ?? Array.Empty<SceneObject>())
+        {
+            if (obj == null || !obj.enabled || NeedsRigInstance(obj, multiRig) ||
+                (string.IsNullOrEmpty(obj.type) && string.IsNullOrEmpty(obj.modelPath)))
+                continue;
+
+            bool isBandObject = string.IsNullOrEmpty(obj.modelPath) &&
+                                !string.IsNullOrEmpty(obj.type) &&
+                                obj.type.ToLowerInvariant().Contains("band");
 
             if (isBandObject)
             {
-                if (ReplayExecutionContext.Active) continue; // Population tracks restore realized individuals.
+                if (ReplayExecutionContext.Active) continue;
                 foreach (ClosedLoop rig in RuntimeRigRegistry.Rigs(gameObject.scene))
                     InstantiateBand(obj, Kannadi.ParseVRIndex(rig.name));
             }
@@ -303,33 +383,40 @@ public class ChoiceController : MonoBehaviour, IInSceneSequencer
             {
                 GameObject instance = ExternalModelLibrary.InstantiatePrefab(prefab, spawnedObjectsRoot);
                 ApplyResolvedTransform(instance.transform, obj);
-                ConfigureRegularObjectInstance(instance, obj);
+                ConfigureRegularObjectInstance(instance, obj, singleRig);
             }
         }
-
     }
 
-    private void SpawnRelativeObjects(SceneConfig config, ClosedLoop rig, HeadingReferenceResult reference)
+    private void SpawnRelativeObjects(SceneConfig config, ClosedLoop rig, bool multiRig)
     {
         int vrIndex = Kannadi.ParseVRIndex(rig.name);
-        if (vrIndex < 1) throw new System.InvalidOperationException("Cannot identify Choice rig: " + rig.name);
+        if (vrIndex < 1) throw new InvalidOperationException("Cannot identify Choice rig: " + rig.name);
         int layer = RuntimeRigRegistry.StimulusLayer(vrIndex);
-        if (layer < 0) throw new System.InvalidOperationException("Missing per-rig Choice stimulus layer for VR" + vrIndex);
+        if (layer < 0) throw new InvalidOperationException("Missing per-rig Choice stimulus layer for VR" + vrIndex);
         int layers = RuntimeRigRegistry.StimulusMask;
         foreach (Camera camera in rig.GetComponentsInChildren<Camera>(true))
             camera.cullingMask = (camera.cullingMask & ~layers) | (1 << layer);
-        foreach (SceneObject obj in config.objects ?? System.Array.Empty<SceneObject>())
+
+        foreach (SceneObject obj in config.objects ?? Array.Empty<SceneObject>())
         {
-            if (!NeedsRigInstance(obj) || (string.IsNullOrEmpty(obj.type) && string.IsNullOrEmpty(obj.modelPath))) continue;
-            if (string.IsNullOrEmpty(obj.modelPath) && obj.type.ToLowerInvariant().Contains("band"))
+            if (!NeedsRigInstance(obj, multiRig) ||
+                (string.IsNullOrEmpty(obj.type) && string.IsNullOrEmpty(obj.modelPath)))
+                continue;
+
+            HeadingReferenceResult reference = ResolveObjectHeadingReference(obj, rig);
+
+            if (string.IsNullOrEmpty(obj.modelPath) && !string.IsNullOrEmpty(obj.type) && obj.type.ToLowerInvariant().Contains("band"))
+            {
                 InstantiateBand(obj, vrIndex, reference, rig.transform.position);
+            }
             else if (ResolveObjectPrefab(obj, out GameObject prefab))
             {
                 GameObject instance = ExternalModelLibrary.InstantiatePrefab(prefab, spawnedObjectsRoot);
                 ApplyResolvedTransform(instance.transform, obj);
                 if (FollowsRigPosition(obj))
                 {
-                    if (obj.useHeadingReference)
+                    if (UsesHeadingReference(obj) && reference != null)
                         StimulusHeadingReference.RotateStimulus(instance.transform, Vector3.zero, reference);
                     ChoicePlanarAnchor.Place(instance.transform, rig.transform);
                 }
@@ -339,15 +426,36 @@ public class ChoiceController : MonoBehaviour, IInSceneSequencer
                     StimulusHeadingReference.RotateStimulus(instance.transform, rig.transform.position, reference);
                 }
                 SetLayerRecursively(instance, layer);
-                ConfigureRegularObjectInstance(instance, obj);
+                ConfigureRegularObjectInstance(instance, obj, rig);
             }
         }
     }
 
-    private bool ResolveObjectPrefab(SceneObject obj, out GameObject prefab)
+    /// <summary>Resolve custom .glb models, scene-assigned prefabs, KannadiPrefabCatalog entries, or simple geometric shapes.</summary>
+    public bool ResolveObjectPrefab(SceneObject obj, out GameObject prefab)
     {
-        if (!string.IsNullOrWhiteSpace(obj.modelPath)) { prefab = ExternalModelLibrary.GetPrefab(obj.modelPath); return true; }
-        return prefabDict.TryGetValue(obj.type, out prefab);
+        prefab = null;
+        if (obj == null) return false;
+        if (!string.IsNullOrWhiteSpace(obj.modelPath))
+        {
+            prefab = ExternalModelLibrary.GetPrefab(obj.modelPath);
+            return prefab != null;
+        }
+        if (!string.IsNullOrWhiteSpace(obj.type))
+        {
+            if (prefabDict.TryGetValue(obj.type, out prefab) && prefab != null)
+                return true;
+
+            var catalog = Resources.Load<KannadiPrefabCatalog>("KannadiPrefabCatalog");
+            prefab = catalog != null ? catalog.Find(obj.type) : null;
+            if (prefab != null) return true;
+
+            if (ExternalModelLibrary.TryGetSimpleShapePrefab(obj.type, out prefab))
+                return true;
+
+            Debug.LogWarning($"ChoiceController: Unknown object type '{obj.type}'.");
+        }
+        return false;
     }
 
     private void CleanupSpawnedObjects()
@@ -356,17 +464,14 @@ public class ChoiceController : MonoBehaviour, IInSceneSequencer
         foreach (StimulusHeadingReference heading in headingReferences)
             if (heading != null) heading.Cancel();
         headingReferences.Clear();
+        RestoreCameraClipPlanes();
         NightSkyController.Apply(gameObject, null, null);
-        ClearRuntimeSkybox();
         ClearObjects();
     }
 
     private void ClearObjects()
     {
-        if (spawnedObjectsRoot == null)
-        {
-            return;
-        }
+        if (spawnedObjectsRoot == null) return;
 
         for (int i = spawnedObjectsRoot.childCount - 1; i >= 0; i--)
         {
@@ -375,7 +480,6 @@ public class ChoiceController : MonoBehaviour, IInSceneSequencer
             old.GetComponent<LocustSpawner>()?.PrepareObservation();
             old.SetActive(false);
             old.AddComponent<RecordedPendingDestroy>();
-            // Destroy is deferred. New phase animations use sibling paths on this frame.
             old.transform.SetParent(null, false);
             Destroy(old);
         }
@@ -385,37 +489,56 @@ public class ChoiceController : MonoBehaviour, IInSceneSequencer
     {
         obj.layer = layer;
         foreach (Transform child in obj.transform)
-        {
             SetLayerRecursively(child.gameObject, layer);
-        }
     }
 
-    private void ConfigureRegularObjectInstance(GameObject instance, SceneObject obj)
+    private void ConfigureRegularObjectInstance(GameObject instance, SceneObject obj, ClosedLoop owningRig)
     {
-        if (!string.IsNullOrWhiteSpace(obj.modelPath) || !string.IsNullOrWhiteSpace(obj.animationClip) || obj.animationSpeed != 1)
+        bool isCustomGlb = !string.IsNullOrWhiteSpace(obj.modelPath);
+        if (isCustomGlb || !string.IsNullOrWhiteSpace(obj.animationClip) || obj.animationSpeed != 1f)
             ExternalModelLibrary.ConfigureAnimation(instance, obj.animationClip, obj.animationSpeed);
-        if (obj.groundOnTerrain) instance.transform.position = DesktopQuickStart.GroundPosition(instance.transform.position);
-        Debug.Log("Instance position: " + instance.transform.position);
 
-        if (obj.speed != 0)
+        if (obj.targetSizeMeters.HasValue && obj.targetSizeMeters.Value > 0f)
+        {
+            float unitsPerMetre = SwarmConfiguration.SceneUnitsPerMetre(gameObject);
+            ExternalModelLibrary.ApplyTargetSize(instance, obj.targetSizeMeters, ResolveScale(obj), unitsPerMetre);
+        }
+
+        if (isCustomGlb && obj.enableCollider)
+            ExternalModelLibrary.EnsureMeshColliders(instance, true);
+
+        if (obj.groundOnTerrain)
+            ExternalModelLibrary.GroundInstanceOnTerrain(instance, alignMeshBottom: isCustomGlb);
+
+        if (obj.speed != 0f)
         {
             var mover = instance.GetComponent<LocustMover>();
             if (mover != null) mover.speed = obj.speed;
         }
 
-        if (
-            string.IsNullOrWhiteSpace(obj.modelPath)
-            && !string.IsNullOrEmpty(obj.material)
-            && materialDict.TryGetValue(obj.material, out Material material)
-        )
+        if (!isCustomGlb && !string.IsNullOrEmpty(obj.material) && materialDict.TryGetValue(obj.material, out Material material))
         {
-            foreach (var renderer in instance.GetComponentsInChildren<Renderer>(true)) renderer.sharedMaterial = material;
+            foreach (var renderer in instance.GetComponentsInChildren<Renderer>(true))
+                RuntimeMaterialOwner.Assign(renderer, material);
         }
 
         ScaleWithDistance scaleScript = instance.GetComponent<ScaleWithDistance>();
+        if (obj.visualAngleDegrees > 0f && scaleScript == null)
+            scaleScript = instance.AddComponent<ScaleWithDistance>();
+
         if (scaleScript != null)
         {
-            scaleScript.visualAngleDegrees = obj.visualAngleDegrees;
+            if (obj.visualAngleDegrees <= 0f)
+            {
+                scaleScript.enabled = false;
+            }
+            else
+            {
+                scaleScript.visualAngleDegrees = obj.visualAngleDegrees;
+                if (owningRig != null) scaleScript.playerCamera = owningRig.transform;
+                scaleScript.CaptureBaseline();
+                scaleScript.enabled = true;
+            }
         }
 
         ColorDrift colorDrift = instance.GetComponent<ColorDrift>();
@@ -425,118 +548,114 @@ public class ChoiceController : MonoBehaviour, IInSceneSequencer
             colorDrift.meanBlueB = obj.meanBlueB;
             colorDrift.switchInterval = obj.switchInterval;
         }
+
         ModelAppearance.Apply(instance, obj.appearance);
     }
 
-    public GameObject CreateRecordedBandVisual(string recordedName,Transform parent)
+    public GameObject CreateRecordedBandVisual(string recordedName, Transform parent)
     {
-        foreach(var candidate in prefabs??System.Array.Empty<GameObject>())
+        foreach (var candidate in prefabs ?? Array.Empty<GameObject>())
         {
-            var spawner=candidate!=null?candidate.GetComponent<BandSpawner>():null;
-            if(spawner?.instancePrefab==null)continue;
-            if(recordedName.StartsWith(spawner.instancePrefab.name+"_"+candidate.name+"_",System.StringComparison.Ordinal))
-                return Instantiate(spawner.instancePrefab,parent);
+            var spawner = candidate != null ? candidate.GetComponent<BandSpawner>() : null;
+            if (spawner?.instancePrefab == null) continue;
+            if (recordedName.StartsWith(spawner.instancePrefab.name + "_" + candidate.name + "_", StringComparison.Ordinal))
+                return Instantiate(spawner.instancePrefab, parent);
         }
-        throw new System.IO.InvalidDataException("Recorded band visual is absent from its acquisition scene: "+recordedName);
+        var catalog = Resources.Load<KannadiPrefabCatalog>("KannadiPrefabCatalog");
+        if (catalog != null)
+        {
+            foreach (string bandName in new[] { "LocustBand_black", "LocustBand", "Band", "CylinderBand_3D_black" })
+            {
+                GameObject candidate = catalog.Find(bandName);
+                var spawner = candidate != null ? candidate.GetComponent<BandSpawner>() : null;
+                if (spawner?.instancePrefab != null &&
+                    recordedName.StartsWith(spawner.instancePrefab.name + "_" + candidate.name + "_", StringComparison.Ordinal))
+                    return Instantiate(spawner.instancePrefab, parent);
+            }
+        }
+        throw new InvalidDataException("Recorded band visual is absent from its acquisition scene: " + recordedName);
     }
 
     private void InstantiateBand(SceneObject obj, int vrIndex, HeadingReferenceResult reference = null, Vector3 pivot = default)
     {
-        if (prefabDict.TryGetValue(obj.type, out GameObject bandPrefab))
+        if (!ResolveObjectPrefab(obj, out GameObject bandPrefab))
         {
-            GameObject bandInstance = Instantiate(bandPrefab, spawnedObjectsRoot);
-            ApplyResolvedTransform(bandInstance.transform, obj);
-            if (reference != null)
-            {
-                bandInstance.transform.position += pivot;
-                StimulusHeadingReference.RotateStimulus(bandInstance.transform, pivot, reference);
-            }
-
-            // Set a proper name for the band instance
-            bandInstance.name = $"{bandPrefab.name}_{vrIndex}";
-
-            // Set layer
-            string layerName = $"SimulatedLocustsVR{vrIndex}";
-            int layerIndex = RuntimeRigRegistry.StimulusLayer(vrIndex);
-            if (layerIndex == -1)
-            {
-                Debug.LogError(
-                    $"Layer {layerName} does not exist. Please create it in the Unity Layer settings."
-                );
-                return;
-            }
-            bandInstance.layer = layerIndex;
-            // Older Choice scenes serialized every rig with VR1's band layer.
-            // Select the matching band without altering system-config camera enablement.
-            GameObject rig = RuntimeRigRegistry.Rigs(gameObject.scene).FirstOrDefault(r => Kannadi.ParseVRIndex(r.name) == vrIndex)?.gameObject;
-            int bandLayers = RuntimeRigRegistry.StimulusMask;
-            if (rig != null)
-                foreach (Camera camera in rig.GetComponentsInChildren<Camera>(true))
-                    camera.cullingMask = (camera.cullingMask & ~bandLayers) | (1 << layerIndex);
-
-            BandSpawner spawner = bandInstance.GetComponent<BandSpawner>();
-            if (spawner != null)
-            {
-                spawner.vrIndex = vrIndex;
-                spawner.numberOfInstances = obj.numberOfInstances;
-                spawner.spawnLengthX = obj.spawnLengthX;
-                spawner.spawnLengthZ = obj.spawnLengthZ;
-                spawner.gridType = obj.gridType;
-                spawner.mu = reference == null ? obj.mu : 90f - reference.Resolve(obj.mu);
-                spawner.kappa = obj.kappa;
-                spawner.speed = obj.speed;
-                spawner.visibleOffDuration = obj.visibleOffDuration;
-                spawner.visibleOnDuration = obj.visibleOnDuration;
-                spawner.boundaryLengthX = obj.boundaryLengthX;
-                spawner.boundaryLengthZ = obj.boundaryLengthZ;
-                spawner.rotationAngle = reference == null ? obj.rotationAngle : reference.Resolve(obj.rotationAngle);
-
-                // Set the new locking properties
-                spawner.lockBoundaryWithAnimalPosition = obj.lockBoundaryWithAnimalPosition;
-                spawner.lockAgentWithAnimalPosition = obj.lockAgentWithAnimalPosition;
-                spawner.prioritizeNumbers = obj.prioritizeNumbers;
-
-                // Set custom parent transform if either locking is enabled
-                if (obj.lockBoundaryWithAnimalPosition || obj.lockAgentWithAnimalPosition)
-                {
-                    GameObject vrObject = RuntimeRigRegistry.Rigs(gameObject.scene).FirstOrDefault(r => Kannadi.ParseVRIndex(r.name) == vrIndex)?.gameObject;
-                    if (vrObject != null)
-                    {
-                        spawner.customParentTransform = vrObject.transform;
-                    }
-                    else
-                    {
-                        Debug.LogWarning($"VR{vrIndex} object not found in the scene.");
-                    }
-                }
-                if (obj.gridType == SpawnGridType.Hexagonal)
-                {
-                    spawner.hexRadius = obj.hexRadius;
-                }
-                else if (obj.gridType == SpawnGridType.Manhattan)
-                {
-                    spawner.sectionLengthZ = obj.sectionLengthZ;
-                    spawner.sectionLengthX = obj.sectionLengthX;
-                }
-            }
-
-            // Set BandLogger properties
-            BandLogger logger = bandInstance.GetComponent<BandLogger>();
-            if (logger != null)
-            {
-                logger.targetLayerMask = 1 << layerIndex;
-                logger.enabled = true; // Ensure logger is enabled
-            }
-
-            // TODO: Add individual datalogger to the band instance if needed
+            Debug.LogError($"Band prefab '{obj.type}' is not assigned in ChoiceController or KannadiPrefabCatalog.");
+            return;
         }
-        else
+
+        GameObject bandInstance = Instantiate(bandPrefab, spawnedObjectsRoot);
+        ApplyResolvedTransform(bandInstance.transform, obj);
+        if (reference != null)
         {
-            Debug.LogError($"Band prefab '{obj.type}' is not assigned in the ChoiceController.");
+            bandInstance.transform.position += pivot;
+            StimulusHeadingReference.RotateStimulus(bandInstance.transform, pivot, reference);
+        }
+
+        bandInstance.name = $"{bandPrefab.name}_{vrIndex}";
+
+        string layerName = $"SimulatedLocustsVR{vrIndex}";
+        int layerIndex = RuntimeRigRegistry.StimulusLayer(vrIndex);
+        if (layerIndex == -1)
+        {
+            Debug.LogError($"Layer {layerName} does not exist.");
+            return;
+        }
+        bandInstance.layer = layerIndex;
+
+        GameObject rig = RuntimeRigRegistry.Rigs(gameObject.scene).FirstOrDefault(r => Kannadi.ParseVRIndex(r.name) == vrIndex)?.gameObject;
+        int bandLayers = RuntimeRigRegistry.StimulusMask;
+        if (rig != null)
+        {
+            foreach (Camera camera in rig.GetComponentsInChildren<Camera>(true))
+                camera.cullingMask = (camera.cullingMask & ~bandLayers) | (1 << layerIndex);
+        }
+
+        BandSpawner spawner = bandInstance.GetComponent<BandSpawner>();
+        if (spawner != null)
+        {
+            spawner.vrIndex = vrIndex;
+            spawner.numberOfInstances = obj.numberOfInstances;
+            spawner.spawnLengthX = obj.spawnLengthX;
+            spawner.spawnLengthZ = obj.spawnLengthZ;
+            spawner.gridType = obj.gridType;
+            // BandSpawner maps mu -> Euler(0, 90 - mu, 0). Subtracting meanHeadingDegrees adds +meanHeadingDegrees to world yaw with zero 90-deg jump.
+            spawner.mu = reference == null ? obj.mu : obj.mu - (float)reference.meanHeadingDegrees;
+            spawner.kappa = obj.kappa;
+            spawner.speed = obj.speed;
+            spawner.visibleOffDuration = obj.visibleOffDuration;
+            spawner.visibleOnDuration = obj.visibleOnDuration;
+            spawner.boundaryLengthX = obj.boundaryLengthX;
+            spawner.boundaryLengthZ = obj.boundaryLengthZ;
+            spawner.rotationAngle = reference == null ? obj.rotationAngle : reference.Resolve(obj.rotationAngle);
+
+            spawner.lockBoundaryWithAnimalPosition = obj.lockBoundaryWithAnimalPosition;
+            spawner.lockAgentWithAnimalPosition = obj.lockAgentWithAnimalPosition;
+            spawner.prioritizeNumbers = obj.prioritizeNumbers;
+
+            if (obj.lockBoundaryWithAnimalPosition || obj.lockAgentWithAnimalPosition)
+            {
+                if (rig != null) spawner.customParentTransform = rig.transform;
+                else Debug.LogWarning($"VR{vrIndex} object not found in the scene.");
+            }
+
+            if (obj.gridType == SpawnGridType.Hexagonal)
+                spawner.hexRadius = obj.hexRadius;
+            else if (obj.gridType == SpawnGridType.Manhattan)
+            {
+                spawner.sectionLengthZ = obj.sectionLengthZ;
+                spawner.sectionLengthX = obj.sectionLengthX;
+            }
+        }
+
+        BandLogger logger = bandInstance.GetComponent<BandLogger>();
+        if (logger != null)
+        {
+            logger.targetLayerMask = 1 << layerIndex;
+            logger.enabled = true;
         }
     }
 
-    // Coroutine to delay the execution of OnLoaded
     private IEnumerator DelayedOnLoaded(float delay)
     {
         yield return new WaitForSeconds(delay);
@@ -547,155 +666,50 @@ public class ChoiceController : MonoBehaviour, IInSceneSequencer
     {
         ClosedLoop[] closedLoopComponents = RuntimeRigRegistry.Rigs(gameObject.scene);
         foreach (ClosedLoop cl in closedLoopComponents)
-        {
-            // cl.ResetPosition();
-            // cl.ResetRotation();
             cl.ResetPositionAndRotation();
-        }
     }
 
     private static Vector3 CalculatePosition(float radius, float angle, float height = 0)
     {
-        // Use double-precision trig so mirrored angles stay symmetric when cast back to float.
         double angleRadians = angle * Mathf.Deg2Rad;
-        float x = (float)(radius * System.Math.Sin(angleRadians));
-        float z = (float)(radius * System.Math.Cos(angleRadians));
-        return new Vector3(x, height, z); // Assuming y is always 0
+        float x = (float)(radius * Math.Sin(angleRadians));
+        float z = (float)(radius * Math.Cos(angleRadians));
+        return new Vector3(x, height, z);
     }
 
     public static Vector3 ResolvePosition(Position position)
     {
-        if (position == null)
-        {
-            return Vector3.zero;
-        }
-
+        if (position == null) return Vector3.zero;
         if (position.HasExplicitCoordinates())
-        {
             return new Vector3(position.x.Value, position.y.Value, position.z.Value);
-        }
-
         return CalculatePosition(position.radius, position.angle, position.height);
     }
 
     public static Vector3 ResolveScale(SceneObject obj)
     {
-        if (obj?.scale == null)
-        {
-            return Vector3.one;
-        }
-
-        float x = obj.flip ? -obj.scale.x : obj.scale.x;
-        return new Vector3(x, obj.scale.y, obj.scale.z);
+        if (obj?.scale == null) return Vector3.one;
+        float sx = obj.scale.x == 0f && obj.scale.y == 0f && obj.scale.z == 0f ? 1f : obj.scale.x;
+        float sy = obj.scale.x == 0f && obj.scale.y == 0f && obj.scale.z == 0f ? 1f : obj.scale.y;
+        float sz = obj.scale.x == 0f && obj.scale.y == 0f && obj.scale.z == 0f ? 1f : obj.scale.z;
+        float x = obj.flip ? -sx : sx;
+        return new Vector3(x, sy, sz);
     }
 
     public static Quaternion ResolveRotation(SceneObject obj)
     {
         if (obj?.rotation != null && obj.rotation.HasExplicitRotation())
-        {
             return Quaternion.Euler(obj.rotation.x.Value, obj.rotation.y.Value, obj.rotation.z.Value);
-        }
-
         if (obj != null && obj.mu != 0)
-        {
             return Quaternion.Euler(0, obj.mu, 0);
-        }
-
         return Quaternion.identity;
     }
 
     public static void ApplyResolvedTransform(Transform target, SceneObject obj)
     {
-        if (target == null)
-        {
-            return;
-        }
-
-        // Apply the final transform values directly so the spawned object's own Transform matches JSON.
+        if (target == null || obj == null) return;
         target.position = ResolvePosition(obj.position);
         target.rotation = ResolveRotation(obj);
         target.localScale = ResolveScale(obj);
-    }
-
-    private void SetSkybox(string skyboxPath)
-    {
-        if (string.IsNullOrEmpty(skyboxPath))
-        {
-            return;
-        }
-
-        // Construct full path in StreamingAssets
-        string fullPath = Path.Combine(RuntimePaths.ConfigRoot, skyboxPath);
-        byte[] imageBytes = ExperimentConfigFiles.ReadAllBytes(fullPath,"skybox");
-        {
-            try
-            {
-                // Load the image bytes
-                // Create texture with explicit settings for panoramic skyboxes
-                Texture2D skyboxTexture = new Texture2D(
-                    width: 2,
-                    height: 2,
-                    textureFormat: TextureFormat.RGBA32,
-                    mipChain: false,
-                    linear: true
-                );
-
-                // Load the image data into the texture
-                if (skyboxTexture.LoadImage(imageBytes))
-                {
-                    ClearRuntimeSkybox();
-
-                    // Create a new material using the skybox shader
-                    Shader skyboxShader = Shader.Find("Skybox/Panoramic");
-                    if (skyboxShader == null)
-                    {
-                        Debug.LogError("Could not find Skybox/Panoramic shader!");
-                        return;
-                    }
-
-                    Material skyboxMaterial = new Material(skyboxShader);
-                    skyboxMaterial.mainTexture = skyboxTexture;
-                    runtimeSkyboxMaterial = skyboxMaterial;
-                    runtimeSkyboxTexture = skyboxTexture;
-
-                    // Apply the skybox material to the scene
-                    RenderSettings.skybox = skyboxMaterial;
-                    ApplySkyboxToRigCameras();
-
-                    // Force refresh the skybox
-                    DynamicGI.UpdateEnvironment();
-
-                    Debug.Log($"Skybox loaded successfully: {skyboxPath}");
-                }
-                else
-                {
-                    Debug.LogWarning($"Failed to load skybox texture from: {fullPath}");
-                }
-            }
-            catch (System.Exception e)
-            {
-                Debug.LogError($"Error loading skybox: {e.Message}");
-            }
-        }
-    }
-
-    private void ApplySkyboxToRigCameras()
-    {
-        // Legacy faces (especially Up) can override the scene skybox locally.
-        // Include inactive faces so later panel-layout changes use the same image.
-        foreach (ViewportSetter rig in FindObjectsByType<ViewportSetter>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-        {
-            if (rig.gameObject.scene != gameObject.scene) continue;
-            foreach (Camera camera in rig.GetComponentsInChildren<Camera>(true))
-            {
-                skyboxCameraFlags[camera] = camera.clearFlags;
-                camera.clearFlags = CameraClearFlags.Skybox;
-                Skybox local = camera.GetComponent<Skybox>();
-                if (local == null) continue;
-                cameraSkyboxOverrides[local] = local.enabled;
-                local.enabled = false;
-            }
-        }
     }
 
     private void OnDestroy()
@@ -704,45 +718,16 @@ public class ChoiceController : MonoBehaviour, IInSceneSequencer
         foreach (StimulusHeadingReference heading in headingReferences)
             if (heading != null) heading.Cancel();
         headingReferences.Clear();
+        RestoreCameraClipPlanes();
         NightSkyController.Apply(gameObject, null, null);
-        ClearRuntimeSkybox();
     }
-
-    private void ClearRuntimeSkybox()
-    {
-        if (runtimeSkyboxMaterial != null && RenderSettings.skybox == runtimeSkyboxMaterial)
-        {
-            RenderSettings.skybox = defaultSkyboxMaterial;
-        }
-
-        foreach (var entry in skyboxCameraFlags)
-            if (entry.Key != null) entry.Key.clearFlags = entry.Value;
-        foreach (var entry in cameraSkyboxOverrides)
-            if (entry.Key != null) entry.Key.enabled = entry.Value;
-        skyboxCameraFlags.Clear();
-        cameraSkyboxOverrides.Clear();
-
-        if (runtimeSkyboxMaterial != null)
-        {
-            Destroy(runtimeSkyboxMaterial);
-            runtimeSkyboxMaterial = null;
-        }
-
-        if (runtimeSkyboxTexture != null)
-        {
-            Destroy(runtimeSkyboxTexture);
-            runtimeSkyboxTexture = null;
-        }
-    }
-
-    // Update SceneConfig and other classes as needed to reflect JSON changes
 }
 
-// Update SceneConfig and other classes as needed to reflect JSON changes
-
-[System.Serializable]
+[Serializable]
 public class SceneConfig
 {
+    public string title;
+    public string comments;
     public SunConfig sun;
     public RugosityConfig rugosity;
     public bool resetPositionOnStart = true;
@@ -750,7 +735,7 @@ public class SceneConfig
     public ColorConfig uniformSkyColor;
     public SwarmConfig swarm;
     public HeadingReferenceConfig headingReference;
-    public SceneObject[] objects = System.Array.Empty<SceneObject>();
+    public SceneObject[] objects = Array.Empty<SceneObject>();
     public bool closedLoopOrientation;
     public bool closedLoopPosition;
 
@@ -760,9 +745,12 @@ public class SceneConfig
     public bool randomInitialRotation;
     public float? walkingPositionGain;
     public float? walkingOrientationGain;
+    public float? nearClipPlane;
+    public float? farClipPlane;
     public ColorConfig backgroundColor;
 
     public string skyboxPath;
+    public float? panoramaRotationDegrees;
     public NightSkyConfig nightSky;
     public float windSpeed = 0f;
     public float windDirection = 0f;
@@ -772,15 +760,18 @@ public class SceneConfig
     public float autopilotSpeed = 10f;
 }
 
-[System.Serializable]
+[Serializable]
 public class SceneObject
 {
     public bool enabled = true;
     public string modelPath;
     public string animationClip;
     public float animationSpeed = 1f;
+    public float? targetSizeMeters;
+    public bool enableCollider = false;
     public bool groundOnTerrain = false;
     public bool useHeadingReference = false;
+    public string headingReferenceId = "";
     public string type;
     public Position position;
     public string material;
@@ -790,19 +781,13 @@ public class SceneObject
     public bool flip;
 
     public float speed;
-
     public float mu;
-
-    // New field for visual angle
     public float visualAngleDegrees;
 
-    // Include other properties as before
-    // Optional: add these for your dynamic cylinder
     public float meanBlueA;
     public float meanBlueB;
     public float switchInterval;
 
-    // Band properties
     public int numberOfInstances;
     public float spawnLengthX;
     public float spawnLengthZ;
@@ -812,8 +797,8 @@ public class SceneObject
     public float visibleOnDuration;
     public float boundaryLengthZ;
     public float boundaryLengthX;
-    public bool lockBoundaryWithAnimalPosition; // Renamed from moveWithTransform
-    public bool lockAgentWithAnimalPosition; // Renamed from agentsMoveWithParent
+    public bool lockBoundaryWithAnimalPosition;
+    public bool lockAgentWithAnimalPosition;
     public bool prioritizeNumbers;
     public float hexRadius;
     public float sectionLengthZ;
@@ -821,7 +806,7 @@ public class SceneObject
     public float rotationAngle;
 }
 
-[System.Serializable]
+[Serializable]
 public class Position
 {
     public float radius;
@@ -831,13 +816,10 @@ public class Position
     public float? y;
     public float? z;
 
-    public bool HasExplicitCoordinates()
-    {
-        return x.HasValue && y.HasValue && z.HasValue;
-    }
+    public bool HasExplicitCoordinates() => x.HasValue && y.HasValue && z.HasValue;
 }
 
-[System.Serializable]
+[Serializable]
 public class ScaleConfig
 {
     public float x;
@@ -845,20 +827,17 @@ public class ScaleConfig
     public float z;
 }
 
-[System.Serializable]
+[Serializable]
 public class RotationConfig
 {
     public float? x;
     public float? y;
     public float? z;
 
-    public bool HasExplicitRotation()
-    {
-        return x.HasValue && y.HasValue && z.HasValue;
-    }
+    public bool HasExplicitRotation() => x.HasValue && y.HasValue && z.HasValue;
 }
 
-[System.Serializable]
+[Serializable]
 public class ColorConfig
 {
     public float r;

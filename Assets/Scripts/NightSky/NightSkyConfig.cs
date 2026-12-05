@@ -1,26 +1,127 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 
-/// <summary>Observer and clock settings for a stars-only celestial stimulus.</summary>
+/// <summary>
+/// Observer, clock, horizon-mask, and celestial-orientation settings for arbitrary Earth night-sky stimuli.
+/// Includes an offline bidirectional IANA &lt;-&gt; Windows timezone map for cross-platform reliability.
+/// </summary>
 [Serializable]
 public sealed class NightSkyConfig
 {
     public bool enabled = true;
     public double latitude = 47.6896; // University of Konstanz, Universitaetsstrasse 10.
-    public double longitude = 9.1881;  // East positive.
+    public double longitude = 9.1881; // East positive.
     public string timeZoneId = "Europe/Berlin";
-    public double? utcOffsetHours;   // Preferred fixed offset: 11 = UTC+11; 5.5 = UTC+05:30.
+    public double? utcOffsetHours;    // Preferred fixed offset: 11 = UTC+11; 5.5 = UTC+05:30.
     public int? utcOffsetMinutes;
-    public string date;              // yyyy-MM-dd; absent means today's date in the selected zone.
-    public string localTime = "now"; // now or HH:mm[:ss]; absent/blank also means now.
+    public string date;               // yyyy-MM-dd; absent means today's date in the selected zone.
+    public string localTime = "now";  // now or HH:mm[:ss]; absent/blank also means now.
     public bool advanceWithRealTime = true;
     public int updateIntervalMinutes = 30;
-    public bool roundToInterval = false; // Start at the exact requested instant unless explicitly rounded.
-    public float northYawDegrees;    // Geographic north clockwise from Unity +Z.
+    public bool roundToInterval = false;
+    public float northYawDegrees;     // Geographic north clockwise from Unity +Z.
+    public Vector3Config skyEulerOffset; // Optional 3D celestial sphere Euler offset (e.g. x=180 for inverted sky).
     public float exposure = 1;
-    public float faintDetailCutoff;  // Linear source brightness; zero preserves all detail (not magnitude).
+    public float faintDetailCutoff;   // Linear source brightness; zero preserves all detail.
     public bool maskBelowHorizon = true;
+    public float horizonMaskDegrees = 0f; // Elevation cutoff in [-90, 90] deg when masking horizon.
     public int imageWidth = 4096;
+
+    private static readonly (string Iana, string Windows)[] TimeZonePairs =
+    {
+        ("UTC", "UTC"),
+        ("Etc/UTC", "UTC"),
+        ("Etc/GMT", "UTC"),
+        ("GMT", "GMT Standard Time"),
+        ("Europe/London", "GMT Standard Time"),
+        ("Europe/Dublin", "GMT Standard Time"),
+        ("Europe/Lisbon", "GMT Standard Time"),
+        ("Europe/Berlin", "W. Europe Standard Time"),
+        ("Europe/Zurich", "W. Europe Standard Time"),
+        ("Europe/Vienna", "W. Europe Standard Time"),
+        ("Europe/Rome", "W. Europe Standard Time"),
+        ("Europe/Amsterdam", "W. Europe Standard Time"),
+        ("Europe/Stockholm", "W. Europe Standard Time"),
+        ("Europe/Oslo", "W. Europe Standard Time"),
+        ("Europe/Paris", "Romance Standard Time"),
+        ("Europe/Madrid", "Romance Standard Time"),
+        ("Europe/Brussels", "Romance Standard Time"),
+        ("Europe/Copenhagen", "Romance Standard Time"),
+        ("Europe/Warsaw", "Central European Standard Time"),
+        ("Europe/Prague", "Central Europe Standard Time"),
+        ("Europe/Budapest", "Central Europe Standard Time"),
+        ("Europe/Athens", "GTB Standard Time"),
+        ("Europe/Helsinki", "FLE Standard Time"),
+        ("Europe/Istanbul", "Turkey Standard Time"),
+        ("Europe/Moscow", "Russian Standard Time"),
+        ("Africa/Johannesburg", "South Africa Standard Time"),
+        ("Africa/Windhoek", "Namibia Standard Time"),
+        ("Africa/Cairo", "Egypt Standard Time"),
+        ("Africa/Nairobi", "E. Africa Standard Time"),
+        ("Africa/Lagos", "W. Central Africa Standard Time"),
+        ("Africa/Casablanca", "Morocco Standard Time"),
+        ("America/New_York", "Eastern Standard Time"),
+        ("America/Toronto", "Eastern Standard Time"),
+        ("America/Chicago", "Central Standard Time"),
+        ("America/Mexico_City", "Central Standard Time (Mexico)"),
+        ("America/Denver", "Mountain Standard Time"),
+        ("America/Phoenix", "US Mountain Standard Time"),
+        ("America/Los_Angeles", "Pacific Standard Time"),
+        ("America/Vancouver", "Pacific Standard Time"),
+        ("America/Anchorage", "Alaskan Standard Time"),
+        ("Pacific/Honolulu", "Hawaiian Standard Time"),
+        ("America/Halifax", "Atlantic Standard Time"),
+        ("America/Sao_Paulo", "E. South America Standard Time"),
+        ("America/Argentina/Buenos_Aires", "Argentina Standard Time"),
+        ("America/Santiago", "Pacific SA Standard Time"),
+        ("America/Bogota", "SA Pacific Standard Time"),
+        ("America/Lima", "SA Pacific Standard Time"),
+        ("America/Panama", "SA Pacific Standard Time"),
+        ("Asia/Jerusalem", "Israel Standard Time"),
+        ("Asia/Dubai", "Arabian Standard Time"),
+        ("Asia/Riyadh", "Arab Standard Time"),
+        ("Asia/Tehran", "Iran Standard Time"),
+        ("Asia/Karachi", "Pakistan Standard Time"),
+        ("Asia/Kolkata", "India Standard Time"),
+        ("Asia/Calcutta", "India Standard Time"),
+        ("Asia/Kathmandu", "Nepal Standard Time"),
+        ("Asia/Dhaka", "Bangladesh Standard Time"),
+        ("Asia/Bangkok", "SE Asia Standard Time"),
+        ("Asia/Jakarta", "SE Asia Standard Time"),
+        ("Asia/Singapore", "Singapore Standard Time"),
+        ("Asia/Kuala_Lumpur", "Singapore Standard Time"),
+        ("Asia/Hong_Kong", "China Standard Time"),
+        ("Asia/Shanghai", "China Standard Time"),
+        ("Asia/Taipei", "Taipei Standard Time"),
+        ("Asia/Seoul", "Korea Standard Time"),
+        ("Asia/Tokyo", "Tokyo Standard Time"),
+        ("Australia/Sydney", "AUS Eastern Standard Time"),
+        ("Australia/Melbourne", "AUS Eastern Standard Time"),
+        ("Australia/Canberra", "AUS Eastern Standard Time"),
+        ("Australia/Brisbane", "E. Australia Standard Time"),
+        ("Australia/Hobart", "Tasmania Standard Time"),
+        ("Australia/Adelaide", "Cen. Australia Standard Time"),
+        ("Australia/Darwin", "AUS Central Standard Time"),
+        ("Australia/Perth", "W. Australia Standard Time"),
+        ("Pacific/Auckland", "New Zealand Standard Time")
+    };
+
+    private static readonly Dictionary<string, List<string>> FallbackMap = BuildFallbackMap();
+
+    private static Dictionary<string, List<string>> BuildFallbackMap()
+    {
+        var map = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+        foreach (var (iana, windows) in TimeZonePairs)
+        {
+            if (!map.TryGetValue(iana, out var winList)) map[iana] = winList = new List<string>();
+            if (!winList.Contains(windows)) winList.Add(windows);
+
+            if (!map.TryGetValue(windows, out var ianaList)) map[windows] = ianaList = new List<string>();
+            if (!ianaList.Contains(iana)) ianaList.Add(iana);
+        }
+        return map;
+    }
 
     public void Validate()
     {
@@ -31,6 +132,10 @@ public sealed class NightSkyConfig
             throw new ArgumentException("nightSky updateIntervalMinutes must be between 1 and 60.");
         if (!Finite(northYawDegrees) || !Finite(exposure) || exposure <= 0 || exposure > 100)
             throw new ArgumentException("nightSky northYawDegrees must be finite and exposure must be in (0,100].");
+        if (skyEulerOffset != null && (!Finite(skyEulerOffset.x) || !Finite(skyEulerOffset.y) || !Finite(skyEulerOffset.z)))
+            throw new ArgumentException("nightSky skyEulerOffset angles must be finite degrees.");
+        if (!Finite(horizonMaskDegrees) || horizonMaskDegrees < -90f || horizonMaskDegrees > 90f)
+            throw new ArgumentException("nightSky horizonMaskDegrees must be in [-90, 90].");
         if (imageWidth != 1024 && imageWidth != 2048 && imageWidth != 4096)
             throw new ArgumentException("nightSky imageWidth must be 1024, 2048 or 4096 (height is half width).");
         if (utcOffsetMinutes.HasValue && Math.Abs((long)utcOffsetMinutes.Value) > 840)
@@ -47,7 +152,6 @@ public sealed class NightSkyConfig
     public DateTimeOffset ResolveStartUtc(DateTimeOffset now)
     {
         Validate();
-        // No calendar override: use the actual instant, independent of the computer's zone.
         bool currentClock = string.IsNullOrWhiteSpace(localTime) || string.Equals(localTime.Trim(), "now", StringComparison.OrdinalIgnoreCase);
         if (string.IsNullOrWhiteSpace(date) && currentClock) return now.ToUniversalTime();
         TimeSpan? offset = FixedOffset;
@@ -88,17 +192,29 @@ public sealed class NightSkyConfig
         ? TimeSpan.FromMinutes(Math.Round(utcOffsetHours.Value * 60))
         : utcOffsetMinutes.HasValue ? TimeSpan.FromMinutes(utcOffsetMinutes.Value) : (TimeSpan?)null;
 
-    private static TimeZoneInfo FindTimeZone(string id)
+    /// <summary>Resolve an IANA or Windows timezone identifier offline across macOS, Linux, and Windows Mono.</summary>
+    public static TimeZoneInfo FindTimeZone(string id)
     {
-        if (string.IsNullOrWhiteSpace(id)) throw new ArgumentException("nightSky requires utcOffsetHours or timeZoneId for local calendar inputs.");
-        try { return TimeZoneInfo.FindSystemTimeZoneById(id); }
+        if (string.IsNullOrWhiteSpace(id))
+            throw new ArgumentException("nightSky requires utcOffsetHours or timeZoneId for local calendar inputs.");
+
+        string trimmed = id.Trim();
+        if (string.Equals(trimmed, "UTC", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(trimmed, "Etc/UTC", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(trimmed, "Etc/GMT", StringComparison.OrdinalIgnoreCase))
+            return TimeZoneInfo.Utc;
+
+        try { return TimeZoneInfo.FindSystemTimeZoneById(trimmed); }
         catch (TimeZoneNotFoundException)
         {
-            // Unity Mono on Windows uses Windows IDs; Unix uses IANA IDs.
-            if (id == "Europe/Berlin") return TimeZoneInfo.FindSystemTimeZoneById("W. Europe Standard Time");
-            if (id == "W. Europe Standard Time") return TimeZoneInfo.FindSystemTimeZoneById("Europe/Berlin");
-            if (id == "Australia/Sydney") return TimeZoneInfo.FindSystemTimeZoneById("AUS Eastern Standard Time");
-            if (id == "AUS Eastern Standard Time") return TimeZoneInfo.FindSystemTimeZoneById("Australia/Sydney");
+            if (FallbackMap.TryGetValue(trimmed, out var candidates))
+            {
+                foreach (string alt in candidates)
+                {
+                    try { return TimeZoneInfo.FindSystemTimeZoneById(alt); }
+                    catch (TimeZoneNotFoundException) { }
+                }
+            }
             throw new ArgumentException("Unknown nightSky timeZoneId '" + id + "'. Use utcOffsetHours or an OS-supported zone ID.");
         }
     }

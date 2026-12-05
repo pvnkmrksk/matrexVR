@@ -3,22 +3,33 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
-using System.Threading.Tasks;
 using System.Threading;
+using System.Threading.Tasks;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
 using UnityGLTF;
 
-/// <summary>Preload self-contained GLB models before stimulus clocks begin.</summary>
+/// <summary>
+/// Preloads self-contained GLB models before stimulus clocks begin, provides procedural
+/// simple-stimulus fallbacks (VerticalBar, Dot, Cylinder, Sphere, Cube), and handles
+/// physical size normalization, bottom-pivot terrain grounding, and optional MeshColliders.
+/// </summary>
 public static class ExternalModelLibrary
 {
     private sealed class Entry { public string Hash; public GameObject Prefab; }
     private static readonly Dictionary<string, Entry> models = new Dictionary<string, Entry>(StringComparer.Ordinal);
     private static readonly Dictionary<string, int> generations = new Dictionary<string, int>(StringComparer.Ordinal);
+    private static readonly Dictionary<string, GameObject> proceduralTemplates = new Dictionary<string, GameObject>(StringComparer.OrdinalIgnoreCase);
     private static Transform root;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void Reset() { models.Clear(); generations.Clear(); root = null; }
+    private static void Reset()
+    {
+        models.Clear();
+        generations.Clear();
+        proceduralTemplates.Clear();
+        root = null;
+    }
 
     public static IEnumerable<string> CollectReferences(JToken document)
     {
@@ -39,20 +50,24 @@ public static class ExternalModelLibrary
             foreach (var child in array) foreach (string path in CollectReferences(child)) yield return path;
     }
 
+    private static void EnsureTemplateRoot()
+    {
+        if (root != null) return;
+        root = new GameObject("External model templates").transform;
+        root.gameObject.SetActive(false);
+        if (Application.isPlaying) UnityEngine.Object.DontDestroyOnLoad(root.gameObject);
+    }
+
     public static async Task PreloadAsync(string reference, byte[] bytes, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
         ValidateEmbeddedGlb(reference, bytes);
         string hash = RunConfigArchive.Hash(bytes);
         generations.TryGetValue(reference, out int previousGeneration);
-        int generation = previousGeneration + 1; generations[reference] = generation;
+        int generation = previousGeneration + 1;
+        generations[reference] = generation;
         if (models.TryGetValue(reference, out Entry old) && old.Hash == hash && old.Prefab != null) return;
-        if (root == null)
-        {
-            root = new GameObject("External model templates").transform;
-            root.gameObject.SetActive(false);
-            if (Application.isPlaying) UnityEngine.Object.DontDestroyOnLoad(root.gameObject);
-        }
+        EnsureTemplateRoot();
         GameObject loaded = null;
         using (var stream = new MemoryStream(bytes, false))
         using (var importer = new GLTFSceneImporter(stream, new ImportOptions {
@@ -68,8 +83,6 @@ public static class ExternalModelLibrary
                 if (loaded == null) throw new InvalidDataException("The GLB contains no scene.");
                 loaded.name = Path.GetFileNameWithoutExtension(reference);
                 loaded.SetActive(false);
-                // Imported lights and cameras are asset authoring details; the
-                // experiment's sun and physical cameras retain ownership.
                 foreach (var camera in loaded.GetComponentsInChildren<Camera>(true)) camera.enabled = false;
                 foreach (var light in loaded.GetComponentsInChildren<Light>(true)) light.enabled = false;
                 foreach (var animation in loaded.GetComponentsInChildren<Animation>(true)) animation.playAutomatically = true;
@@ -77,23 +90,23 @@ public static class ExternalModelLibrary
                 {
                     Release(loaded); loaded = null; return;
                 }
-                // Another import may have completed while this one yielded.
                 models.TryGetValue(reference, out old);
                 models[reference] = new Entry { Hash = hash, Prefab = loaded };
                 if (old?.Prefab != null) Release(old.Prefab);
             }
             catch
             {
-                // Import cancellation can happen before LoadSceneAsync returns its root.
                 loaded = loaded != null ? loaded : importer.CreatedObject;
                 if (loaded != null) Release(loaded);
                 throw;
             }
         }
     }
+
     private static void Release(GameObject target)
     {
-        if (Application.isPlaying) UnityEngine.Object.Destroy(target); else UnityEngine.Object.DestroyImmediate(target);
+        if (Application.isPlaying) UnityEngine.Object.Destroy(target);
+        else UnityEngine.Object.DestroyImmediate(target);
     }
 
     public static GameObject GetPrefab(string reference)
@@ -104,6 +117,72 @@ public static class ExternalModelLibrary
         return entry.Prefab;
     }
 
+    /// <summary>Resolve built-in simple geometric stimulus shapes (VerticalBar, Dot, Cylinder, Sphere, Cube) when absent from scene arrays.</summary>
+    public static bool TryGetSimpleShapePrefab(string shapeName, out GameObject template)
+    {
+        template = null;
+        if (string.IsNullOrWhiteSpace(shapeName)) return false;
+
+        string key = shapeName.Trim();
+        if (proceduralTemplates.TryGetValue(key, out template) && template != null)
+            return true;
+
+        EnsureTemplateRoot();
+        GameObject created = null;
+
+        if (string.Equals(key, "VerticalBar", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(key, "Bar", StringComparison.OrdinalIgnoreCase))
+        {
+            created = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            created.name = "VerticalBar";
+            created.transform.localScale = new Vector3(1f, 5f, 1f);
+            StripCollider(created);
+        }
+        else if (string.Equals(key, "Dot", StringComparison.OrdinalIgnoreCase))
+        {
+            created = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            created.name = "Dot";
+            StripCollider(created);
+            var bogong = created.AddComponent<Bogong>();
+            bogong.Configure(new BogongVisualConfig { shape = "Dot", sizeMode = "World", size = 1f });
+        }
+        else if (string.Equals(key, "Sphere", StringComparison.OrdinalIgnoreCase))
+        {
+            created = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            created.name = "Sphere";
+            StripCollider(created);
+        }
+        else if (string.Equals(key, "Cylinder", StringComparison.OrdinalIgnoreCase))
+        {
+            created = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            created.name = "Cylinder";
+            StripCollider(created);
+        }
+        else if (string.Equals(key, "Cube", StringComparison.OrdinalIgnoreCase))
+        {
+            created = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            created.name = "Cube";
+            StripCollider(created);
+        }
+
+        if (created == null) return false;
+
+        created.transform.SetParent(root, false);
+        created.SetActive(false);
+        proceduralTemplates[key] = created;
+        template = created;
+        return true;
+    }
+
+    private static void StripCollider(GameObject obj)
+    {
+        Collider col = obj.GetComponent<Collider>();
+        if (col == null) return;
+        col.enabled = false;
+        if (Application.isPlaying) UnityEngine.Object.Destroy(col);
+        else UnityEngine.Object.DestroyImmediate(col);
+    }
+
     public static GameObject InstantiatePrefab(GameObject prefab, Transform parent = null)
     {
         var gltf = prefab.GetComponent<InstantiatedGLTFObject>();
@@ -111,6 +190,109 @@ public static class ExternalModelLibrary
         if (parent != null) instance.transform.SetParent(parent, false);
         instance.SetActive(true);
         return instance;
+    }
+
+    /// <summary>Compute aggregate world-space geometry bounds across all child Renderers and MeshFilters.</summary>
+    public static bool TryComputeWorldBounds(GameObject instance, out Bounds bounds)
+    {
+        bounds = default;
+        if (instance == null) return false;
+
+        bool any = false;
+        foreach (Renderer r in instance.GetComponentsInChildren<Renderer>(true))
+        {
+            if (r == null) continue;
+            if (!any) { bounds = r.bounds; any = true; }
+            else bounds.Encapsulate(r.bounds);
+        }
+
+        if (any && bounds.size.sqrMagnitude > 1e-10f) return true;
+
+        foreach (MeshFilter mf in instance.GetComponentsInChildren<MeshFilter>(true))
+        {
+            if (mf == null || mf.sharedMesh == null) continue;
+            Bounds local = mf.sharedMesh.bounds;
+            Matrix4x4 m = mf.transform.localToWorldMatrix;
+            Vector3 c = local.center, e = local.extents;
+            for (int sx = -1; sx <= 1; sx += 2)
+                for (int sy = -1; sy <= 1; sy += 2)
+                    for (int sz = -1; sz <= 1; sz += 2)
+                    {
+                        Vector3 pt = m.MultiplyPoint3x4(c + new Vector3(e.x * sx, e.y * sy, e.z * sz));
+                        if (!any) { bounds = new Bounds(pt, Vector3.zero); any = true; }
+                        else bounds.Encapsulate(pt);
+                    }
+        }
+        return any;
+    }
+
+    /// <summary>Normalize an instantiated model so its largest unscaled axis equals targetSizeMeters * sceneUnitsPerMetre, multiplied by user scale.</summary>
+    public static void ApplyTargetSize(GameObject instance, float? targetSizeMeters, Vector3 scaleMultiplier, float sceneUnitsPerMetre)
+    {
+        if (instance == null || !targetSizeMeters.HasValue || targetSizeMeters.Value <= 0f)
+            return;
+
+        Quaternion savedRot = instance.transform.rotation;
+        instance.transform.rotation = Quaternion.identity;
+        instance.transform.localScale = Vector3.one;
+
+        if (TryComputeWorldBounds(instance, out Bounds unitBounds))
+        {
+            float maxExtent = Mathf.Max(unitBounds.size.x, Mathf.Max(unitBounds.size.y, unitBounds.size.z));
+            if (maxExtent > 1e-6f)
+            {
+                float desiredUnits = targetSizeMeters.Value * Mathf.Max(0.0001f, sceneUnitsPerMetre);
+                float uniform = desiredUnits / maxExtent;
+                Vector3 mult = (scaleMultiplier.sqrMagnitude < 1e-10f) ? Vector3.one : scaleMultiplier;
+                instance.transform.localScale = mult * uniform;
+            }
+        }
+        else
+        {
+            instance.transform.localScale = scaleMultiplier;
+        }
+
+        instance.transform.rotation = savedRot;
+    }
+
+    /// <summary>Place an object on active Terrain (or static mesh ground), lifting center-pivoted GLB models by their lower bounds.min.y.</summary>
+    public static void GroundInstanceOnTerrain(GameObject instance, bool alignMeshBottom)
+    {
+        if (instance == null) return;
+        Vector3 pos = instance.transform.position;
+        Vector3 groundProbe = DesktopQuickStart.GroundPosition(new Vector3(pos.x, 0f, pos.z));
+        float groundY = groundProbe.y;
+
+        if (Terrain.activeTerrains.Length == 0)
+        {
+            if (Physics.Raycast(new Vector3(pos.x, pos.y + 500f, pos.z), Vector3.down, out RaycastHit hit, 2000f, 1, QueryTriggerInteraction.Ignore) &&
+                !hit.transform.IsChildOf(instance.transform))
+            {
+                groundY = hit.point.y;
+            }
+        }
+
+        float pivotAboveBottom = 0f;
+        if (alignMeshBottom && TryComputeWorldBounds(instance, out Bounds worldBounds))
+        {
+            float delta = instance.transform.position.y - worldBounds.min.y;
+            if (delta > 1e-4f) pivotAboveBottom = delta;
+        }
+
+        instance.transform.position = new Vector3(pos.x, groundY + pos.y + pivotAboveBottom, pos.z);
+    }
+
+    /// <summary>Attach MeshColliders to imported 3D-scanned GLB environment meshes when collision/AGL surface following is enabled.</summary>
+    public static void EnsureMeshColliders(GameObject instance, bool enableColliders)
+    {
+        if (instance == null || !enableColliders) return;
+        foreach (MeshFilter mf in instance.GetComponentsInChildren<MeshFilter>(true))
+        {
+            if (mf == null || mf.sharedMesh == null) continue;
+            if (mf.GetComponent<Collider>() != null) continue;
+            var mc = mf.gameObject.AddComponent<MeshCollider>();
+            mc.sharedMesh = mf.sharedMesh;
+        }
     }
 
     public static void ConfigureAnimation(GameObject instance, string clip = null, float speed = 1)

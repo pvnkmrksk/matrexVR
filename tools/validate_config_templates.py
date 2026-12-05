@@ -24,6 +24,10 @@ def validate(obj, path):
         assert playback.get('startTimeSeconds', 0) >= 0, path
     if obj.get('nearClipMetres') is not None:
         assert obj['nearClipMetres'] > 0, path
+    if obj.get('nearClipPlane') is not None:
+        assert obj['nearClipPlane'] > 0, path
+    if obj.get('farClipPlane') is not None:
+        assert obj['farClipPlane'] > (obj.get('nearClipPlane') or 0), path
     if obj.get('worldUnitsPerMetre') is not None:
         assert obj['worldUnitsPerMetre'] > 0, path
     ranges = {'windowSeconds': (1, 300), 'maxWindowSeconds': (1, 300), 'flightWindowSeconds': (.2, 30),
@@ -103,6 +107,18 @@ def validate(obj, path):
             assert stimulus['duration'] > 0 and stimulus['frequency'] > 0, path
             assert 0 <= stimulus['contrast'] <= 1 and 0 <= stimulus['dutyCycle'] <= 1, path
             assert stimulus['rotationAxis'] in ['Yaw', 'Pitch', 'Roll'], path
+            if 'waveform' in stimulus and stimulus['waveform'] is not None:
+                assert stimulus['waveform'] in ['Sine', 'Square', 'Sawtooth', 'Checkerboard', 'RandomDots'], path
+            if 'contrastCurve' in stimulus and stimulus['contrastCurve'] is not None:
+                assert stimulus['contrastCurve'] in ['linear', 'legacy'], path
+            if 'resetPhase' in stimulus:
+                assert isinstance(stimulus['resetPhase'], bool), path
+    if obj.get('objects') is not None:
+        for scene_obj in obj['objects']:
+            if scene_obj.get('targetSizeMeters') is not None:
+                assert isinstance(scene_obj['targetSizeMeters'], (int, float)) and not isinstance(scene_obj['targetSizeMeters'], bool) and scene_obj['targetSizeMeters'] > 0, path
+            if 'enableCollider' in scene_obj and scene_obj['enableCollider'] is not None:
+                assert isinstance(scene_obj['enableCollider'], bool), path
     if obj.get('vrConfigs') is not None:
         indexes = [vr['vrIndex'] for vr in obj['vrConfigs']]
         assert all(isinstance(index, int) and not isinstance(index, bool) and index >= 1 for index in indexes), path
@@ -153,6 +169,8 @@ def validate(obj, path):
         assert -180 <= sky.get('longitude', 9.1881) <= 180, path
         assert 1 <= sky.get('updateIntervalMinutes', 30) <= 60, path
         assert sky.get('imageWidth', 4096) in [1024, 2048, 4096], path
+        if sky.get('horizonMaskDegrees') is not None:
+            assert -90 <= sky['horizonMaskDegrees'] <= 90, path
 
 paths = sorted(list(TEMPLATES.glob('*.json')) + list((SA / 'Examples').rglob('*.json')))
 parser = argparse.ArgumentParser(description=__doc__)

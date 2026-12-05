@@ -4,6 +4,7 @@ Shader "NightSky/Panorama"
     {
         _MainTex ("Panorama", 2D) = "black" {}
         _Rotation ("Rotation", Range(0, 360)) = 0
+        _VerticalFovRadians ("Vertical Span Radians", Float) = 3.14159265
     }
     SubShader
     {
@@ -18,6 +19,7 @@ Shader "NightSky/Panorama"
             #include "UnityCG.cginc"
             sampler2D _MainTex;
             float _Rotation;
+            float _VerticalFovRadians;
             struct appdata { float4 vertex : POSITION; UNITY_VERTEX_INPUT_INSTANCE_ID };
             struct v2f { float4 vertex : SV_POSITION; float3 direction : TEXCOORD0; UNITY_VERTEX_OUTPUT_STEREO };
             v2f vert(appdata v)
@@ -36,8 +38,11 @@ Shader "NightSky/Panorama"
                 float sine, cosine;
                 sincos(angle, sine, cosine);
                 d.xz = mul(float2x2(cosine, sine, -sine, cosine), d.xz);
-                float2 uv = float2(.5 - atan2(d.z, d.x) / (2 * UNITY_PI), .5 + asin(clamp(d.y,-1,1)) / UNITY_PI);
-                return float4(tex2D(_MainTex, uv).rgb, 1);
+                float span = _VerticalFovRadians > 0.05 ? min(UNITY_PI, _VerticalFovRadians) : UNITY_PI;
+                float lat = asin(clamp(d.y, -1.0, 1.0));
+                float v = clamp(0.5 + lat / span, 0.0, 1.0);
+                float2 uv = float2(0.5 - atan2(d.z, d.x) / (2.0 * UNITY_PI), v);
+                return float4(tex2D(_MainTex, uv).rgb, 1.0);
             }
             ENDCG
         }

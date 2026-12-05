@@ -16,6 +16,7 @@ public static class SwarmConfiguration
         float unitsPerMetre = config.worldUnitsPerMetre ?? (sceneUnitsPerMetre > 0 ? sceneUnitsPerMetre : SceneUnitsPerMetre(spawner.gameObject));
         config.ValidateSpawnBounds(unitsPerMetre);
         spawner.modelAppearance = config.modelAppearance;
+        spawner.targetSizeMeters = config.targetSizeMeters;
         if (!string.IsNullOrWhiteSpace(config.modelPath)) spawner.locustPrefab = ExternalModelLibrary.GetPrefab(config.modelPath);
         if (config.HasAgentGroups &&
             (spawner.locustPrefab == null || Resources.Load<KannadiPrefabCatalog>("KannadiPrefabCatalog")?.Find("SimulatedLocust") != spawner.locustPrefab))

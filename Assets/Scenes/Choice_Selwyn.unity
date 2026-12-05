@@ -189,11 +189,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5665556470901392092, guid: 42dda81a8f9f07436938ca556ce85952, type: 3}
       propertyPath: far clip plane
-      value: 5000
+      value: 65000
       objectReference: {fileID: 0}
     - target: {fileID: 5665556470901392092, guid: 42dda81a8f9f07436938ca556ce85952, type: 3}
       propertyPath: near clip plane
-      value: 1
+      value: 0.05
       objectReference: {fileID: 0}
     - target: {fileID: 5665556470901392092, guid: 42dda81a8f9f07436938ca556ce85952, type: 3}
       propertyPath: m_CullingMask.m_Bits
@@ -205,11 +205,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5665556471051181667, guid: 42dda81a8f9f07436938ca556ce85952, type: 3}
       propertyPath: far clip plane
-      value: 5000
+      value: 65000
       objectReference: {fileID: 0}
     - target: {fileID: 5665556471051181667, guid: 42dda81a8f9f07436938ca556ce85952, type: 3}
       propertyPath: near clip plane
-      value: 1
+      value: 0.05
       objectReference: {fileID: 0}
     - target: {fileID: 5665556471051181667, guid: 42dda81a8f9f07436938ca556ce85952, type: 3}
       propertyPath: m_CullingMask.m_Bits
@@ -221,11 +221,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5665556471188034464, guid: 42dda81a8f9f07436938ca556ce85952, type: 3}
       propertyPath: far clip plane
-      value: 5000
+      value: 65000
       objectReference: {fileID: 0}
     - target: {fileID: 5665556471188034464, guid: 42dda81a8f9f07436938ca556ce85952, type: 3}
       propertyPath: near clip plane
-      value: 1
+      value: 0.05
       objectReference: {fileID: 0}
     - target: {fileID: 5665556471188034464, guid: 42dda81a8f9f07436938ca556ce85952, type: 3}
       propertyPath: m_CullingMask.m_Bits
@@ -237,11 +237,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5665556471734203852, guid: 42dda81a8f9f07436938ca556ce85952, type: 3}
       propertyPath: far clip plane
-      value: 5000
+      value: 65000
       objectReference: {fileID: 0}
     - target: {fileID: 5665556471734203852, guid: 42dda81a8f9f07436938ca556ce85952, type: 3}
       propertyPath: near clip plane
-      value: 1
+      value: 0.05
       objectReference: {fileID: 0}
     - target: {fileID: 5665556471734203852, guid: 42dda81a8f9f07436938ca556ce85952, type: 3}
       propertyPath: m_CullingMask.m_Bits
@@ -253,11 +253,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6427121423757256537, guid: 42dda81a8f9f07436938ca556ce85952, type: 3}
       propertyPath: far clip plane
-      value: 5000
+      value: 65000
       objectReference: {fileID: 0}
     - target: {fileID: 6427121423757256537, guid: 42dda81a8f9f07436938ca556ce85952, type: 3}
       propertyPath: near clip plane
-      value: 1
+      value: 0.05
       objectReference: {fileID: 0}
     - target: {fileID: 6427121423757256537, guid: 42dda81a8f9f07436938ca556ce85952, type: 3}
       propertyPath: m_CullingMask.m_Bits
@@ -265,11 +265,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7350814677258287709, guid: 42dda81a8f9f07436938ca556ce85952, type: 3}
       propertyPath: far clip plane
-      value: 5000
+      value: 65000
       objectReference: {fileID: 0}
     - target: {fileID: 7350814677258287709, guid: 42dda81a8f9f07436938ca556ce85952, type: 3}
       propertyPath: near clip plane
-      value: 1
+      value: 0.05
       objectReference: {fileID: 0}
     - target: {fileID: 9202312446073815082, guid: 42dda81a8f9f07436938ca556ce85952, type: 3}
       propertyPath: m_Enabled
@@ -654,193 +654,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1131416053}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &617801929
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 617801931}
-  - component: {fileID: 617801930}
-  m_Layer: 0
-  m_Name: Selwyn Old
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 0
---- !u!114 &617801930
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 617801929}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 35746522d0c34a74e98f963412f0defe, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::InfinityCode.RealWorldTerrain.RealWorldTerrainContainer
-  generateGrass: 0
-  generatedRivers: 0
-  generateRoads: 0
-  generateTextures: 1
-  generateTrees: 0
-  generatedBuildings: 0
-  generatedGrass: 0
-  generatedTextures: 0
-  generatedTrees: 0
-  maxElevation: 1778.6969665319207
-  minElevation: -100
-  prefs:
-    buildingBasementDepth: 0
-    buildingBottomMode: 0
-    buildingSource: 0
-    buildingFloorHeight: 3.5
-    buildingFloorLimits:
-      min: 5
-      minLimit: 1
-      max: 7
-      maxLimit: 50
-    buildingGenerator: 0
-    buildingMaterials: []
-    buildingPrefabs: []
-    buildingSaveInResult: 1
-    buildingSingleRequest: 1
-    buildingUseColorTags: 1
-    buildRCollider: 0
-    buildR3Collider: 0
-    buildRRenderMode: 0
-    buildR2Materials: []
-    buildR3Materials: []
-    customBuildRGeneratorStyle: 0
-    customBuildRGeneratorTexturePack: 0
-    customBuildRPresets: []
-    dynamicBuildings: 1
-    grassDensity: 100
-    grassSource: 0
-    grassEngine: 
-    grassPrefabs: []
-    vegetationStudioGrassTypes: 
-    volumeGrassOutsidePoints: 0
-    erRoadTypes: []
-    erGenerateConnection: 1
-    erSnapToTerrain: 1
-    erWidthMultiplier: 1
-    normalizeRoadDistances: 1
-    roadEngine: 
-    roadSource: 0
-    roadTypes: -1
-    roadTypeMode: 0
-    splineBendMaterial: {fileID: 0}
-    splineBendMesh: {fileID: 0}
-    alignWaterLine: 0
-    autoDetectElevationOffset: {x: 100, y: 100}
-    baseMapResolution: 1024
-    controlTextureResolution: 1024
-    depthSharpness: 0
-    detailResolution: 32
-    elevationProvider: 2
-    elevationRange: 0
-    elevationType: 0
-    fixedTerrainSize: {x: 500, y: 600, z: 500}
-    gaiaStampResolution: 1024
-    generateUnderWater: 0
-    heightmapResolution: 257
-    ignoreSRTMErrors: 0
-    fixedMaxElevation: 1000
-    fixedMinElevation: 0
-    maxElevationType: 0
-    nodataValue: 0
-    rawByteOrder: 0
-    rawFilename: terrain
-    rawHeight: 1024
-    rawWidth: 1024
-    rawType: 0
-    resolutionPerPatch: 16
-    resultType: 0
-    sizeType: 0
-    terrainScale: {x: 1, y: 1, z: 1}
-    waterDetectionSource: 0
-    waterDetectionBitMask: {fileID: 0}
-    waterDetectionTexture: {fileID: 0}
-    hugeTexturePageSize: 2048
-    hugeTextureRows: 13
-    hugeTextureCols: 13
-    mapTypeID: arcgis.worldimagery
-    mapTypeExtraFields: 
-    maxTextureLevel: 0
-    reduceTextures: 1
-    textureCount:
-      x: 1
-      y: 1
-    textureFileType: 1
-    textureFileQuality: 100
-    textureProvider: 4
-    textureProviderURL: http://localhost/tiles/{zoom}/{x}/{y}
-    textureSize:
-      x: 4096
-      y: 4096
-    textureMipMaps: 0
-    textureResultType: 0
-    textureType: 0
-    vectorTerrainBaseLayers: []
-    vectorTerrainBaseLayersNoiseOffset: {x: 0, y: 0}
-    vectorTerrainBaseLayersNoiseScale: 16
-    vectorTerrainLayers: []
-    treeDensity: 100
-    treeSource: 0
-    treeEngine: 
-    treePrefabs: []
-    vegetationStudioTreeTypes: 
-    POI: []
-    riverEngine: 
-    riverSource: 0
-    riverMaterial: {fileID: 0}
-    title: Selwyn
-  scale: {x: 90081.66, y: 1.0001613, z: 111192.96}
-  size: {x: 14845, y: 1879, z: 12865}
-  topLatitude: -35.835628509521484
-  topMercator: 0.6067504886946369
-  leftLongitude: 148.370361328125
-  leftMercator: 0.912139892578125
-  bottomLatitude: -35.95132827758789
-  bottomMercator: 0.6071472113617524
-  rightLongitude: 148.53515625
-  rightMercator: 0.91259765625
-  width: 0.164794921875
-  height: -0.11569976806640625
-  mercatorWidth: 0.000457763671875
-  mercatorHeight: 0.0003967226671155455
-  billboardStart: 50
-  detailDensity: 1
-  detailDistance: 80
-  folder: Assets/RWT_Result/2026-10-05 15-48
-  terrainCount:
-    x: 1
-    y: 1
-  title: Selwyn
-  treeDistance: 2000
-  terrains:
-  - {fileID: 1645857558}
---- !u!4 &617801931
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 617801929}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -7538, y: -1711, z: -6226}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 1645857561}
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &685082836
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -937,11 +750,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 668772778731021063, guid: 2edbded3f559821ac8007eb32448730b, type: 3}
       propertyPath: far clip plane
-      value: 5000
+      value: 65000
       objectReference: {fileID: 0}
     - target: {fileID: 668772778731021063, guid: 2edbded3f559821ac8007eb32448730b, type: 3}
       propertyPath: near clip plane
-      value: 1
+      value: 0.05
       objectReference: {fileID: 0}
     - target: {fileID: 668772778731021063, guid: 2edbded3f559821ac8007eb32448730b, type: 3}
       propertyPath: m_CullingMask.m_Bits
@@ -953,11 +766,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 668772779256137067, guid: 2edbded3f559821ac8007eb32448730b, type: 3}
       propertyPath: far clip plane
-      value: 5000
+      value: 65000
       objectReference: {fileID: 0}
     - target: {fileID: 668772779256137067, guid: 2edbded3f559821ac8007eb32448730b, type: 3}
       propertyPath: near clip plane
-      value: 1
+      value: 0.05
       objectReference: {fileID: 0}
     - target: {fileID: 668772779256137067, guid: 2edbded3f559821ac8007eb32448730b, type: 3}
       propertyPath: m_CullingMask.m_Bits
@@ -969,11 +782,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 668772779423467688, guid: 2edbded3f559821ac8007eb32448730b, type: 3}
       propertyPath: far clip plane
-      value: 5000
+      value: 65000
       objectReference: {fileID: 0}
     - target: {fileID: 668772779423467688, guid: 2edbded3f559821ac8007eb32448730b, type: 3}
       propertyPath: near clip plane
-      value: 1
+      value: 0.05
       objectReference: {fileID: 0}
     - target: {fileID: 668772779423467688, guid: 2edbded3f559821ac8007eb32448730b, type: 3}
       propertyPath: m_CullingMask.m_Bits
@@ -985,11 +798,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 668772779573187607, guid: 2edbded3f559821ac8007eb32448730b, type: 3}
       propertyPath: far clip plane
-      value: 5000
+      value: 65000
       objectReference: {fileID: 0}
     - target: {fileID: 668772779573187607, guid: 2edbded3f559821ac8007eb32448730b, type: 3}
       propertyPath: near clip plane
-      value: 1
+      value: 0.05
       objectReference: {fileID: 0}
     - target: {fileID: 668772779573187607, guid: 2edbded3f559821ac8007eb32448730b, type: 3}
       propertyPath: m_CullingMask.m_Bits
@@ -1049,11 +862,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2222056076659782034, guid: 2edbded3f559821ac8007eb32448730b, type: 3}
       propertyPath: far clip plane
-      value: 5000
+      value: 65000
       objectReference: {fileID: 0}
     - target: {fileID: 2222056076659782034, guid: 2edbded3f559821ac8007eb32448730b, type: 3}
       propertyPath: near clip plane
-      value: 1
+      value: 0.05
       objectReference: {fileID: 0}
     - target: {fileID: 2222056076659782034, guid: 2edbded3f559821ac8007eb32448730b, type: 3}
       propertyPath: m_CullingMask.m_Bits
@@ -1061,11 +874,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2442283450714188950, guid: 2edbded3f559821ac8007eb32448730b, type: 3}
       propertyPath: far clip plane
-      value: 5000
+      value: 65000
       objectReference: {fileID: 0}
     - target: {fileID: 2442283450714188950, guid: 2edbded3f559821ac8007eb32448730b, type: 3}
       propertyPath: near clip plane
-      value: 1
+      value: 0.05
       objectReference: {fileID: 0}
     - target: {fileID: 4044691338482316079, guid: 2edbded3f559821ac8007eb32448730b, type: 3}
       propertyPath: m_Enabled
@@ -1121,11 +934,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 866549488306701822, guid: 015b1e72883425e5c9526f77492fb8c2, type: 3}
       propertyPath: far clip plane
-      value: 5000
+      value: 65000
       objectReference: {fileID: 0}
     - target: {fileID: 866549488306701822, guid: 015b1e72883425e5c9526f77492fb8c2, type: 3}
       propertyPath: near clip plane
-      value: 1
+      value: 0.05
       objectReference: {fileID: 0}
     - target: {fileID: 1562998944865632137, guid: 015b1e72883425e5c9526f77492fb8c2, type: 3}
       propertyPath: m_Enabled
@@ -1185,11 +998,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2640750661679286895, guid: 015b1e72883425e5c9526f77492fb8c2, type: 3}
       propertyPath: far clip plane
-      value: 5000
+      value: 65000
       objectReference: {fileID: 0}
     - target: {fileID: 2640750661679286895, guid: 015b1e72883425e5c9526f77492fb8c2, type: 3}
       propertyPath: near clip plane
-      value: 1
+      value: 0.05
       objectReference: {fileID: 0}
     - target: {fileID: 2640750661679286895, guid: 015b1e72883425e5c9526f77492fb8c2, type: 3}
       propertyPath: m_CullingMask.m_Bits
@@ -1201,11 +1014,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2640750662210579459, guid: 015b1e72883425e5c9526f77492fb8c2, type: 3}
       propertyPath: far clip plane
-      value: 5000
+      value: 65000
       objectReference: {fileID: 0}
     - target: {fileID: 2640750662210579459, guid: 015b1e72883425e5c9526f77492fb8c2, type: 3}
       propertyPath: near clip plane
-      value: 1
+      value: 0.05
       objectReference: {fileID: 0}
     - target: {fileID: 2640750662210579459, guid: 015b1e72883425e5c9526f77492fb8c2, type: 3}
       propertyPath: m_CullingMask.m_Bits
@@ -1217,11 +1030,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2640750662448201087, guid: 015b1e72883425e5c9526f77492fb8c2, type: 3}
       propertyPath: far clip plane
-      value: 5000
+      value: 65000
       objectReference: {fileID: 0}
     - target: {fileID: 2640750662448201087, guid: 015b1e72883425e5c9526f77492fb8c2, type: 3}
       propertyPath: near clip plane
-      value: 1
+      value: 0.05
       objectReference: {fileID: 0}
     - target: {fileID: 2640750662448201087, guid: 015b1e72883425e5c9526f77492fb8c2, type: 3}
       propertyPath: m_CullingMask.m_Bits
@@ -1233,11 +1046,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2640750662564946368, guid: 015b1e72883425e5c9526f77492fb8c2, type: 3}
       propertyPath: far clip plane
-      value: 5000
+      value: 65000
       objectReference: {fileID: 0}
     - target: {fileID: 2640750662564946368, guid: 015b1e72883425e5c9526f77492fb8c2, type: 3}
       propertyPath: near clip plane
-      value: 1
+      value: 0.05
       objectReference: {fileID: 0}
     - target: {fileID: 2640750662564946368, guid: 015b1e72883425e5c9526f77492fb8c2, type: 3}
       propertyPath: m_CullingMask.m_Bits
@@ -1249,11 +1062,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3689703506748299514, guid: 015b1e72883425e5c9526f77492fb8c2, type: 3}
       propertyPath: far clip plane
-      value: 5000
+      value: 65000
       objectReference: {fileID: 0}
     - target: {fileID: 3689703506748299514, guid: 015b1e72883425e5c9526f77492fb8c2, type: 3}
       propertyPath: near clip plane
-      value: 1
+      value: 0.05
       objectReference: {fileID: 0}
     - target: {fileID: 3689703506748299514, guid: 015b1e72883425e5c9526f77492fb8c2, type: 3}
       propertyPath: m_CullingMask.m_Bits
@@ -1562,250 +1375,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 90, y: 0, z: 0}
---- !u!1 &1645857557
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1645857561}
-  - component: {fileID: 1645857559}
-  - component: {fileID: 1645857560}
-  - component: {fileID: 1645857558}
-  m_Layer: 0
-  m_Name: Terrain 0x0
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 2147483646
-  m_IsActive: 1
---- !u!114 &1645857558
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1645857557}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fc9fccbe3f9587140a1e1601f0e73d70, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::InfinityCode.RealWorldTerrain.RealWorldTerrainItem
-  generateGrass: 0
-  generatedRivers: 0
-  generateRoads: 0
-  generateTextures: 1
-  generateTrees: 0
-  generatedBuildings: 0
-  generatedGrass: 0
-  generatedTextures: 1
-  generatedTrees: 0
-  maxElevation: 1778.6969665319207
-  minElevation: -100
-  prefs:
-    buildingBasementDepth: 0
-    buildingBottomMode: 0
-    buildingSource: 0
-    buildingFloorHeight: 3.5
-    buildingFloorLimits:
-      min: 5
-      minLimit: 1
-      max: 7
-      maxLimit: 50
-    buildingGenerator: 0
-    buildingMaterials: []
-    buildingPrefabs: []
-    buildingSaveInResult: 1
-    buildingSingleRequest: 1
-    buildingUseColorTags: 1
-    buildRCollider: 0
-    buildR3Collider: 0
-    buildRRenderMode: 0
-    buildR2Materials: []
-    buildR3Materials: []
-    customBuildRGeneratorStyle: 0
-    customBuildRGeneratorTexturePack: 0
-    customBuildRPresets: []
-    dynamicBuildings: 1
-    grassDensity: 100
-    grassSource: 0
-    grassEngine: 
-    grassPrefabs: []
-    vegetationStudioGrassTypes: 
-    volumeGrassOutsidePoints: 0
-    erRoadTypes: []
-    erGenerateConnection: 1
-    erSnapToTerrain: 1
-    erWidthMultiplier: 1
-    normalizeRoadDistances: 1
-    roadEngine: 
-    roadSource: 0
-    roadTypes: -1
-    roadTypeMode: 0
-    splineBendMaterial: {fileID: 0}
-    splineBendMesh: {fileID: 0}
-    alignWaterLine: 0
-    autoDetectElevationOffset: {x: 100, y: 100}
-    baseMapResolution: 1024
-    controlTextureResolution: 512
-    depthSharpness: 0
-    detailResolution: 32
-    elevationProvider: 0
-    elevationRange: 0
-    elevationType: 0
-    fixedTerrainSize: {x: 500, y: 600, z: 500}
-    gaiaStampResolution: 1024
-    generateUnderWater: 0
-    heightmapResolution: 65
-    ignoreSRTMErrors: 0
-    fixedMaxElevation: 1000
-    fixedMinElevation: 0
-    maxElevationType: 0
-    nodataValue: 0
-    rawByteOrder: 0
-    rawFilename: terrain
-    rawHeight: 1024
-    rawWidth: 1024
-    rawType: 0
-    resolutionPerPatch: 16
-    resultType: 0
-    sizeType: 0
-    terrainScale: {x: 1, y: 1, z: 1}
-    waterDetectionSource: 0
-    waterDetectionBitMask: {fileID: 0}
-    waterDetectionTexture: {fileID: 0}
-    hugeTexturePageSize: 2048
-    hugeTextureRows: 13
-    hugeTextureCols: 13
-    mapTypeID: sentinel2.satellite
-    mapTypeExtraFields: 
-    maxTextureLevel: 0
-    reduceTextures: 1
-    textureCount:
-      x: 1
-      y: 1
-    textureFileType: 1
-    textureFileQuality: 100
-    textureProvider: 4
-    textureProviderURL: http://localhost/tiles/{zoom}/{x}/{y}
-    textureSize:
-      x: 4096
-      y: 4096
-    textureMipMaps: 0
-    textureResultType: 0
-    textureType: 0
-    vectorTerrainBaseLayers: []
-    vectorTerrainBaseLayersNoiseOffset: {x: 0, y: 0}
-    vectorTerrainBaseLayersNoiseScale: 16
-    vectorTerrainLayers: []
-    treeDensity: 100
-    treeSource: 0
-    treeEngine: 
-    treePrefabs: []
-    vegetationStudioTreeTypes: 
-    POI: []
-    riverEngine: 
-    riverSource: 0
-    riverMaterial: {fileID: 0}
-    title: Selwyn
-  scale: {x: 90081.66, y: 1.0001613, z: 111192.96}
-  size: {x: 14845, y: 1879, z: 12865}
-  topLatitude: -35.835629053138135
-  topMercator: 0.6067504886946369
-  leftLongitude: 148.37036199867725
-  leftMercator: 0.912139892578125
-  bottomLatitude: -35.95132882041071
-  bottomMercator: 0.6071472113617524
-  rightLongitude: 148.53515692055225
-  rightMercator: 0.91259765625
-  width: 0.164794921875
-  height: -0.1156997672725737
-  mercatorWidth: 0.000457763671875
-  mercatorHeight: 0.0003967226671155455
-  container: {fileID: 617801930}
-  x: 0
-  y: 0
-  ry: 0
-  needUpdate: 0
-  meshFilter: {fileID: 0}
-  terrain: {fileID: 1645857559}
---- !u!218 &1645857559
-Terrain:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1645857557}
-  m_Enabled: 1
-  serializedVersion: 6
-  m_TerrainData: {fileID: 15600000, guid: 02a5049faf1304f358d10ec2dd66f40f, type: 2}
-  m_TreeDistance: 5000
-  m_TreeBillboardDistance: 50
-  m_TreeCrossFadeLength: 5
-  m_TreeMaximumFullLODCount: 50
-  m_DetailObjectDistance: 80
-  m_DetailObjectDensity: 1
-  m_HeightmapPixelError: 5
-  m_SplatMapDistance: 1000
-  m_HeightmapMinimumLODSimplification: 0
-  m_HeightmapMaximumLOD: 0
-  m_ShadowCastingMode: 2
-  m_DrawHeightmap: 1
-  m_DrawInstanced: 0
-  m_DrawTreesAndFoliage: 1
-  m_StaticShadowCaster: 0
-  m_IgnoreQualitySettings: 0
-  m_ReflectionProbeUsage: 1
-  m_MaterialTemplate: {fileID: 10652, guid: 0000000000000000f000000000000000, type: 0}
-  m_BakeLightProbesForTrees: 1
-  m_PreserveTreePrototypeLayers: 0
-  m_DeringLightProbesForTrees: 1
-  m_ReceiveGI: 1
-  m_ScaleInLightmap: 0.0018524436
-  m_LightmapParameters: {fileID: 15203, guid: 0000000000000000f000000000000000, type: 0}
-  m_GroupingID: 0
-  m_RenderingLayerMask: 1
-  m_AllowAutoConnect: 1
-  m_EnableHeightmapRayTracing: 1
-  m_EnableTreesAndDetailsRayTracing: 0
-  m_TreeMotionVectorModeOverride: 3
---- !u!154 &1645857560
-TerrainCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1645857557}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 2
-  m_TerrainData: {fileID: 15600000, guid: 02a5049faf1304f358d10ec2dd66f40f, type: 2}
-  m_EnableTreeColliders: 1
---- !u!4 &1645857561
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1645857557}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 617801931}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1690650563
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1820,11 +1389,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1146416739917971241, guid: 28329b3c6ae29d0d78e0444feeae8001, type: 3}
       propertyPath: far clip plane
-      value: 5000
+      value: 65000
       objectReference: {fileID: 0}
     - target: {fileID: 1146416739917971241, guid: 28329b3c6ae29d0d78e0444feeae8001, type: 3}
       propertyPath: near clip plane
-      value: 1
+      value: 0.05
       objectReference: {fileID: 0}
     - target: {fileID: 1598207767106756752, guid: 28329b3c6ae29d0d78e0444feeae8001, type: 3}
       propertyPath: m_Enabled
@@ -1840,11 +1409,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2831547435824584404, guid: 28329b3c6ae29d0d78e0444feeae8001, type: 3}
       propertyPath: far clip plane
-      value: 5000
+      value: 65000
       objectReference: {fileID: 0}
     - target: {fileID: 2831547435824584404, guid: 28329b3c6ae29d0d78e0444feeae8001, type: 3}
       propertyPath: near clip plane
-      value: 1
+      value: 0.05
       objectReference: {fileID: 0}
     - target: {fileID: 2831547435824584404, guid: 28329b3c6ae29d0d78e0444feeae8001, type: 3}
       propertyPath: m_CullingMask.m_Bits
@@ -1852,11 +1421,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2831547436059712279, guid: 28329b3c6ae29d0d78e0444feeae8001, type: 3}
       propertyPath: far clip plane
-      value: 5000
+      value: 65000
       objectReference: {fileID: 0}
     - target: {fileID: 2831547436059712279, guid: 28329b3c6ae29d0d78e0444feeae8001, type: 3}
       propertyPath: near clip plane
-      value: 1
+      value: 0.05
       objectReference: {fileID: 0}
     - target: {fileID: 2831547436059712279, guid: 28329b3c6ae29d0d78e0444feeae8001, type: 3}
       propertyPath: m_CullingMask.m_Bits
@@ -1864,11 +1433,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2831547436178360232, guid: 28329b3c6ae29d0d78e0444feeae8001, type: 3}
       propertyPath: far clip plane
-      value: 5000
+      value: 65000
       objectReference: {fileID: 0}
     - target: {fileID: 2831547436178360232, guid: 28329b3c6ae29d0d78e0444feeae8001, type: 3}
       propertyPath: near clip plane
-      value: 1
+      value: 0.05
       objectReference: {fileID: 0}
     - target: {fileID: 2831547436178360232, guid: 28329b3c6ae29d0d78e0444feeae8001, type: 3}
       propertyPath: m_CullingMask.m_Bits
@@ -1876,11 +1445,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2831547436349780152, guid: 28329b3c6ae29d0d78e0444feeae8001, type: 3}
       propertyPath: far clip plane
-      value: 5000
+      value: 65000
       objectReference: {fileID: 0}
     - target: {fileID: 2831547436349780152, guid: 28329b3c6ae29d0d78e0444feeae8001, type: 3}
       propertyPath: near clip plane
-      value: 1
+      value: 0.05
       objectReference: {fileID: 0}
     - target: {fileID: 2831547436349780152, guid: 28329b3c6ae29d0d78e0444feeae8001, type: 3}
       propertyPath: m_CullingMask.m_Bits
@@ -1932,11 +1501,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3520139331059622445, guid: 28329b3c6ae29d0d78e0444feeae8001, type: 3}
       propertyPath: far clip plane
-      value: 5000
+      value: 65000
       objectReference: {fileID: 0}
     - target: {fileID: 3520139331059622445, guid: 28329b3c6ae29d0d78e0444feeae8001, type: 3}
       propertyPath: near clip plane
-      value: 1
+      value: 0.05
       objectReference: {fileID: 0}
     - target: {fileID: 3520139331059622445, guid: 28329b3c6ae29d0d78e0444feeae8001, type: 3}
       propertyPath: m_CullingMask.m_Bits
@@ -2268,6 +1837,7 @@ MonoBehaviour:
   - {fileID: 136824, guid: 39ccef0cd735f1ecb8ea7afb9c89b089, type: 3}
   - {fileID: 6398141713017070807, guid: 4063ecd025fa4cbc78ff94a335e26dcd, type: 3}
   - {fileID: 6900320540568269874, guid: b351c2361cf451e75be98c20e073f899, type: 3}
+  - {fileID: 2847650824615190857, guid: b1de23ca45fde9afb9402d7563db3786, type: 3}
   materials:
   - {fileID: 2100000, guid: 68412cf8cf2347368bd2519a5752bb70, type: 2}
   - {fileID: 2100000, guid: 04a0ce8100d744a8eab46dbe477643a8, type: 2}
@@ -2304,5 +1874,4 @@ SceneRoots:
   - {fileID: 156215429}
   - {fileID: 996535813}
   - {fileID: 279111884}
-  - {fileID: 617801931}
   - {fileID: 1131416053}
