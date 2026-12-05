@@ -54,13 +54,9 @@ namespace ConfigurationUI
         private void EnsureDailyWorkspace()
         {
             if (ApparatusConfigured) return;
-            bool quick = DesktopQuickStart.IsQuickStart(Workspace);
-            if (quick && DesktopQuickStart.IsDemo(Workspace)) return;
-            if (!quick)
-            {
-                unconfiguredSystem = Workspace.System.Path;
-                unconfiguredSequence = Workspace.Sequence.Path;
-            }
+            if (DesktopQuickStart.IsQuickStart(Workspace)) return;
+            unconfiguredSystem = Workspace.System.Path;
+            unconfiguredSequence = Workspace.Sequence.Path;
             DesktopQuickStart.ApplyToWorkspace(Workspace, "flying", "night-sky", true);
             selected = Workspace.Sequence;
             path.Clear();
@@ -136,9 +132,10 @@ namespace ConfigurationUI
                     if (source?.Dirty == true) source.RevertToSaved();
                 }
             }
+            bool wasQuickStart = DesktopQuickStart.IsQuickStart(Workspace);
             Workspace.SelectPrimary("system", destination);
             string sequence = Path.Combine(RuntimePaths.ConfigRoot, "Apparatus", "sequence.json");
-            if (File.Exists(sequence) && DesktopQuickStart.IsQuickStart(Workspace))
+            if (File.Exists(sequence) && wasQuickStart)
                 Workspace.SelectPrimary("sequence", sequence);
             Select(Workspace.System);
         }
@@ -449,7 +446,7 @@ namespace ConfigurationUI
             var footerActions = Row();
             footerActions.style.marginTop = 8;
             var complete = StudioButton(
-                ApparatusConfigured ? "Save Rig Setup & Return to Run" : "Use This Rig Configuration",
+                "Save Rig Setup & Return to Run",
                 "system",
                 FinishApparatusConfiguration,
                 "primary");

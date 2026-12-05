@@ -164,7 +164,7 @@ namespace ConfigurationUI
             var actions = Row("sequence-starter-actions");
             dialog.Add(actions);
 
-            var galleryBtn = StudioButton("Visual Gallery (①)…", "overview", () =>
+            var galleryBtn = StudioButton("Visual Gallery ①…", "overview", () =>
             {
                 CloseModal();
                 OpenExperimentPresets();
@@ -177,7 +177,7 @@ namespace ConfigurationUI
             custom.name = "sequence-starter-custom";
             actions.Add(custom);
 
-            var load = StudioButton("Load & view steps (②)", "sequence", () =>
+            var load = StudioButton("Load & view steps ②", "sequence", () =>
             {
                 RequireApplied();
                 var preset = starters[Math.Clamp(chooser.index, 0, starters.Count - 1)];
