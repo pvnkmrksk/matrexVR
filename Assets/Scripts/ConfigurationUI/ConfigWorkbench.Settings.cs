@@ -71,7 +71,7 @@ namespace ConfigurationUI
             foreach(var (key,labelText,iconName,tip) in new[]{
                 ("Basics","Stimulus & World","overview","Configure the primary world, stimulus protocol, arena layout, or population spawn."),
                 ("Appearance","Objects & Sky","palette","Configure 3D objects, custom .glb models, surface textures, and astronomical or panorama sky."),
-                ("Motion","Motion","motion","Motion"),
+                ("Motion","Motion","motion","Configure closed-loop tracking gains, forward autopilot, altitude/terrain clearance, heading alignment, and resets."),
                 ("Advanced","Phases & Advanced","settings","Configure peer visibility matrices, phase timelines, behavioral tuning, and full schema parameters.")
             })
             {
@@ -675,7 +675,7 @@ namespace ConfigurationUI
                 tile.tooltip=choices[tileMode]+" — "+tileSubtitles[tileMode];
                 var cap=new Label(tileCaptions[tileMode]); cap.AddToClassList("sky-mode-tile-title"); tile.Add(cap);
                 var sub=new Label(tileSubtitles[tileMode]); sub.AddToClassList("sky-mode-tile-sub"); tile.Add(sub);
-                BindViewState(tile,()=>tile.EnableInClassList("is-active",selectedSkyMode==tileMode));
+                BindViewState(tile,()=>tile.EnableInClassList("is-selected",selectedSkyMode==tileMode));
                 tileRow.Add(tile);
             }
             target.Add(chooser);

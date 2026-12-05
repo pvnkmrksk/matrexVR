@@ -41,8 +41,12 @@
     border-width: 1px; border-color: rgb(34, 84, 84); border-radius: 12px;
     font-size: 11px; -unity-font-style: bold; padding: 4px 10px; margin-right: 14px;
 }
-.badge.badge-warning {
-    color: rgb(253, 230, 138); background-color: rgb(54, 41, 18); border-color: rgb(113, 81, 29);
+.badge.badge-warning,
+.badge.badge-warn {
+    color: rgb(253, 230, 138); background-color: rgb(54, 41, 18); border-color: rgb(146, 98, 28);
+}
+.badge.badge-error {
+    color: rgb(254, 202, 202); background-color: rgb(69, 22, 28); border-color: rgb(220, 68, 78);
 }
 .badge.badge-demo {
     color: rgb(186, 230, 253); background-color: rgb(20, 44, 66); border-color: rgb(42, 86, 122);
@@ -282,10 +286,12 @@ Button.tab-active { background-color: rgb(20, 52, 56); color: rgb(153, 246, 228)
     border-width: 0; border-radius: 4px; background-color: rgba(0, 0, 0, 0); font-size: 12px;
 }
 .segmented-bar > Button:hover { background-color: rgb(26, 38, 50); }
-.segmented-bar > Button.is-selected {
+.segmented-bar > Button.is-selected,
+.segmented-bar > Button.is-active {
     background-color: rgb(15, 118, 110); color: rgb(255, 255, 255); -unity-font-style: bold;
 }
-.segmented-bar > Button.is-selected > Label { color: rgb(255, 255, 255); }
+.segmented-bar > Button.is-selected > Label,
+.segmented-bar > Button.is-active > Label { color: rgb(255, 255, 255); }
 
 /* ─── Structured Property Cards & Crisp Form Rows ─── */
 .settings-scroll { flex-grow: 1; min-height: 0; }
@@ -298,12 +304,16 @@ Button.tab-active { background-color: rgb(20, 52, 56); color: rgb(153, 246, 228)
     border-width: 1px; border-color: rgb(38, 52, 66);
     border-radius: 8px;
 }
-.section-heading {
-    min-height: 26px; margin-bottom: 10px; padding-bottom: 7px;
+.section-heading,
+.property-card-header {
+    min-height: 28px; margin-bottom: 10px; padding-bottom: 7px;
+    align-items: center; flex-wrap: wrap;
     border-bottom-width: 1px; border-bottom-color: rgb(32, 45, 58);
 }
-.section-heading .studio-icon { width: 16px; height: 16px; color: rgb(45, 212, 191); }
-.section-heading > Label { flex-grow: 1; font-size: 13px; -unity-font-style: bold; color: rgb(226, 236, 245); }
+.section-heading .studio-icon,
+.property-card-header .studio-icon { width: 16px; height: 16px; color: rgb(45, 212, 191); margin-right: 8px; }
+.section-heading > Label,
+.property-card-title { flex-grow: 1; font-size: 13px; -unity-font-style: bold; color: rgb(226, 236, 245); margin-right: 10px; }
 
 .settings-grid { flex-direction: row; flex-wrap: wrap; align-items: flex-start; }
 
@@ -753,8 +763,14 @@ Button#initialize-tracking:hover { background-color: rgb(26, 50, 68); border-col
     padding: 14px 16px; margin-bottom: 12px;
     background-color: rgb(21, 30, 40); border-width: 1px; border-color: rgb(44, 62, 80); border-radius: 8px;
 }
-.grating-metrics { flex-wrap: wrap; margin: 6px 0 10px; padding: 6px 10px; background-color: rgb(15, 22, 30); border-radius: 6px; }
-.metric-chip { font-size: 11px; color: rgb(153, 246, 228); margin-right: 16px; -unity-font-style: bold; }
+.grating-card-header { align-items: center; margin-bottom: 6px; }
+.grating-metrics { flex-wrap: wrap; align-items: center; margin: 6px 0 10px; padding: 6px 10px; background-color: rgb(15, 22, 30); border-radius: 6px; }
+.metric-chip,
+.grating-metric-pill {
+    font-size: 11px; color: rgb(153, 246, 228); background-color: rgb(18, 42, 46);
+    border-width: 1px; border-color: rgb(32, 84, 84); border-radius: 99px;
+    padding: 3px 10px; margin-right: 12px; margin-bottom: 2px; -unity-font-style: bold;
+}
 
 /* Sky 4-Tile Selector & Location Presets */
 .sky-mode-grid { flex-direction: row; flex-wrap: wrap; margin-bottom: 10px; }
@@ -764,9 +780,16 @@ Button.sky-mode-tile {
     padding: 7px 12px; margin: 0 8px 8px 0;
     background-color: rgb(23, 33, 44); border-color: rgb(44, 62, 80); border-radius: 7px;
 }
-Button.sky-mode-tile.is-selected {
+Button.sky-mode-tile.is-selected,
+Button.sky-mode-tile.is-active {
     background-color: rgb(18, 48, 52); border-color: rgb(45, 212, 191); border-width: 2px; padding: 6px 11px;
 }
+.sky-mode-tile-title { font-size: 12px; -unity-font-style: bold; color: rgb(232, 240, 248); margin-bottom: 2px; }
+Button.sky-mode-tile.is-selected > .sky-mode-tile-title,
+Button.sky-mode-tile.is-active > .sky-mode-tile-title { color: rgb(153, 246, 228); }
+.sky-mode-tile-sub { font-size: 10px; color: rgb(148, 174, 198); }
+.night-sky-current-time { align-items: center; margin: 6px 0 8px; }
+.night-sky-current-time > Label { margin-right: 10px; color: rgb(214, 226, 238); font-size: 12px; }
 .sky-main-controls > DropdownField { max-width: 420px; }
 
 /* Dynamic Choice Step Cards */

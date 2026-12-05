@@ -26,6 +26,17 @@ namespace ConfigurationUI
             return (Math.Round(r, 6), Math.Round(angle, 4), Math.Round(y, 6));
         }
 
+        private static bool HasFiniteScalar(JToken token)
+        {
+            if (token == null || token.Type == JTokenType.Null) return false;
+            if (token is JValue jv && (jv.Type == JTokenType.Float || jv.Type == JTokenType.Integer))
+            {
+                double val = Convert.ToDouble(jv.Value, CultureInfo.InvariantCulture);
+                return !double.IsNaN(val) && !double.IsInfinity(val);
+            }
+            return double.TryParse(token.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out double v) && !double.IsNaN(v) && !double.IsInfinity(v);
+        }
+
         private static double ReadScalar(JToken token, double fallback = 0.0)
         {
             if (token == null || token.Type == JTokenType.Null) return fallback;
@@ -36,6 +47,36 @@ namespace ConfigurationUI
             }
             return double.TryParse(token.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out double v) && !double.IsNaN(v) && !double.IsInfinity(v)
                 ? v : fallback;
+        }
+
+        public static void ApplyPolarPlacement(JObject targetObj, double radius, double angleDeg, double height)
+        {
+            if (targetObj == null) return;
+            var rRaw = new JRaw(Math.Round(radius, 6).ToString("0.######", CultureInfo.InvariantCulture));
+            var aRaw = new JRaw(Math.Round(angleDeg, 6).ToString("0.######", CultureInfo.InvariantCulture));
+            var hRaw = new JRaw(Math.Round(height, 6).ToString("0.######", CultureInfo.InvariantCulture));
+
+            if (targetObj["polar"] is JObject pol)
+            {
+                pol["radius"] = rRaw;
+                pol["angle"] = aRaw;
+                pol["height"] = hRaw;
+                return;
+            }
+
+            if (!(targetObj["position"] is JObject pos))
+            {
+                pos = new JObject();
+                targetObj["position"] = pos;
+            }
+            pos["radius"] = rRaw;
+            pos["angle"] = aRaw;
+            pos["height"] = hRaw;
+            // ChoiceController.Position.HasExplicitCoordinates() overrides radius/angle when x, y, z are all non-null.
+            // Null out x/y/z so polar coordinates govern runtime placement while keeping canonical Choice schema shape.
+            pos["x"] = JValue.CreateNull();
+            pos["y"] = JValue.CreateNull();
+            pos["z"] = JValue.CreateNull();
         }
 
         public static void ResolveObjectPlanarPose(
@@ -52,7 +93,7 @@ namespace ConfigurationUI
             if (obj == null) return;
             enabled = obj["enabled"] == null || obj["enabled"].Type != JTokenType.Boolean || (bool)obj["enabled"];
 
-            if (obj["polar"] is JObject polar && (polar["radius"] != null || polar["angle"] != null))
+            if (obj["polar"] is JObject polar && (HasFiniteScalar(polar["radius"]) || HasFiniteScalar(polar["angle"])))
             {
                 radius = ReadScalar(polar["radius"], 0);
                 angleDeg = ReadScalar(polar["angle"], 0);
@@ -62,11 +103,26 @@ namespace ConfigurationUI
             }
             else if (obj["position"] is JObject pos)
             {
-                x = ReadScalar(pos["x"], 0);
-                y = ReadScalar(pos["y"], 0);
-                z = ReadScalar(pos["z"], 0);
-                var pol = CartesianToPolar(x, y, z);
-                radius = pol.radius; angleDeg = pol.angleDeg;
+                // ChoiceController.Position uses Cartesian when x/y/z (or x/z in CaptureAuthoredTargets) are non-null,
+                // and polar {radius, angle, height} when x/y/z are null or omitted.
+                bool hasExplicitCartesian = (HasFiniteScalar(pos["x"]) && HasFiniteScalar(pos["y"]) && HasFiniteScalar(pos["z"]))
+                    || (HasFiniteScalar(pos["x"]) && HasFiniteScalar(pos["z"]));
+                if (hasExplicitCartesian)
+                {
+                    x = ReadScalar(pos["x"], 0);
+                    y = ReadScalar(pos["y"], 0);
+                    z = ReadScalar(pos["z"], 0);
+                    var pol = CartesianToPolar(x, y, z);
+                    radius = pol.radius; angleDeg = pol.angleDeg;
+                }
+                else if (HasFiniteScalar(pos["radius"]) || HasFiniteScalar(pos["angle"]) || HasFiniteScalar(pos["height"]))
+                {
+                    radius = ReadScalar(pos["radius"], 0);
+                    angleDeg = ReadScalar(pos["angle"], 0);
+                    y = ReadScalar(pos["height"], 0);
+                    var cart = PolarToCartesian(radius, angleDeg, y);
+                    x = cart.x; z = cart.z;
+                }
             }
             else if (obj["pos"] is JArray arr && arr.Count >= 3)
             {

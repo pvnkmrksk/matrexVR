@@ -336,7 +336,7 @@ namespace ConfigurationUI
                         AssignAt(root, itemPath.Concat(new[] { "rotationAxis" }).ToArray(), new JValue(chosenAxis)), false), "segment-button");
                     btn.name = $"optomotor-axis-{slot}-{chosenAxis}";
                     btn.tooltip = $"Rotate grating around the {chosenAxis} axis.";
-                    BindViewState(btn, () => btn.EnableInClassList("is-active",
+                    BindViewState(btn, () => btn.EnableInClassList("is-selected",
                         string.Equals((string)ConfigDocument.At(selected.Root, itemPath)?["rotationAxis"] ?? "Yaw", chosenAxis, StringComparison.OrdinalIgnoreCase)));
                     axisBar.Add(btn);
                 }
@@ -351,7 +351,7 @@ namespace ConfigurationUI
                         AssignAt(root, itemPath.Concat(new[] { "clockwise" }).ToArray(), new JValue(isCw)), false), "segment-button");
                     btn.name = $"optomotor-dir-{slot}-{(isCw ? "cw" : "ccw")}";
                     btn.tooltip = isCw ? "Clockwise rotation (+ around axis)." : "Counter-clockwise rotation (− around axis).";
-                    BindViewState(btn, () => btn.EnableInClassList("is-active",
+                    BindViewState(btn, () => btn.EnableInClassList("is-selected",
                         ExperimentBlocks.Flag(ConfigDocument.At(selected.Root, itemPath)?["clockwise"], true) == isCw));
                     dirBar.Add(btn);
                 }

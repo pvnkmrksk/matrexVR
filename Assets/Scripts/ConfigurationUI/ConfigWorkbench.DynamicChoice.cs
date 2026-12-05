@@ -279,7 +279,7 @@ namespace ConfigurationUI
                         if (t["timeoutSeconds"] == null) t["timeoutSeconds"] = new JRaw("60");
                     }
                 }), "segment-button");
-                btn.EnableInClassList("is-active", curTrigType == chosen);
+                btn.EnableInClassList("is-selected", curTrigType == chosen);
                 btn.tooltip = chosen == "time"
                     ? "Advance automatically after the configured duration in seconds."
                     : "Advance (or reset) when the animal enters or exits a 3D box/cylinder goal zone.";
