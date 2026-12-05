@@ -192,11 +192,16 @@ public partial class ReplayController : MonoBehaviour
         ExperimentRandom.End();
         generatedRoot=new GameObject("Replay generated visuals").transform;generatedRoot.SetParent(transform,false);
         populationRoot=new GameObject("Recorded populations").transform;populationRoot.SetParent(generatedRoot,false);
-        if(environmentLoader==null)environmentLoader=GetComponent<ReplayEnvironmentLoader>()??gameObject.AddComponent<ReplayEnvironmentLoader>();
+        if(environmentLoader==null)
+        {
+            environmentLoader=GetComponent<ReplayEnvironmentLoader>();
+            if(environmentLoader==null)environmentLoader=gameObject.AddComponent<ReplayEnvironmentLoader>();
+        }
         overview=Camera.main;
         if(overview==null)overview=new GameObject("Replay overview",typeof(Camera)).GetComponent<Camera>();
         overview.tag="MainCamera";
-        overviewSkybox=overview.GetComponent<Skybox>()??overview.gameObject.AddComponent<Skybox>();
+        overviewSkybox=overview.GetComponent<Skybox>();
+        if(overviewSkybox==null)overviewSkybox=overview.gameObject.AddComponent<Skybox>();
         SetOverviewSky(null);
         overview.depth=10;overview.rect=CurrentReplayViewport();
         overviewSceneMask=overview.cullingMask;overview.orthographic=true;
