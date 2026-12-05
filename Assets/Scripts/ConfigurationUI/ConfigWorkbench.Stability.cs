@@ -31,7 +31,7 @@ namespace ConfigurationUI
                 if(button.userData is ConfigDocument document && button.Q<Label>() is Label label)
                     label.text=ExperimentBlocks.Title(document.Root as JObject,document.Path)+(document.Dirty?" •":"");
             if(pageLocation!=null&&!homeMode&&!experimentIndexMode&&!replayLibraryMode&&selected!=null&&selected!=Workspace.System&&selected!=Workspace.Sequence)
-                pageLocation.text="Experiment · ③ Step Details · "+ExperimentBlocks.CleanTitle(selected.Path,selected.Root as JObject);
+                pageLocation.text="Experiment · Step Details · "+ExperimentBlocks.CleanTitle(selected.Path,selected.Root as JObject);
         }
 
         private static bool BooleanControl(JToken value, JObject schema) =>

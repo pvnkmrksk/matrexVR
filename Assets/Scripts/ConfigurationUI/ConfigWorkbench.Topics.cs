@@ -164,7 +164,7 @@ namespace ConfigurationUI
             }
             else
             {
-                var customCard = WorkbenchComponents.SectionCard("Add Custom Metadata Field", "Saved in AnimalMetadata.json and dataset README.md.", "plus");
+                var customCard = WorkbenchComponents.SectionCard("Add Custom Metadata Field", "Archived automatically with each run.", "plus", wide: true);
                 var name = new TextField { name = "custom-topic-name" };
                 name.textEdition.placeholder = "e.g. Genotype, Wing condition, Room lux";
                 customCard.Add(WorkbenchComponents.FormRow("Field label", name, compact: true));
@@ -197,7 +197,7 @@ namespace ConfigurationUI
                 error.AddToClassList("error");
                 customCard.Add(error);
 
-                var addBtn = StudioButton("+ Add Field", "plus", () =>
+                var addBtn = StudioButton("Add Field", "plus", () =>
                 {
                     string label = name.value?.Trim();
                     string[] options = (choices.value ?? "").Split(',').Select(v => v.Trim()).Where(v => v.Length > 0).Distinct().ToArray();
@@ -387,12 +387,13 @@ namespace ConfigurationUI
                     choice.style.width = StyleKeyword.Auto;
                     choice.style.flexGrow = 1;
                     choice.style.flexShrink = 1;
-                    choice.style.minWidth = 96;
-                    choice.style.maxWidth = 172;
+                    choice.style.minWidth = 128;
+                    choice.style.maxWidth = StyleKeyword.None;
                 }
                 else
                 {
-                    choice.style.width = 204;
+                    choice.style.width = 240;
+                    choice.style.minWidth = 140;
                 }
                 choice.RegisterValueChangedCallback(e => Changed(e.newValue));
                 var choiceRow = WorkbenchComponents.FormRow(topic.Label, choice, isLast: isLast, compact: true, tooltipOverride: tip);
@@ -425,23 +426,23 @@ namespace ConfigurationUI
             input.textEdition.placeholder = topic.Key == "ExperimentName"
                 ? ActiveSequenceDisplayTitle()
                 : topic.Key == "AnimalID"
-                    ? "Enter ID (optional)"
+                    ? "Animal ID"
                     : "Optional";
             if (topic.Scope == "Animal")
             {
                 input.style.width = StyleKeyword.Auto;
                 input.style.flexGrow = 1;
                 input.style.flexShrink = 1;
-                input.style.minWidth = topic.Kind == "Number" && !string.IsNullOrEmpty(topic.Unit) ? 76 : 96;
-                input.style.maxWidth = topic.Kind == "Number" && !string.IsNullOrEmpty(topic.Unit) ? 120 : 172;
+                input.style.minWidth = topic.Kind == "Number" && !string.IsNullOrEmpty(topic.Unit) ? 84 : 120;
+                input.style.maxWidth = topic.Kind == "Number" && !string.IsNullOrEmpty(topic.Unit) ? 148 : StyleKeyword.None;
             }
             else
             {
                 input.style.width = StyleKeyword.Auto;
                 input.style.flexGrow = 1;
                 input.style.flexShrink = 1;
-                input.style.minWidth = topic.Kind == "Number" && !string.IsNullOrEmpty(topic.Unit) ? 96 : 140;
-                input.style.maxWidth = topic.Key == "Comments" ? 300 : (topic.Kind == "Number" && !string.IsNullOrEmpty(topic.Unit) ? 132 : 260);
+                input.style.minWidth = topic.Kind == "Number" && !string.IsNullOrEmpty(topic.Unit) ? 104 : 160;
+                input.style.maxWidth = topic.Key == "Comments" ? StyleKeyword.None : (topic.Kind == "Number" && !string.IsNullOrEmpty(topic.Unit) ? 156 : 340);
             }
 
             string selectedUnit = current is JObject q ? (string)q["unit"] ?? topic.Unit : topic.Unit;
@@ -496,7 +497,7 @@ namespace ConfigurationUI
             }
 
             var formRow = WorkbenchComponents.FormRow(topic.Label, controlToMount, isLast: isLast, compact: true, tooltipOverride: tip);
-            formRow.style.maxWidth = 860;
+            formRow.style.maxWidth = StyleKeyword.None;
             if (topic.Scope == "Animal") StyleCompactSubjectRow(formRow);
             else
             {
@@ -512,8 +513,8 @@ namespace ConfigurationUI
             var lhs = formRow.Q(className: "ui-form-label");
             if (lhs != null)
             {
-                lhs.style.minWidth = 76;
-                lhs.style.width = 86;
+                lhs.style.minWidth = 68;
+                lhs.style.width = 80;
                 lhs.style.marginRight = 8;
                 lhs.style.flexShrink = 0;
             }

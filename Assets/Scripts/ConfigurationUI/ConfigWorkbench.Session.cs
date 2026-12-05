@@ -49,7 +49,7 @@ namespace ConfigurationUI
 
             var handle = WorkbenchComponents.SchemaSectionCard(
                 "Experiment Protocol Settings",
-                "sequence.json",
+                null,
                 isExpanded: isExpanded,
                 onToggleExpand: next =>
                 {
@@ -58,8 +58,10 @@ namespace ConfigurationUI
                 },
                 summaryText: SummaryText(),
                 icon: "sequence",
-                wide: false,
-                name: "sequence-flags");
+                wide: true,
+                name: "sequence-flags",
+                tooltip: "Protocol-level execution settings saved in sequence.json.");
+            handle.Root.style.maxWidth = StyleKeyword.None;
 
             var bodyEl = handle.Body;
 
@@ -72,7 +74,7 @@ namespace ConfigurationUI
                 isDelayed = true,
                 tooltip = "Human-readable experiment title saved in sequence.json ('title')."
             };
-            titleField.style.width = 240;
+            titleField.style.width = 280;
             titleField.textEdition.placeholder = ActiveSequenceDisplayTitle();
             BindDelayedText(titleField, text => StudioEdit(Workspace.Sequence, root =>
             {
@@ -107,12 +109,12 @@ namespace ConfigurationUI
             bodyEl.Add(WorkbenchComponents.FormRow(
                 "Experiment title",
                 titleControlWrap,
-                "Shown across Run, Recordings, and exported dataset READMEs",
+                null,
                 new[] { "title" },
                 ConfigSchema.Child(seqSchema, "title"),
                 compact: true));
 
-            // Row 2: Loop + progressive reveal of loopStartIndex
+            // Row 2: Repeat sequence + inline 'from step'
             var loopWrap = Row();
             var loopSwitch = StateSwitch(
                 ExperimentBlocks.Flag(Workspace.Sequence.Root["loop"], true),
@@ -122,7 +124,7 @@ namespace ConfigurationUI
 
             var loopStartWrap = Row();
             loopStartWrap.style.marginLeft = 14;
-            var loopStartLabel = new Label("from step #");
+            var loopStartLabel = new Label("from step");
             loopStartLabel.AddToClassList("ui-unit-suffix");
             loopStartLabel.style.marginRight = 6;
             loopStartWrap.Add(loopStartLabel);
@@ -152,14 +154,14 @@ namespace ConfigurationUI
             });
 
             bodyEl.Add(WorkbenchComponents.FormRow(
-                "Repeat sequence (loop)",
+                "Repeat sequence",
                 loopWrap,
-                "Cycle steps continuously until stopped or session hard stop",
+                null,
                 new[] { "loop" },
                 ConfigSchema.Child(seqSchema, "loop"),
                 compact: true));
 
-            // Row 3: Shuffle (randomise)
+            // Row 3: Shuffle step order + Reproducibility seed
             var shuffleSwitch = StateSwitch(
                 ExperimentBlocks.Flag(Workspace.Sequence.Root["randomise"]),
                 on => StudioEdit(Workspace.Sequence, r => { r["randomise"] = on; handle.SetSummary(SummaryText()); }, false),
@@ -167,12 +169,11 @@ namespace ConfigurationUI
             bodyEl.Add(WorkbenchComponents.FormRow(
                 "Shuffle step order",
                 shuffleSwitch,
-                "Randomize step order per cycle while keeping matching groups together",
+                null,
                 new[] { "randomise" },
                 ConfigSchema.Child(seqSchema, "randomise"),
                 compact: true));
 
-            // Row 4: Random Seed Mode + progressive reveal of explicit seed
             var seedWrap = Row("sequence-seed");
             string selectedMode = (string)Workspace.Sequence.Root["randomSeedMode"] ?? "Fixed";
             bool randomMode = string.Equals(selectedMode, "Random", StringComparison.OrdinalIgnoreCase);
@@ -181,7 +182,7 @@ namespace ConfigurationUI
                 name = "sequence-seed-mode",
                 tooltip = "Fixed repeats the configured seed identically. Random draws a fresh seed per run and archives it for replay."
             };
-            mode.style.width = 112;
+            mode.style.width = 116;
             seedWrap.Add(mode);
 
             var explicitSeedBox = Row();
@@ -222,7 +223,7 @@ namespace ConfigurationUI
             bodyEl.Add(WorkbenchComponents.FormRow(
                 "Reproducibility seed",
                 seedWrap,
-                "Resolved seed is recorded in reproducibility.json for Same-Build Replay",
+                null,
                 new[] { "randomSeedMode" },
                 ConfigSchema.Child(seqSchema, "randomSeedMode"),
                 isLast: true,
@@ -231,7 +232,7 @@ namespace ConfigurationUI
             // Progressive disclosure for session hard stop, pre-experiment staging & auto-start
             const string seqAdvKey = "sequence-root-advanced";
             var adv = WorkbenchComponents.AdvancedDisclosure(
-                "Session hard stop, animal staging & startup options",
+                "Session hard stop, animal staging & startup",
                 expandedSections.Contains(seqAdvKey),
                 open => { if (open) expandedSections.Add(seqAdvKey); else expandedSections.Remove(seqAdvKey); },
                 name: "sequence-advanced-options");
@@ -265,8 +266,9 @@ namespace ConfigurationUI
             adv.Add(WorkbenchComponents.FormRow(
                 "Pre-experiment animal staging",
                 preExperiment,
-                "Preview live closed-loop tracking while placing animals before recording begins",
-                compact: true));
+                null,
+                compact: true,
+                tooltipOverride: "Preview live closed-loop tracking while placing animals before recording begins."));
 
             var autoStart = StateSwitch(
                 ExperimentBlocks.Flag(Workspace.Sequence.Root["autoStart"]),
@@ -275,9 +277,10 @@ namespace ConfigurationUI
             adv.Add(WorkbenchComponents.FormRow(
                 "Auto-start on next launch",
                 autoStart,
-                "Automatically launch this saved sequence when MATREX opens (pass -configure to override)",
+                null,
                 isLast: true,
-                compact: true));
+                compact: true,
+                tooltipOverride: "Automatically launch this saved sequence when MATREX opens (pass -configure to override)."));
 
             bodyEl.Add(adv);
             return handle.Root;
@@ -503,22 +506,32 @@ namespace ConfigurationUI
         private void BuildDesktopDemoLaunchpad(VisualElement scroll)
         {
             var overview = Row("home-overview");
+            overview.style.maxWidth = StyleKeyword.None;
+            overview.style.width = Length.Percent(100);
+            overview.style.alignItems = Align.FlexStart;
             scroll.Add(overview);
 
-            // Left: Clean Demo Launch Card with inline Flying/Walking switch + 3-stage actions
+            // Left: Clean Demo Launch Card with inline Flying/Walking switch + vivid starter worlds
             var launcherCol = new VisualElement();
             launcherCol.AddToClassList("home-launcher");
+            launcherCol.style.flexGrow = 1.25f;
+            launcherCol.style.flexBasis = 540;
+            launcherCol.style.minWidth = 360;
+            launcherCol.style.maxWidth = StyleKeyword.None;
+            launcherCol.style.marginRight = 22;
             overview.Add(launcherCol);
 
             var demoCard = WorkbenchComponents.SectionCard(
-                "Explore in Desktop Demo",
-                "Try the complete closed-loop loop immediately with keyboard & simulated input — no animal, camera, or LED panels required.",
+                "Desktop Demo",
+                "Explore closed-loop scenes immediately with keyboard and simulated movement—no arena hardware needed.",
                 "play",
+                wide: true,
                 name: "demo-launch-card");
+            demoCard.style.maxWidth = StyleKeyword.None;
 
             int modeIndex = CurrentMovement == "walking" ? 1 : 0;
             var modeSwitch = WorkbenchComponents.SegmentedControl(
-                new[] { "Flying · Simulated + Arrows", "Walking · Keyboard WASD / Arrows" },
+                new[] { "Flying · Simulated + Arrows", "Walking · WASD / Arrows" },
                 modeIndex,
                 idx => ChooseQuickStart(idx == 1 ? "walking" : "flying", CurrentWorld, true),
                 "quickstart-demo-mode",
@@ -527,25 +540,29 @@ namespace ConfigurationUI
                     "Simulated tethered flight with forward autopilot and Arrow / A-D steering.",
                     "Keyboard spherical-treadmill walking demo using Arrow keys and A / D rotation."
                 });
-            demoCard.Add(WorkbenchComponents.FormRow("Demo input mode", modeSwitch, isLast: false, compact: true));
+            demoCard.Add(WorkbenchComponents.FormRow("Demo input", modeSwitch, isLast: false, compact: true));
 
-            var quickWorldsLabel = WorkbenchComponents.GroupEyebrow("QUICK STARTER WORLDS");
+            var quickWorldsLabel = WorkbenchComponents.GroupEyebrow("STARTER WORLDS");
             demoCard.Add(quickWorldsLabel);
             var previews = Row("world-previews");
-            previews.style.marginBottom = 10;
-            previews.Add(WorldChoice("night-sky", "Night sky", "Selwyn satellite terrain beneath a calibrated star sky.", "night"));
-            previews.Add(WorldChoice("forest", "Forest corridor", "Grounded tree landscape with closed-loop flight or walking.", "forest"));
+            previews.style.width = Length.Percent(100);
+            previews.style.marginBottom = 12;
+            var nightCard = WorldChoice("night-sky", "Night sky", "Calibrated star sky above Snowy Mountains terrain.", "night");
+            var forestCard = WorldChoice("forest", "Forest corridor", "Grounded tree corridor for flight or walking.", "forest");
+            forestCard.style.marginRight = 0;
+            previews.Add(nightCard);
+            previews.Add(forestCard);
             demoCard.Add(previews);
 
             var launchActions = Row();
             launchActions.style.flexWrap = Wrap.Wrap;
             launchActions.style.marginTop = 4;
-            var chooseExpBtn = StudioButton("Choose Experiment ①", "overview", OpenExperimentPresets, "quiet");
+            var chooseExpBtn = StudioButton("Change Preset", "overview", OpenExperimentPresets, "quiet");
             chooseExpBtn.name = "demo-open-presets";
-            chooseExpBtn.tooltip = "Browse all 9 publication modalities and 29 ready-made study sequences.";
+            chooseExpBtn.tooltip = "Browse all 9 publication modalities and ready-made study sequences.";
             launchActions.Add(chooseExpBtn);
 
-            var configStepsBtn = StudioButton("Configure Steps ②", "sequence", OpenSequenceSteps, "quiet");
+            var configStepsBtn = StudioButton("Edit Steps", "sequence", OpenSequenceSteps, "quiet");
             configStepsBtn.name = "demo-open-steps";
             configStepsBtn.tooltip = "Inspect or reorder sequence steps and step parameters.";
             launchActions.Add(configStepsBtn);
@@ -557,8 +574,9 @@ namespace ConfigurationUI
             launcherCol.Add(demoCard);
 
             var rigBanner = Row("demo-configure");
+            rigBanner.style.maxWidth = StyleKeyword.None;
             rigBanner.Add(new WorkbenchIcon("system"));
-            var copy = SessionLabel("Have physical rigs, LED panels, or cameras? Configure VR1–VR16 outputs and native trackers.", "apparatus-copy");
+            var copy = SessionLabel("Ready for physical rigs, LED panels, or cameras? Configure VR1–VR16 outputs and trackers.", "apparatus-copy");
             copy.style.flexGrow = 1;
             rigBanner.Add(copy);
             var rigBtn = StudioButton("Rig Setup →", "settings", OpenRigSetup, "quiet");
@@ -566,11 +584,13 @@ namespace ConfigurationUI
             rigBanner.Add(rigBtn);
             launcherCol.Add(rigBanner);
 
-            // Right: Active Experiment & Steps Summary Card
+            // Right: Visual Protocol Overview Card
             var rightCol = new VisualElement();
-            rightCol.style.flexGrow = 1;
-            rightCol.style.flexBasis = 440;
+            rightCol.AddToClassList("home-sequence-col");
+            rightCol.style.flexGrow = 1f;
+            rightCol.style.flexBasis = 460;
             rightCol.style.minWidth = 360;
+            rightCol.style.maxWidth = StyleKeyword.None;
             overview.Add(rightCol);
             BuildActiveExperimentSummaryCard(rightCol);
 
@@ -580,14 +600,16 @@ namespace ConfigurationUI
             AddSessionPlotLink(recActions);
             var demoMetaCard = WorkbenchComponents.SchemaSectionCard(
                 "Subject & Recording Metadata",
-                "AnimalMetadata.json",
+                null,
                 isExpanded: sessionDetailsOpen,
                 onToggleExpand: open => sessionDetailsOpen = open,
-                summaryText: "Pose CSV + self-documenting README.md archived automatically",
+                summaryText: "Pose CSV + dataset guide archived automatically",
                 icon: "camera",
                 headerActions: recActions,
                 wide: true,
-                name: "recording-details");
+                name: "recording-details",
+                tooltip: "Saved per run in AnimalMetadata.json and README.md.");
+            demoMetaCard.Root.style.maxWidth = StyleKeyword.None;
             BuildCompactSessionAndCohortBody(demoMetaCard.Body);
             scroll.Add(demoMetaCard.Root);
         }
@@ -598,11 +620,12 @@ namespace ConfigurationUI
             string presentation = DesktopApparatusProfile.Presentation(Workspace.System.Root);
             string outputText = presentation == "led" ? "LED panels" : presentation == "monitors" ? "Calibrated monitors" : "Single view";
 
-            // Top Compact Readiness & Staging Bar (fits in 54px!)
+            // Top Full-Width Readiness & Staging Bar
             var readinessBar = Row("recording-summary");
             readinessBar.name = "configured-readiness-bar";
-            readinessBar.style.maxWidth = 1240;
-            readinessBar.style.marginBottom = 10;
+            readinessBar.style.maxWidth = StyleKeyword.None;
+            readinessBar.style.width = Length.Percent(100);
+            readinessBar.style.marginBottom = 12;
             readinessBar.Add(new WorkbenchIcon("system"));
 
             var hwSummary = SessionLabel(
@@ -635,38 +658,41 @@ namespace ConfigurationUI
 
             AddSessionPlotLink(readinessBar);
 
-            var demoBenchBtn = StudioButton("Switch to Desktop Demo", "overview", () => SwitchToDesktopDemoMode(false), "quiet");
+            var demoBenchBtn = StudioButton("Desktop Demo", "overview", () => SwitchToDesktopDemoMode(false), "quiet");
             demoBenchBtn.name = "switch-to-desktop-demo";
             demoBenchBtn.tooltip = "Bench-test protocols with keyboard/simulated movement while keeping your physical rig configuration saved.";
             readinessBar.Add(demoBenchBtn);
 
             scroll.Add(readinessBar);
 
-            // Above-the-Fold 2-Column Rig Launchpad (1920x1080)
+            // Full-Width 2-Column Rig Launchpad
             var columns = new VisualElement();
             columns.AddToClassList("rig-two-col");
             columns.style.flexDirection = FlexDirection.Row;
             columns.style.flexWrap = Wrap.Wrap;
             columns.style.alignItems = Align.FlexStart;
-            columns.style.maxWidth = 1240;
+            columns.style.maxWidth = StyleKeyword.None;
+            columns.style.width = Length.Percent(100);
             scroll.Add(columns);
 
-            // Left Column: Active Cohort Animal IDs (TOP!) + Compact Session & Recording Card
+            // Left Column: Active Cohort Animal IDs + Session & Recording Card
             var leftCol = new VisualElement();
             leftCol.AddToClassList("rig-col");
-            leftCol.style.flexBasis = 640;
-            leftCol.style.flexGrow = 1.45f;
-            leftCol.style.marginRight = 16;
+            leftCol.style.flexBasis = 560;
+            leftCol.style.flexGrow = 1.25f;
+            leftCol.style.minWidth = 360;
+            leftCol.style.marginRight = 22;
             columns.Add(leftCol);
 
             BuildActiveCohortCard(leftCol, rigs);
             BuildCompactSessionRecordingCard(leftCol);
 
-            // Right Column: Active Experiment & Steps Summary
+            // Right Column: Visual Protocol Overview
             var rightCol = new VisualElement();
             rightCol.AddToClassList("rig-col");
-            rightCol.style.flexBasis = 420;
+            rightCol.style.flexBasis = 480;
             rightCol.style.flexGrow = 1f;
+            rightCol.style.minWidth = 360;
             rightCol.style.marginRight = 0;
             columns.Add(rightCol);
 
@@ -676,7 +702,7 @@ namespace ConfigurationUI
         private void BuildActiveCohortCard(VisualElement parent, List<JObject> rigs)
         {
             var cohortActions = Row();
-            var increment = StudioButton("+ Next Cohort IDs", "plus", () =>
+            var increment = StudioButton("Next Cohort IDs", "plus", () =>
             {
                 var active = rigs.Select(r => (string)r["vrId"]).ToList();
                 previousAnimalIds = metadata.Animals.Where(a => active.Contains(a.VR)).ToDictionary(a => a.VR, a => a.AnimalID);
@@ -706,30 +732,35 @@ namespace ConfigurationUI
             }
 
             var cohortCard = WorkbenchComponents.SectionCard(
-                "Active Cohort — Animal IDs",
-                $"{rigs.Count} configured {(rigs.Count == 1 ? "station" : "stations")} · saved per run in AnimalMetadata.json",
+                "Active Cohort",
+                $"{rigs.Count} {(rigs.Count == 1 ? "station" : "stations")} · saved per run",
                 "person",
                 headerActions: cohortActions,
                 wide: true,
                 name: "cohort-animals-card");
+            cohortCard.style.maxWidth = StyleKeyword.None;
 
             var grid = Row("subject-grid");
+            grid.style.maxWidth = StyleKeyword.None;
+            grid.style.width = Length.Percent(100);
             cohortCard.Add(grid);
 
-            foreach (var rig in rigs)
+            for (int rIdx = 0; rIdx < rigs.Count; rIdx++)
             {
+                var rig = rigs[rIdx];
                 string id = (string)rig["vrId"];
                 var fly = metadata.Animals.First(f => f.VR == id);
                 var card = new VisualElement { name = "subject-" + id };
                 card.AddToClassList("subject-card");
-                card.style.flexBasis = rigs.Count > 2 ? 268 : 300;
-                card.style.minWidth = 252;
-                card.style.maxWidth = rigs.Count > 2 ? 360 : 420;
+                card.style.flexBasis = rigs.Count > 1 ? Length.Percent(47) : Length.Percent(100);
+                card.style.minWidth = 248;
+                card.style.maxWidth = StyleKeyword.None;
                 card.style.flexGrow = 1;
-                card.style.marginTop = card.style.marginBottom = 4;
-                card.style.marginLeft = card.style.marginRight = 4;
-                card.style.paddingTop = card.style.paddingBottom = 8;
-                card.style.paddingLeft = card.style.paddingRight = 12;
+                card.style.marginTop = card.style.marginBottom = 5;
+                card.style.marginLeft = 0;
+                card.style.marginRight = rigs.Count > 1 && (rIdx % 2 == 0) ? 10 : 0;
+                card.style.paddingTop = card.style.paddingBottom = 10;
+                card.style.paddingLeft = card.style.paddingRight = 14;
                 grid.Add(card);
 
                 var heading = Row("subject-heading");
@@ -815,9 +846,9 @@ namespace ConfigurationUI
                 "Experiment label, experimenter & optional physiological context",
                 "camera",
                 headerActions: headerActions,
-                wide: false,
+                wide: true,
                 name: "session-recording-card");
-            sessionCard.style.maxWidth = 860;
+            sessionCard.style.maxWidth = StyleKeyword.None;
 
             var details = new VisualElement();
             BuildTopicFields(details, metadata, "Recording");
@@ -840,54 +871,90 @@ namespace ConfigurationUI
             BuildActiveCohortCard(container, rigs);
         }
 
+        private double SequenceTotalSeconds()
+        {
+            double total = 0;
+            for (int i = 0; i < BuilderSteps.Count; i++)
+            {
+                if (!(Block(i) is JObject step)) continue;
+                var config = BlockDocument(i)?.Root as JObject;
+                total += Math.Max(0, ExperimentBlocks.EffectiveDuration(config, ExperimentBlocks.Number(step["duration"])));
+            }
+            return total;
+        }
+
         private void BuildActiveExperimentSummaryCard(VisualElement parent)
         {
-            string order = (ExperimentBlocks.Flag(Workspace.Sequence.Root["randomise"]) ? "Shuffled order" : "Listed order") +
-                " · " + (ExperimentBlocks.Flag(Workspace.Sequence.Root["loop"], true) ? "Loops" : "One pass");
+            bool shuffled = ExperimentBlocks.Flag(Workspace.Sequence.Root["randomise"]);
+            bool loops = ExperimentBlocks.Flag(Workspace.Sequence.Root["loop"], true);
+            string loopTag = loops ? "Loops" : "One pass";
             if (BuilderSteps.Count == 1 && ExperimentBlocks.Number((BlockDocument(0)?.Root as JObject)?["sessionSeconds"]) > 0)
-                order = "Randomized complete blocks · Hard stop";
+                loopTag = "Hard stop";
+            int rigCount = DesktopApparatusProfile.Rigs(Workspace.System.Root).Count();
+            string rigTag = CurrentDemo ? "Desktop Demo" : $"{rigCount} {(rigCount == 1 ? "VR" : "VRs")}";
+            string orderPrefix = shuffled ? "Shuffled · " : "";
 
             var actions = Row();
-            var switchExp = StudioButton(ApparatusConfigured ? "Switch Experiment ①" : "Presets ①", "overview", OpenExperimentPresets, "quiet");
+            var switchExp = StudioButton("Change Preset", "overview", OpenExperimentPresets, "quiet");
             switchExp.name = "session-load-sequence";
             switchExp.tooltip = "Choose from the 9 publication modalities or ready-made study sequences.";
             actions.Add(switchExp);
 
-            var editSteps = StudioButton(ApparatusConfigured ? "Edit Steps ②" : "Steps ②", "sequence", OpenSequenceSteps, "quiet");
+            var editSteps = StudioButton("Edit Steps", "sequence", OpenSequenceSteps, "quiet");
             editSteps.name = "session-edit-sequence";
             editSteps.tooltip = "Arrange sequence steps, durations, and closed-loop gains.";
             actions.Add(editSteps);
 
             var expCard = WorkbenchComponents.SectionCard(
                 ActiveSequenceDisplayTitle(),
-                $"{BuilderSteps.Count} {(BuilderSteps.Count == 1 ? "step" : "steps")} · {SequenceDuration()} · {order}",
+                $"{BuilderSteps.Count} {(BuilderSteps.Count == 1 ? "step" : "steps")} · {SequenceDuration()} · {orderPrefix}{loopTag} · {rigTag}",
                 "sequence",
                 headerActions: actions,
                 wide: true,
                 name: "session-active-experiment-card");
+            expCard.style.maxWidth = StyleKeyword.None;
 
+            var firstStep = BuilderSteps.OfType<JObject>().FirstOrDefault();
+            var firstDoc = BuilderSteps.Count > 0 ? BlockDocument(0)?.Root as JObject : null;
+            string firstScene = (string)firstStep?["sceneName"] ?? "Choice";
+            int activeModality = InferStepModality(firstStep, firstDoc, Workspace.Sequence.Path);
             string relSeq = Path.GetRelativePath(RuntimePaths.ConfigRoot, Workspace.Sequence.Path).Replace('\\', '/');
+
+            var visualBanner = CreateModalityVisualCanvas(
+                activeModality,
+                firstScene,
+                94f,
+                "visual-stage-canvas",
+                ExperimentBlocks.HumanSceneName(firstScene),
+                $"Modality {activeModality} · {SequenceDuration()}");
+            visualBanner.name = "session-visual-banner";
+            visualBanner.style.marginBottom = 10;
+            visualBanner.tooltip = Workspace.Sequence.Path;
+            expCard.Add(visualBanner);
+
             var seqRef = SessionLabel(relSeq, "config-reference");
             seqRef.name = "session-sequence-reference";
             seqRef.tooltip = Workspace.Sequence.Path;
+            seqRef.style.marginBottom = 6;
             expCard.Add(seqRef);
 
             if (BuilderSteps.Count > 0)
             {
                 var summaryIndices = Enumerable.Range(0, BuilderSteps.Count).ToList();
-                var plan = new ListView(summaryIndices, 64, () => new VisualElement(), BindSessionBlock)
+                var plan = new ListView(summaryIndices, 68, () => new VisualElement(), BindSessionBlock)
                 {
                     name = "session-plan",
                     selectionType = SelectionType.None,
                     virtualizationMethod = CollectionVirtualizationMethod.FixedHeight
                 };
                 plan.AddToClassList("session-plan");
-                plan.style.height = Math.Min(5, Math.Max(1, BuilderSteps.Count)) * 64;
+                plan.style.maxWidth = StyleKeyword.None;
+                plan.style.height = Math.Min(6, Math.Max(1, BuilderSteps.Count)) * 68;
                 expCard.Add(plan);
             }
             else
             {
-                expCard.Add(StudioButton("+ Add your first step", "plus", () => { OpenSequenceSteps(); ShowBlockLibrary(); }, "primary"));
+                expCard.Add(StudioButton("Add your first step", "plus", () => { OpenSequenceSteps(); ShowBlockLibrary(); }, "primary"));
             }
 
             parent.Add(expCard);
@@ -912,6 +979,9 @@ namespace ConfigurationUI
         {
             var button = StudioButton("", null, () => ChooseQuickStart(CurrentMovement, world, DesktopQuickStart.IsQuickStart(Workspace) ? CurrentDemo : true), "world-card");
             button.name = "quickstart-world-" + world;
+            button.style.maxWidth = StyleKeyword.None;
+            button.style.flexBasis = 0;
+            button.style.flexGrow = 1;
             button.EnableInClassList("is-selected", DesktopQuickStart.IsQuickStart(Workspace) && CurrentWorld == world);
             var image = new Image
             {
@@ -919,6 +989,7 @@ namespace ConfigurationUI
                 scaleMode = ScaleMode.ScaleAndCrop
             };
             image.AddToClassList("world-image");
+            image.style.height = 122;
             button.Add(image);
             var caption = Row("world-caption");
             caption.Add(new WorkbenchIcon(icon));
@@ -1100,10 +1171,34 @@ namespace ConfigurationUI
         {
             holder.Clear();
             holder.AddToClassList("session-plan-holder");
+            holder.style.height = 68;
             var block = Block(index);
             if (block == null) return;
+
             var row = Row("session-plan-row");
+            row.style.height = 62;
+            row.style.position = UnityEngine.UIElements.Position.Relative;
+            row.style.overflow = Overflow.Hidden;
             holder.Add(row);
+
+            var config = BlockDocument(index)?.Root as JObject;
+            double stepSeconds = Math.Max(0, ExperimentBlocks.EffectiveDuration(config, ExperimentBlocks.Number(block["duration"])));
+            double totalSeconds = Math.Max(0.001, SequenceTotalSeconds());
+            float ratio = Mathf.Clamp01((float)(stepSeconds / totalSeconds));
+
+            var propBarTrack = new VisualElement { pickingMode = PickingMode.Ignore };
+            propBarTrack.style.position = UnityEngine.UIElements.Position.Absolute;
+            propBarTrack.style.left = 0;
+            propBarTrack.style.right = 0;
+            propBarTrack.style.bottom = 0;
+            propBarTrack.style.height = 3;
+            propBarTrack.style.backgroundColor = new Color(0.14f, 0.20f, 0.27f, 0.7f);
+            var propBarFill = new VisualElement { pickingMode = PickingMode.Ignore };
+            propBarFill.style.width = Length.Percent(Mathf.Max(6f, ratio * 100f));
+            propBarFill.style.height = Length.Percent(100);
+            propBarFill.style.backgroundColor = new Color(0.18f, 0.83f, 0.75f, 0.85f);
+            propBarTrack.Add(propBarFill);
+            row.Add(propBarTrack);
 
             var number = new Label((index + 1).ToString("00", CultureInfo.InvariantCulture));
             number.AddToClassList("block-number");
@@ -1112,31 +1207,36 @@ namespace ConfigurationUI
             string sceneName = (string)block["sceneName"] ?? "Choice";
             row.Add(new WorkbenchIcon(sceneName == "Swarm" || sceneName == "Kannadi" ? "swarm" : sceneName == "Optomotor" ? "settings" : "motion"));
 
-            var text = new VisualElement { style = { flexGrow = 1, flexBasis = 0 } };
+            var text = new VisualElement { style = { flexGrow = 1, flexBasis = 0, minWidth = 120, marginRight = 10 } };
             row.Add(text);
             var name = new Label(BlockCaption(block));
             name.AddToClassList("session-plan-title");
             text.Add(name);
 
-            var config = BlockDocument(index)?.Root as JObject;
-            var description = new Label(BlockDescription(block, config));
+            string humanScene = ExperimentBlocks.HumanSceneName(sceneName);
+            string stimDesc = BlockDescription(block, config);
+            var description = new Label(string.IsNullOrWhiteSpace(stimDesc) ? humanScene : $"{humanScene} · {stimDesc}");
             description.AddToClassList("session-plan-description");
             text.Add(description);
 
-            var scenePill = Pill(ExperimentBlocks.HumanSceneName(sceneName));
-            scenePill.tooltip = "Scene: " + sceneName;
-            row.Add(scenePill);
-            row.Add(Pill(ExperimentBlocks.Time(ExperimentBlocks.EffectiveDuration(config, ExperimentBlocks.Number(block["duration"]))), "accent"));
-            row.Add(IconButton("settings", "Edit step " + (index + 1) + " details ③", () => OpenStepDetails(index)));
+            string pctLabel = BuilderSteps.Count > 1 ? $" · {Mathf.RoundToInt(ratio * 100f)}%" : "";
+            var durPill = Pill(ExperimentBlocks.Time(stepSeconds) + pctLabel, "accent");
+            durPill.tooltip = $"{ExperimentBlocks.Time(stepSeconds)} ({Mathf.RoundToInt(ratio * 100f)}% of protocol)";
+            row.Add(durPill);
+
+            var detailsBtn = StudioButton("Details →", null, () => OpenStepDetails(index), "mini");
+            detailsBtn.name = "session-step-details-" + index;
+            detailsBtn.tooltip = "Open Step " + (index + 1) + " details";
+            row.Add(detailsBtn);
         }
 
         private void BuildExperimentConfigs()
         {
             currentStage = ExperimentStage.Presets;
             var headerActions = Row();
-            var blankBtn = StudioButton("+ Blank Experiment", "plus", CreateBlankExperiment, "quiet");
+            var blankBtn = StudioButton("Blank Experiment", "plus", CreateBlankExperiment, "quiet");
             blankBtn.name = "create-blank-experiment";
-            blankBtn.tooltip = "Create a clean single-step sequence under UserConfigs/ and open Stage ② Sequence Steps.";
+            blankBtn.tooltip = "Create a clean single-step sequence under UserConfigs/ and open Sequence Steps.";
             headerActions.Add(blankBtn);
 
             var addBlockModalBtn = StudioButton("Stimulus Library…", "sequence", () => ShowExperimentLibrary(null, false), "quiet");
@@ -1151,9 +1251,9 @@ namespace ConfigurationUI
 
             BuildExperimentHierarchyBar(body, headerActions);
 
-            // Top Active Experiment Banner (1-click advance to Stage 2 or Start)
+            // Top Active Experiment Banner (1-click advance to Steps or Start)
             var activeBannerActions = Row();
-            var configureStepsBtn = StudioButton("Configure Steps ② →", "sequence", OpenSequenceSteps, "quiet");
+            var configureStepsBtn = StudioButton("Edit Steps →", "sequence", OpenSequenceSteps, "quiet");
             configureStepsBtn.name = "preset-banner-open-steps";
             activeBannerActions.Add(configureStepsBtn);
 
@@ -1170,6 +1270,7 @@ namespace ConfigurationUI
                 wide: true,
                 name: "active-experiment-banner");
             activeBanner.style.paddingBottom = 6;
+            activeBanner.style.maxWidth = StyleKeyword.None;
             body.Add(activeBanner);
 
             // Filter & Search Bar across 9 Modalities + All 29 Starters + Saved Presets
@@ -1178,6 +1279,7 @@ namespace ConfigurationUI
                 if (!galleryCategories.Contains(c)) galleryCategories.Add(c);
 
             var filterBar = Row("preset-gallery-filter-bar");
+            filterBar.style.maxWidth = StyleKeyword.None;
             var searchBox = new TextField { name = "preset-gallery-search", value = presetGallerySearch ?? "" };
             searchBox.textEdition.placeholder = "Filter presets, scenes, or modalities…";
             searchBox.AddToClassList("preset-gallery-search");
@@ -1198,6 +1300,8 @@ namespace ConfigurationUI
 
             var grid = new VisualElement { name = "preset-gallery-grid" };
             grid.AddToClassList("preset-gallery-grid");
+            grid.style.maxWidth = StyleKeyword.None;
+            grid.style.width = Length.Percent(100);
             scroll.Add(grid);
 
             var userSequenceEntries = DiscoverUserSequenceEntries();
@@ -1240,6 +1344,9 @@ namespace ConfigurationUI
                     card.EnableInClassList("is-selected", isCurrent);
                     card.tooltip = $"{entry.Title}\n\nEnvironment: {ExperimentBlocks.HumanSceneName(entry.SceneName)} ({entry.SceneName})\nSequence JSON: {entry.SequencePath}";
 
+                    int visModality = entry.ModalityNumber > 0 ? entry.ModalityNumber : InferStepModality(null, null, entry.SequencePath, entry.SceneName);
+                    card.Add(CreateModalityVisualCanvas(visModality, entry.SceneName, 72f, "preset-card-visual"));
+
                     var topRow = new VisualElement { pickingMode = PickingMode.Ignore };
                     topRow.AddToClassList("preset-card-top");
                     var modBadge = new Label(entry.ModalityNumber > 0 ? $"Modality {entry.ModalityNumber}" : "Saved Sequence") { pickingMode = PickingMode.Ignore };
@@ -1268,7 +1375,7 @@ namespace ConfigurationUI
                     envMeta.AddToClassList("preset-card-meta");
                     footRow.Add(envMeta);
 
-                    var openCta = new Label(isCurrent ? "Review steps ② →" : "Select & steps ② →") { pickingMode = PickingMode.Ignore };
+                    var openCta = new Label(isCurrent ? "Edit Steps →" : "Load Preset →") { pickingMode = PickingMode.Ignore };
                     openCta.AddToClassList("preset-card-modality");
                     footRow.Add(openCta);
                     card.Add(footRow);
@@ -1290,14 +1397,17 @@ namespace ConfigurationUI
                                 continue;
                             rendered++;
                             var stimCard = Button("", () => AddPresetBlock(stimPreset, stimPreset.Scene, null), "preset-gallery-card");
-                            stimCard.tooltip = $"Bookmarked stimulus: {stimPreset.Reference}\nClick to append as a step and open Sequence Steps ②.";
+                            stimCard.tooltip = $"Bookmarked stimulus: {stimPreset.Reference}\nClick to append as a step and open Sequence Steps.";
+
+                            int stimModality = InferStepModality(null, stimPreset.Config, null, stimPreset.Scene);
+                            stimCard.Add(CreateModalityVisualCanvas(stimModality, stimPreset.Scene, 72f, "preset-card-visual"));
 
                             var topRow = new VisualElement { pickingMode = PickingMode.Ignore };
                             topRow.AddToClassList("preset-card-top");
                             var badge = new Label("Saved Step Preset") { pickingMode = PickingMode.Ignore };
                             badge.AddToClassList("preset-card-modality");
                             topRow.Add(badge);
-                            var schemaBadge = new Label(stimPreset.Schema) { pickingMode = PickingMode.Ignore };
+                            var schemaBadge = new Label(Pretty(stimPreset.Schema)) { pickingMode = PickingMode.Ignore };
                             schemaBadge.AddToClassList("preset-card-badge");
                             topRow.Add(schemaBadge);
                             stimCard.Add(topRow);
@@ -1315,7 +1425,7 @@ namespace ConfigurationUI
                             var envLbl = new Label(ExperimentBlocks.HumanSceneName(stimPreset.Scene)) { pickingMode = PickingMode.Ignore };
                             envLbl.AddToClassList("preset-card-meta");
                             footRow.Add(envLbl);
-                            var cta = new Label("+ Append step ② →") { pickingMode = PickingMode.Ignore };
+                            var cta = new Label("Append Step →") { pickingMode = PickingMode.Ignore };
                             cta.AddToClassList("preset-card-modality");
                             footRow.Add(cta);
                             stimCard.Add(footRow);
@@ -1330,7 +1440,7 @@ namespace ConfigurationUI
                 {
                     grid.Add(SessionLabel(
                         savedMode
-                            ? "No saved presets yet. Save a sequence variation in Stage ② or bookmark a step stimulus in Stage ③."
+                            ? "No saved presets yet. Save a sequence variation in Sequence Steps or bookmark a step stimulus in Step Details."
                             : "No presets match this filter. Clear search or choose 'All'.",
                         "quiet-hint"));
                 }
@@ -1343,6 +1453,558 @@ namespace ConfigurationUI
             });
             PopulateCards(presetGallerySearch);
             UpdateStatus();
+        }
+
+        internal static int InferStepModality(JObject step, JObject config, string sequencePath = null, string fallbackScene = null)
+        {
+            if (!string.IsNullOrWhiteSpace(sequencePath))
+            {
+                var catalogMatch = ExperimentStarterCatalog.FindBySequencePath(sequencePath);
+                if (catalogMatch != null && catalogMatch.ModalityNumber > 0)
+                    return catalogMatch.ModalityNumber;
+            }
+
+            string scene = (string)step?["sceneName"] ?? fallbackScene ?? "Choice";
+            JObject payload = config != null ? ExperimentBlocks.Payload(config) : null;
+
+            if (string.Equals(scene, "Optomotor", StringComparison.OrdinalIgnoreCase) || config?["stimuli"] is JArray)
+                return 1;
+            if (payload != null && ExperimentBlocks.Flag(payload["nightSky"]?["enabled"]))
+                return 7;
+            if (payload != null && !string.IsNullOrWhiteSpace((string)payload["skyboxPath"]))
+                return 6;
+            if (string.Equals(scene, "Choice_Hangar3d", StringComparison.OrdinalIgnoreCase))
+                return 5;
+            if (string.Equals(scene, "Kannadi", StringComparison.OrdinalIgnoreCase) || string.Equals(scene, "Swarm", StringComparison.OrdinalIgnoreCase))
+                return 4;
+            if (ExperimentBlocks.Flag(step?["autoTrim"]) || (payload != null && ExperimentBlocks.Flag(payload["headingReference"]?["enabled"])))
+                return 9;
+            if (string.Equals(scene, "Choice_Selwyn", StringComparison.OrdinalIgnoreCase))
+                return 8;
+            if (scene.StartsWith("TerrainChoice_", StringComparison.OrdinalIgnoreCase))
+                return 4;
+            if ((payload?["objects"] as JArray)?.Count >= 4)
+                return 2;
+            return 3;
+        }
+
+        internal static VisualElement CreateModalityVisualCanvas(
+            int modalityNumber,
+            string sceneName,
+            float heightPx,
+            string cssClass,
+            string overlayLeft = null,
+            string overlayRight = null)
+        {
+            int mod = Mathf.Clamp(modalityNumber, 1, 9);
+            var canvas = new VisualElement { pickingMode = PickingMode.Ignore };
+            if (!string.IsNullOrEmpty(cssClass)) canvas.AddToClassList(cssClass);
+            canvas.style.width = Length.Percent(100);
+            canvas.style.height = heightPx;
+            canvas.style.minHeight = heightPx;
+            canvas.style.position = UnityEngine.UIElements.Position.Relative;
+            canvas.style.overflow = Overflow.Hidden;
+            canvas.style.backgroundColor = new Color(0.047f, 0.067f, 0.094f, 1f);
+
+            canvas.generateVisualContent += ctx =>
+            {
+                float w = canvas.contentRect.width;
+                float h = canvas.contentRect.height;
+                if (w <= 12f || h <= 12f) return;
+                var p = ctx.painter2D;
+                DrawModalityArtwork(p, mod, w, h);
+            };
+
+            if (mod == 6 && string.IsNullOrEmpty(overlayLeft))
+            {
+                string[] dirs = { "W", "N", "E", "S" };
+                float[] fracs = { 0.14f, 0.38f, 0.62f, 0.86f };
+                for (int i = 0; i < dirs.Length; i++)
+                {
+                    var tickLbl = new Label(dirs[i]) { pickingMode = PickingMode.Ignore };
+                    tickLbl.style.position = UnityEngine.UIElements.Position.Absolute;
+                    tickLbl.style.left = Length.Percent(fracs[i] * 100f);
+                    tickLbl.style.bottom = 3;
+                    tickLbl.style.fontSize = 9.5f;
+                    tickLbl.style.unityFontStyleAndWeight = dirs[i] == "N" ? FontStyle.Bold : FontStyle.Normal;
+                    tickLbl.style.color = dirs[i] == "N" ? new Color(0.37f, 0.92f, 0.83f, 0.95f) : new Color(0.64f, 0.74f, 0.84f, 0.85f);
+                    canvas.Add(tickLbl);
+                }
+            }
+            else if (mod == 8 && string.IsNullOrEmpty(overlayRight))
+            {
+                var scaleLbl = new Label("59 × 51 km") { pickingMode = PickingMode.Ignore };
+                scaleLbl.style.position = UnityEngine.UIElements.Position.Absolute;
+                scaleLbl.style.right = 8;
+                scaleLbl.style.bottom = 4;
+                scaleLbl.style.fontSize = 9.5f;
+                scaleLbl.style.unityFontStyleAndWeight = FontStyle.Bold;
+                scaleLbl.style.color = new Color(0.60f, 0.96f, 0.89f, 0.92f);
+                canvas.Add(scaleLbl);
+            }
+
+            if (!string.IsNullOrEmpty(overlayLeft))
+            {
+                var leftChip = new Label(overlayLeft) { pickingMode = PickingMode.Ignore };
+                leftChip.style.position = UnityEngine.UIElements.Position.Absolute;
+                leftChip.style.left = 8;
+                leftChip.style.bottom = 6;
+                leftChip.style.fontSize = 10.5f;
+                leftChip.style.unityFontStyleAndWeight = FontStyle.Bold;
+                leftChip.style.paddingLeft = leftChip.style.paddingRight = 7;
+                leftChip.style.paddingTop = leftChip.style.paddingBottom = 2;
+                leftChip.style.borderTopLeftRadius = leftChip.style.borderTopRightRadius =
+                    leftChip.style.borderBottomLeftRadius = leftChip.style.borderBottomRightRadius = 5;
+                leftChip.style.backgroundColor = new Color(0.06f, 0.09f, 0.13f, 0.84f);
+                leftChip.style.color = new Color(0.92f, 0.96f, 0.99f, 0.96f);
+                canvas.Add(leftChip);
+            }
+
+            if (!string.IsNullOrEmpty(overlayRight))
+            {
+                var rightChip = new Label(overlayRight) { pickingMode = PickingMode.Ignore };
+                rightChip.style.position = UnityEngine.UIElements.Position.Absolute;
+                rightChip.style.right = 8;
+                rightChip.style.bottom = 6;
+                rightChip.style.fontSize = 10.5f;
+                rightChip.style.unityFontStyleAndWeight = FontStyle.Bold;
+                rightChip.style.paddingLeft = rightChip.style.paddingRight = 7;
+                rightChip.style.paddingTop = rightChip.style.paddingBottom = 2;
+                rightChip.style.borderTopLeftRadius = rightChip.style.borderTopRightRadius =
+                    rightChip.style.borderBottomLeftRadius = rightChip.style.borderBottomRightRadius = 5;
+                rightChip.style.backgroundColor = new Color(0.06f, 0.16f, 0.17f, 0.88f);
+                rightChip.style.color = new Color(0.60f, 0.96f, 0.89f, 0.96f);
+                canvas.Add(rightChip);
+            }
+
+            return canvas;
+        }
+
+        private static void DrawModalityArtwork(Painter2D p, int mod, float w, float h)
+        {
+            Color teal = new Color(0.18f, 0.83f, 0.75f, 0.92f);
+            Color cyan = new Color(0.22f, 0.74f, 0.97f, 0.85f);
+            Color amber = new Color(0.98f, 0.75f, 0.18f, 0.92f);
+            Color gridStroke = new Color(0.20f, 0.30f, 0.40f, 0.55f);
+
+            static void DrawArcPolyline(Painter2D painter, Vector2 c, float r, float startRad, float endRad, int segs = 20)
+            {
+                painter.BeginPath();
+                for (int i = 0; i <= segs; i++)
+                {
+                    float a = Mathf.Lerp(startRad, endRad, i / (float)segs);
+                    Vector2 pt = new Vector2(c.x + Mathf.Cos(a) * r, c.y + Mathf.Sin(a) * r);
+                    if (i == 0) painter.MoveTo(pt);
+                    else painter.LineTo(pt);
+                }
+                painter.Stroke();
+            }
+
+            static void DrawArrowHead(Painter2D painter, Vector2 tip, Vector2 dir, float size, Color color)
+            {
+                Vector2 n = dir.normalized;
+                Vector2 perp = new Vector2(-n.y, n.x);
+                painter.fillColor = color;
+                painter.BeginPath();
+                painter.MoveTo(tip);
+                painter.LineTo(tip - n * size + perp * (size * 0.58f));
+                painter.LineTo(tip - n * size - perp * (size * 0.58f));
+                painter.ClosePath();
+                painter.Fill();
+            }
+
+            switch (mod)
+            {
+                case 1: // Optomotor: sinusoidal/square grating stripes + curved yaw rotation arrow
+                {
+                    float stripW = w * 0.64f;
+                    int cols = 28;
+                    float cw = stripW / cols;
+                    for (int i = 0; i < cols; i++)
+                    {
+                        float phase = (i / (float)cols) * Mathf.PI * 2f * 4.5f;
+                        float lum = 0.5f + 0.5f * Mathf.Cos(phase);
+                        p.fillColor = Color.Lerp(new Color(0.06f, 0.10f, 0.15f, 0.95f), new Color(0.35f, 0.88f, 0.82f, 0.52f), lum);
+                        p.BeginPath();
+                        float x0 = i * cw;
+                        p.MoveTo(new Vector2(x0, 0));
+                        p.LineTo(new Vector2(x0 + cw + 0.6f, 0));
+                        p.LineTo(new Vector2(x0 + cw + 0.6f, h));
+                        p.LineTo(new Vector2(x0, h));
+                        p.ClosePath();
+                        p.Fill();
+                    }
+
+                    Vector2 c = new Vector2(w * 0.82f, h * 0.52f);
+                    float r = Mathf.Min(h * 0.34f, w * 0.13f);
+                    p.lineWidth = 1.5f;
+                    p.strokeColor = new Color(0.32f, 0.46f, 0.60f, 0.8f);
+                    p.BeginPath();
+                    p.Arc(c, r, 0f, 360f);
+                    p.Stroke();
+
+                    p.strokeColor = teal;
+                    p.lineWidth = 2.2f;
+                    float a0 = -2.35f, a1 = -0.35f;
+                    DrawArcPolyline(p, c, r + 5f, a0, a1, 18);
+                    Vector2 tip = new Vector2(c.x + Mathf.Cos(a1) * (r + 5f), c.y + Mathf.Sin(a1) * (r + 5f));
+                    Vector2 tan = new Vector2(-Mathf.Sin(a1), Mathf.Cos(a1));
+                    DrawArrowHead(p, tip, tan, 6.5f, teal);
+
+                    p.fillColor = Color.white;
+                    p.BeginPath();
+                    p.Arc(c, 3.2f, 0f, 360f);
+                    p.Fill();
+                    break;
+                }
+
+                case 2: // Simple Stimuli: high-contrast vertical fixation bar + horizon dot cluster
+                {
+                    float hy = h * 0.76f;
+                    p.strokeColor = gridStroke;
+                    p.lineWidth = 1f;
+                    p.BeginPath();
+                    p.MoveTo(new Vector2(10f, hy));
+                    p.LineTo(new Vector2(w - 10f, hy));
+                    p.Stroke();
+
+                    float bx = w * 0.28f;
+                    float bw = 12f;
+                    float bt = h * 0.14f, bb = h * 0.80f;
+                    p.fillColor = new Color(0.93f, 0.97f, 1.0f, 0.94f);
+                    p.BeginPath();
+                    p.MoveTo(new Vector2(bx - bw * 0.5f, bt));
+                    p.LineTo(new Vector2(bx + bw * 0.5f, bt));
+                    p.LineTo(new Vector2(bx + bw * 0.5f, bb));
+                    p.LineTo(new Vector2(bx - bw * 0.5f, bb));
+                    p.ClosePath();
+                    p.Fill();
+
+                    p.strokeColor = teal;
+                    p.lineWidth = 1.2f;
+                    p.BeginPath();
+                    p.MoveTo(new Vector2(bx - 16f, bt)); p.LineTo(new Vector2(bx - 11f, bt));
+                    p.MoveTo(new Vector2(bx - 16f, bb)); p.LineTo(new Vector2(bx - 11f, bb));
+                    p.Stroke();
+
+                    Vector2[] dots =
+                    {
+                        new Vector2(0.56f, 0.48f), new Vector2(0.62f, 0.34f), new Vector2(0.65f, 0.60f),
+                        new Vector2(0.71f, 0.44f), new Vector2(0.76f, 0.30f), new Vector2(0.78f, 0.56f),
+                        new Vector2(0.84f, 0.42f), new Vector2(0.89f, 0.52f), new Vector2(0.60f, 0.68f)
+                    };
+                    float[] radii = { 4.8f, 3.4f, 4.0f, 5.4f, 3.0f, 4.4f, 3.8f, 3.2f, 2.8f };
+                    for (int i = 0; i < dots.Length; i++)
+                    {
+                        p.fillColor = i % 2 == 0 ? teal : new Color(0.82f, 0.92f, 0.98f, 0.9f);
+                        p.BeginPath();
+                        p.Arc(new Vector2(w * dots[i].x, h * dots[i].y), radii[i], 0f, 360f);
+                        p.Fill();
+                    }
+                    break;
+                }
+
+                case 3: // 2-Way / N-Object Choice + .glb: polar arena rings, origin vector, ±45° target beacons
+                {
+                    Vector2 c = new Vector2(w * 0.50f, h * 0.66f);
+                    float rOuter = Mathf.Min(h * 0.52f, w * 0.28f);
+                    p.lineWidth = 1f;
+                    p.strokeColor = gridStroke;
+                    DrawArcPolyline(p, c, rOuter * 0.55f, -Mathf.PI * 0.92f, -Mathf.PI * 0.08f, 20);
+                    DrawArcPolyline(p, c, rOuter, -Mathf.PI * 0.92f, -Mathf.PI * 0.08f, 24);
+
+                    Vector2 tLeft = c + new Vector2(-0.707f, -0.707f) * rOuter * 0.92f;
+                    Vector2 tRight = c + new Vector2(0.707f, -0.707f) * rOuter * 0.92f;
+
+                    p.strokeColor = new Color(0.18f, 0.83f, 0.75f, 0.35f);
+                    p.BeginPath();
+                    p.MoveTo(c); p.LineTo(tLeft);
+                    p.MoveTo(c); p.LineTo(tRight);
+                    p.Stroke();
+
+                    p.strokeColor = new Color(0.94f, 0.97f, 1f, 0.9f);
+                    p.lineWidth = 1.8f;
+                    Vector2 northTip = c + new Vector2(0f, -rOuter * 0.48f);
+                    p.BeginPath(); p.MoveTo(c); p.LineTo(northTip); p.Stroke();
+                    DrawArrowHead(p, northTip, new Vector2(0f, -1f), 5.5f, Color.white);
+
+                    p.fillColor = Color.white;
+                    p.BeginPath(); p.Arc(c, 3.6f, 0f, 360f); p.Fill();
+
+                    p.fillColor = teal;
+                    p.BeginPath(); p.Arc(tLeft, 6.2f, 0f, 360f); p.Fill();
+
+                    // Right beacon: crisp 3D diamond/cube prism
+                    float s = 6.8f;
+                    p.fillColor = amber;
+                    p.BeginPath();
+                    p.MoveTo(tRight + new Vector2(0, -s));
+                    p.LineTo(tRight + new Vector2(s, 0));
+                    p.LineTo(tRight + new Vector2(0, s));
+                    p.LineTo(tRight + new Vector2(-s, 0));
+                    p.ClosePath();
+                    p.Fill();
+                    break;
+                }
+
+                case 4: // Forest, Swarms & Kannadi: multi-tree canopy dots + aligned cohesive swarm vectors
+                {
+                    Vector2[] trees =
+                    {
+                        new Vector2(0.11f, 0.25f), new Vector2(0.18f, 0.74f), new Vector2(0.24f, 0.20f),
+                        new Vector2(0.80f, 0.24f), new Vector2(0.88f, 0.72f), new Vector2(0.74f, 0.78f)
+                    };
+                    foreach (var t in trees)
+                    {
+                        Vector2 tc = new Vector2(w * t.x, h * t.y);
+                        p.fillColor = new Color(0.10f, 0.42f, 0.36f, 0.55f);
+                        p.BeginPath(); p.Arc(tc, 9.5f, 0f, 360f); p.Fill();
+                        p.strokeColor = new Color(0.20f, 0.68f, 0.56f, 0.75f);
+                        p.lineWidth = 1.2f;
+                        p.BeginPath(); p.Arc(tc, 9.5f, 0f, 360f); p.Stroke();
+                    }
+
+                    Vector2[] agents =
+                    {
+                        new Vector2(0.34f, 0.66f), new Vector2(0.41f, 0.46f), new Vector2(0.45f, 0.72f),
+                        new Vector2(0.51f, 0.34f), new Vector2(0.54f, 0.56f), new Vector2(0.61f, 0.42f),
+                        new Vector2(0.64f, 0.66f), new Vector2(0.70f, 0.50f)
+                    };
+                    Vector2 flowDir = new Vector2(0.86f, -0.50f).normalized;
+                    for (int i = 0; i < agents.Length; i++)
+                    {
+                        bool peer = i == 4;
+                        Color col = peer ? amber : teal;
+                        Vector2 pos = new Vector2(w * agents[i].x, h * agents[i].y);
+                        Vector2 tip = pos + flowDir * (peer ? 13f : 10f);
+                        p.strokeColor = col;
+                        p.lineWidth = peer ? 2.2f : 1.6f;
+                        p.BeginPath(); p.MoveTo(pos - flowDir * 4f); p.LineTo(tip); p.Stroke();
+                        DrawArrowHead(p, tip, flowDir, peer ? 6f : 4.8f, col);
+                    }
+                    break;
+                }
+
+                case 5: // 3D-Scanned Landscape Mesh: perspective terrain mesh grid + AGL floor-tracking marker
+                {
+                    float horizonY = h * 0.24f;
+                    float bottomY = h * 0.92f;
+                    p.strokeColor = new Color(0.20f, 0.64f, 0.78f, 0.48f);
+                    p.lineWidth = 1.1f;
+
+                    for (int i = -3; i <= 3; i++)
+                    {
+                        float topX = w * 0.5f + i * (w * 0.065f);
+                        float botX = w * 0.5f + i * (w * 0.16f);
+                        p.BeginPath();
+                        p.MoveTo(new Vector2(topX, horizonY));
+                        p.LineTo(new Vector2(botX, bottomY));
+                        p.Stroke();
+                    }
+
+                    for (int r = 0; r < 4; r++)
+                    {
+                        float t = (r + 1) / 4.2f;
+                        float baseY = Mathf.Lerp(horizonY, bottomY, t * t);
+                        p.strokeColor = r == 2 ? teal : new Color(0.22f, 0.68f, 0.76f, 0.55f);
+                        p.lineWidth = r == 2 ? 1.5f : 1.1f;
+                        p.BeginPath();
+                        int steps = 20;
+                        for (int s = 0; s <= steps; s++)
+                        {
+                            float u = s / (float)steps;
+                            float x = Mathf.Lerp(w * 0.06f, w * 0.94f, u);
+                            float relief = Mathf.Sin(u * Mathf.PI * 3f + r * 0.9f) * (4.5f + r * 2.2f);
+                            Vector2 pt = new Vector2(x, baseY - relief);
+                            if (s == 0) p.MoveTo(pt);
+                            else p.LineTo(pt);
+                        }
+                        p.Stroke();
+                    }
+
+                    Vector2 craft = new Vector2(w * 0.54f, h * 0.25f);
+                    Vector2 ground = new Vector2(w * 0.54f, h * 0.67f);
+                    p.strokeColor = amber;
+                    p.lineWidth = 1.6f;
+                    p.BeginPath(); p.MoveTo(craft); p.LineTo(ground); p.Stroke();
+                    p.fillColor = amber;
+                    p.BeginPath(); p.Arc(craft, 4.2f, 0f, 360f); p.Fill();
+                    p.strokeColor = amber;
+                    p.BeginPath(); p.Arc(ground, 5.5f, 0f, 360f); p.Stroke();
+                    break;
+                }
+
+                case 6: // 360° Photosphere Panorama: horizon mountain/tree silhouette + N/E/S/W ticks
+                {
+                    float baseH = h * 0.76f;
+                    float[] xs = { 0f, 0.10f, 0.21f, 0.32f, 0.43f, 0.55f, 0.67f, 0.79f, 0.90f, 1.0f };
+                    float[] ys = { 0.56f, 0.42f, 0.52f, 0.28f, 0.48f, 0.34f, 0.54f, 0.38f, 0.50f, 0.44f };
+
+                    p.fillColor = new Color(0.11f, 0.25f, 0.32f, 0.85f);
+                    p.BeginPath();
+                    p.MoveTo(new Vector2(0, h));
+                    for (int i = 0; i < xs.Length; i++)
+                        p.LineTo(new Vector2(w * xs[i], h * ys[i]));
+                    p.LineTo(new Vector2(w, h));
+                    p.ClosePath();
+                    p.Fill();
+
+                    p.strokeColor = teal;
+                    p.lineWidth = 1.8f;
+                    p.BeginPath();
+                    for (int i = 0; i < xs.Length; i++)
+                    {
+                        Vector2 pt = new Vector2(w * xs[i], h * ys[i]);
+                        if (i == 0) p.MoveTo(pt);
+                        else p.LineTo(pt);
+                    }
+                    p.Stroke();
+
+                    p.strokeColor = new Color(0.45f, 0.62f, 0.78f, 0.65f);
+                    p.lineWidth = 1f;
+                    p.BeginPath();
+                    p.MoveTo(new Vector2(0, baseH));
+                    p.LineTo(new Vector2(w, baseH));
+                    for (int t = 1; t < 16; t++)
+                    {
+                        float tx = w * (t / 16f);
+                        float tickLen = (t % 4 == 2) ? 6f : 3f;
+                        p.MoveTo(new Vector2(tx, baseH - tickLen));
+                        p.LineTo(new Vector2(tx, baseH + 2f));
+                    }
+                    p.Stroke();
+                    break;
+                }
+
+                case 7: // Milky Way & Earth Night Sky: starfield + diagonal galactic band + horizon arc
+                {
+                    // Diagonal luminous Milky Way band
+                    p.lineWidth = h * 0.34f;
+                    p.strokeColor = new Color(0.22f, 0.48f, 0.78f, 0.18f);
+                    p.BeginPath();
+                    p.MoveTo(new Vector2(w * 0.08f, h * 0.86f));
+                    p.LineTo(new Vector2(w * 0.90f, h * 0.10f));
+                    p.Stroke();
+
+                    p.lineWidth = h * 0.14f;
+                    p.strokeColor = new Color(0.42f, 0.84f, 0.95f, 0.24f);
+                    p.BeginPath();
+                    p.MoveTo(new Vector2(w * 0.12f, h * 0.82f));
+                    p.LineTo(new Vector2(w * 0.86f, h * 0.14f));
+                    p.Stroke();
+
+                    for (int i = 0; i < 26; i++)
+                    {
+                        float sx = ((i * 37 + 13) % 97) / 97f * (w - 16f) + 8f;
+                        float sy = ((i * 53 + 29) % 83) / 83f * (h * 0.76f) + 5f;
+                        float sr = (i % 5 == 0) ? 2.3f : (i % 3 == 0 ? 1.6f : 1.1f);
+                        p.fillColor = (i % 5 == 0) ? new Color(0.75f, 0.96f, 1f, 0.95f) : new Color(0.85f, 0.91f, 0.98f, 0.72f);
+                        p.BeginPath();
+                        p.Arc(new Vector2(sx, sy), sr, 0f, 360f);
+                        p.Fill();
+                    }
+
+                    p.strokeColor = teal;
+                    p.lineWidth = 1.6f;
+                    p.BeginPath();
+                    for (int s = 0; s <= 20; s++)
+                    {
+                        float u = s / 20f;
+                        float hx = u * w;
+                        float hy = h * 0.88f - Mathf.Sin(u * Mathf.PI) * (h * 0.13f);
+                        if (s == 0) p.MoveTo(new Vector2(hx, hy));
+                        else p.LineTo(new Vector2(hx, hy));
+                    }
+                    p.Stroke();
+                    break;
+                }
+
+                case 8: // Continental Satellite Terrain (RWT): smooth topographic contour lines + scale bar
+                {
+                    Vector2[] peaks = { new Vector2(w * 0.34f, h * 0.50f), new Vector2(w * 0.66f, h * 0.44f) };
+                    for (int pk = 0; pk < peaks.Length; pk++)
+                    {
+                        for (int ring = 1; ring <= 4; ring++)
+                        {
+                            float rx = ring * (w * 0.068f) * (pk == 0 ? 1.1f : 0.92f);
+                            float ry = ring * (h * 0.115f);
+                            p.strokeColor = ring == 1 ? teal : new Color(0.18f, 0.72f, 0.68f, Mathf.Lerp(0.75f, 0.25f, (ring - 1) / 3f));
+                            p.lineWidth = ring == 1 ? 1.6f : 1.1f;
+                            p.BeginPath();
+                            int segs = 28;
+                            for (int s = 0; s <= segs; s++)
+                            {
+                                float a = (s / (float)segs) * Mathf.PI * 2f;
+                                float warp = 1f + 0.14f * Mathf.Sin(a * 3f + pk * 1.7f) + 0.08f * Mathf.Cos(a * 2f);
+                                Vector2 pt = peaks[pk] + new Vector2(Mathf.Cos(a) * rx * warp, Mathf.Sin(a) * ry * warp);
+                                if (s == 0) p.MoveTo(pt);
+                                else p.LineTo(pt);
+                            }
+                            p.Stroke();
+                        }
+                    }
+
+                    // Scale bar ticks in bottom-right
+                    float sx0 = w - 76f, sx1 = w - 12f, sy = h - 18f;
+                    p.strokeColor = new Color(0.72f, 0.94f, 0.90f, 0.9f);
+                    p.lineWidth = 1.5f;
+                    p.BeginPath();
+                    p.MoveTo(new Vector2(sx0, sy - 3f)); p.LineTo(new Vector2(sx0, sy));
+                    p.LineTo(new Vector2(sx1, sy)); p.LineTo(new Vector2(sx1, sy - 3f));
+                    p.Stroke();
+                    break;
+                }
+
+                default: // Modality 9: Heading, Gain & Auto-Trim: circular compass ring + confidence sector + mean vector
+                {
+                    Vector2 c = new Vector2(w * 0.42f, h * 0.50f);
+                    float r = Mathf.Min(h * 0.37f, w * 0.18f);
+
+                    // Confidence sector wedge around -55° (NNE)
+                    float meanAng = -1.10f, halfSpan = 0.42f;
+                    p.fillColor = new Color(0.18f, 0.83f, 0.75f, 0.22f);
+                    p.BeginPath();
+                    p.MoveTo(c);
+                    for (int s = 0; s <= 14; s++)
+                    {
+                        float a = Mathf.Lerp(meanAng - halfSpan, meanAng + halfSpan, s / 14f);
+                        p.LineTo(c + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r);
+                    }
+                    p.ClosePath();
+                    p.Fill();
+
+                    p.strokeColor = new Color(0.32f, 0.48f, 0.62f, 0.85f);
+                    p.lineWidth = 1.4f;
+                    p.BeginPath();
+                    p.Arc(c, r, 0f, 360f);
+                    for (int t = 0; t < 8; t++)
+                    {
+                        float a = t * Mathf.PI * 0.25f;
+                        Vector2 dir = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+                        p.MoveTo(c + dir * (r - 3.5f));
+                        p.LineTo(c + dir * (r + 2.5f));
+                    }
+                    p.Stroke();
+
+                    Vector2 vecTip = c + new Vector2(Mathf.Cos(meanAng), Mathf.Sin(meanAng)) * (r * 0.88f);
+                    p.strokeColor = teal;
+                    p.lineWidth = 2.4f;
+                    p.BeginPath(); p.MoveTo(c); p.LineTo(vecTip); p.Stroke();
+                    DrawArrowHead(p, vecTip, new Vector2(Mathf.Cos(meanAng), Mathf.Sin(meanAng)), 6.2f, teal);
+
+                    // Auto-trim baseline balance gauge on right
+                    float gx = w * 0.76f, gy = h * 0.52f, gw = w * 0.14f;
+                    p.strokeColor = gridStroke;
+                    p.lineWidth = 1.5f;
+                    p.BeginPath();
+                    p.MoveTo(new Vector2(gx - gw, gy)); p.LineTo(new Vector2(gx + gw, gy));
+                    p.MoveTo(new Vector2(gx, gy - 10f)); p.LineTo(new Vector2(gx, gy + 10f));
+                    p.Stroke();
+                    p.fillColor = cyan;
+                    p.BeginPath(); p.Arc(new Vector2(gx, gy), 4f, 0f, 360f); p.Fill();
+                    break;
+                }
+            }
         }
 
         private Label SessionLabel(string text, string css)

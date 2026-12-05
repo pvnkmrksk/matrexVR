@@ -134,8 +134,11 @@ namespace ConfigurationUI
         private Button StudioButton(string text, string icon, Action action, string css = null)
         {
             string displayText = text;
-            if (icon == "plus" && !string.IsNullOrEmpty(displayText) && displayText.StartsWith("+ ", StringComparison.Ordinal))
-                displayText = displayText.Substring(2);
+            if (!string.IsNullOrEmpty(icon) && !string.IsNullOrEmpty(displayText))
+            {
+                while (displayText.StartsWith("+ ", StringComparison.Ordinal))
+                    displayText = displayText.Substring(2).TrimStart();
+            }
             var button = Button("", action, css);
             button.AddToClassList("studio-button");
             if (!string.IsNullOrEmpty(icon)) button.Add(new WorkbenchIcon(icon));
@@ -181,10 +184,10 @@ namespace ConfigurationUI
                 else OpenSequenceSteps();
             }, area == WorkbenchArea.Experiment ? "nav-active" : null);
             experimentNav.name = "open-sequence";
-            experimentNav.tooltip = "Choose an experiment preset ①, arrange sequence steps ②, and edit schema-aligned step details ③.";
+            experimentNav.tooltip = "Choose an experiment preset (1), arrange sequence steps (2), and edit step details (3).";
             if (area == WorkbenchArea.Experiment)
             {
-                string stageTag = currentStage == ExperimentStage.Presets ? "①" : currentStage == ExperimentStage.Steps ? "②" : "③";
+                string stageTag = currentStage == ExperimentStage.Presets ? "1" : currentStage == ExperimentStage.Steps ? "2" : "3";
                 var stageBadge = new Label(stageTag) { pickingMode = PickingMode.Ignore };
                 stageBadge.AddToClassList("nav-stage-pill");
                 experimentNav.Add(stageBadge);
@@ -277,7 +280,7 @@ namespace ConfigurationUI
             {
                 currentStage = ExperimentStage.Steps;
                 var stepperActions = Row();
-                var changePresetBtn = StudioButton("Presets ①…", "overview", OpenExperimentPresets, "quiet");
+                var changePresetBtn = StudioButton("Presets", "overview", OpenExperimentPresets, "quiet");
                 changePresetBtn.name = "open-experiment-presets";
                 changePresetBtn.tooltip = "Browse the 9 publication modality presets and ready-made sequence starters.";
                 stepperActions.Add(changePresetBtn);
@@ -287,7 +290,7 @@ namespace ConfigurationUI
                 saveVarBtn.tooltip = "Save an independent copy of this sequence under UserConfigs/.";
                 stepperActions.Add(saveVarBtn);
 
-                var seqJsonBtn = StudioButton("{ } sequence.json", "code", () => { RequireApplied(); jsonMode = true; BuildContent(); }, "quiet");
+                var seqJsonBtn = StudioButton("JSON", "code", () => { RequireApplied(); jsonMode = true; BuildContent(); }, "quiet");
                 seqJsonBtn.name = "open-json-editor";
                 seqJsonBtn.tooltip = "Inspect or edit lossless sequence.json text directly.";
                 stepperActions.Add(seqJsonBtn);
@@ -333,7 +336,7 @@ namespace ConfigurationUI
             if (selected.SchemaId != "system" && selected.SchemaId != "sequence")
                 top.Add(EditorPresetButton(selected));
 
-            var jsonBtn = StudioButton(selected == Workspace.System ? "{ } system.json" : "JSON", "code", () =>
+            var jsonBtn = StudioButton("JSON", "code", () =>
             {
                 RequireApplied();
                 jsonMode = true;
@@ -420,6 +423,7 @@ namespace ConfigurationUI
 
             // 2. Sequence Steps Section Header + Add Step CTA
             var stepsHeader = Row("sequence-stats");
+            stepsHeader.style.maxWidth = StyleKeyword.None;
             stepsHeader.style.justifyContent = Justify.SpaceBetween;
             stepsHeader.style.marginTop = 4;
             stepsHeader.style.marginBottom = 8;
@@ -428,12 +432,8 @@ namespace ConfigurationUI
             leftStats.style.flexWrap = Wrap.Wrap;
             var eyebrow = new Label("Sequence Steps");
             eyebrow.AddToClassList("ui-card-title");
-            eyebrow.style.marginRight = 8;
+            eyebrow.style.marginRight = 10;
             leftStats.Add(eyebrow);
-
-            var keyBadge = new Label("sequences[]");
-            keyBadge.AddToClassList("schema-key-badge");
-            leftStats.Add(keyBadge);
 
             leftStats.Add(Pill(BuilderSteps.Count + (BuilderSteps.Count == 1 ? " step" : " steps"), "accent"));
             var total = Pill(SequenceDuration() + " total");
@@ -450,9 +450,9 @@ namespace ConfigurationUI
             stepsHeader.Add(leftStats);
 
             var headerBtns = Row();
-            var addBtn = StudioButton("+ Add Step…", "plus", () => ShowBlockLibrary(), "primary");
+            var addBtn = StudioButton("Add Step…", "plus", () => ShowBlockLibrary(), "primary");
             addBtn.name = "add-sequence-step";
-            addBtn.tooltip = "Choose a stimulus configuration from any of the 9 modalities to append to sequences[].";
+            addBtn.tooltip = "Choose a stimulus configuration from any of the 9 modalities to append to this sequence.";
             headerBtns.Add(addBtn);
             stepsHeader.Add(headerBtns);
             scroll.Add(stepsHeader);
@@ -471,6 +471,7 @@ namespace ConfigurationUI
                     virtualizationMethod = CollectionVirtualizationMethod.FixedHeight
                 };
                 blockList.AddToClassList("block-list");
+                blockList.style.maxWidth = StyleKeyword.None;
                 blockList.style.flexGrow = 0;
                 blockList.style.height = Math.Min(4, Math.Max(1, BuilderSteps.Count)) * 148;
                 scroll.Add(blockList);
@@ -499,17 +500,20 @@ namespace ConfigurationUI
             {
                 var emptyCard = WorkbenchComponents.SectionCard(
                     "No steps in this sequence yet",
-                    "Add a stimulus step from the 9-modality library or load a ready-made preset from Stage ①.",
-                    "sequence");
+                    "Add a stimulus step from the 9-modality library or load a ready-made preset.",
+                    "sequence",
+                    wide: true);
+                emptyCard.style.maxWidth = StyleKeyword.None;
                 var emptyActions = Row();
-                emptyActions.Add(StudioButton("+ Add First Step…", "plus", () => ShowBlockLibrary(), "primary"));
-                emptyActions.Add(StudioButton("Browse 9-Modality Presets ①", "overview", OpenExperimentPresets, "quiet"));
+                emptyActions.Add(StudioButton("Add First Step…", "plus", () => ShowBlockLibrary(), "primary"));
+                emptyActions.Add(StudioButton("Browse Presets", "overview", OpenExperimentPresets, "quiet"));
                 emptyCard.Add(emptyActions);
                 scroll.Add(emptyCard);
             }
 
             // 4. Unclipped Compact Step Schema Host (used when width < 1440px so nothing clips!)
             sequenceCompactHost = new VisualElement { name = "sequence-compact-host" };
+            sequenceCompactHost.style.maxWidth = StyleKeyword.None;
             sequenceCompactHost.style.display = DisplayStyle.None;
             scroll.Add(sequenceCompactHost);
         }
@@ -525,9 +529,31 @@ namespace ConfigurationUI
                 return;
             }
 
+            var doc = BlockDocument(index);
+            JObject config = doc?.Root as JObject;
+            double stepSeconds = Math.Max(0, ExperimentBlocks.EffectiveDuration(config, ExperimentBlocks.Number(step["duration"])));
+            double totalSeconds = Math.Max(0.001, SequenceTotalSeconds());
+            float ratio = Mathf.Clamp01((float)(stepSeconds / totalSeconds));
+
             var card = new VisualElement();
             card.AddToClassList("block-card");
+            card.style.position = UnityEngine.UIElements.Position.Relative;
+            card.style.overflow = Overflow.Hidden;
             holder.Add(card);
+
+            var durationTrack = new VisualElement { pickingMode = PickingMode.Ignore };
+            durationTrack.style.position = UnityEngine.UIElements.Position.Absolute;
+            durationTrack.style.left = 0;
+            durationTrack.style.right = 0;
+            durationTrack.style.bottom = 0;
+            durationTrack.style.height = 3;
+            durationTrack.style.backgroundColor = new Color(0.14f, 0.20f, 0.28f, 0.75f);
+            var durationFill = new VisualElement { pickingMode = PickingMode.Ignore };
+            durationFill.style.width = Length.Percent(Mathf.Max(5f, ratio * 100f));
+            durationFill.style.height = Length.Percent(100);
+            durationFill.style.backgroundColor = new Color(0.18f, 0.83f, 0.75f, 0.90f);
+            durationTrack.Add(durationFill);
+            card.Add(durationTrack);
 
             var heading = Row("block-heading");
             card.Add(heading);
@@ -568,15 +594,14 @@ namespace ConfigurationUI
             heading.Add(IconButton("copy", "Duplicate block", () => DuplicateBlock(index)));
             heading.Add(IconButton("trash", "Remove block", () => RemoveBlock(index)));
 
-            var doc = BlockDocument(index);
-            JObject config = doc?.Root as JObject;
             var description = new Label(BlockDescription(step, config));
             description.AddToClassList("block-description");
             card.Add(description);
 
             var bottom = Row("block-bottom");
             card.Add(bottom);
-            bottom.Add(Pill(ExperimentBlocks.Time(ExperimentBlocks.EffectiveDuration(config, ExperimentBlocks.Number(step["duration"]))), "accent"));
+            string shareText = BuilderSteps.Count > 1 ? $" · {Mathf.RoundToInt(ratio * 100f)}%" : "";
+            bottom.Add(Pill(ExperimentBlocks.Time(stepSeconds) + shareText, "accent"));
             if (ExperimentBlocks.Phased(config)) bottom.Add(Pill("Phased timeline", "muted-pill"));
             if (ExperimentBlocks.Flag(step["autoTrim"])) bottom.Add(Pill("Auto-trim ON", "accent"));
             int sharedUses = SharedStepUsageCount(doc);
@@ -587,9 +612,9 @@ namespace ConfigurationUI
             bottom.Add(reference);
 
             bottom.Add(IconButton("file", "Replace config", () => ShowBlockLibrary(index)));
-            var editDetailsBtn = StudioButton("Step Details ③ →", "settings", () => EditBlock(index), "primary");
+            var editDetailsBtn = StudioButton("Step Details →", "settings", () => EditBlock(index), "primary");
             editDetailsBtn.name = "edit-step-details-" + index;
-            editDetailsBtn.tooltip = "Edit config";
+            editDetailsBtn.tooltip = "Open Step Details";
             bottom.Add(editDetailsBtn);
 
             card.RegisterCallback<PointerDownEvent>(_ =>
@@ -822,12 +847,12 @@ namespace ConfigurationUI
 
             bool narrowInspector = !compactInline;
             var openDetailsBtn = StudioButton(
-                narrowInspector ? "Edit Step Details ③ →" : "Edit Step Precise Details ③ →",
+                "Step Details →",
                 "settings",
                 () => OpenStepDetails(blockIndex),
                 "primary");
             openDetailsBtn.name = "edit-selected-step-details";
-            openDetailsBtn.tooltip = "Open Stage ③ to configure this step's stimulus, 3D objects, sky, populations, and closed-loop motion.";
+            openDetailsBtn.tooltip = "Open Step Details to configure this step's stimulus, 3D objects, sky, populations, and closed-loop motion.";
             openDetailsBtn.style.marginBottom = 8;
             if (narrowInspector) openDetailsBtn.style.width = Length.Percent(100);
             container.Add(openDetailsBtn);
@@ -839,19 +864,22 @@ namespace ConfigurationUI
             static VisualElement FitInspectorRow(VisualElement row, bool narrow, bool stacked = false)
             {
                 if (!narrow || row == null) return row;
+                row.style.width = Length.Percent(100);
+                row.style.maxWidth = StyleKeyword.None;
                 var lhs = row.Q(className: "ui-form-label");
                 var rhs = row.Q(className: "ui-form-control");
                 if (stacked)
                 {
                     row.style.flexDirection = FlexDirection.Column;
                     row.style.alignItems = Align.Stretch;
-                    if (lhs != null) { lhs.style.minWidth = 0; lhs.style.marginRight = 0; lhs.style.marginBottom = 4; }
+                    if (lhs != null) { lhs.style.minWidth = 0; lhs.style.width = Length.Percent(100); lhs.style.marginRight = 0; lhs.style.marginBottom = 4; }
                     if (rhs != null) { rhs.style.width = Length.Percent(100); rhs.style.justifyContent = Justify.FlexStart; }
                 }
                 else
                 {
-                    if (lhs != null) { lhs.style.minWidth = 0; lhs.style.flexGrow = 1; lhs.style.flexShrink = 1; lhs.style.marginRight = 8; }
-                    if (rhs != null) { rhs.style.flexShrink = 0; }
+                    row.style.justifyContent = Justify.SpaceBetween;
+                    if (lhs != null) { lhs.style.minWidth = 84; lhs.style.flexGrow = 1; lhs.style.flexShrink = 1; lhs.style.marginRight = 10; }
+                    if (rhs != null) { rhs.style.flexShrink = 0; rhs.style.justifyContent = Justify.FlexEnd; }
                 }
                 return row;
             }
@@ -880,7 +908,7 @@ namespace ConfigurationUI
             container.Add(FitInspectorRow(WorkbenchComponents.FormRow(
                 "Environment",
                 sceneDropdown,
-                compactInline ? "World scene loaded for this step" : null,
+                null,
                 new[] { "sequences", idxStr, "sceneName" },
                 ConfigSchema.Child(itemSchema, "sceneName"),
                 compact: !compactInline), narrowInspector, stacked: true));
@@ -893,12 +921,12 @@ namespace ConfigurationUI
                 $"step-{idxStr}-duration",
                 "s",
                 v => StudioEdit(Workspace.Sequence, r => r["sequences"][blockIndex]["duration"] = v, false),
-                inputWidth: narrowInspector ? 70f : 78f);
+                inputWidth: narrowInspector ? 80f : 86f);
             if (phased) durationInput.SetEnabled(false);
             container.Add(FitInspectorRow(WorkbenchComponents.FormRow(
                 "Step duration",
                 durationInput,
-                phased ? "Owned by active pre/stimulus/post phase timeline" : null,
+                phased ? "Owned by phase timeline" : null,
                 new[] { "sequences", idxStr, "duration" },
                 ConfigSchema.Child(itemSchema, "duration"),
                 compact: !compactInline), narrowInspector));
@@ -910,7 +938,7 @@ namespace ConfigurationUI
                 $"step-{idxStr}-gain",
                 "×",
                 v => StudioEdit(Workspace.Sequence, r => r["sequences"][blockIndex]["gain"] = v, false),
-                inputWidth: narrowInspector ? 70f : 78f);
+                inputWidth: narrowInspector ? 80f : 86f);
             container.Add(FitInspectorRow(WorkbenchComponents.FormRow(
                 "Closed-loop gain",
                 gainInput,
@@ -1025,7 +1053,7 @@ namespace ConfigurationUI
                     bool open = !expandedSections.Contains("collapse-" + compactKey);
                     var cardHandle = WorkbenchComponents.SchemaSectionCard(
                         $"Selected Step {(clampedIndex + 1):00} · {BlockCaption(compactStep)}",
-                        $"sequences[{clampedIndex}]",
+                        null,
                         isExpanded: open,
                         onToggleExpand: expanded =>
                         {
@@ -1036,6 +1064,7 @@ namespace ConfigurationUI
                         icon: "settings",
                         wide: true,
                         name: compactKey);
+                    cardHandle.Root.style.maxWidth = StyleKeyword.None;
                     PopulateSelectedBlockControls(cardHandle.Body, compactStep, clampedIndex, compactInline: true);
                     sequenceCompactHost.Add(cardHandle.Root);
                 }
@@ -1054,14 +1083,30 @@ namespace ConfigurationUI
             inspector.Add(new Label($"{BuilderSteps.Count} {(BuilderSteps.Count == 1 ? "step" : "steps")} · {(Workspace.System.Root["configs"] as JArray)?.Count ?? 0} VR rigs"));
             var loopSummary = Pill("", "accent");
             inspector.Add(loopSummary);
-            BindViewState(loopSummary, () => loopSummary.text = ExperimentBlocks.Flag(Workspace.Sequence.Root["loop"], true) ? "LOOP ON · repeating" : "ONE PASS");
+            BindViewState(loopSummary, () => loopSummary.text = ExperimentBlocks.Flag(Workspace.Sequence.Root["loop"], true) ? "Loops continuously" : "Single pass");
 
             if (selected == Workspace.Sequence && BuilderSteps.Count > 0 && Block(clampedIndex) is JObject step)
             {
-                var stepHeading = WorkbenchComponents.GroupEyebrow($"SELECTED STEP {(clampedIndex + 1):00} · sequences[{clampedIndex}]");
+                var stepHeading = WorkbenchComponents.GroupEyebrow($"SELECTED STEP {(clampedIndex + 1):00} OF {BuilderSteps.Count:00}");
                 inspector.Add(stepHeading);
                 var titleLbl = new Label(BlockCaption(step)) { name = "selected-block-title" };
                 inspector.Add(titleLbl);
+
+                var stepConfig = BlockDocument(clampedIndex)?.Root as JObject;
+                string stepScene = (string)step["sceneName"] ?? "Choice";
+                int stepModality = InferStepModality(step, stepConfig);
+                double stepSecs = ExperimentBlocks.EffectiveDuration(stepConfig, ExperimentBlocks.Number(step["duration"]));
+                var stepVisual = CreateModalityVisualCanvas(
+                    stepModality,
+                    stepScene,
+                    80f,
+                    "visual-stage-canvas",
+                    ExperimentBlocks.HumanSceneName(stepScene),
+                    ExperimentBlocks.Time(stepSecs));
+                stepVisual.name = "inspector-step-visual";
+                stepVisual.style.marginBottom = 8;
+                inspector.Add(stepVisual);
+
                 PopulateSelectedBlockControls(inspector, step, clampedIndex, compactInline: false);
             }
             else if (selected != Workspace.System)
@@ -1073,9 +1118,9 @@ namespace ConfigurationUI
                 if (off) inspector.Add(Pill(Pretty(activePhase) + " OFF", "muted-pill"));
                 inspector.Add(new Label(off ? "Saved settings are inactive for this phase." : ExperimentBlocks.Describe(payload)) { name = "config-effects" });
                 int uses = SharedStepUsageCount(selected);
-                inspector.Add(Pill(uses > 1 ? $"SHARED · {uses} steps" : uses == 1 ? "Linked to 1 step" : "Unlinked file", uses != 1 ? "warm-pill" : "accent"));
+                inspector.Add(Pill(uses > 1 ? $"Shared · {uses} steps" : uses == 1 ? "Linked to 1 step" : "Unlinked file", uses != 1 ? "warm-pill" : "accent"));
                 if (uses > 1) inspector.Add(new Label("Edits affect every step sharing this JSON file. Make an independent copy to diverge."));
-                inspector.Add(StudioButton("← Back to Sequence Steps ②", "sequence", OpenSequenceSteps));
+                inspector.Add(StudioButton("← All Steps", "sequence", OpenSequenceSteps));
             }
             else
             {
@@ -1244,7 +1289,7 @@ namespace ConfigurationUI
 
         private Button PresetMembershipButton(string reference, bool saved, Action refresh)
         {
-            var button = StudioButton(saved ? "Saved in presets" : "+ Save to presets", saved ? null : "plus", () =>
+            var button = StudioButton(saved ? "Saved in presets" : "Save to presets", saved ? null : "plus", () =>
             {
                 ExperimentPresetLibrary.SetSaved(RuntimePaths.ConfigRoot, reference, !saved);
                 refresh();
@@ -1252,7 +1297,7 @@ namespace ConfigurationUI
             button.name = saved ? "remove-experiment-preset" : "add-experiment-preset";
             button.tooltip = saved
                 ? "Remove this stimulus from your saved preset list. The JSON file and sequence steps are kept."
-                : "Bookmark this stimulus configuration in My Presets for quick reuse.";
+                : "Bookmark this stimulus configuration in Saved Presets for quick reuse.";
             return button;
         }
 
@@ -1323,7 +1368,7 @@ namespace ConfigurationUI
             scenes.formatSelectedValueCallback = s => $"{ExperimentBlocks.HumanSceneName(s)} ({s})";
             scenes.formatListItemCallback = s => $"{ExperimentBlocks.HumanSceneName(s)} ({s})";
 
-            var insert = StudioButton(replace.HasValue ? "Use for this step" : "+ Add step", "plus", () =>
+            var insert = StudioButton(replace.HasValue ? "Use for this step" : "Add step", "plus", () =>
             {
                 if (chosen != null) AddPresetBlock(chosen, scenes.value, replace);
             }, "primary");
@@ -1369,7 +1414,7 @@ namespace ConfigurationUI
                 preview.Clear();
                 insert.SetEnabled(false);
                 if (category.value == myPresets && saved.Count == 0)
-                    preview.Add(new Label("No bookmarked step presets yet. Open any step's details and click '+ Save to presets', or choose 'All' to browse shipped stimuli."));
+                    preview.Add(new Label("No bookmarked step presets yet. Open any step's details and click 'Save to presets', or choose 'All' to browse shipped stimuli."));
                 else if (visible.Count > 0)
                     list.SetSelection(0);
             }
@@ -1460,7 +1505,7 @@ namespace ConfigurationUI
                 UpdateList();
                 SelectReference(key);
             }
-            custom.Add(StudioButton("Load path", "file", () => LoadCustomBlock(source.value), "quiet"));
+            custom.Add(StudioButton("Load custom path", "file", () => LoadCustomBlock(source.value), "quiet"));
             custom.Add(StudioButton("Browse…", "file", () => BrowseFile("Open step stimulus JSON", "json", p =>
             {
                 source.SetValueWithoutNotify(p);

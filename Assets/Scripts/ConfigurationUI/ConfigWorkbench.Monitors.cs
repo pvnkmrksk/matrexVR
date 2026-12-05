@@ -15,11 +15,12 @@ namespace ConfigurationUI
             JObject Rig() => (JObject)Workspace.System.Root["configs"][index];
 
             var card = WorkbenchComponents.SectionCard(
-                "Multi-Monitor Enclosure Calibration",
+                $"{id} · Multi-Monitor Enclosure",
                 "Map each camera face to a native-resolution display output.",
                 "monitor-array",
-                wide: false,
+                wide: true,
                 name: "monitor-calibration-" + id);
+            card.style.maxWidth = StyleKeyword.None;
             parent.Add(card);
 
             var shapeChoices = new List<string> { "Triangular prism · 3 faces", "Cuboid · 4 faces" };
@@ -28,7 +29,7 @@ namespace ConfigurationUI
                 name = "monitor-shape-" + id,
                 tooltip = "Triangular prism uses three 120° horizontal views (F/L/R); Cuboid uses four 90° views (F/L/R/B)."
             };
-            shape.style.width = 220;
+            shape.style.width = 240;
             card.Add(WorkbenchComponents.FormRow("Enclosure geometry", shape, compact: true));
 
             var plan = new MonitorCalibrationDiagram { name = "monitor-plan-" + id };

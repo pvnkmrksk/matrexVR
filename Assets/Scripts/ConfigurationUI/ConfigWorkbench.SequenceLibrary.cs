@@ -145,7 +145,7 @@ namespace ConfigurationUI
                 0)
             {
                 name = "sequence-starter-choice",
-                tooltip = "Choose a complete experiment sequence. Loading opens Stage ② (Sequence Steps) for review before starting."
+                tooltip = "Choose a complete experiment sequence. Loading opens Sequence Steps for review before starting."
             };
             dialog.Add(chooser);
 
@@ -164,7 +164,7 @@ namespace ConfigurationUI
             var actions = Row("sequence-starter-actions");
             dialog.Add(actions);
 
-            var galleryBtn = StudioButton("Visual Gallery ①…", "overview", () =>
+            var galleryBtn = StudioButton("Preset Gallery", "overview", () =>
             {
                 CloseModal();
                 OpenExperimentPresets();
@@ -177,7 +177,7 @@ namespace ConfigurationUI
             custom.name = "sequence-starter-custom";
             actions.Add(custom);
 
-            var load = StudioButton("Load & view steps ②", "sequence", () =>
+            var load = StudioButton("Load & Edit Steps", "sequence", () =>
             {
                 RequireApplied();
                 var preset = starters[Math.Clamp(chooser.index, 0, starters.Count - 1)];
