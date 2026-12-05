@@ -65,6 +65,7 @@ public static class ConfigurationUXValidation
             Check(JsonNumberStepper.Step(new JRaw(test[0]), test[1], 1).ToString() == test[2], "Exact spin arithmetic: " + test[0]);
         var system = JObject.Parse(File.ReadAllText(Path.Combine(Application.streamingAssetsPath, "Templates/system_config.template.json")));
         system["targetDisplay"] = 0; system["telemetry"]["enabled"] = false; system["overheadCamera"]["enabled"] = false;
+        system["apparatusConfiguration"] = new JObject { ["version"] = 1, ["configured"] = true, ["presentation"] = "led", ["launchInstalledTrackers"] = false };
         File.WriteAllText(Path.Combine(Application.streamingAssetsPath, "system_config.json"), system.ToString());
         string payload = "{\"objects\":[],\"closedLoopOrientation\":false,\"closedLoopPosition\":false,\"resetPositionOnStart\":false,\"resetRotationOnStart\":false,\"autopilotEnabled\":true,\"autopilotSpeed\":7,\"uniformSkyColor\":{\"r\":0.12,\"g\":0.12,\"b\":0.12,\"extension\":\"retain\"},\"nightSky\":{\"enabled\":false},\"headingReference\":{\"enabled\":true,\"windowSeconds\":30,\"startOffsetSeconds\":0,\"measureDuringPresentation\":false,\"saveAs\":\"short-observation\"},\"futureSetting\":{\"precise\":1.2345678901234567890123456789,\"enabled\":true}}";
         File.WriteAllText(Path.Combine(Application.streamingAssetsPath, "ux-test.json"), payload);

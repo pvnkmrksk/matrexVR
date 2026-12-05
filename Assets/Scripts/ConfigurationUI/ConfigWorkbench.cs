@@ -683,7 +683,7 @@ namespace ConfigurationUI
                     catch(Exception error) { failure=error; }
                     if(failure!=null)
                     {
-                        if(!startAfter||onPrepared!=null)PreparationFailed(failure);
+                        if(!startAfter||onPrepared!=null||DesktopQuickStart.IsQuickStart(Workspace))PreparationFailed(failure);
                         else{CompanionWarning(failure.GetBaseException().Message);PrepareRunMetadata();StartAfterPreviousRecording();}
                         yield break;
                     }
