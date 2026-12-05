@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
@@ -72,8 +73,6 @@ namespace ConfigurationUI
             pos["radius"] = rRaw;
             pos["angle"] = aRaw;
             pos["height"] = hRaw;
-            // ChoiceController.Position.HasExplicitCoordinates() overrides radius/angle when x, y, z are all non-null.
-            // Null out x/y/z so polar coordinates govern runtime placement while keeping canonical Choice schema shape.
             pos["x"] = JValue.CreateNull();
             pos["y"] = JValue.CreateNull();
             pos["z"] = JValue.CreateNull();
@@ -103,8 +102,6 @@ namespace ConfigurationUI
             }
             else if (obj["position"] is JObject pos)
             {
-                // ChoiceController.Position uses Cartesian when x/y/z (or x/z in CaptureAuthoredTargets) are non-null,
-                // and polar {radius, angle, height} when x/y/z are null or omitted.
                 bool hasExplicitCartesian = (HasFiniteScalar(pos["x"]) && HasFiniteScalar(pos["y"]) && HasFiniteScalar(pos["z"]))
                     || (HasFiniteScalar(pos["x"]) && HasFiniteScalar(pos["z"]));
                 if (hasExplicitCartesian)
@@ -156,30 +153,26 @@ namespace ConfigurationUI
 
         private void BuildChoiceArenaMap(VisualElement parent, JObject payload, string[] prefix, string unitShort, Action<int> onJumpToObject)
         {
-            var card = new VisualElement { name = "choice-arena-map" };
-            card.AddToClassList("arena-map-card");
-            parent.Add(card);
+            var headerActions = Row();
+            headerActions.Add(Pill("0° = +Z North · +90° = +X East", "muted-pill"));
 
-            var head = Row("property-card-header");
-            card.Add(head);
-            head.Add(new WorkbenchIcon("overview"));
-            var title = new Label("2D Choice Arena Map (Top-Down)");
-            title.AddToClassList("property-card-title");
-            head.Add(title);
-            head.Add(Pill("0° = +Z North · +90° = +X East", "muted-pill"));
-
-            var editObjectsBtn = StudioButton("Edit Objects & Sky", "palette", () => { settingsTab = "Appearance"; BuildContent(); }, "quiet");
-            editObjectsBtn.name = "arena-map-open-objects";
-            editObjectsBtn.tooltip = "Switch to Objects & Sky to add targets, change 3D models, or edit surface colors.";
-            head.Add(editObjectsBtn);
+            var card = PersistentSchemaCard(
+                parent,
+                "choice-arena-map",
+                "2D Top-Down Arena Map",
+                "objects[].position",
+                defaultExpanded: true,
+                icon: "overview",
+                headerActions: headerActions,
+                name: "choice-arena-map");
 
             var layout = Row("arena-map-layout");
-            card.Add(layout);
+            card.Body.Add(layout);
 
             var hits = new List<ArenaMarkerHit>();
             var canvas = new VisualElement { name = "choice-arena-canvas" };
             canvas.AddToClassList("arena-map-canvas");
-            canvas.tooltip = "Top-down arena view centered on (0, 0). Click any object marker to jump to its inspector card.";
+            canvas.tooltip = "Top-down arena view centered on (0, 0). Click any marker to jump to and expand its object card below.";
             layout.Add(canvas);
 
             var summary = new VisualElement { name = "choice-arena-summary" };
@@ -217,7 +210,6 @@ namespace ConfigurationUI
                 double niceMax = NiceArenaRadius(maxWorldR * 1.18);
                 float pxPerUnit = (float)(maxPlotR / niceMax);
 
-                // Radar rings (0.5× and 1.0× niceMax)
                 painter.lineWidth = 1f;
                 foreach (float frac in new[] { 0.5f, 1.0f })
                 {
@@ -227,7 +219,6 @@ namespace ConfigurationUI
                     painter.Stroke();
                 }
 
-                // N/S & E/W axes
                 painter.strokeColor = new Color(0.20f, 0.28f, 0.36f, 0.65f);
                 painter.BeginPath();
                 painter.MoveTo(new Vector2(center.x, center.y - maxPlotR - 6f));
@@ -236,7 +227,6 @@ namespace ConfigurationUI
                 painter.LineTo(new Vector2(center.x + maxPlotR + 6f, center.y));
                 painter.Stroke();
 
-                // Animal origin + heading arrow
                 Vector2 animalPos = new Vector2(center.x + (float)startX * pxPerUnit, center.y - (float)startZ * pxPerUnit);
                 if (!randomYaw)
                 {
@@ -255,7 +245,6 @@ namespace ConfigurationUI
                 painter.Arc(animalPos, 4.5f, 0f, 360f);
                 painter.Fill();
 
-                // Object markers (suppress drawing hundreds if forest clutter > 40; plot up to 48 cleanly)
                 int drawLimit = Math.Min(objs.Count, 48);
                 for (int i = 0; i < drawLimit; i++)
                 {
@@ -274,7 +263,7 @@ namespace ConfigurationUI
                         painter.Stroke();
                     }
 
-                    Color markerColor = en ? new Color(0.18f, 0.83f, 0.75f, 0.92f) : new Color(0.42f, 0.50f, 0.58f, 0.45f);
+                    Color markerColor = en ? new Color(0.18f, 0.83f, 0.75f, 0.92f) : new Color(0.42f, 0.50f, 0.58f, 0.55f);
                     if (en && o["appearance"] is JObject app && ExperimentBlocks.Flag(app["enabled"]) && app["color"] is JObject col)
                     {
                         markerColor = new Color(
@@ -298,17 +287,16 @@ namespace ConfigurationUI
                 }
             };
 
-            // Compass labels on canvas
             var northLbl = new Label("N (+Z · 0°)") { pickingMode = PickingMode.Ignore };
             northLbl.style.position = UnityEngine.UIElements.Position.Absolute;
             northLbl.style.top = 4; northLbl.style.left = 8; northLbl.style.fontSize = 10;
-            northLbl.style.color = new Color(0.58f, 0.70f, 0.82f);
+            northLbl.style.color = new Color(0.64f, 0.75f, 0.86f);
             canvas.Add(northLbl);
 
             var scaleLbl = new Label { name = "choice-arena-scale-label", pickingMode = PickingMode.Ignore };
             scaleLbl.style.position = UnityEngine.UIElements.Position.Absolute;
             scaleLbl.style.bottom = 4; scaleLbl.style.right = 8; scaleLbl.style.fontSize = 10;
-            scaleLbl.style.color = new Color(0.58f, 0.70f, 0.82f);
+            scaleLbl.style.color = new Color(0.64f, 0.75f, 0.86f);
             canvas.Add(scaleLbl);
 
             canvas.RegisterCallback<PointerDownEvent>(evt =>
@@ -341,53 +329,72 @@ namespace ConfigurationUI
                     ArenaGeometryMath.ResolveObjectPlanarPose(item, out double ox, out _, out double oz, out _, out _, out double ow, out _);
                     maxWorldR = Math.Max(maxWorldR, Math.Sqrt(ox * ox + oz * oz) + ow * 0.5);
                 }
-                scaleLbl.text = $"Outer ring: {NiceArenaRadius(maxWorldR * 1.18):0.##} {unitShort}";
+                double ringR = NiceArenaRadius(maxWorldR * 1.18);
+                scaleLbl.text = $"Outer ring: {ringR:0.##} {unitShort}";
+                card.SetSummary(objs.Count == 0
+                    ? $"Environment only · {unitShort}"
+                    : $"{objs.Count} {(objs.Count == 1 ? "object" : "objects")} · Ring {ringR:0.##} {unitShort}");
 
                 var poseText = new Label(randomYaw
-                    ? $"Animal start: ({startX:0.##}, {startZ:0.##}) {unitShort} · Random starting yaw"
-                    : $"Animal start: ({startX:0.##}, {startZ:0.##}) {unitShort} · Heading {startYaw:0.#}°");
+                    ? $"Animal origin: ({startX:0.##}, {startZ:0.##}) {unitShort} · Random starting yaw"
+                    : $"Animal origin: ({startX:0.##}, {startZ:0.##}) {unitShort} · Heading {startYaw:0.#}°");
                 poseText.AddToClassList("quiet-hint");
                 summary.Add(poseText);
 
                 if (objs.Count == 0)
                 {
-                    var empty = new Label("Environment-only world (0 discrete objects). Open Objects & Sky to place bars, spheres, scene prefabs, or .glb models.");
+                    var empty = new Label("Environment-only world (0 discrete objects). Use Scene Objects below to add bars, spheres, prefabs, or .glb models.");
                     empty.AddToClassList("quiet-hint");
                     summary.Add(empty);
                 }
                 else if (objs.Count > 12)
                 {
                     var grouped = objs.OfType<JObject>()
-                        .GroupBy(o => !string.IsNullOrWhiteSpace((string)o["modelPath"]) ? System.IO.Path.GetFileName((string)o["modelPath"]) : ((string)o["type"] ?? "Object"))
+                        .GroupBy(o => !string.IsNullOrWhiteSpace((string)o["modelPath"]) ? Path.GetFileName((string)o["modelPath"]) : ((string)o["type"] ?? "Object"))
                         .Select(g => $"{g.Key} × {g.Count()}");
                     summary.Add(Pill($"{objs.Count} scenery objects ({string.Join(", ", grouped.Take(4))})", "accent"));
-                    var hint = new Label("Large scenery array plotted on the radar map. Open Objects & Sky to inspect or edit individual items.");
+                    var hint = new Label("Large scenery array plotted on the radar map. Expand Scene Objects below to inspect individual items.");
                     hint.AddToClassList("quiet-hint");
                     summary.Add(hint);
                 }
                 else
                 {
-                    var chips = Row();
-                    chips.style.flexWrap = Wrap.Wrap;
-                    summary.Add(chips);
+                    var table = new VisualElement();
+                    table.AddToClassList("arena-target-table");
+                    summary.Add(table);
                     for (int i = 0; i < objs.Count; i++)
                     {
                         if (!(objs[i] is JObject o)) continue;
                         int idx = i;
-                        ArenaGeometryMath.ResolveObjectPlanarPose(o, out _, out _, out _, out double r, out double ang, out _, out bool en);
+                        ArenaGeometryMath.ResolveObjectPlanarPose(o, out _, out double yH, out _, out double r, out double ang, out _, out bool en);
                         string kind = !string.IsNullOrWhiteSpace((string)o["modelPath"])
-                            ? System.IO.Path.GetFileNameWithoutExtension((string)o["modelPath"])
+                            ? Path.GetFileNameWithoutExtension((string)o["modelPath"]) + " (.glb)"
                             : ((string)o["type"] ?? "Object");
-                        var chip = StudioButton($"{(idx + 1):00} · {kind} · {ang:+0.#;-0.#;0}° · {r:0.##} {unitShort}", "object",
-                            () => onJumpToObject?.Invoke(idx), en ? "quiet" : null);
-                        chip.tooltip = $"Click to edit Object {idx + 1} ({kind}) in Objects & Sky.";
-                        chips.Add(chip);
+
+                        var rowBtn = new VisualElement { name = "arena-target-row-" + idx };
+                        rowBtn.AddToClassList("arena-target-row");
+                        rowBtn.tooltip = $"Click to jump to and expand Object {(idx + 1):00} ({kind}).";
+
+                        var numLbl = new Label((idx + 1).ToString("00"));
+                        numLbl.AddToClassList("arena-target-index");
+                        rowBtn.Add(numLbl);
+
+                        var nameLbl = new Label(kind + (en ? "" : " (off)"));
+                        nameLbl.AddToClassList("arena-target-name");
+                        rowBtn.Add(nameLbl);
+
+                        var coordsLbl = new Label($"θ = {ang:+0.#;-0.#;0}° · r = {r:0.##} {unitShort} · h = {yH:0.##}");
+                        coordsLbl.AddToClassList("arena-target-coords");
+                        rowBtn.Add(coordsLbl);
+
+                        rowBtn.RegisterCallback<ClickEvent>(_ => onJumpToObject?.Invoke(idx));
+                        table.Add(rowBtn);
                     }
                 }
                 canvas.MarkDirtyRepaint();
             }
 
-            BindViewState(card, RebuildSummary);
+            BindViewState(card.Root, RebuildSummary);
         }
 
         private static double NiceArenaRadius(double raw)

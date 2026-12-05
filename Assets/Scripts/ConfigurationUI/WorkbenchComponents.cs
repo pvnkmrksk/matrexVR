@@ -15,14 +15,21 @@ namespace ConfigurationUI
         public VisualElement Body { get; }
         public Label SummaryChip { get; }
         public Toggle EnableSwitch { get; }
+        private readonly Action<bool> syncEnabledVisuals;
 
         public SchemaCardHandle(VisualElement root, VisualElement header, VisualElement body, Label summaryChip, Toggle enableSwitch)
+            : this(root, header, body, summaryChip, enableSwitch, null)
+        {
+        }
+
+        internal SchemaCardHandle(VisualElement root, VisualElement header, VisualElement body, Label summaryChip, Toggle enableSwitch, Action<bool> syncEnabledVisuals)
         {
             Root = root;
             Header = header;
             Body = body;
             SummaryChip = summaryChip;
             EnableSwitch = enableSwitch;
+            this.syncEnabledVisuals = syncEnabledVisuals;
         }
 
         public void SetSummary(string text)
@@ -30,6 +37,11 @@ namespace ConfigurationUI
             if (SummaryChip == null) return;
             SummaryChip.text = text ?? "";
             SummaryChip.style.display = string.IsNullOrWhiteSpace(text) ? DisplayStyle.None : DisplayStyle.Flex;
+        }
+
+        public void SetEnabledState(bool enabled)
+        {
+            syncEnabledVisuals?.Invoke(enabled);
         }
     }
 
@@ -213,7 +225,18 @@ namespace ConfigurationUI
 
             card.Add(header);
             card.Add(body);
-            return new SchemaCardHandle(card, header, body, summaryChip, enableSwitch);
+            return new SchemaCardHandle(card, header, body, summaryChip, enableSwitch, next =>
+            {
+                enabledState = next;
+                card.EnableInClassList("is-disabled", !enabledState);
+                if (enableSwitch != null)
+                {
+                    enableSwitch.SetValueWithoutNotify(enabledState);
+                    enableSwitch.EnableInClassList("is-on", enabledState);
+                }
+                if (chevron != null)
+                    chevron.style.rotate = new Rotate(new Angle(expanded && enabledState ? 90f : 0f, AngleUnit.Degree));
+            });
         }
 
         public static SchemaItemHandle SchemaAccordionItem(
@@ -737,6 +760,185 @@ namespace ConfigurationUI
                 row.Add(cell);
             }
             return row;
+        }
+
+        internal SchemaCardHandle PersistentSchemaCard(
+            VisualElement parent,
+            string sectionId,
+            string title,
+            string schemaKey,
+            bool defaultExpanded,
+            string icon = null,
+            string summaryText = null,
+            bool? isEnabled = null,
+            Action<bool> onToggleEnabled = null,
+            VisualElement headerActions = null,
+            bool wide = false,
+            string name = null,
+            string tooltip = null)
+        {
+            string stateKey = (selected?.Path ?? "doc") + "|card|" + sectionId;
+            string closedKey = stateKey + ":closed";
+            bool expanded = defaultExpanded ? !expandedSections.Contains(closedKey) : expandedSections.Contains(stateKey);
+
+            var handle = WorkbenchComponents.SchemaSectionCard(
+                title: title,
+                schemaKey: schemaKey,
+                isExpanded: expanded,
+                onToggleExpand: next =>
+                {
+                    if (defaultExpanded)
+                    {
+                        if (next) expandedSections.Remove(closedKey);
+                        else expandedSections.Add(closedKey);
+                    }
+                    else
+                    {
+                        if (next) expandedSections.Add(stateKey);
+                        else expandedSections.Remove(stateKey);
+                    }
+                },
+                summaryText: summaryText,
+                icon: icon,
+                isEnabled: isEnabled,
+                onToggleEnabled: onToggleEnabled != null ? (Action<bool>)(next =>
+                {
+                    if (next)
+                    {
+                        expandedSections.Remove(closedKey);
+                        expandedSections.Add(stateKey);
+                    }
+                    onToggleEnabled(next);
+                }) : null,
+                headerActions: headerActions,
+                wide: wide,
+                name: name,
+                tooltip: tooltip);
+            parent.Add(handle.Root);
+            return handle;
+        }
+
+        internal SchemaItemHandle PersistentAccordionItem(
+            VisualElement parent,
+            string itemId,
+            int zeroBasedIndex,
+            string title,
+            string summaryText,
+            bool defaultExpanded,
+            Action onMoveUp = null,
+            Action onMoveDown = null,
+            Action onDuplicate = null,
+            Action onRemove = null,
+            bool? isEnabled = null,
+            Action<bool> onToggleEnabled = null,
+            string name = null)
+        {
+            string stateKey = (selected?.Path ?? "doc") + "|item|" + itemId;
+            string closedKey = stateKey + ":closed";
+            bool expanded = defaultExpanded ? !expandedSections.Contains(closedKey) : expandedSections.Contains(stateKey);
+
+            var handle = WorkbenchComponents.SchemaAccordionItem(
+                zeroBasedIndex: zeroBasedIndex,
+                title: title,
+                summaryText: summaryText,
+                isExpanded: expanded,
+                onToggleExpand: next =>
+                {
+                    if (defaultExpanded)
+                    {
+                        if (next) expandedSections.Remove(closedKey);
+                        else expandedSections.Add(closedKey);
+                    }
+                    else
+                    {
+                        if (next) expandedSections.Add(stateKey);
+                        else expandedSections.Remove(stateKey);
+                    }
+                },
+                onMoveUp: onMoveUp,
+                onMoveDown: onMoveDown,
+                onDuplicate: onDuplicate,
+                onRemove: onRemove,
+                isEnabled: isEnabled,
+                onToggleEnabled: onToggleEnabled,
+                name: name);
+            parent.Add(handle.Root);
+            return handle;
+        }
+
+        internal VisualElement BoundOptionalText(
+            ConfigDocument doc,
+            string[] parts,
+            string placeholder,
+            Action<string> onCommit,
+            Action onClear,
+            string name = null,
+            string tooltip = null,
+            float width = 204f)
+        {
+            string CurrentText()
+            {
+                var tok = ConfigDocument.At(doc.Root, parts);
+                return tok != null && tok.Type != JTokenType.Null ? tok.ToString() : "";
+            }
+
+            var wrap = new VisualElement();
+            wrap.AddToClassList("ui-optional-field");
+
+            string initial = CurrentText();
+            var input = new TextField
+            {
+                name = name ?? ("opt-text-" + string.Join("-", parts)),
+                value = initial,
+                isDelayed = true,
+                tooltip = tooltip ?? ""
+            };
+            input.style.width = width;
+            input.textEdition.placeholder = string.IsNullOrEmpty(placeholder) ? "Scene default" : placeholder;
+
+            Button clearBtn = null;
+            clearBtn = new Button(() => Guard(() =>
+            {
+                RequireApplied();
+                input.SetValueWithoutNotify("");
+                MarkEditorCommitted(input, "");
+                if (clearBtn != null) clearBtn.style.display = DisplayStyle.None;
+                onClear?.Invoke();
+            }))
+            {
+                text = "×",
+                tooltip = "Restore default"
+            };
+            clearBtn.AddToClassList("ui-optional-clear");
+            clearBtn.style.display = string.IsNullOrEmpty(initial) ? DisplayStyle.None : DisplayStyle.Flex;
+
+            BindDelayedText(input, entered =>
+            {
+                string trimmed = entered ?? "";
+                if (string.IsNullOrWhiteSpace(trimmed) && onClear != null)
+                {
+                    input.SetValueWithoutNotify("");
+                    MarkEditorCommitted(input, "");
+                    clearBtn.style.display = DisplayStyle.None;
+                    onClear();
+                }
+                else
+                {
+                    clearBtn.style.display = string.IsNullOrEmpty(trimmed) ? DisplayStyle.None : DisplayStyle.Flex;
+                    onCommit?.Invoke(trimmed);
+                }
+            });
+
+            BindViewState(wrap, () =>
+            {
+                string cur = CurrentText();
+                RefreshBoundText(input, cur);
+                clearBtn.style.display = string.IsNullOrEmpty(cur) ? DisplayStyle.None : DisplayStyle.Flex;
+            });
+
+            wrap.Add(input);
+            wrap.Add(clearBtn);
+            return wrap;
         }
     }
 }

@@ -16,8 +16,8 @@
     --border-subtle: rgba(148, 163, 184, 0.10);
     --border-input: rgb(51, 68, 86);
     --text-primary: rgb(241, 245, 249);
-    --text-secondary: rgb(148, 163, 184);
-    --text-muted: rgb(100, 116, 139);
+    --text-secondary: rgb(156, 172, 192);
+    --text-muted: rgb(142, 160, 180);
     --accent-solid: rgb(13, 148, 136);
     --accent-hover: rgb(15, 118, 110);
     --accent-bright: rgb(45, 212, 191);
@@ -51,7 +51,7 @@
 .navigation-toggle { margin-right: 10px; }
 .identity { width: 152px; flex-shrink: 0; }
 .brand { font-size: 17px; -unity-font-style: bold; letter-spacing: 0; color: rgb(241, 245, 249); }
-.brand-detail { color: rgb(100, 116, 139); font-size: 10px; letter-spacing: 0; margin-top: 1px; }
+.brand-detail { color: rgb(142, 160, 180); font-size: 10px; letter-spacing: 0; margin-top: 1px; }
 .page-location {
     flex-grow: 1; flex-basis: 0;
     color: rgb(148, 163, 184); font-size: 13px;
@@ -90,7 +90,7 @@
 }
 .sidebar .unity-scroll-view__content-container { min-height: 100%; }
 .sidebar .nav-heading {
-    color: rgb(100, 116, 139); font-size: 10px; -unity-font-style: bold;
+    color: rgb(142, 160, 180); font-size: 10px; -unity-font-style: bold;
     letter-spacing: 0.4px; margin: 16px 10px 6px;
 }
 .sidebar #navigation-title { margin-top: 2px; }
@@ -189,8 +189,8 @@ Button.hierarchy-step.is-completed .hierarchy-step-badge {
 .hierarchy-step-text { flex-direction: column; align-items: flex-start; }
 .hierarchy-step-title { font-size: 12px; -unity-font-style: bold; color: rgb(203, 213, 225); padding: 0; margin: 0; }
 Button.hierarchy-step.is-selected .hierarchy-step-title { color: rgb(241, 245, 249); }
-.hierarchy-step-sub { font-size: 10px; color: rgb(138, 156, 176); padding: 0; margin: 1px 0 0; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.hierarchy-connector { color: rgb(100, 116, 139); font-size: 13px; margin: 0 6px; -unity-text-align: middle-center; }
+.hierarchy-step-sub { font-size: 10px; color: rgb(148, 166, 186); padding: 0; margin: 1px 0 0; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hierarchy-connector { color: rgb(142, 160, 180); font-size: 13px; margin: 0 6px; -unity-text-align: middle-center; }
 .hierarchy-stepper-spacer { flex-grow: 1; min-width: 8px; }
 .hierarchy-stepper-actions { flex-direction: row; align-items: center; }
 
@@ -726,7 +726,10 @@ Button.tab-active { background-color: rgba(45, 212, 191, 0.14); color: rgb(153, 
 }
 .is-on .switch-track { background-color: rgb(13, 148, 136); border-color: rgb(45, 212, 191); }
 .is-on .switch-knob { left: 18px; background-color: rgb(255, 255, 255); }
-.workbench .studio-switch:disabled { opacity: 0.52; }
+.workbench .studio-switch:disabled { opacity: 1; }
+.workbench .studio-switch:disabled .unity-toggle__text { color: rgb(148, 164, 182); }
+.workbench .studio-switch:disabled .switch-track { background-color: rgb(22, 30, 40); border-color: rgb(44, 58, 74); }
+.workbench .studio-switch:disabled .switch-knob { background-color: rgb(136, 152, 170); }
 
 /* Visibility matrix compact toggle cells */
 .visibility-cell-switch .switch-track { width: 20px; height: 20px; border-radius: 4px; }
@@ -757,7 +760,7 @@ Button.tab-active { background-color: rgba(45, 212, 191, 0.14); color: rgb(153, 
 .workbench .unity-base-dropdown__item:hover,
 .unity-base-dropdown__item--selected { background-color: rgba(45, 212, 191, 0.16); color: rgb(153, 246, 228); }
 
-.workbench .studio-setting:disabled { opacity: 0.55; }
+.workbench .studio-setting:disabled { opacity: 1; }
 .workbench .studio-setting:disabled .setting-title,
 .workbench .studio-setting:disabled .unity-base-field__input { color: rgb(156, 174, 194); }
 
@@ -1177,7 +1180,7 @@ Button.sky-mode-tile.is-active > .sky-mode-tile-title { color: rgb(153, 246, 228
 .field-controls, .field-value { flex-grow: 1; flex-basis: 0; min-width: 0; }
 .field-actions { flex-shrink: 0; margin-left: 8px; }
 .field-actions > Button { flex-shrink: 0; }
-.field-actions > Button:disabled { opacity: 0.4; }
+.field-actions > Button:disabled { opacity: 1; color: rgb(148, 164, 182); }
 .field-value > Button { margin-left: 0; }
 .field-value > .property-choice, .field-value > .property-text, .field-value > .property-path,
 .field-value > .asset-picker-control { min-width: 0; max-width: 100%; flex-shrink: 1; margin-left: 0; }
@@ -1250,3 +1253,111 @@ Button.desktop-back-button { background-color: rgba(13, 148, 136, 0.22); color: 
 .narrow-layout .object-visual-row { flex-direction: column; flex-wrap: nowrap; align-items: stretch; }
 .narrow-layout .object-main-controls { flex-grow: 0; flex-basis: auto; min-width: 0; margin-right: 0; }
 .narrow-layout .object-preview-slot { align-self: flex-start; margin-top: 8px; }
+
+/* ─── Stage 3 Step Details: Context Bar, Phase Schema Bar & Progressive Cards ─── */
+.step-context-bar {
+    flex-direction: row; align-items: center; flex-wrap: wrap;
+    margin: 0 0 10px; padding: 8px 14px; max-width: 1120px; min-height: 44px;
+    background-color: rgb(16, 22, 30);
+    border-width: 1px; border-color: rgb(36, 49, 64); border-radius: 9px;
+}
+.step-context-nav { flex-direction: row; align-items: center; margin-right: 10px; flex-shrink: 0; }
+.step-switcher-dropdown { width: 256px; max-width: 320px; margin: 0 4px; }
+.step-switcher-dropdown .unity-base-field__label { display: none; }
+.step-context-identity { flex-direction: row; align-items: center; flex-grow: 1; flex-basis: 180px; min-width: 140px; margin-right: 8px; }
+.step-context-identity > #config-title { min-width: 110px; max-width: 320px; flex-grow: 1; margin: 0 4px 0 0; }
+.step-context-identity > #config-title > .unity-base-field__input {
+    font-size: 14px; -unity-font-style: bold; height: 30px; min-height: 30px;
+    background-color: rgb(13, 18, 25); border-color: rgb(42, 58, 74); padding: 2px 8px; border-radius: 6px;
+    color: rgb(241, 245, 249);
+}
+.step-context-actions { flex-direction: row; align-items: center; flex-wrap: wrap; }
+
+.unlinked-step-banner {
+    flex-direction: row; align-items: center; flex-wrap: wrap;
+    margin: 0 0 10px; padding: 10px 14px; max-width: 960px;
+    background-color: rgb(34, 28, 16);
+    border-width: 1px; border-left-width: 3px; border-color: rgb(138, 98, 32); border-radius: 8px;
+}
+.unlinked-step-banner-text { flex-grow: 1; flex-basis: 240px; font-size: 12px; color: rgb(253, 224, 155); white-space: normal; margin-right: 12px; }
+
+.phase-schema-bar {
+    flex-direction: row; align-items: center; flex-wrap: wrap;
+    margin: 0 0 12px; padding: 6px 12px; max-width: 960px; min-height: 42px;
+    background-color: rgb(16, 22, 30);
+    border-width: 1px; border-color: rgb(36, 49, 64); border-radius: 9px;
+}
+Button.phase-node {
+    flex-direction: row; align-items: center; height: 32px; min-height: 32px;
+    padding: 4px 12px; margin: 2px 0;
+    background-color: rgb(21, 29, 39); border-width: 1px; border-color: rgb(44, 60, 78); border-radius: 6px;
+}
+Button.phase-node:hover { background-color: rgb(26, 36, 48); border-color: rgb(68, 96, 122); }
+Button.phase-node.is-selected {
+    background-color: rgba(45, 212, 191, 0.14); border-color: rgb(45, 212, 191); border-width: 2px; padding: 3px 11px;
+}
+Button.phase-node.is-selected > Label { color: rgb(241, 245, 249); -unity-font-style: bold; }
+Button.phase-node.is-off > Label { color: rgb(148, 164, 182); }
+.phase-arrow { color: rgb(142, 160, 180); font-size: 12px; margin: 0 8px; }
+.phase-schema-spacer { flex-grow: 1; min-width: 8px; }
+
+/* 2D Arena Target Table */
+.arena-target-table { flex-direction: column; align-items: stretch; margin-top: 6px; }
+.arena-target-row {
+    flex-direction: row; align-items: center; justify-content: space-between;
+    min-height: 34px; padding: 4px 10px; margin-bottom: 4px;
+    background-color: rgb(16, 22, 30); border-width: 1px; border-color: rgb(36, 49, 64); border-radius: 6px;
+}
+.arena-target-row:hover { background-color: rgb(26, 36, 48); border-color: rgb(45, 212, 191); }
+.arena-target-index { font-size: 11px; -unity-font-style: bold; color: rgb(94, 234, 212); width: 26px; flex-shrink: 0; }
+.arena-target-name { font-size: 12px; -unity-font-style: bold; color: rgb(241, 245, 249); flex-grow: 1; flex-basis: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-right: 8px; }
+.arena-target-coords { font-size: 11px; color: rgb(164, 180, 198); margin-right: 8px; white-space: nowrap; }
+
+/* 2-Column Split for Expanded Object & Sky Cards */
+.object-card-split,
+.sky-card-split { flex-direction: row; align-items: flex-start; flex-wrap: wrap; }
+.object-card-form,
+.sky-card-form { flex-grow: 1; flex-basis: 420px; min-width: 280px; margin-right: 16px; }
+.object-preview-compact { width: 220px; min-width: 200px; flex-shrink: 0; margin-top: 4px; }
+.object-preview-compact .edit-rendered-preview { width: 220px; height: 200px; min-height: 200px; max-height: 200px; margin-top: 0; }
+.sky-preview-compact { width: 260px; min-width: 220px; flex-shrink: 0; margin-top: 4px; }
+.sky-preview-compact .edit-rendered-preview { width: 260px; height: 146px; min-height: 146px; max-height: 146px; margin-top: 0; }
+
+/* Sensory Cue Preset Tiles (Rugosity / Forest Floor) */
+.cue-preset-grid { flex-direction: row; flex-wrap: wrap; margin: 6px 0 10px; }
+Button.cue-preset-tile {
+    flex-grow: 1; flex-basis: 180px; min-width: 168px; min-height: 62px; height: auto;
+    flex-direction: column; align-items: flex-start; justify-content: center;
+    padding: 8px 12px; margin: 0 8px 8px 0;
+    background-color: rgb(16, 22, 30); border-width: 1px; border-color: rgb(40, 56, 72); border-radius: 8px;
+}
+Button.cue-preset-tile:hover { background-color: rgb(26, 36, 48); border-color: rgb(62, 90, 114); }
+Button.cue-preset-tile.is-selected {
+    background-color: rgba(45, 212, 191, 0.12); border-color: rgb(45, 212, 191); border-width: 2px; padding: 7px 11px;
+}
+.cue-preset-title { font-size: 12px; -unity-font-style: bold; color: rgb(241, 245, 249); white-space: normal; margin-bottom: 2px; -unity-text-align: upper-left; }
+Button.cue-preset-tile.is-selected > .cue-preset-title { color: rgb(153, 246, 228); }
+.cue-preset-sub { font-size: 11px; color: rgb(156, 172, 192); white-space: normal; -unity-text-align: upper-left; }
+
+/* Full Schema Inspector & Custom Extensions Browser */
+.schema-browser-toolbar {
+    flex-direction: row; align-items: center; flex-wrap: wrap;
+    padding: 6px 0 10px; border-bottom-width: 1px; border-bottom-color: rgba(148, 163, 184, 0.12); margin-bottom: 4px;
+}
+.schema-browser-search { width: 240px; min-width: 150px; margin: 0 12px 0 0; }
+.schema-browser-search .unity-base-field__label { min-width: 0; width: auto; margin-right: 6px; }
+.schema-browser-row {
+    flex-direction: row; align-items: center; justify-content: space-between;
+    min-height: 40px; padding: 6px 4px;
+    border-bottom-width: 1px; border-bottom-color: rgba(148, 163, 184, 0.10);
+}
+.schema-browser-meta { flex-direction: column; flex-grow: 1; flex-basis: 200px; min-width: 140px; margin-right: 14px; }
+.schema-browser-key-row { flex-direction: row; align-items: center; flex-wrap: wrap; }
+.schema-browser-title { font-size: 12px; -unity-font-style: bold; color: rgb(241, 245, 249); margin-right: 6px; }
+.schema-browser-controls { flex-direction: row; align-items: center; justify-content: flex-end; flex-shrink: 0; flex-wrap: wrap; }
+
+.narrow-layout .object-card-split,
+.narrow-layout .sky-card-split { flex-direction: column; flex-wrap: nowrap; align-items: stretch; }
+.narrow-layout .object-card-form,
+.narrow-layout .sky-card-form { flex-grow: 0; flex-basis: auto; min-width: 0; margin-right: 0; }
+.narrow-layout .step-switcher-dropdown { width: 196px; }

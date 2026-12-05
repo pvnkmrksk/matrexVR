@@ -166,13 +166,25 @@ namespace ConfigurationUI
         private static string ExtractVisibleLabel(VisualElement target, out VisualElement settingOwner)
         {
             settingOwner = target;
-            while (settingOwner != null && !settingOwner.ClassListContains("studio-setting") && !settingOwner.ClassListContains("ui-form-row"))
+            while (settingOwner != null &&
+                   !settingOwner.ClassListContains("studio-setting") &&
+                   !settingOwner.ClassListContains("ui-form-row") &&
+                   !settingOwner.ClassListContains("schema-browser-row"))
+            {
                 settingOwner = settingOwner.parent;
+            }
 
             if (target.ClassListContains("studio-setting") || target.ClassListContains("setting-title") || target.ClassListContains("help-badge") ||
-                target.ClassListContains("ui-form-row") || target.ClassListContains("ui-form-label-title"))
+                target.ClassListContains("ui-form-row") || target.ClassListContains("ui-form-label-title") ||
+                target.ClassListContains("schema-browser-row") || target.ClassListContains("schema-browser-title"))
+            {
                 return settingOwner?.Q<Label>(className: "ui-form-label-title")?.text
+                    ?? settingOwner?.Q<Label>(className: "schema-browser-title")?.text
                     ?? settingOwner?.Q<Label>(className: "setting-title")?.text ?? "";
+            }
+
+            if (target.ClassListContains("schema-card-header"))
+                return target.Q<Label>(className: "schema-card-title")?.text ?? "";
 
             if (target is Button button)
             {
@@ -183,6 +195,7 @@ namespace ConfigurationUI
             var ownLabel = target.Q<Label>(className: "unity-base-field__label") ?? target.Q<Label>(className: "ui-form-label-title") ?? target.Q<Label>();
             if (ownLabel != null && !string.IsNullOrWhiteSpace(ownLabel.text)) return ownLabel.text;
             return settingOwner?.Q<Label>(className: "ui-form-label-title")?.text
+                ?? settingOwner?.Q<Label>(className: "schema-browser-title")?.text
                 ?? settingOwner?.Q<Label>(className: "setting-title")?.text ?? "";
         }
 

@@ -114,7 +114,8 @@ Button.apparatus-face > .apparatus-face-slot { font-size: 9px; color: rgb(148, 1
 }
 .apparatus-strip-tile > Label { font-size: 16px; color: rgb(153, 246, 228); }
 .apparatus-strip-tile > .apparatus-face-slot { font-size: 9px; color: rgb(148, 163, 184); }
-.apparatus-strip-tile.inactive-tile { opacity: 0.30; }
+.apparatus-strip-tile.inactive-tile { background-color: rgb(14, 20, 26); border-color: rgb(32, 46, 58); }
+.apparatus-strip-tile.inactive-tile > Label { color: rgb(142, 160, 180); }
 
 .apparatus-note.inactive-note { display: none; }
 
