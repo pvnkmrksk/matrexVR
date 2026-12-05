@@ -147,11 +147,31 @@ namespace ConfigurationUI
                 return label;
             }
 
+            bool IsCustomName(string name) => !string.IsNullOrEmpty(name) && entries.All(item => item.Name != name);
             var document = selected;
             var row = Row("asset-picker-control");
             var picker = new DropdownField(labels, 0) { name = "choice-asset-" + string.Join("-", parts) };
             picker.SetValueWithoutNotify(LabelFor(current));
             row.Add(picker);
+
+            var customInput = new TextField
+            {
+                value = IsCustomName(current) ? current : "",
+                isDelayed = true,
+                name = "choice-custom-inline-" + string.Join("-", parts)
+            };
+            customInput.AddToClassList("property-text");
+            customInput.style.minWidth = 120;
+            customInput.style.flexGrow = 1;
+            customInput.style.marginLeft = 6;
+            customInput.style.display = IsCustomName(current) ? DisplayStyle.Flex : DisplayStyle.None;
+            customInput.textEdition.placeholder = "Registered asset name";
+            BindDelayedText(customInput, entered =>
+            {
+                string trimmed = (entered ?? "").Trim();
+                if (!string.IsNullOrEmpty(trimmed)) assign(new JValue(trimmed));
+            });
+            row.Add(customInput);
 
             void EditName()
             {
@@ -172,15 +192,33 @@ namespace ConfigurationUI
             picker.RegisterValueChangedCallback(evt => Guard(() =>
             {
                 RequireApplied();
-                if (evt.newValue == custom) { EditName(); return; }
+                if (evt.newValue == custom)
+                {
+                    customInput.style.display = DisplayStyle.Flex;
+                    customInput.Focus();
+                    return;
+                }
                 var chosen = entries.FirstOrDefault(entry => entry.Label == evt.newValue);
-                if (chosen != null) assign(new JValue(chosen.Name));
+                if (chosen != null)
+                {
+                    assign(new JValue(chosen.Name));
+                    customInput.SetValueWithoutNotify("");
+                    customInput.style.display = DisplayStyle.None;
+                }
             }));
 
             var edit = IconButton("code", "Enter an exact registered asset name", EditName);
             edit.name = "edit-choice-name-" + string.Join("-", parts);
             row.Add(edit);
-            BindViewState(picker, () => picker.SetValueWithoutNotify(LabelFor(ConfigDocument.At(document.Root, parts)?.ToString() ?? "")));
+            BindViewState(picker, () =>
+            {
+                string latest = ConfigDocument.At(document.Root, parts)?.ToString() ?? "";
+                picker.SetValueWithoutNotify(LabelFor(latest));
+                bool showCustom = IsCustomName(latest);
+                if (showCustom && customInput.panel?.focusController?.focusedElement != customInput)
+                    customInput.SetValueWithoutNotify(latest);
+                customInput.style.display = showCustom ? DisplayStyle.Flex : DisplayStyle.None;
+            });
             control = row;
             return true;
         }

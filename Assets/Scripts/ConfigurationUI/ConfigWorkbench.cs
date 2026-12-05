@@ -708,6 +708,7 @@ namespace ConfigurationUI
             yield return null;
             if(!isActiveAndEnabled||version!=preparationVersion)yield break;
             bool demo=CurrentDemo;
+            bool abortOnFailure=!startAfter||DesktopQuickStart.IsQuickStart(Workspace);
             var rigs=DesktopApparatusProfile.Rigs(Workspace.System.Root)
                 .Where(r=>rigId!=null?(string)r["vrId"]==rigId:DesktopApparatusProfile.LocalNativeTracker(r))
                 .Select(LosslessJson.ToRuntime<SystemConfig>).ToList();
@@ -725,7 +726,7 @@ namespace ConfigurationUI
                     task=TrackerProcessManager.PrepareInstalledAsync(rig,demo);
 #endif
                 }
-                catch(Exception error){if(!startAfter){PreparationFailed(error);yield break;}CompanionWarning(rig.vrId+": "+error.GetBaseException().Message);continue;}
+                catch(Exception error){if(abortOnFailure){PreparationFailed(error);yield break;}CompanionWarning(rig.vrId+": "+error.GetBaseException().Message);continue;}
                 while(!task.IsCompleted && (!startAfter || Time.realtimeSinceStartupAsDouble<trackerDeadline))
                 {
                     if(!isActiveAndEnabled||version!=preparationVersion)yield break;
@@ -733,7 +734,7 @@ namespace ConfigurationUI
                 }
                 if(!isActiveAndEnabled||version!=preparationVersion)yield break;
                 if(!task.IsCompleted){task.ContinueWith(completed=>{var observed=completed.Exception;},System.Threading.Tasks.TaskContinuationOptions.OnlyOnFaulted);CompanionWarning(rig.vrId+": tracker preparation is still pending; the VR starts without waiting.");continue;}
-                if(task.IsFaulted||task.IsCanceled){var error=task.Exception?.GetBaseException()??new OperationCanceledException("Tracker preparation was cancelled.");if(!startAfter){PreparationFailed(error);yield break;}CompanionWarning(rig.vrId+": "+error.Message);continue;}
+                if(task.IsFaulted||task.IsCanceled){var error=task.Exception?.GetBaseException()??new OperationCanceledException("Tracker preparation was cancelled.");if(abortOnFailure){PreparationFailed(error);yield break;}CompanionWarning(rig.vrId+": "+error.Message);continue;}
                 try{
                     var prepared=task.GetAwaiter().GetResult();
                     if(!string.IsNullOrWhiteSpace(prepared.recordingWarning))CompanionWarning(rig.vrId+": "+prepared.recordingWarning);
@@ -747,7 +748,7 @@ namespace ConfigurationUI
 #endif
                     )TrackerProcessManager.Instance.Show(rig.vrId);
                 }
-                catch(Exception error){if(!startAfter){PreparationFailed(error);yield break;}CompanionWarning(rig.vrId+": "+error.GetBaseException().Message);}
+                catch(Exception error){if(abortOnFailure){PreparationFailed(error);yield break;}CompanionWarning(rig.vrId+": "+error.GetBaseException().Message);}
             }
             if(!startAfter)
             {

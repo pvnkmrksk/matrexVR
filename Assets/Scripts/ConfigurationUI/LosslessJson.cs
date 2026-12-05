@@ -31,7 +31,10 @@ namespace ConfigurationUI
                 default: return "string";
             }
         }
-        public static double Numeric(JToken value) => double.Parse(value.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture);
+        public static double Numeric(JToken value) =>
+            (value.Type == JTokenType.Float || value.Type == JTokenType.Integer)
+                ? (double)value
+                : double.Parse(value.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture);
         public static bool Equivalent(JToken a, JToken b)
         {
             if (a == null || b == null) return a == b;

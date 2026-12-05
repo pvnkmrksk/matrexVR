@@ -2747,11 +2747,16 @@ namespace ConfigurationUI
             var control = new VisualElement();
             control.AddToClassList("number-control");
             var spin = Row("spin-box");
+            static string InvariantJsonNumber(JToken tok) =>
+                tok == null ? "0" :
+                (tok.Type == JTokenType.Float || tok.Type == JTokenType.Integer) ? tok.ToString(Formatting.None) :
+                tok.ToString();
             control.Add(spin);
-            var input = new TextField { value = value.ToString(), isDelayed = true, name = "number-" + key };
+            string initialNumberText = InvariantJsonNumber(value);
+            var input = new TextField { value = initialNumberText, isDelayed = true, name = "number-" + key };
             input.AddToClassList("exact-number");
             spin.Add(input);
-            string lastValidText = value.ToString();
+            string lastValidText = initialNumberText;
             input.style.width = inputWidth;
             Slider slider = null;
             IVisualElementScheduledItem pending = null;
@@ -2762,13 +2767,13 @@ namespace ConfigurationUI
                 var number = draft;
                 draft = null;
                 numberDrafts.Remove(control);
-                Guard(() => { commit(number); lastValidText = number.ToString(); MarkEditorCommitted(input, lastValidText); });
+                Guard(() => { commit(number); lastValidText = InvariantJsonNumber(number); MarkEditorCommitted(input, lastValidText); });
                 RefreshSaveAvailability();
             };
             var range = schema["x-ui"]?["slider"] as JObject;
             bool integer = ConfigSchema.Types(schema).Contains("integer") ||
                 (schema["type"] == null && LosslessJson.Kind(value) == "integer");
-            string step = integer ? "1" : (range?["step"]?.ToString() ?? "0.1");
+            string step = integer ? "1" : (range?["step"] != null ? InvariantJsonNumber(range["step"]) : "0.1");
             Action<int, int> increment = (direction, power) => Guard(() =>
             {
                 pending?.Pause();
@@ -2779,8 +2784,9 @@ namespace ConfigurationUI
                 var current = LosslessJson.Parse(input.value);
                 JToken next = JsonNumberStepper.Step(current, step, direction, power);
                 commit(next);
-                input.SetValueWithoutNotify(next.ToString());
-                lastValidText = next.ToString();
+                string nextText = InvariantJsonNumber(next);
+                input.SetValueWithoutNotify(nextText);
+                lastValidText = nextText;
                 MarkEditorCommitted(input, lastValidText);
                 if (slider != null) slider.SetValueWithoutNotify((float)ExperimentBlocks.Number(next));
             });
@@ -2814,7 +2820,7 @@ namespace ConfigurationUI
                 "angularSizeDegrees", "contrast", "dutyCycle", "wingOpacity", "exposure", "faintDetailCutoff",
                 "aggressiveness", "flickerDutyCycle", "metallic", "smoothness", "startGray", "grayStep"
             }.Contains(key);
-            if (allowSlider && usefulSlider && !integer && range != null && double.TryParse(value.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out double n) && !double.IsInfinity(n))
+            if (allowSlider && usefulSlider && !integer && range != null && double.TryParse(InvariantJsonNumber(value), NumberStyles.Float, CultureInfo.InvariantCulture, out double n) && !double.IsInfinity(n))
             {
                 control.AddToClassList("with-slider");
                 double min = (double)range["min"], max = (double)range["max"], sliderStep = (double?)range["step"] ?? 0.01;

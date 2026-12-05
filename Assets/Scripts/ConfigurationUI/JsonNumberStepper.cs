@@ -20,7 +20,10 @@ namespace ConfigurationUI
         }
         public static JToken Step(JToken value, string step, int direction, int stepPower = 0)
         {
-            var a = Read(value.ToString()); var b = Read(step); b = (b.coefficient, b.power + stepPower); int power = Math.Min(a.power, b.power);
+            string valueText = (value.Type == JTokenType.Float || value.Type == JTokenType.Integer)
+                ? value.ToString(Newtonsoft.Json.Formatting.None)
+                : value.ToString();
+            var a = Read(valueText); var b = Read(step); b = (b.coefficient, b.power + stepPower); int power = Math.Min(a.power, b.power);
             if (Math.Abs((long)power) > 4096) throw new ArgumentException("This exponent exceeds the spin range. Edit its exact value in JSON.");
             if (Math.Abs((long)a.power - b.power) > 4096) throw new ArgumentException("This number exceeds the spin control range. Its exact value remains editable in JSON.");
             BigInteger coefficient = a.coefficient * BigInteger.Pow(10, a.power - power) + direction * b.coefficient * BigInteger.Pow(10, b.power - power);

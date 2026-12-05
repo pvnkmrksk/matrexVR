@@ -196,6 +196,7 @@ public static class ApparatusInteractionValidation
                     if (vrCountField != null)
                     {
                         vrCountField.value = 4; Check(((JArray)ui.Workspace.System.Root["configs"]).Count == 4, "VR-count control adds four rigs");
+                        vrCountField = root.Q<IntegerField>("apparatus-vr-count");
                         vrCountField.value = 1; Check(((JArray)ui.Workspace.System.Root["configs"]).Count == 1, "VR-count control removes rigs reversibly");
                     }
                     var modeField = root.Q<DropdownField>("apparatus-mode-VR1");

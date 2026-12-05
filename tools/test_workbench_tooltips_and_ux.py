@@ -295,7 +295,7 @@ static class Program
         Check(desyncObj["position"] == null && (double)desyncObj["polar"]["radius"] == 22.0 && (double)desyncObj["polar"]["angle"] == -30.0,
             "ApplyPolarPlacement preserves Choice_desync polar container without adding position");
 
-        // 6. Pretty() identifier humanization
+        // 6. Pretty() identifier humanization & European comma-decimal locale safety
         Check(ConfigurationUI.PrettyUnderTest.Pretty("2D") == "2D" && ConfigurationUI.PrettyUnderTest.Pretty("3D") == "3D",
             "Pretty() preserves 2D and 3D acronyms");
         Check(ConfigurationUI.PrettyUnderTest.Pretty("aglHeight") == "Height above ground (AGL)",
@@ -304,6 +304,28 @@ static class Program
             "Pretty() humanizes kappa with symbol");
         Check(ConfigurationUI.PrettyUnderTest.Pretty("vrConfigs") == "Per-rig overrides",
             "Pretty() humanizes vrConfigs clearly");
+
+        var savedCulture = System.Globalization.CultureInfo.CurrentCulture;
+        try
+        {
+            System.Globalization.CultureInfo.CurrentCulture = new System.Globalization.CultureInfo("de-DE");
+            var stepTok = new JValue(0.1);
+            string invariantStep = stepTok.ToString(Formatting.None);
+            var spun = ConfigurationUI.JsonNumberStepper.Step(
+                ConfigurationUI.LosslessJson.Parse("7.1234567890123456789012345678"),
+                invariantStep,
+                1,
+                0);
+            Check(spun.ToString() == "7.2234567890123456789012345678",
+                "JsonNumberStepper preserves exact decimal digits under de-DE comma locale");
+            var floatVal = ConfigurationUI.JsonNumberStepper.Step(new JValue(1.5), invariantStep, 1, 0);
+            Check(floatVal.ToString() == "1.6" && Math.Abs(ConfigurationUI.LosslessJson.Numeric(new JValue(1.5)) - 1.5) < 1e-9,
+                "JsonNumberStepper and LosslessJson.Numeric handle JValue floats under de-DE comma locale");
+        }
+        finally
+        {
+            System.Globalization.CultureInfo.CurrentCulture = savedCulture;
+        }
 
         Console.WriteLine($"PASS: {checks} C# UX, 9-modality catalog, selection/CTA policy, tooltip, Optomotor sweep, and Arena geometry checks.");
         return 0;
@@ -464,6 +486,7 @@ def main():
 
     compile_extras = [
         "Assets/Scripts/ConfigurationUI/LosslessJson.cs",
+        "Assets/Scripts/ConfigurationUI/JsonNumberStepper.cs",
         "Assets/Scripts/ConfigurationUI/ConfigSchema.cs",
         "Assets/Scripts/ConfigurationUI/ConfigParameterHelp.cs",
         "Assets/Scripts/ConfigurationUI/ExperimentStarterCatalog.cs",

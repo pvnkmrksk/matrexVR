@@ -601,8 +601,8 @@ namespace ConfigurationUI
             // Top Compact Readiness & Staging Bar (fits in 54px!)
             var readinessBar = Row("recording-summary");
             readinessBar.name = "configured-readiness-bar";
-            readinessBar.style.maxWidth = 1120;
-            readinessBar.style.marginBottom = 12;
+            readinessBar.style.maxWidth = 1240;
+            readinessBar.style.marginBottom = 10;
             readinessBar.Add(new WorkbenchIcon("system"));
 
             var hwSummary = SessionLabel(
@@ -645,13 +645,18 @@ namespace ConfigurationUI
             // Above-the-Fold 2-Column Rig Launchpad (1920x1080)
             var columns = new VisualElement();
             columns.AddToClassList("rig-two-col");
+            columns.style.flexDirection = FlexDirection.Row;
+            columns.style.flexWrap = Wrap.Wrap;
+            columns.style.alignItems = Align.FlexStart;
+            columns.style.maxWidth = 1240;
             scroll.Add(columns);
 
             // Left Column: Active Cohort Animal IDs (TOP!) + Compact Session & Recording Card
             var leftCol = new VisualElement();
             leftCol.AddToClassList("rig-col");
-            leftCol.style.flexBasis = 580;
-            leftCol.style.flexGrow = 1.35f;
+            leftCol.style.flexBasis = 640;
+            leftCol.style.flexGrow = 1.45f;
+            leftCol.style.marginRight = 16;
             columns.Add(leftCol);
 
             BuildActiveCohortCard(leftCol, rigs);
@@ -660,7 +665,7 @@ namespace ConfigurationUI
             // Right Column: Active Experiment & Steps Summary
             var rightCol = new VisualElement();
             rightCol.AddToClassList("rig-col");
-            rightCol.style.flexBasis = 440;
+            rightCol.style.flexBasis = 420;
             rightCol.style.flexGrow = 1f;
             rightCol.style.marginRight = 0;
             columns.Add(rightCol);
@@ -717,10 +722,13 @@ namespace ConfigurationUI
                 var fly = metadata.Animals.First(f => f.VR == id);
                 var card = new VisualElement { name = "subject-" + id };
                 card.AddToClassList("subject-card");
-                card.style.flexBasis = rigs.Count > 2 ? 285 : 310;
-                card.style.minWidth = 264;
+                card.style.flexBasis = rigs.Count > 2 ? 268 : 300;
+                card.style.minWidth = 252;
+                card.style.maxWidth = rigs.Count > 2 ? 360 : 420;
                 card.style.flexGrow = 1;
-                card.style.paddingTop = card.style.paddingBottom = 10;
+                card.style.marginTop = card.style.marginBottom = 4;
+                card.style.marginLeft = card.style.marginRight = 4;
+                card.style.paddingTop = card.style.paddingBottom = 8;
                 card.style.paddingLeft = card.style.paddingRight = 12;
                 grid.Add(card);
 

@@ -82,8 +82,8 @@
 .main { flex-grow: 1; min-height: 0; align-items: stretch; }
 
 .sidebar {
-    width: 216px; flex-shrink: 0;
-    padding: 14px 10px;
+    width: 228px; flex-shrink: 0;
+    padding: 14px 8px;
     background-color: rgb(16, 22, 30);
     border-right-width: 1px; border-right-color: rgb(32, 44, 58);
     color: rgb(241, 245, 249);
@@ -91,12 +91,12 @@
 .sidebar .unity-scroll-view__content-container { min-height: 100%; }
 .sidebar .nav-heading {
     color: rgb(142, 160, 180); font-size: 10px; -unity-font-style: bold;
-    letter-spacing: 0.4px; margin: 16px 10px 6px;
+    letter-spacing: 0.4px; margin: 16px 8px 6px;
 }
 .sidebar #navigation-title { margin-top: 2px; }
 .sidebar .studio-button {
     min-height: 36px; height: 36px; justify-content: flex-start;
-    margin: 2px 0; padding: 7px 10px; border-width: 0;
+    margin: 2px 0; padding: 7px 6px; border-width: 0;
     background-color: rgba(0, 0, 0, 0); color: rgb(203, 213, 225);
     border-radius: 7px;
 }
@@ -109,13 +109,13 @@
 .sidebar Button:hover .studio-icon { color: rgb(45, 212, 191); }
 .sidebar Button.nav-active {
     background-color: rgba(45, 212, 191, 0.12); color: rgb(240, 253, 250);
-    border-left-width: 3px; border-left-color: rgb(45, 212, 191); padding-left: 8px;
+    border-left-width: 3px; border-left-color: rgb(45, 212, 191); padding-left: 6px;
 }
 .sidebar Button.nav-active > Label { color: rgb(240, 253, 250); -unity-font-style: bold; }
 .sidebar Button.nav-active .studio-icon { color: rgb(45, 212, 191); }
 .sidebar .nav-stage-pill {
     font-size: 10px; color: rgb(94, 234, 212); background-color: rgba(13, 148, 136, 0.18);
-    border-radius: 9px; padding: 1px 6px; margin-left: 6px; -unity-font-style: bold;
+    border-radius: 9px; padding: 1px 5px; margin-left: 4px; flex-shrink: 0; -unity-font-style: bold;
 }
 .sidebar .nav-file { padding-left: 16px; min-height: 32px; }
 .sidebar .nav-file Label { font-size: 12px; color: rgb(164, 180, 198); overflow: hidden; text-overflow: ellipsis; }
@@ -942,10 +942,10 @@ Button.world-card.is-selected { border-color: rgb(45, 212, 191); border-width: 2
 .session-comments { max-width: 720px; }
 .session-comments .unity-text-field__input { min-height: 40px; white-space: normal; }
 
-.subject-grid { flex-wrap: wrap; align-items: flex-start; max-width: 1120px; }
+.subject-grid { flex-wrap: wrap; align-items: flex-start; max-width: 1240px; }
 .subject-card {
-    flex-grow: 0; flex-basis: 340px; max-width: 390px; min-width: 240px;
-    margin: 0 12px 12px 0; padding: 14px 16px;
+    flex-grow: 0; flex-basis: 268px; max-width: 360px; min-width: 252px;
+    margin: 4px; padding: 10px 12px;
     border-width: 1px; border-color: rgb(36, 49, 64); border-radius: 9px; background-color: rgb(21, 29, 39);
 }
 .subject-heading { min-height: 26px; margin-bottom: 8px; }
@@ -1250,7 +1250,7 @@ Button.desktop-back-button { background-color: rgba(13, 148, 136, 0.22); color: 
 
 /* ─── Responsive Breakpoints (< 1440px Compact, < 1020px Narrow) ─── */
 .compact-layout .inspector { display: none; }
-.compact-layout .sidebar { width: 204px; }
+.compact-layout .sidebar { width: 220px; }
 .compact-layout .body { padding: 16px 20px 12px; }
 .compact-layout .object-preview-slot { width: 248px; }
 .compact-layout .object-preview-slot .edit-rendered-preview { height: 170px; min-height: 170px; max-height: 170px; }
