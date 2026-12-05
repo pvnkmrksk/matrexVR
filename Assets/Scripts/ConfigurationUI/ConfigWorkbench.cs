@@ -33,7 +33,50 @@ namespace ConfigurationUI
         private TextField search,raw;
         private Toggle omitted,inapplicable;
         private Button save,start,undo,redo;
+        private VisualElement footerRunTarget;
+        private Label footerRunTargetLabel,footerRunTargetTitle;
+        private ExperimentStage currentStage=ExperimentStage.Steps;
+        private string presetGalleryCategory="9 Modalities",presetGallerySearch="";
         private bool jsonMode,rawPending,metadataMode,homeMode=true,experimentIndexMode;
+
+        internal WorkbenchArea CurrentArea =>
+            replayLibraryMode ? WorkbenchArea.Recordings :
+            homeMode ? WorkbenchArea.Run :
+            selected == Workspace?.System ? WorkbenchArea.RigSetup :
+            WorkbenchArea.Experiment;
+        internal ExperimentStage CurrentStage => currentStage;
+        internal int ActiveStepIndex => ProtocolSelectionModel.Clamp(activeBlock, BuilderSteps.Count);
+        internal Button SaveButton => save;
+        internal Button StartButton => start;
+        internal Button UndoButton => undo;
+        internal Button RedoButton => redo;
+
+        internal void OpenRun() => ShowSessionHome();
+        internal void OpenExperimentPresets()
+        {
+            RequireApplied(); CloseModal(); LeaveRecordingLibrary();
+            selected = Workspace.Sequence; path.Clear();
+            homeMode = false; experimentIndexMode = true; currentStage = ExperimentStage.Presets;
+            metadataMode = jsonMode = advancedMode = false; filter = "";
+            BuildNavigation(); BuildContent();
+        }
+        internal void OpenSequenceSteps() => Select(Workspace.Sequence);
+        internal void OpenStepDetails(int stepIndex) => EditBlock(ProtocolSelectionModel.Clamp(stepIndex, BuilderSteps.Count));
+        internal void OpenRecordings() => ShowRecordingLibrary();
+        internal void OpenRigSetup() => Select(Workspace.System);
+        internal void LoadExperimentPreset(ExperimentStarterEntry entry, bool advanceToSteps = true)
+        {
+            if (entry == null) throw new ArgumentNullException(nameof(entry));
+            RequireApplied(); CloseModal(); LeaveRecordingLibrary();
+            Workspace.SelectPrimary("sequence", entry.SequencePath);
+            activeBlock = 0; selected = Workspace.Sequence; path.Clear();
+            homeMode = false;
+            experimentIndexMode = !advanceToSteps;
+            currentStage = advanceToSteps ? ExperimentStage.Steps : ExperimentStage.Presets;
+            metadataMode = jsonMode = advancedMode = false; filter = "";
+            BuildNavigation(); BuildContent();
+            UpdateStatus($"Loaded '{entry.Title}'. Review sequence steps or start when ready.");
+        }
         private bool preparing;
         private string preparationStatus;
         private int preparationVersion;
@@ -141,8 +184,12 @@ namespace ConfigurationUI
             inspector=new ScrollView { horizontalScrollerVisibility=ScrollerVisibility.Hidden }; inspector.AddToClassList("inspector"); main.Add(inspector);
             var footer=Row("footer"); root.Add(footer);
             status=new Label(); status.AddToClassList("status"); footer.Add(status);
-            undo=StudioButton("Undo","undo",()=>{ RequireApplied(); selected.Undo(); RebuildPreservingView(); }); footer.Add(undo);
-            redo=StudioButton("Redo","redo",()=>{ RequireApplied(); selected.Redo(); RebuildPreservingView(); }); footer.Add(redo);
+            footerRunTarget=new VisualElement{name="footer-run-target"};footerRunTarget.AddToClassList("footer-run-target");
+            footerRunTargetLabel=new Label("NEXT RUN");footerRunTargetLabel.AddToClassList("footer-run-target-label");footerRunTarget.Add(footerRunTargetLabel);
+            footerRunTargetTitle=new Label();footerRunTargetTitle.AddToClassList("footer-run-target-title");footerRunTarget.Add(footerRunTargetTitle);
+            footer.Add(footerRunTarget);
+            undo=StudioButton("Undo","undo",()=>{ RequireApplied(); selected.Undo(); RebuildPreservingView(); }); undo.name="undo-changes"; footer.Add(undo);
+            redo=StudioButton("Redo","redo",()=>{ RequireApplied(); selected.Redo(); RebuildPreservingView(); }); redo.name="redo-changes"; footer.Add(redo);
             save=StudioButton("Save changes","save",()=>{ RequireApplied(); Workspace.SaveAll(); SaveMetadata(); MainController.Instance?.ApplyIdleFrameTiming((JObject)Workspace.System.Root);UpdateStatus("Setup and session details saved."); }); save.name="save-changes";footer.Add(save);
             start=StudioButton("Start experiment","play",RunPrimaryAction,"primary"); start.name="start-experiment"; footer.Add(start);
             save.tooltip="Save the system, sequence, edited experiment files and subject metadata. Omitted values and unknown JSON fields are preserved.";
@@ -158,7 +205,26 @@ namespace ConfigurationUI
         }
         private void BuildNavigation() { Workspace.RefreshReferences(); BuildStudioNavigation(); }
         private void Select(ConfigDocument doc)
-        { RequireApplied(); LeaveRecordingLibrary(); if(selected!=doc) { activePhase="stimulus"; settingsTab="Essentials"; } selected=doc; path.Clear(); homeMode=false; experimentIndexMode=false; metadataMode=false; jsonMode=false; advancedMode=false; filter=""; BuildNavigation(); BuildContent(); }
+        {
+            RequireApplied(); LeaveRecordingLibrary();
+            if(selected!=doc) { activePhase="stimulus"; settingsTab="Essentials"; }
+            selected=doc; path.Clear();
+            homeMode=false; experimentIndexMode=false; metadataMode=false; jsonMode=false; advancedMode=false; filter="";
+            if(doc==Workspace.Sequence) currentStage=ExperimentStage.Steps;
+            else if(doc!=null && doc!=Workspace.System)
+            {
+                currentStage=ExperimentStage.StepDetails;
+                SyncActiveBlockToDocument(doc);
+            }
+            BuildNavigation(); BuildContent();
+        }
+        private void SyncActiveBlockToDocument(ConfigDocument doc)
+        {
+            if(doc==null)return;
+            if(activeBlock>=0 && activeBlock<BuilderSteps.Count && BlockDocument(activeBlock)?.Path==doc.Path)return;
+            for(int i=0;i<BuilderSteps.Count;i++)
+                if(BlockDocument(i)?.Path==doc.Path){activeBlock=i;return;}
+        }
         private void RequireApplied() { FlushEditorDrafts();FlushNumbers(); if(rawPending) throw new InvalidOperationException("Apply the JSON draft or discard it before saving, navigating or starting."); }
         private JToken Current => ConfigDocument.At(selected.Root,path);
         private JObject Context => new JObject { ["flight"]=(Workspace.System.Root["configs"] as JArray??new JArray()).OfType<JObject>().Any(r=>TrackerBackend.TryParse(r["closedLoopMode"]?.ToString()??"FicTrac",out var mode) && TrackerBackend.IsFlight(mode)) };
@@ -200,7 +266,7 @@ namespace ConfigurationUI
             body.EnableInClassList("session-body",homeMode || experimentIndexMode || replayLibraryMode);
             side.style.display=DisplayStyle.Flex;
             inspector.style.display=homeMode || experimentIndexMode || replayLibraryMode || selected!=Workspace.Sequence || root.resolvedStyle.width<1440?DisplayStyle.None:DisplayStyle.Flex;
-            pageLocation.text=replayLibraryMode?"Replay & Data":homeMode?"Run & Session":experimentIndexMode?"Stimulus Studio":selected==Workspace.System?"Hardware & Rigs":selected==Workspace.Sequence?"Experiment Sequence":"Stimulus Studio · "+ExperimentBlocks.Title(selected.Root as JObject,selected.Path);
+            pageLocation.text=replayLibraryMode?"Recordings":homeMode?"Run":experimentIndexMode?"Experiment · ① Presets":selected==Workspace.System?"Rig Setup":selected==Workspace.Sequence?"Experiment · ② Sequence Steps":"Experiment · ③ Step Details · "+ExperimentBlocks.CleanTitle(selected.Path,selected.Root as JObject);
             save.style.display=replayLibraryMode?DisplayStyle.None:DisplayStyle.Flex;
             undo.style.display=redo.style.display=homeMode||replayLibraryMode?DisplayStyle.None:DisplayStyle.Flex;
             RefreshStartCaption();
@@ -402,6 +468,7 @@ namespace ConfigurationUI
             status.text=message??(errors.Count>0?string.Join(" · ",errors.Take(2)):ApparatusDraft?"Review hardware settings, then choose Use configuration to save and continue.":warnings.Count>0?warnings[0]:HasUnsavedChanges?"Unsaved changes · saved on Start":"Ready");
             status.EnableInClassList("error",errors.Count>0);
             status.EnableInClassList("warning",errors.Count==0 && warnings.Count>0);
+            RefreshFooterRunTarget(errors.Count);
             start.SetEnabled(errors.Count==0 && !rawPending && !preparing && MainController.Instance?.SequenceStopping!=true); save.SetEnabled(!rawPending && HasUnsavedChanges); undo.SetEnabled(selected.CanUndo && !rawPending); redo.SetEnabled(selected.CanRedo && !rawPending);
         }
         private void UpdateHeaderBadge(List<string> errors,List<string> warnings)

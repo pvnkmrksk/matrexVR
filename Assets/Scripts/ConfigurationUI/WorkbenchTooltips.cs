@@ -166,11 +166,13 @@ namespace ConfigurationUI
         private static string ExtractVisibleLabel(VisualElement target, out VisualElement settingOwner)
         {
             settingOwner = target;
-            while (settingOwner != null && !settingOwner.ClassListContains("studio-setting"))
+            while (settingOwner != null && !settingOwner.ClassListContains("studio-setting") && !settingOwner.ClassListContains("ui-form-row"))
                 settingOwner = settingOwner.parent;
 
-            if (target.ClassListContains("studio-setting") || target.ClassListContains("setting-title") || target.ClassListContains("help-badge"))
-                return settingOwner?.Q<Label>(className: "setting-title")?.text ?? "";
+            if (target.ClassListContains("studio-setting") || target.ClassListContains("setting-title") || target.ClassListContains("help-badge") ||
+                target.ClassListContains("ui-form-row") || target.ClassListContains("ui-form-label-title"))
+                return settingOwner?.Q<Label>(className: "ui-form-label-title")?.text
+                    ?? settingOwner?.Q<Label>(className: "setting-title")?.text ?? "";
 
             if (target is Button button)
             {
@@ -178,9 +180,10 @@ namespace ConfigurationUI
                 var inner = button.Q<Label>();
                 return inner?.text ?? "";
             }
-            var ownLabel = target.Q<Label>(className: "unity-base-field__label") ?? target.Q<Label>();
+            var ownLabel = target.Q<Label>(className: "unity-base-field__label") ?? target.Q<Label>(className: "ui-form-label-title") ?? target.Q<Label>();
             if (ownLabel != null && !string.IsNullOrWhiteSpace(ownLabel.text)) return ownLabel.text;
-            return settingOwner?.Q<Label>(className: "setting-title")?.text ?? "";
+            return settingOwner?.Q<Label>(className: "ui-form-label-title")?.text
+                ?? settingOwner?.Q<Label>(className: "setting-title")?.text ?? "";
         }
 
         private void Show(VisualElement target, Vector2 point)
@@ -193,7 +196,8 @@ namespace ConfigurationUI
                 if (cur.ClassListContains("navigation-collapsed")) { iconOnlyCollapsedNav = true; break; }
             if (!iconOnlyCollapsedNav && !ShouldShowTooltip(visibleLabel, text)) return;
 
-            string ownerTitle = owner?.Q<Label>(className: "setting-title")?.text;
+            string ownerTitle = owner?.Q<Label>(className: "ui-form-label-title")?.text
+                ?? owner?.Q<Label>(className: "setting-title")?.text;
             string heading = !string.IsNullOrWhiteSpace(visibleLabel) && visibleLabel != "?"
                 ? visibleLabel
                 : (!string.IsNullOrWhiteSpace(ownerTitle) ? ownerTitle : (!string.IsNullOrWhiteSpace(target.name) && !target.name.Contains("-") ? target.name : "Control help"));

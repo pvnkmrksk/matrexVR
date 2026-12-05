@@ -36,11 +36,11 @@ namespace ConfigurationUI
                 if(evt.keyCode==KeyCode.F1)action=ShowKeyboardHelp;
                 else if(command && evt.keyCode==KeyCode.S)action=()=>{RequireApplied();Workspace.SaveAll();SaveMetadata();MainController.Instance?.ApplyIdleFrameTiming((JObject)Workspace.System.Root);UpdateStatus("Setup and session details saved.");};
                 else if(command && evt.shiftKey && evt.keyCode==KeyCode.J)action=()=>{RequireApplied();LeaveRecordingLibrary();homeMode=experimentIndexMode=metadataMode=advancedMode=false;jsonMode=true;path.Clear();BuildContent();};
-                else if(evt.altKey && evt.keyCode==KeyCode.Alpha1)action=ShowSessionHome;
-                else if(evt.altKey && evt.keyCode==KeyCode.Alpha2)action=()=>Select(Workspace.Sequence);
-                else if(evt.altKey && evt.keyCode==KeyCode.Alpha3)action=ShowExperimentConfigs;
-                else if(evt.altKey && evt.keyCode==KeyCode.Alpha4)action=ShowRecordingLibrary;
-                else if(evt.altKey && evt.keyCode==KeyCode.Alpha5)action=()=>Select(Workspace.System);
+                else if(evt.altKey && evt.keyCode==KeyCode.Alpha1)action=OpenRun;
+                else if(evt.altKey && evt.keyCode==KeyCode.Alpha2)action=OpenSequenceSteps;
+                else if(evt.altKey && evt.keyCode==KeyCode.Alpha3)action=OpenExperimentPresets;
+                else if(evt.altKey && evt.keyCode==KeyCode.Alpha4)action=OpenRecordings;
+                else if(evt.altKey && evt.keyCode==KeyCode.Alpha5)action=OpenRigSetup;
                 if(action==null)return;
                 // A modal owns keyboard input; navigation must not discard a draft.
                 if(modal!=null && evt.keyCode!=KeyCode.F1)return;
@@ -62,7 +62,7 @@ namespace ConfigurationUI
         private void ShowKeyboardHelp()
         {
             var dialog=OpenModal("Keyboard shortcuts","Tab / Shift+Tab moves between controls. Enter or Space activates the focused button; arrow keys change choices.");dialog.AddToClassList("small-dialog");
-            dialog.Add(new Label("⌘ / Ctrl+S   Save changes\n⌘ / Ctrl+Shift+J   Edit the current JSON\nAlt+1   Start\nAlt+2   Sequence\nAlt+3   Experiment settings\nAlt+4   Recordings\nAlt+5   Apparatus\nF1   Keyboard help\nEscape   Close a dialog or return to Start"));
+            dialog.Add(new Label("⌘ / Ctrl+S   Save changes\n⌘ / Ctrl+Shift+J   Edit the current JSON\nAlt+1   Run\nAlt+2   Experiment · Sequence Steps\nAlt+3   Experiment · Presets\nAlt+4   Recordings\nAlt+5   Rig Setup\nF1   Keyboard help\nEscape   Close a dialog or return to Run"));
             dialog.Add(new Label("Number fields: ↑ / ↓ steps the value; Shift uses larger steps, Alt smaller steps. Start experiment always requires its explicit button."));
         }
         private void ShowEffectiveConfiguration()

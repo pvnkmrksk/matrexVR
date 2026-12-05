@@ -1,0 +1,22 @@
+{
+  "title": "3D-Scanned Hangar Mesh Navigation",
+  "comments": "Closed-loop exploration inside the textured 3D-scanned Hangar photogrammetry mesh (Choice_Hangar3d). Canopy-safe floor raycasting tracks the floor beneath the animal without snapping onto the roof.",
+  "autoStart": false,
+  "loop": false,
+  "randomise": false,
+  "randomSeedMode": "Fixed",
+  "randomSeed": 1,
+  "sequences": [
+    {
+      "title": "Inside 3D-scanned hangar mesh",
+      "sceneName": "Choice_Hangar3d",
+      "duration": 60,
+      "gain": 1,
+      "autoTrim": false,
+      "reloadScene": true,
+      "parameters": {
+        "configFile": "Examples/Worlds/flat-base.experiment.json"
+      }
+    }
+  ]
+}

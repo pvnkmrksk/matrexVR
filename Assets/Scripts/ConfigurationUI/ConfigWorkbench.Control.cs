@@ -37,8 +37,8 @@ namespace ConfigurationUI
                 return new JObject
                 {
                     ["open"] = true,
-                    ["title"] = labels.Count > 0 ? labels[0] : null,
-                    ["detail"] = labels.Count > 1 ? labels[1] : null,
+                    ["title"] = !string.IsNullOrEmpty(modalTitle) ? modalTitle : (labels.Count > 0 ? labels[0] : null),
+                    ["detail"] = !string.IsNullOrEmpty(modalSubtitle) ? modalSubtitle : (labels.Count > 1 ? labels[1] : null),
                     ["previousRecordingAttention"] = finalizationAttention,
                     ["previousRecordingError"] = finalizationAttention ? logger?.FinalizationError : null
                 };

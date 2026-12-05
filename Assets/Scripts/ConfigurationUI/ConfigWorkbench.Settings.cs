@@ -941,7 +941,8 @@ namespace ConfigurationUI
                 increment(evt.delta.y<0?1:-1,evt.shiftKey?1:0);evt.StopPropagation();
             });
             control.tooltip="Exact number · ↑/↓ or arrows to step · Shift ×10 · Alt ÷10 · wheel when focused";
-            bool usefulSlider=new[]{"gain","autopilotSpeed","locustSpeed","locustSpeedStdDev","windSpeed","kappa","kappaElevation","angularSizeDegrees","contrast","wingOpacity","exposure","faintDetailCutoff","aggressiveness","flickerDutyCycle"}.Contains(key);
+            bool forceSlider=ExperimentBlocks.Flag(schema["x-ui"]?["forceSlider"]);
+            bool usefulSlider=forceSlider||new[]{"gain","autopilotSpeed","locustSpeed","locustSpeedStdDev","windSpeed","kappa","kappaElevation","angularSizeDegrees","contrast","dutyCycle","wingOpacity","exposure","faintDetailCutoff","aggressiveness","flickerDutyCycle","metallic","smoothness","startGray","grayStep"}.Contains(key);
             if(allowSlider && usefulSlider && !integer && range!=null && double.TryParse(value.ToString(),NumberStyles.Float,CultureInfo.InvariantCulture,out double n) && !double.IsInfinity(n))
             {
                 control.AddToClassList("with-slider");

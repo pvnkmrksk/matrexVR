@@ -76,11 +76,94 @@ namespace ConfigurationUI
             string leaf=Path.GetFileNameWithoutExtension(normalized);
             if((leaf=="design"||leaf=="sequence")&&normalized.Contains("/PathAnglePilot/"))return "Ant · path-angle pilot";
             if((leaf=="design"||leaf=="sequence")&&normalized.Contains("/HistoricalReplicationPreview/"))return "Ant · historical reproduction";
-            string name=Path.GetFileNameWithoutExtension(reference??"").Replace(".example","").Replace(".template","").Replace('-',' ').Replace('_',' ');
+            string name=StripKnownSuffixes(leaf);
+            if(name.StartsWith("__v2-",StringComparison.OrdinalIgnoreCase))name=name.Substring(5);
+            else if(name.StartsWith("__stage3-",StringComparison.OrdinalIgnoreCase))name=name.Substring(9);
+            else if(name.StartsWith("__",StringComparison.Ordinal))name=name.TrimStart('_');
+            name=name.Replace('-',' ').Replace('_',' ').Trim();
             return string.IsNullOrEmpty(name)?"Untitled block":char.ToUpperInvariant(name[0])+name.Substring(1);
         }
         public static string Title(JObject document,string reference)
         { var value=document?["title"];return value?.Type!=JTokenType.String||string.IsNullOrWhiteSpace(value.ToString())?Title(reference):value.ToString().Trim(); }
+
+        /// <summary>
+        /// Resolves a clean human-readable experiment or protocol title without exposing
+        /// generic JSON filenames like sequenceConfig.json, sequence.json, or __v2-*.json.
+        /// </summary>
+        public static string CleanTitle(string reference,JObject document=null,JArray sequenceSteps=null)
+        {
+            var explicitTitle=document?["title"];
+            if(explicitTitle?.Type==JTokenType.String && !string.IsNullOrWhiteSpace(explicitTitle.ToString()))
+                return explicitTitle.ToString().Trim();
+
+            string normalized=(reference??"").Replace('\\','/');
+            string leaf=StripKnownSuffixes(Path.GetFileNameWithoutExtension(normalized));
+            if(string.Equals(leaf,"sequenceConfig",StringComparison.OrdinalIgnoreCase)||
+               string.Equals(leaf,"sequence",StringComparison.OrdinalIgnoreCase)||
+               string.Equals(leaf,"design",StringComparison.OrdinalIgnoreCase))
+            {
+                if(normalized.Contains("/PathAnglePilot/"))return "Ant · Path-Angle Pilot";
+                if(normalized.Contains("/HistoricalReplicationPreview/"))return "Ant · Historical Reproduction";
+                JArray steps=sequenceSteps??(document?["sequences"] as JArray);
+                if(steps!=null && steps.Count>0 && steps[0] is JObject firstStep)
+                {
+                    string stepTitle=firstStep["title"]?.Type==JTokenType.String && !string.IsNullOrWhiteSpace(firstStep["title"].ToString())
+                        ? firstStep["title"].ToString().Trim()
+                        : null;
+                    if(string.IsNullOrEmpty(stepTitle))
+                    {
+                        string blockRef=(string)(firstStep["parameters"]?["configFile"]??firstStep["parameters"]?["design"]);
+                        stepTitle=!string.IsNullOrWhiteSpace(blockRef)?Title(blockRef):HumanSceneName((string)firstStep["sceneName"]);
+                    }
+                    return steps.Count==1?stepTitle:$"{stepTitle} + {steps.Count-1} more";
+                }
+                return "Experiment Sequence";
+            }
+            if(string.Equals(leaf,"system_config",StringComparison.OrdinalIgnoreCase)||
+               string.Equals(leaf,"system",StringComparison.OrdinalIgnoreCase))
+                return "Rig Setup";
+
+            return Title(reference);
+        }
+
+        /// <summary>Canonical human-friendly scene / world display name (presentation only; never mutates JSON).</summary>
+        public static string HumanSceneName(string scene)
+        {
+            if(string.IsNullOrWhiteSpace(scene))return "Unassigned World";
+            switch(scene.Trim())
+            {
+                case "Choice": return "Flat Arena";
+                case "Choice_Selwyn": return "Selwyn Satellite Terrain";
+                case "Choice_desync": return "Independent Multi-Rig Arena";
+                case "Choice_Forrest": return "Forest Landscape";
+                case "Choice_Hangar3d": return "3D-Scanned Hangar Mesh";
+                case "Optomotor": return "Optomotor Visual Drum";
+                case "Kannadi": return "Kannadi Shared & Swarm Arena";
+                case "Swarm": return "Swarm Arena";
+                case "Rugosity_RS":
+                case "TerrainCueLab": return "Forest Floor Rugosity Runway";
+                case "TerrainChoice_RoughLeft_SmoothRight": return "Forest Floor · Rough Left / Smooth Right";
+                case "TerrainChoice_SmoothLeft_RoughRight": return "Forest Floor · Smooth Left / Rough Right";
+                case "TerrainChoice_BothSmooth":
+                case "TerrainChoice_SmoothSmooth": return "Forest Floor · Both Smooth";
+                case "TerrainChoice_BothRough":
+                case "TerrainChoice_RoughRough": return "Forest Floor · Both Rough";
+                default:
+                    var matchedLayout=ForestFloorTreatment.Layouts.FirstOrDefault(l=>l.scene==scene);
+                    if(!string.IsNullOrEmpty(matchedLayout.label))return matchedLayout.label;
+                    return scene.Replace('_',' ');
+            }
+        }
+
+        private static string StripKnownSuffixes(string name)
+        {
+            if(string.IsNullOrEmpty(name))return "";
+            string result=name;
+            foreach(string suffix in new[]{".sequence",".experiment",".example",".template",".phases",".metadata",".provenance",".apparatus-template",".preview"})
+                if(result.EndsWith(suffix,StringComparison.OrdinalIgnoreCase))
+                    result=result.Substring(0,result.Length-suffix.Length);
+            return result;
+        }
         public static string NextAnimalId(string value,int count,int ordinal)
         {
             if(string.IsNullOrWhiteSpace(value))return ordinal.ToString(CultureInfo.InvariantCulture);

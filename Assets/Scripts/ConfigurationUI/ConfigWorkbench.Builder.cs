@@ -19,6 +19,7 @@ namespace ConfigurationUI
         private ListView blockList;
         private readonly List<int> blockIndices=new List<int>();
         private VisualElement modal;
+        private string modalTitle,modalSubtitle;
         private EventCallback<KeyDownEvent> modalTabKey;
         private EventCallback<NavigationMoveEvent> modalTabNavigation;
         private EventCallback<FocusInEvent> modalFocusInTrace;
@@ -86,7 +87,26 @@ namespace ConfigurationUI
                 ["nearClipMetres"]="Camera near clip (m)",
                 ["farClipMetres"]="Camera far clip (m)",
                 ["sessionSeconds"]="Session hard stop (s)",
-                ["pathWidthCm"]="Walking path width (cm)"
+                ["pathWidthCm"]="Walking path width (cm)",
+                ["timeZoneId"]="Time zone",
+                ["utcOffsetHours"]="UTC offset",
+                ["utcOffsetMinutes"]="UTC offset (minutes)",
+                ["updateIntervalMinutes"]="Sky update interval",
+                ["roundToInterval"]="Snap to interval",
+                ["advanceWithRealTime"]="Advance sky with real time",
+                ["localTime"]="Local time",
+                ["skyboxPath"]="Panorama image",
+                ["uniformSkyColor"]="Sky color",
+                ["northYawDegrees"]="North alignment",
+                ["maskBelowHorizon"]="Mask below horizon",
+                ["animationClip"]="Animation clip",
+                ["animationSpeed"]="Animation speed",
+                ["groundOnTerrain"]="Ground on terrain",
+                ["enableCollider"]="Enable 3D collider",
+                ["startGray"]="Starting gray level",
+                ["grayStep"]="Staircase step",
+                ["controlEvery"]="Control trial interval",
+                ["noBarControlSeconds"]="Control duration"
             };
             if(names.TryGetValue(key,out string label)) return label;
             string text=Human(key).ToLowerInvariant(); return string.IsNullOrEmpty(text)?text:char.ToUpperInvariant(text[0])+text.Substring(1);
@@ -106,70 +126,114 @@ namespace ConfigurationUI
         private void BuildStudioNavigation()
         {
             side.Clear();side.AddToClassList("studio-sidebar");
+            var area=CurrentArea;
             side.Add(new Label("WORKSPACE") {name="navigation-title"});
-            var session=StudioButton("Run & Session","home",ShowSessionHome,homeMode?"nav-active":null);
+
+            var session=StudioButton("Run","home",OpenRun,area==WorkbenchArea.Run?"nav-active":null);
             session.name="back-to-session";
-            session.tooltip="Review your active protocol, enter subject metadata, or explore the hardware-free desktop demo.";
+            session.tooltip="Review your active protocol, enter subject metadata, or launch the hardware-free desktop demo.";
             side.Add(session);
 
-            var sequence=StudioButton("Experiment Sequence","sequence",()=>Select(Workspace.Sequence),!homeMode&&!experimentIndexMode&&!replayLibraryMode&&selected==Workspace.Sequence?"nav-active":null);
-            sequence.name="open-sequence";
-            sequence.tooltip="Arrange trial blocks, durations, closed-loop gains, Kinefly auto-trim, and repetition order.";
-            side.Add(sequence);
-
-            var experiments=StudioButton("Stimulus Studio","settings",ShowExperimentConfigs,experimentIndexMode?"nav-active":null);
-            experiments.name="open-experiments";
-            experiments.tooltip="Inspect and edit visual stimuli, 3D objects, sky models, swarms, and movement parameters.";
-            side.Add(experiments);
-
-            var savedPresets=StudioButton("Browse Presets","file",()=>ShowExperimentLibrary(null,true));
-            savedPresets.name="open-experiment-presets";
-            savedPresets.tooltip="Browse built-in experiment templates and your saved preset configurations.";
-            side.Add(savedPresets);
-
-            var files=new Foldout {name="navigation-files",text="In this sequence",value=!homeMode&&!replayLibraryMode};files.AddToClassList("nav-foldout");side.Add(files);
-            var linked=new HashSet<string>(BuilderSteps.OfType<JObject>().Select(BlockReference).Where(r=>!string.IsNullOrEmpty(r)).Select(r=>Path.GetFullPath(ExperimentConfigFiles.Resolve(r))));
-            foreach(var doc in Workspace.Documents.Where(d=>d.SchemaId!="sequence"&&d.SchemaId!="system"&&linked.Contains(d.Path)))
+            var experimentNav=StudioButton("Experiment","sequence",()=>{
+                if(area==WorkbenchArea.Experiment && currentStage==ExperimentStage.Presets) OpenSequenceSteps();
+                else if(area==WorkbenchArea.Experiment && currentStage==ExperimentStage.StepDetails) OpenSequenceSteps();
+                else if(currentStage==ExperimentStage.Presets) OpenExperimentPresets();
+                else if(currentStage==ExperimentStage.StepDetails && selected!=null && selected!=Workspace.Sequence && selected!=Workspace.System) BuildContent();
+                else OpenSequenceSteps();
+            },area==WorkbenchArea.Experiment?"nav-active":null);
+            experimentNav.name="open-sequence";
+            experimentNav.tooltip="Choose an experiment preset (①), arrange sequence steps (②), and edit schema-aligned step details (③).";
+            if(area==WorkbenchArea.Experiment)
             {
-                var button=StudioButton(ExperimentBlocks.Title(doc.Root as JObject,doc.Path)+(doc.Dirty?" •":""),doc.SchemaId=="swarm"||doc.SchemaId=="kannadi"?"swarm":doc.SchemaId=="optomotor"?"settings":"file",()=>Select(doc),!homeMode&&!experimentIndexMode&&!replayLibraryMode&&selected==doc?"file-active":null);
-                button.userData=doc;button.AddToClassList("nav-file");
-                button.tooltip="Edit stimulus configuration ("+doc.SchemaId+"): "+Path.GetRelativePath(RuntimePaths.ConfigRoot,doc.Path).Replace('\\','/');
-                files.Add(button);
+                string stageTag=currentStage==ExperimentStage.Presets?"①":currentStage==ExperimentStage.Steps?"②":"③";
+                var stageBadge=new Label(stageTag){pickingMode=PickingMode.Ignore};
+                stageBadge.AddToClassList("nav-stage-pill");
+                experimentNav.Add(stageBadge);
             }
+            side.Add(experimentNav);
 
-            var library=new Foldout {name="navigation-library",text="File actions",value=false};library.AddToClassList("nav-foldout");side.Add(library);
-            var addBlockNav=StudioButton("Add a block","plus",()=>ShowBlockLibrary()); addBlockNav.tooltip="Insert a reusable experiment block into the active sequence."; library.Add(addBlockNav);
-            var openJsonNav=StudioButton("Open JSON file","file",ShowOpenFile); openJsonNav.tooltip="Open any sequence, hardware, or stimulus JSON file from disk."; library.Add(openJsonNav);
-            var saveVarNav=StudioButton("Save a variation","copy",()=>ShowVariation(null)); saveVarNav.tooltip="Duplicate the current configuration under a new filename without affecting other blocks."; library.Add(saveVarNav);
-
-            var replay=StudioButton("Replay & Data","play",ShowReplayLauncher,replayLibraryMode?"nav-active":null);
+            var replay=StudioButton("Recordings","play",OpenRecordings,area==WorkbenchArea.Recordings?"nav-active":null);
             replay.name="open-recorded-replay";
-            replay.tooltip="Browse recorded sessions, read dataset READMEs, and launch synchronized replay.";
+            replay.tooltip="Browse finalized recordings, inspect dataset READMEs, and launch Same-Build Replay.";
             side.Add(replay);
 
-            var spacer=new VisualElement();spacer.AddToClassList("nav-spacer");side.Add(spacer);
-            side.Add(new Label("SYSTEM"));
-            var system=StudioButton("Hardware & Rigs","system",()=>Select(Workspace.System),!homeMode&&!experimentIndexMode&&!replayLibraryMode&&selected==Workspace.System?"nav-active":null);
+            var system=StudioButton("Rig Setup","system",OpenRigSetup,area==WorkbenchArea.RigSetup?"nav-active":null);
             system.name="open-system";
-            system.tooltip="Configure hardware, VR rigs, LED panels, calibrated monitors, and tracking inputs. Saved across sessions.";
+            system.tooltip="Configure hardware, VR1–VR16 rigs, LED panels, calibrated monitors, and tracking inputs.";
             side.Add(system);
 
-            var docsBtn=StudioButton("Documentation","help",()=>Application.OpenURL("https://pvnkmrksk.github.io/matrexVR/manual/"),"quiet");
-            docsBtn.tooltip="Open the MATREX VR operator manual and experiment reference in your web browser.";
+            var spacer=new VisualElement();spacer.AddToClassList("nav-spacer");side.Add(spacer);
+            side.Add(new Label("HELP & APP"));
+            var docsBtn=StudioButton("Manual & Guides","help",()=>Application.OpenURL("https://pvnkmrksk.github.io/matrexVR/manual/"),"quiet");
+            docsBtn.tooltip="Open the MATREX VR operator manual and 9-modality guide in your web browser.";
             side.Add(docsBtn);
             var quitBtn=StudioButton("Quit","power",()=>Application.Quit(),"quiet");
             quitBtn.tooltip="Exit MATREX VR.";
             side.Add(quitBtn);
             foreach(var heading in side.Children().OfType<Label>())heading.AddToClassList("nav-heading");
         }
+        internal void BuildExperimentHierarchyBar(VisualElement target, VisualElement rightActions = null)
+        {
+            string seqTitle = ExperimentStarterCatalog.ResolveSequenceTitle(
+                Workspace.Sequence.Path,
+                Workspace.Sequence.Root["title"]?.Type == JTokenType.String ? Workspace.Sequence.Root["title"].ToString() : null,
+                ExperimentBlocks.CleanTitle(Workspace.Sequence.Path, Workspace.Sequence.Root as JObject, BuilderSteps));
+            int stepCount = BuilderSteps.Count;
+            string stepsSummary = $"{stepCount} {(stepCount == 1 ? "step" : "steps")} · {SequenceDuration()}";
+
+            bool editingUnlinked = currentStage == ExperimentStage.StepDetails && selected != null &&
+                selected != Workspace.Sequence && selected != Workspace.System &&
+                !BuilderSteps.OfType<JObject>().Any(s =>
+                {
+                    string r = BlockReference(s);
+                    if (string.IsNullOrEmpty(r)) return false;
+                    try { return Path.GetFullPath(ExperimentConfigFiles.Resolve(r)) == selected.Path; }
+                    catch { return false; }
+                });
+
+            string detailsSub = editingUnlinked
+                ? "Unlinked · " + ExperimentBlocks.CleanTitle(selected.Path, selected.Root as JObject)
+                : stepCount > 0 && Block(ActiveStepIndex) is JObject activeStep
+                    ? $"Step {(ActiveStepIndex + 1):00} · {BlockCaption(activeStep)}"
+                    : "Add a step first";
+
+            bool canOpenDetails = editingUnlinked || (stepCount > 0 && BlockDocument(ActiveStepIndex) != null);
+            var stepper = WorkbenchComponents.HierarchyBreadcrumbStepper(
+                currentStage,
+                seqTitle,
+                stepsSummary,
+                detailsSub,
+                canOpenDetails,
+                stage =>
+                {
+                    if (stage == ExperimentStage.Presets) OpenExperimentPresets();
+                    else if (stage == ExperimentStage.Steps) OpenSequenceSteps();
+                    else if (stage == ExperimentStage.StepDetails && stepCount > 0) OpenStepDetails(ActiveStepIndex);
+                },
+                rightActions);
+            target.Add(stepper);
+        }
         private void BuildStudio()
         {
             body.AddToClassList("studio-body"); inspector.AddToClassList("studio-inspector");
+            if(selected!=Workspace.System)
+            {
+                currentStage=selected==Workspace.Sequence?ExperimentStage.Steps:ExperimentStage.StepDetails;
+                BuildExperimentHierarchyBar(body);
+            }
             var top=Row("studio-title-row"); body.Add(top);
             var titles=new VisualElement(); titles.style.flexGrow=1; top.Add(titles);
-            if(selected==Workspace.System){var title=new Label("Hardware & Rigs");title.AddToClassList("title");titles.Add(title);}
+            if(selected==Workspace.System){var title=new Label("Rig Setup");title.AddToClassList("title");titles.Add(title);}
             else BuildConfigIdentity(titles);
-            var subtitle=new Label(Path.GetRelativePath(RuntimePaths.ConfigRoot,selected.Path).Replace('\\','/')){tooltip="Source JSON file: "+selected.Path};subtitle.AddToClassList("studio-subtitle");titles.Add(subtitle);
+            string relPath=Path.GetRelativePath(RuntimePaths.ConfigRoot,selected.Path).Replace('\\','/');
+            var subtitle=new Label(relPath){tooltip="Source JSON file: "+selected.Path};subtitle.AddToClassList("studio-subtitle");titles.Add(subtitle);
+            if(selected==Workspace.Sequence)
+            {
+                var changePresetBtn=StudioButton("Presets…","overview",OpenExperimentPresets,"quiet");
+                changePresetBtn.name="open-experiment-presets";
+                changePresetBtn.tooltip="Browse the 9 modality presets and ready-made sequence starters.";
+                top.Add(changePresetBtn);
+            }
             if(selected.SchemaId!="system" && selected.SchemaId!="sequence")top.Add(EditorPresetButton(selected));
             var jsonBtn=StudioButton("JSON","code",()=>{ RequireApplied(); jsonMode=true; BuildContent(); },"quiet");
             jsonBtn.name="open-json-editor";
@@ -545,6 +609,7 @@ namespace ConfigurationUI
                 root.RegisterCallback(modalFocusInTrace,TrickleDown.TrickleDown);root.RegisterCallback(modalFocusOutTrace,TrickleDown.TrickleDown);
             }
             var head=Row(); dialog.Add(head); var text=new Label(title); text.AddToClassList("title"); head.Add(text); text.style.flexGrow=1;
+            modalTitle=title; modalSubtitle=subtitle;
             var close=Button("Close",CloseModal,"quiet");head.Add(close);dialog.Add(new Label(subtitle));close.schedule.Execute(()=>close.Focus());return dialog;
         }
         private void CloseModal()
@@ -557,6 +622,7 @@ namespace ConfigurationUI
                 if(modalFocusOutTrace!=null)root.UnregisterCallback(modalFocusOutTrace,TrickleDown.TrickleDown);
             }
             modalTabKey=null;modalTabNavigation=null;modalFocusInTrace=null;modalFocusOutTrace=null;
+            modalTitle=null;modalSubtitle=null;
             modal?.RemoveFromHierarchy();modal=null;ScheduleKeyboardFocus();
             if(topicSetupDirty){topicSetupDirty=false;RefreshTopicViews();}
         }

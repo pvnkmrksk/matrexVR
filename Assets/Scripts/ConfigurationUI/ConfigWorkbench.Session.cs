@@ -15,11 +15,7 @@ namespace ConfigurationUI
             homeMode=true; experimentIndexMode=false; metadataMode=jsonMode=advancedMode=false;
             BuildNavigation(); BuildContent();
         }
-        private void ShowExperimentConfigs()
-        {
-            RequireApplied(); CloseModal(); LeaveRecordingLibrary(); path.Clear(); homeMode=false; experimentIndexMode=true;
-            metadataMode=jsonMode=advancedMode=false; BuildNavigation(); BuildContent();
-        }
+        private void ShowExperimentConfigs() => OpenExperimentPresets();
         private VisualElement BuildSequenceFlags()
         {
             var flags=Row("sequence-flags");
@@ -221,6 +217,50 @@ namespace ConfigurationUI
             var caption=Row("world-caption");caption.Add(new WorkbenchIcon(icon));caption.Add(SessionLabel(title,"world-title"));button.Add(caption);
             button.Add(SessionLabel(detail,"world-detail"));button.tooltip="Open the "+title+" starter sequence. Each movement/input/world combination keeps its own editable JSON files; switching back retains your edits.";return button;
         }
+        private void RefreshFooterRunTarget(int validationErrorCount)
+        {
+            if (footerRunTarget == null) return;
+            bool editingUnlinked = CurrentArea == WorkbenchArea.Experiment && currentStage == ExperimentStage.StepDetails &&
+                selected != null && selected != Workspace.Sequence && selected != Workspace.System &&
+                !BuilderSteps.OfType<JObject>().Any(s =>
+                {
+                    string r = BlockReference(s);
+                    if (string.IsNullOrEmpty(r)) return false;
+                    try { return Path.GetFullPath(ExperimentConfigFiles.Resolve(r)) == selected.Path; }
+                    catch { return false; }
+                });
+            var decision = WorkbenchPrimaryActionPolicy.Evaluate(new WorkbenchActionContext
+            {
+                Area = CurrentArea,
+                Stage = currentStage,
+                IsApparatusConfigured = ApparatusConfigured,
+                IsQuickStart = DesktopQuickStart.IsQuickStart(Workspace),
+                IsDemo = CurrentDemo,
+                UsePreExperimentScene = UsePreExperimentScene,
+                HasRawJsonDraft = rawPending,
+                IsPreparing = preparing,
+                IsSequenceStopping = MainController.Instance?.SequenceStopping == true,
+                ValidationErrorCount = validationErrorCount,
+                ActiveSequenceTitle = ExperimentStarterCatalog.ResolveSequenceTitle(
+                    Workspace.Sequence.Path,
+                    Workspace.Sequence.Root["title"]?.Type == JTokenType.String ? Workspace.Sequence.Root["title"].ToString() : null,
+                    ExperimentBlocks.CleanTitle(Workspace.Sequence.Path, Workspace.Sequence.Root as JObject, BuilderSteps)),
+                SequenceStepCount = BuilderSteps.Count,
+                EditingUnlinkedDocument = editingUnlinked,
+                EditingDocumentTitle = selected != null ? ExperimentBlocks.CleanTitle(selected.Path, selected.Root as JObject) : null
+            });
+            if (string.IsNullOrEmpty(decision.RunTargetTitle))
+            {
+                footerRunTarget.style.display = DisplayStyle.None;
+            }
+            else
+            {
+                footerRunTarget.style.display = DisplayStyle.Flex;
+                footerRunTargetLabel.text = decision.RunTargetBadge ?? "NEXT RUN";
+                footerRunTargetTitle.text = decision.RunTargetTitle;
+                footerRunTarget.tooltip = decision.Tooltip;
+            }
+        }
         private void RefreshStartCaption()
         {
             if(replayLibraryMode){RefreshLibraryFooter();return;}
@@ -397,28 +437,105 @@ namespace ConfigurationUI
         }
         private void BuildExperimentConfigs()
         {
-            body.Add(SessionLabel("Stimulus Studio","title"));
-            body.Add(SessionLabel("Select a stimulus configuration from the current sequence to edit its world, objects, sky, motion, or phase timeline.","studio-subtitle"));
-            var quickRow=Row(); quickRow.style.marginBottom=8;
-            var browsePresets=StudioButton("Browse Presets & Templates","file",()=>ShowExperimentLibrary(null,false),"quiet");
-            browsePresets.tooltip="Browse built-in experiment templates and saved presets to add to your sequence.";
-            quickRow.Add(browsePresets);
-            var openJson=StudioButton("Open JSON File…","code",ShowOpenFile,"quiet");
-            openJson.tooltip="Open any stimulus or sequence JSON file from disk.";
-            quickRow.Add(openJson);
-            body.Add(quickRow);
-            var references=BuilderSteps.OfType<JObject>().Select((step,i)=>new { step,i,doc=BlockDocument(i) }).Where(x=>x.doc!=null).ToList();
-            var scroll=new ScrollView(); scroll.AddToClassList("settings-scroll"); body.Add(scroll);
-            foreach(var group in references.GroupBy(x=>x.doc.Path))
+            currentStage = ExperimentStage.Presets;
+            var headerActions = Row();
+            var openCustomBtn = StudioButton("Open JSON…", "code", ShowOpenFile, "quiet");
+            openCustomBtn.tooltip = "Open any sequence or stimulus JSON file from disk.";
+            headerActions.Add(openCustomBtn);
+            var addBlockModalBtn = StudioButton("Stimulus Library…", "plus", () => ShowExperimentLibrary(null, false), "quiet");
+            addBlockModalBtn.tooltip = "Append an individual stimulus template directly into the current sequence.";
+            headerActions.Add(addBlockModalBtn);
+
+            BuildExperimentHierarchyBar(body, headerActions);
+
+            body.Add(SessionLabel("Choose an Experiment Preset", "title"));
+            body.Add(SessionLabel("Start from one of the 9 publication modalities or a ready-made study sequence, then customize its steps and schema details.", "studio-subtitle"));
+
+            var filterBar = Row("preset-gallery-filter-bar");
+            var searchBox = new TextField { name = "preset-gallery-search", value = presetGallerySearch ?? "" };
+            searchBox.textEdition.placeholder = "Filter presets, scenes, or modalities…";
+            searchBox.AddToClassList("preset-gallery-search");
+            filterBar.Add(searchBox);
+
+            var cats = ExperimentStarterCatalog.Categories;
+            int catIdx = Math.Max(0, cats.ToList().FindIndex(c => string.Equals(c, presetGalleryCategory, StringComparison.OrdinalIgnoreCase)));
+            var catBar = WorkbenchComponents.SegmentedControl(cats, catIdx, chosenIdx =>
             {
-                var doc=group.First().doc; var card=StudioButton("","file",()=>Select(doc),"experiment-link"); scroll.Add(card);
-                var text=new VisualElement(); text.style.flexGrow=1; card.Add(text);
-                text.Add(SessionLabel(ExperimentBlocks.Title(doc.Root as JObject,doc.Path),"session-plan-title"));
-                text.Add(SessionLabel(ExperimentBlocks.Describe(doc.Root as JObject),"session-plan-description"));
-                card.Add(Pill(doc.SchemaId,"accent"));
-                card.Add(Pill(group.Count()+" block"+(group.Count()==1?"":"s"))); card.Add(new Label("Open Studio  ›")); card.tooltip="Open in Stimulus Studio: "+doc.Path;
+                presetGalleryCategory = cats[chosenIdx];
+                BuildContent();
+            }, "preset-gallery-category");
+            filterBar.Add(catBar);
+            body.Add(filterBar);
+
+            var scroll = new ScrollView { name = "preset-gallery-scroll", horizontalScrollerVisibility = ScrollerVisibility.Hidden };
+            scroll.AddToClassList("settings-scroll");
+            body.Add(scroll);
+
+            var grid = new VisualElement { name = "preset-gallery-grid" };
+            grid.AddToClassList("preset-gallery-grid");
+            scroll.Add(grid);
+
+            void PopulateCards(string query)
+            {
+                grid.Clear();
+                string activeSeqRel = Path.GetRelativePath(RuntimePaths.ConfigRoot, Workspace.Sequence.Path).Replace('\\', '/');
+                var matches = ExperimentStarterCatalog.Filter(presetGalleryCategory, query);
+                foreach (var item in matches)
+                {
+                    var entry = item;
+                    bool isCurrent = string.Equals(activeSeqRel, entry.SequencePath, StringComparison.OrdinalIgnoreCase) ||
+                        Workspace.Sequence.Path.Replace('\\', '/').EndsWith("/" + entry.SequencePath, StringComparison.OrdinalIgnoreCase);
+
+                    var card = Button("", () => LoadExperimentPreset(entry, advanceToSteps: true), "preset-gallery-card");
+                    card.name = "preset-card-" + entry.Id;
+                    card.EnableInClassList("is-selected", isCurrent);
+                    card.tooltip = $"{entry.Title}\n\nEnvironment: {ExperimentBlocks.HumanSceneName(entry.SceneName)} ({entry.SceneName})\nJSON: {entry.SequencePath}";
+
+                    var topRow = new VisualElement { pickingMode = PickingMode.Ignore };
+                    topRow.AddToClassList("preset-card-top");
+                    var modBadge = new Label($"Modality {entry.ModalityNumber}") { pickingMode = PickingMode.Ignore };
+                    modBadge.AddToClassList("preset-card-modality");
+                    topRow.Add(modBadge);
+
+                    if (!string.IsNullOrEmpty(entry.Badge))
+                    {
+                        var rightBadge = new Label(isCurrent ? "Active · " + entry.Badge : entry.Badge) { pickingMode = PickingMode.Ignore };
+                        rightBadge.AddToClassList("preset-card-badge");
+                        topRow.Add(rightBadge);
+                    }
+                    card.Add(topRow);
+
+                    var titleLbl = new Label(entry.Title) { pickingMode = PickingMode.Ignore };
+                    titleLbl.AddToClassList("preset-card-title");
+                    card.Add(titleLbl);
+
+                    var subLbl = new Label(entry.Subtitle) { pickingMode = PickingMode.Ignore };
+                    subLbl.AddToClassList("preset-card-subtitle");
+                    card.Add(subLbl);
+
+                    var footRow = new VisualElement { pickingMode = PickingMode.Ignore };
+                    footRow.AddToClassList("preset-card-footer");
+                    var envMeta = new Label(ExperimentBlocks.HumanSceneName(entry.SceneName)) { pickingMode = PickingMode.Ignore };
+                    envMeta.AddToClassList("preset-card-meta");
+                    footRow.Add(envMeta);
+
+                    var openCta = new Label(isCurrent ? "Review steps →" : "Select & view steps →") { pickingMode = PickingMode.Ignore };
+                    openCta.AddToClassList("preset-card-modality");
+                    footRow.Add(openCta);
+                    card.Add(footRow);
+
+                    grid.Add(card);
+                }
+                if (matches.Count == 0)
+                    grid.Add(SessionLabel("No presets match this filter. Clear search or choose 'All'.", "quiet-hint"));
             }
-            if(references.Count==0) scroll.Add(new Label("No stimulus configurations are linked yet. Add an experiment block in Experiment Sequence."));
+
+            searchBox.RegisterValueChangedCallback(evt =>
+            {
+                presetGallerySearch = evt.newValue ?? "";
+                PopulateCards(presetGallerySearch);
+            });
+            PopulateCards(presetGallerySearch);
             UpdateStatus();
         }
         private Label SessionLabel(string text,string css) { var label=new Label(text); label.AddToClassList(css); return label; }
