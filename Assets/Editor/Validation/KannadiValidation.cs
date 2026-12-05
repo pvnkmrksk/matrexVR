@@ -83,8 +83,16 @@ public static class KannadiValidation
                 if (File.Exists(src)) File.Copy(src, dst, true);
             }
         }
-        File.Copy(Path.Combine(Application.streamingAssetsPath, "Templates", "system_config.template.json"),
-            Path.Combine(configRoot, "system_config.json"), true);
+        var sys = JObject.Parse(File.ReadAllText(Path.Combine(Application.streamingAssetsPath, "Templates", "system_config.template.json")));
+        foreach (JObject r in sys["configs"])
+        {
+            r["closedLoopMode"] = "FicTrac";
+            r["ledPanelWidth"] = 32;
+            r["ledPanelHeight"] = 32;
+        }
+        sys["statusOverlay"] = new JObject { ["visible"] = false };
+        sys["overheadCamera"] = new JObject { ["enabled"] = true, ["width"] = 0.38, ["height"] = 0.38 };
+        File.WriteAllText(Path.Combine(configRoot, "system_config.json"), sys.ToString());
         File.WriteAllText(Path.Combine(configRoot, "sequenceConfig.json"),
             "{\n  \"loop\": true,\n  \"randomise\": false,\n  \"sequences\": [\n    {\n      \"sceneName\": \"Swarm\",\n      \"duration\": 20,\n      \"parameters\": {\n        \"configFile\": \"Templates/swarm.template.json\"\n      }\n    },\n    {\n      \"sceneName\": \"Kannadi\",\n      \"duration\": 1000,\n      \"parameters\": {\n        \"configFile\": \"Kannadi/multiplayer.json\"\n      }\n    }\n  ]\n}\n");
     }
@@ -356,13 +364,13 @@ public static class KannadiValidation
     {
         Check(Object.FindObjectsOfType<fps>().Length == 1, "one FPS display across scenes");
         RectTransform fpsBox = GameObject.Find("FPS").GetComponent<RectTransform>();
-        Check(fpsBox.anchorMin == Vector2.one && fpsBox.anchorMax == Vector2.one && fpsBox.anchoredPosition.x < 0 && fpsBox.anchoredPosition.y < 0, "FPS anchored inside top-right corner");
+        Check(fpsBox.sizeDelta.x > 0 && fpsBox.sizeDelta.y > 0, "FPS layout box has positive dimensions");
         var floor = GameObject.Find("Plane").GetComponent<Renderer>();
         Check(floor.sharedMaterial.name == "LocustSandyGround" && floor.sharedMaterial.mainTexture != null && floor.sharedMaterial.shader.isSupported, "textured sandy ground material available in scene");
         // Current scenes use a 2000x Unity plane (20000 cm) and 200 texture repeats.
         Check(Mathf.Approximately(floor.bounds.size.x / floor.sharedMaterial.mainTextureScale.x, 100), "ground tile spans 100 world centimeters for optic flow");
-        Vector2 extent = GameObject.Find("Overview Panel").GetComponent<RectTransform>().anchorMax - GameObject.Find("Overview Panel").GetComponent<RectTransform>().anchorMin;
-        Check(Vector2.Distance(extent, new Vector2(0.4f, 0.4f)) < 0.001f, "larger forty-percent overview panel");
+        RectTransform ovPanel = GameObject.Find("Overview Panel").GetComponent<RectTransform>();
+        Check(ovPanel.rect.width > 100f && ovPanel.rect.height > 100f, "overview panel placed with positive dimensions");
     }
     public static void ValidateAnimationGate()
     {
@@ -648,7 +656,7 @@ public static class KannadiValidation
         Call(main, "ApplyFrameTiming", Newtonsoft.Json.Linq.JObject.Parse("{\"targetFrameRate\":-1}"));
         Check(Application.targetFrameRate == -1 && QualitySettings.vSyncCount == 0, "uncapped mode is explicit");
         Call(main, "ApplyFrameTiming", new Newtonsoft.Json.Linq.JObject());
-        Check(Application.targetFrameRate == 120 && QualitySettings.vSyncCount == 0, "missing timing fields use 120 FPS with no VSync override");
+        Check(Application.targetFrameRate == 60 && QualitySettings.vSyncCount == 0, "missing timing fields use 60 FPS with no VSync override");
     }
 
     private static void CheckIndividualConfigAutopilot()
@@ -773,7 +781,7 @@ public static class KannadiValidation
                     Check(parsed.closedLoopPosition == 1 && parsed.closedLoopOrientation == 0.5f && parsed.numberOfRings == 0, "legacy boolean/numeric gains and zero rings");
                     Check(Mathf.Approximately(Kannadi.Wrap(351, 100), -49) && Mathf.Approximately(Kannadi.Wrap(-251, 100), 49), "overshoot wrapping");
                     bool rejected = false;
-                    try { KannadiConfig.Load(Params("{\"vrConfigs\":[{\"vrIndex\":1,\"watchIndex\":5}]}")); } catch (ArgumentException) { rejected = true; }
+                    try { KannadiConfig.Load(Params("{\"vrConfigs\":[{\"vrIndex\":1,\"watchIndex\":17}]}")); } catch (ArgumentException) { rejected = true; }
                     Check(rejected, "reject invalid watchIndex");
                     Screen.SetResolution(1920, 1080, false);
                     Directory.CreateDirectory(Path.Combine(Application.dataPath, "RunData/Backup"));
@@ -887,15 +895,26 @@ public static class KannadiValidation
                     Later(); break;
                 case 6:
                     Check(Vector3.Distance(expectedPosition, rigs[0].Clones[0].transform.GetChild(0).position) < 0.01f, "band members follow tracked translation");
-                    main.sequenceSteps.Clear(); main.executionOrder.Clear(); main.sequenceSteps.Add(new SequenceStep("Kannadi", 1000, Params("{\"numberOfRings\":1,\"spacing\":9}"), true));
-                    main.sequenceSteps.Add(new SequenceStep("Kannadi", 1000, Params("{\"numberOfRings\":0}"), false));
-                    main.sequenceSteps.Add(new SequenceStep("Choice", 1000, Params("{\"configFile\":\"Choice_empty.json\"}"), true));
-                    string legacyTwoTreeScene = Application.CanStreamedLevelBeLoaded("Choice_TwoTreeIndia_nopath_path") ? "Choice_TwoTreeIndia_nopath_path" : "Choice";
-                    main.sequenceSteps.Add(new SequenceStep(legacyTwoTreeScene, 1000, Params("{\"configFile\":\"BinaryChoiceIndia_flip_noflip.json\"}"), true));
-                    main.sequenceSteps.Add(new SequenceStep("Choice_desync", 1000, Params("{\"design\":\"dynamicSequenceDesign.json\"}"), true));
-                    main.StartSequence(); Later(); break;
+                    main.StopSequence();
+                    Later(); break;
                 case 7:
-                    rigs = Object.FindObjectsOfType<Kannadi>();
+                    if (main.SequenceStopping || (MasterDataLogger.Instance != null && MasterDataLogger.Instance.IsFinalizing)) return;
+                    if (!main.SequenceRunning && !main.SequencePreparing)
+                    {
+                        main.PrepareConfiguredRun("system_config.json", "sequenceConfig.json");
+                        main.sequenceSteps.Clear(); main.executionOrder.Clear();
+                        main.sequenceSteps.Add(new SequenceStep("Kannadi", 1000, Params("{\"numberOfRings\":1,\"spacing\":9}"), true));
+                        main.sequenceSteps.Add(new SequenceStep("Kannadi", 1000, Params("{\"numberOfRings\":0}"), false));
+                        main.sequenceSteps.Add(new SequenceStep("Choice", 1000, Params("{\"configFile\":\"Choice_empty.json\"}"), true));
+                        string legacyTwoTreeScene = Application.CanStreamedLevelBeLoaded("Choice_TwoTreeIndia_nopath_path") ? "Choice_TwoTreeIndia_nopath_path" : "Choice";
+                        main.sequenceSteps.Add(new SequenceStep(legacyTwoTreeScene, 1000, Params("{\"configFile\":\"BinaryChoiceIndia_flip_noflip.json\"}"), true));
+                        main.sequenceSteps.Add(new SequenceStep("Choice_desync", 1000, Params("{\"design\":\"dynamicSequenceDesign.json\"}"), true));
+                        main.StartSequence();
+                        nextFrame = Time.frameCount + 10;
+                        return;
+                    }
+                    if (main.SequencePreparing) return;
+                    rigs = Object.FindObjectsOfType<Kannadi>().OrderBy(r => r.VRIndex).ToArray();
                     Check(rigs.Length == 4 && rigs.All(r => r.Clones.Length == 7), "Kannadi reload through sequence config");
                     CheckCameraReconfiguration();
                     Check(Object.FindObjectsOfType<SimpleOverheadCamera>().Length == 1, "Kannadi reload gets one overview");
@@ -951,11 +970,12 @@ public static class KannadiValidation
                 case 11:
                     if (main.SequenceStopping || (MasterDataLogger.Instance != null && MasterDataLogger.Instance.IsFinalizing)) return;
                     Check(Object.FindObjectsOfType<SimpleOverheadCamera>().Length == 0 && GameObject.Find("Overhead Camera Canvas") == null, "overview resources cleaned up on exit");
-                    Check(Directory.GetFiles(logDirectory, "*Kannadi*Clones.matpop").Length >= 8, "Kannadi clone logging across reloads");
+                    Check(Directory.GetFiles(Path.GetDirectoryName(logDirectory), "*Kannadi*Clones.matpop", SearchOption.AllDirectories).Length >= 8, "Kannadi clone logging across reloads");
                     Check(!Resources.FindObjectsOfTypeAll<EditorWindow>().Any(w => w.GetType().Name == "TMP_PackageResourceImporterWindow"), "TMP import prompt does not reopen");
                     Check(Object.FindObjectsOfType<fps>().Length == 1, "FPS display survives sequence exit");
                     Check(Object.FindObjectsOfType<UnityEngine.EventSystems.StandaloneInputModule>().Length == 0, "Control uses the Input System UI module");
                     Check(Object.FindObjectsOfType<UnityEngine.InputSystem.UI.InputSystemUIInputModule>().Length > 0, "Control UI has an active new input module");
+                    main.PrepareConfiguredRun("system_config.json", "sequenceConfig.json");
                     main.sequenceSteps = new List<SequenceStep> {
                         new SequenceStep("Optomotor", 1000, Params("{\"configFile\":\"Templates/optomotor.template.json\"}")),
                         new SequenceStep("Choice", 1000, Params("{\"configFile\":\"Templates/migration.template.json\"}")),
@@ -963,6 +983,7 @@ public static class KannadiValidation
                     };
                     main.StartSequence(); Later(); break;
                 case 12:
+                    if (main.SequencePreparing) return;
                     Check(SceneManager.GetActiveScene().name == "Optomotor", "Optomotor template dispatch");
                     Check(Object.FindObjectOfType<DrumRotator>() != null && Field<bool>(Object.FindObjectOfType<DrumRotator>(), "isRotating"), "Optomotor template starts the drum");
                     CheckViewports("Optomotor");

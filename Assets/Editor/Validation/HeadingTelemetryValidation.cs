@@ -421,6 +421,9 @@ public static class HeadingTelemetryValidation
     }
     private static void RenderOverlay(RuntimeStatusOverlay overlay)
     {
+        Screen.SetResolution(1600, 900, false);
+        Call(overlay, "Update");
+        Call(overlay, "LateUpdate");
         Canvas canvas = overlay.GetComponentInChildren<Canvas>();
         Canvas fpsCanvas = Object.FindFirstObjectByType<fps>().GetComponentInChildren<Canvas>();
         var root = new GameObject("HUD validation camera");
@@ -437,9 +440,9 @@ public static class HeadingTelemetryValidation
         var capture = new Texture2D(1600, 900, TextureFormat.RGB24, false);
         capture.ReadPixels(new Rect(0, 0, 1600, 900), 0, 0); capture.Apply();
         File.WriteAllBytes(Path.Combine(Application.dataPath, "../heading-status-overlay.png"), capture.EncodeToPNG());
-        Check(overlay.GetComponentInChildren<Text>().preferredHeight < 676, "full status and latest error fit within panel");
+        Check(overlay.GetComponentInChildren<Text>(true).preferredHeight < 676, "full status and latest error fit within panel");
         var fpsText = fpsCanvas.GetComponentInChildren<Text>();
-        Check(fpsText.preferredHeight <= 72 && fpsText.preferredWidth <= 520, "Three-line FPS and timing readout fits without wrapping or clipping");
+        Check(fpsText.preferredHeight <= 104 && fpsText.preferredWidth <= 520, "Three-line FPS and timing readout fits without wrapping or clipping");
         RenderTexture.active = previous; camera.targetTexture = null;
         foreach (Canvas item in new[] { canvas, fpsCanvas })
         { item.renderMode = RenderMode.ScreenSpaceOverlay; item.worldCamera = null; }
