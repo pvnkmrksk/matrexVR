@@ -111,15 +111,17 @@ public sealed class RuntimeStatusOverlay : MonoBehaviour
         OperatorOverlayLayout.Release("status");layoutVersion=-1;
     }
     private void ToggleDashboard(UnityEngine.InputSystem.InputAction.CallbackContext context)
-    { TryToggleDashboard(); }
+    {
+        lastToggleFrame = Time.frameCount;
+        TryToggleDashboard();
+    }
     private void TryToggleDashboard()
     {
         if (ConfigurationUI.ConfigWorkbench.IsOpen || RuntimeFrameRateEditor.IsOpen || MainController.Instance?.SequenceStopping == true || SceneManager.GetActiveScene().name=="ReplayScene") return;
         // Display-only control stays available during a run, including stale legacy
         // metadata focus. Idle text forms retain Tab for field navigation.
-        if (lastToggleFrame!=Time.frameCount && ((MainController.Instance != null && MainController.Instance.SequenceRunning) || !ExperimentInput.IsEditingText))
+        if ((MainController.Instance != null && MainController.Instance.SequenceRunning) || !ExperimentInput.IsEditingText)
         {
-            lastToggleFrame=Time.frameCount;
             OperatorOverlayVisibility.Toggle();
         }
     }
@@ -239,7 +241,11 @@ public sealed class RuntimeStatusOverlay : MonoBehaviour
 
     private void Update()
     {
-        if(UnityEngine.InputSystem.Keyboard.current?.tabKey.wasPressedThisFrame==true) TryToggleDashboard();
+        if(lastToggleFrame!=Time.frameCount && UnityEngine.InputSystem.Keyboard.current?.tabKey.wasPressedThisFrame==true)
+        {
+            lastToggleFrame=Time.frameCount;
+            TryToggleDashboard();
+        }
         // The setup form owns the idle screen and Tab navigation. Keep the operator's
         // dashboard preference, but suspend its canvas and refresh work between runs.
         if (panel != null && panel.activeSelf != ShouldDisplay) panel.SetActive(ShouldDisplay);

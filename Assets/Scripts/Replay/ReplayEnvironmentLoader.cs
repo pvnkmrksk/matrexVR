@@ -100,6 +100,13 @@ public class ReplayEnvironmentLoader : MonoBehaviour
         if(!Loading && requested!=null && (appliedKey!=requested.ContextKey || currentSky!=requested.skyboxId)) StartCoroutine(Rebuild());
     }
 
+    private ReplayController ResolveReplayController()
+    {
+        var controller = GetComponent<ReplayController>();
+        if (controller == null) controller = FindFirstObjectByType<ReplayController>();
+        return controller;
+    }
+
     private IEnumerator Rebuild()
     {
         Loading=true;
@@ -182,7 +189,11 @@ public class ReplayEnvironmentLoader : MonoBehaviour
             catch(Exception error)
             {
                 if(archive?.Presentations.IsCurrentContract==true)
-                {Loading=false;requested=null;FidelityStatus="Same-build replay stopped: "+error.Message;GetComponent<ReplayController>()?.StopForFidelityError(error.Message);}
+                {
+                    Loading=false;requested=null;FidelityStatus="Same-build replay stopped: "+error.Message;
+                    var controller=ResolveReplayController();
+                    if(controller!=null)controller.StopForFidelityError(error.Message);
+                }
                 else
                 {
                     Warn("Replay reconstruction: "+error.Message);
@@ -193,7 +204,8 @@ public class ReplayEnvironmentLoader : MonoBehaviour
             yield return null;
         }
         Loading=false;
-        GetComponent<ReplayController>()?.NotifyEnvironmentRestored();
+        var replayController=ResolveReplayController();
+        if(replayController!=null)replayController.NotifyEnvironmentRestored();
     }
 
     private Exception importedFailure;
@@ -858,9 +870,16 @@ public class ReplayEnvironmentLoader : MonoBehaviour
                 }
             }
             if (hadRecordedMasks || recordedFieldCameraMasks.Count > 0)
-                GetComponent<ReplayController>()?.ApplyRecordedCameraMasks();
+            {
+                var controller = ResolveReplayController();
+                if (controller != null) controller.ApplyRecordedCameraMasks();
+            }
         }
-        catch(Exception error){GetComponent<ReplayController>()?.StopForFidelityError(error.Message);}
+        catch(Exception error)
+        {
+            var controller=ResolveReplayController();
+            if(controller!=null)controller.StopForFidelityError(error.Message);
+        }
     }
 
     // Retain inspector/event integrations for older scenes; session replay reads saved JSON above.

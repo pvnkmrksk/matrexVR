@@ -245,12 +245,13 @@ public class ClosedLoop : MonoBehaviour
 
     private void ApplyBogongOrientation(Vector3 current, Vector3 delta, float seconds)
     {
+        // Exact arithmetic and branch order from BogongAustralia ef8a68b, UpdateTransform.
         if (useForceMode)
         {
             if (closedLoopOrientation)
             {
-                transform.Translate(new Vector3(current.x * forceGain, 0, 0) * (sphereRadius * seconds), Space.World);
-                transform.Rotate(0, current.z * torqueGain * seconds, 0, HeadingSpace);
+                transform.Translate(new Vector3(current.x * forceGain, 0, 0) * sphereRadius, Space.World);
+                transform.Rotate(0, current.z * torqueGain, 0, HeadingSpace);
             }
         }
         else if (useYawMode)
