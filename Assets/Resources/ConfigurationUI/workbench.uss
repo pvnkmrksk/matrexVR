@@ -18,8 +18,8 @@
     --text-primary: rgb(241, 245, 249);
     --text-secondary: rgb(156, 172, 192);
     --text-muted: rgb(142, 160, 180);
-    --accent-solid: rgb(13, 148, 136);
-    --accent-hover: rgb(15, 118, 110);
+    --accent-solid: rgb(15, 118, 110);
+    --accent-hover: rgb(17, 94, 89);
     --accent-bright: rgb(45, 212, 191);
     --accent-soft: rgba(45, 212, 191, 0.12);
     --accent-border: rgb(32, 98, 94);
@@ -59,7 +59,7 @@
 }
 .badge {
     color: rgb(153, 246, 228); background-color: rgba(13, 148, 136, 0.16);
-    border-width: 1px; border-color: rgb(32, 98, 94); border-radius: 99px;
+    border-width: 1px; border-color: rgb(32, 98, 94); border-radius: 12px;
     font-size: 11px; -unity-font-style: bold; padding: 4px 10px; margin-right: 14px;
 }
 .badge.badge-warning,
@@ -82,7 +82,7 @@
 .main { flex-grow: 1; min-height: 0; align-items: stretch; }
 
 .sidebar {
-    width: 196px; flex-shrink: 0;
+    width: 216px; flex-shrink: 0;
     padding: 14px 10px;
     background-color: rgb(16, 22, 30);
     border-right-width: 1px; border-right-color: rgb(32, 44, 58);
@@ -115,7 +115,7 @@
 .sidebar Button.nav-active .studio-icon { color: rgb(45, 212, 191); }
 .sidebar .nav-stage-pill {
     font-size: 10px; color: rgb(94, 234, 212); background-color: rgba(13, 148, 136, 0.18);
-    border-radius: 99px; padding: 1px 6px; margin-left: 6px; -unity-font-style: bold;
+    border-radius: 9px; padding: 1px 6px; margin-left: 6px; -unity-font-style: bold;
 }
 .sidebar .nav-file { padding-left: 16px; min-height: 32px; }
 .sidebar .nav-file Label { font-size: 12px; color: rgb(164, 180, 198); overflow: hidden; text-overflow: ellipsis; }
@@ -149,7 +149,7 @@
     background-color: rgb(11, 15, 20);
 }
 .inspector {
-    width: 288px; flex-shrink: 0; padding: 18px 16px;
+    width: 336px; flex-shrink: 0; padding: 18px 16px;
     background-color: rgb(16, 22, 30);
     border-left-width: 1px; border-left-color: rgb(32, 44, 58);
 }
@@ -181,7 +181,7 @@ Button.hierarchy-step.is-selected {
     border-width: 1px; border-color: rgb(51, 68, 86);
 }
 Button.hierarchy-step.is-selected .hierarchy-step-badge {
-    background-color: rgb(13, 148, 136); color: rgb(255, 255, 255); border-color: rgb(45, 212, 191);
+    background-color: rgb(15, 118, 110); color: rgb(255, 255, 255); border-color: rgb(45, 212, 191);
 }
 Button.hierarchy-step.is-completed .hierarchy-step-badge {
     background-color: rgba(13, 148, 136, 0.22); color: rgb(94, 234, 212); border-color: rgb(32, 98, 94);
@@ -197,7 +197,7 @@ Button.hierarchy-step.is-selected .hierarchy-step-title { color: rgb(241, 245, 2
 /* ─── Universal v2 Cards, Progressive Schema Cards & Accordion Array Items ─── */
 .ui-card,
 .schema-card {
-    margin: 0 0 14px; max-width: 960px;
+    margin: 0 0 14px; max-width: 1120px;
     background-color: rgb(21, 29, 39);
     border-width: 1px; border-color: rgb(36, 49, 64);
     border-radius: 10px;
@@ -240,7 +240,7 @@ Button.hierarchy-step.is-selected .hierarchy-step-title { color: rgb(241, 245, 2
 .schema-summary-chip {
     font-size: 11px; color: rgb(164, 184, 204);
     background-color: rgb(26, 36, 48); border-width: 1px; border-color: rgb(42, 58, 74);
-    border-radius: 99px; padding: 2px 10px; margin-right: 10px;
+    border-radius: 10px; padding: 2px 10px; margin-right: 10px;
     max-width: 420px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .schema-card-spacer { flex-grow: 1; min-width: 8px; }
@@ -286,7 +286,7 @@ Button.hierarchy-step.is-selected .hierarchy-step-title { color: rgb(241, 245, 2
 /* ─── Clean 2-Column Hairline Form Rows (Zero Box-Soup!) ─── */
 .ui-form-row {
     flex-direction: row; align-items: center; justify-content: space-between;
-    min-height: 42px; max-width: 960px;
+    min-height: 42px; max-width: 1120px;
     padding: 8px 0;
     border-bottom-width: 1px; border-bottom-color: rgba(148, 163, 184, 0.10);
 }
@@ -308,7 +308,7 @@ Button.hierarchy-step.is-selected .hierarchy-step-title { color: rgb(241, 245, 2
 
 .ui-form-pair {
     flex-direction: row; align-items: center; flex-wrap: wrap;
-    min-height: 42px; max-width: 960px; padding: 8px 0;
+    min-height: 42px; max-width: 1120px; padding: 8px 0;
     border-bottom-width: 1px; border-bottom-color: rgba(148, 163, 184, 0.10);
 }
 .ui-form-pair.ui-form-row--last { border-bottom-width: 0; }
@@ -350,7 +350,7 @@ Button.hierarchy-step.is-selected .hierarchy-step-title { color: rgb(241, 245, 2
 .ui-segmented > Button.is-selected,
 .segmented-bar > Button.is-selected,
 .segmented-bar > Button.is-active {
-    background-color: rgb(13, 148, 136); color: rgb(255, 255, 255); -unity-font-style: bold;
+    background-color: rgb(15, 118, 110); color: rgb(255, 255, 255); -unity-font-style: bold;
 }
 .ui-segmented > Button.is-selected > Label,
 .segmented-bar > Button.is-selected > Label,
@@ -489,8 +489,8 @@ Button.primary {
     background-color: rgb(15, 118, 110); border-color: rgb(20, 148, 136);
     color: rgb(255, 255, 255); -unity-font-style: bold;
 }
-Button.primary:hover { background-color: rgb(13, 148, 136); border-color: rgb(45, 212, 191); color: rgb(255, 255, 255); }
-Button.primary:focus { background-color: rgb(13, 148, 136); border-color: rgb(94, 234, 212); color: rgb(255, 255, 255); }
+Button.primary:hover { background-color: rgb(17, 94, 89); border-color: rgb(45, 212, 191); color: rgb(255, 255, 255); }
+Button.primary:focus { background-color: rgb(17, 94, 89); border-color: rgb(94, 234, 212); color: rgb(255, 255, 255); }
 Button.primary .studio-icon, Button.primary:hover .studio-icon { color: rgb(255, 255, 255); }
 
 Button.icon-button { width: 30px; height: 30px; min-height: 30px; padding: 5px; margin: 0 2px; border-width: 0; background-color: rgba(0, 0, 0, 0); border-radius: 6px; }
@@ -724,7 +724,7 @@ Button.tab-active { background-color: rgba(45, 212, 191, 0.14); color: rgb(153, 
     position: absolute; left: 2px; top: 2px; width: 12px; height: 12px;
     border-radius: 6px; background-color: rgb(186, 202, 218);
 }
-.is-on .switch-track { background-color: rgb(13, 148, 136); border-color: rgb(45, 212, 191); }
+.is-on .switch-track { background-color: rgb(15, 118, 110); border-color: rgb(45, 212, 191); }
 .is-on .switch-knob { left: 18px; background-color: rgb(255, 255, 255); }
 .workbench .studio-switch:disabled { opacity: 1; }
 .workbench .studio-switch:disabled .unity-toggle__text { color: rgb(148, 164, 182); }
@@ -859,6 +859,18 @@ Button.tab-active { background-color: rgba(45, 212, 191, 0.14); color: rgb(153, 
 .inspector .studio-button > Label { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; white-space: normal; font-size: 12px; }
 .inspector .unity-base-field { flex-direction: column; }
 .inspector .unity-base-field__label { min-width: 0; margin-bottom: 4px; }
+.inspector .ui-form-row {
+    flex-direction: row; flex-wrap: wrap; align-items: center;
+    padding: 6px 0; min-height: 38px; max-width: 100%;
+}
+.inspector .ui-form-label { flex-basis: 96px; min-width: 80px; margin-right: 8px; }
+.inspector .ui-form-label-title { font-size: 12px; }
+.inspector .ui-form-control { flex-shrink: 1; min-width: 0; max-width: 100%; }
+.inspector .ui-form-control > DropdownField,
+.inspector .ui-form-control > TextField { width: 172px; max-width: 100%; flex-shrink: 1; }
+.inspector .ui-numeric .exact-number,
+.inspector .ui-slider-numeric .exact-number { width: 68px; }
+.inspector .ui-slider-numeric > Slider { width: 76px; margin-right: 6px; }
 .health-card { padding: 12px 0 0; margin-top: 14px; border-top-width: 1px; border-top-color: rgba(148, 163, 184, 0.12); }
 .health-card Label { font-size: 12px; color: rgb(164, 180, 198); margin-bottom: 6px; }
 
@@ -941,6 +953,12 @@ Button.world-card.is-selected { border-color: rgb(45, 212, 191); border-width: 2
 .subject-name { flex-grow: 1; font-size: 14px; -unity-font-style: bold; color: rgb(241, 245, 249); }
 .subject-card > .session-field { margin: 0 0 6px; height: 58px; max-width: 100%; }
 .subject-card > .session-comments { height: 74px; margin-bottom: 0; max-width: 100%; }
+.subject-card .ui-form-row { min-height: 36px; padding: 5px 0; max-width: 100%; }
+.subject-card .ui-form-label { flex-basis: 84px; min-width: 84px; margin-right: 10px; }
+.subject-card .ui-form-label-title { font-size: 12px; }
+.subject-card .ui-form-control { flex-grow: 1; flex-shrink: 1; min-width: 0; }
+.subject-card .ui-form-control > TextField,
+.subject-card .ui-form-control > DropdownField { width: auto; flex-grow: 1; flex-shrink: 1; min-width: 96px; max-width: 100%; }
 .recording-control-mode { min-height: 60px; margin: 2px 0 8px; }
 .recording-control-mode > DropdownField { flex-direction: column; }
 .recording-control-help { height: 40px; min-height: 40px; max-height: 40px; overflow: hidden; font-size: 11px; white-space: normal; color: rgb(148, 163, 184); }
@@ -964,7 +982,7 @@ Button#initialize-tracking:hover { background-color: rgb(26, 50, 68); border-col
 
 /* ─── Warnings & Sequence Override Banner ─── */
 .timing-warning {
-    padding: 8px 12px; margin-bottom: 10px; min-height: 34px; max-width: 960px;
+    padding: 8px 12px; margin-bottom: 10px; min-height: 34px; max-width: 1120px;
     border-width: 1px; border-left-width: 3px; border-color: rgb(112, 82, 34);
     border-radius: 6px; background-color: rgb(38, 30, 16);
 }
@@ -972,7 +990,7 @@ Button#initialize-tracking:hover { background-color: rgb(26, 50, 68); border-col
 .timing-warning .studio-icon { width: 16px; height: 16px; color: rgb(251, 191, 36); }
 
 .sequence-override-note {
-    flex-shrink: 0; max-width: 960px; padding: 12px 16px; margin-bottom: 12px;
+    flex-shrink: 0; max-width: 1120px; padding: 12px 16px; margin-bottom: 12px;
     border-width: 1px; border-left-width: 3px; border-color: rgb(112, 86, 40);
     background-color: rgb(34, 29, 18); border-radius: 7px;
 }
@@ -1028,7 +1046,7 @@ Button#initialize-tracking:hover { background-color: rgb(26, 50, 68); border-col
 
 /* 2D Top-Down Choice Arena Map */
 .arena-map-card {
-    padding: 16px 20px; margin-bottom: 14px; max-width: 960px;
+    padding: 16px 20px; margin-bottom: 14px; max-width: 1120px;
     background-color: rgb(21, 29, 39); border-width: 1px; border-color: rgb(36, 49, 64); border-radius: 10px;
 }
 .arena-map-layout { flex-direction: row; flex-wrap: wrap; align-items: flex-start; }
@@ -1046,7 +1064,7 @@ Button#initialize-tracking:hover { background-color: rgb(26, 50, 68); border-col
 
 /* Clutter Grouping Summary Card (> 8 objects) */
 .clutter-summary-card {
-    padding: 12px 16px; margin-bottom: 12px; max-width: 960px;
+    padding: 12px 16px; margin-bottom: 12px; max-width: 1120px;
     background-color: rgb(16, 22, 30); border-width: 1px; border-color: rgb(38, 54, 70); border-radius: 8px;
 }
 
@@ -1232,7 +1250,7 @@ Button.desktop-back-button { background-color: rgba(13, 148, 136, 0.22); color: 
 
 /* ─── Responsive Breakpoints (< 1440px Compact, < 1020px Narrow) ─── */
 .compact-layout .inspector { display: none; }
-.compact-layout .sidebar { width: 184px; }
+.compact-layout .sidebar { width: 204px; }
 .compact-layout .body { padding: 16px 20px 12px; }
 .compact-layout .object-preview-slot { width: 248px; }
 .compact-layout .object-preview-slot .edit-rendered-preview { height: 170px; min-height: 170px; max-height: 170px; }
@@ -1275,7 +1293,7 @@ Button.desktop-back-button { background-color: rgba(13, 148, 136, 0.22); color: 
 
 .unlinked-step-banner {
     flex-direction: row; align-items: center; flex-wrap: wrap;
-    margin: 0 0 10px; padding: 10px 14px; max-width: 960px;
+    margin: 0 0 10px; padding: 10px 14px; max-width: 1120px;
     background-color: rgb(34, 28, 16);
     border-width: 1px; border-left-width: 3px; border-color: rgb(138, 98, 32); border-radius: 8px;
 }
@@ -1283,7 +1301,7 @@ Button.desktop-back-button { background-color: rgba(13, 148, 136, 0.22); color: 
 
 .phase-schema-bar {
     flex-direction: row; align-items: center; flex-wrap: wrap;
-    margin: 0 0 12px; padding: 6px 12px; max-width: 960px; min-height: 42px;
+    margin: 0 0 12px; padding: 6px 12px; max-width: 1120px; min-height: 42px;
     background-color: rgb(16, 22, 30);
     border-width: 1px; border-color: rgb(36, 49, 64); border-radius: 9px;
 }

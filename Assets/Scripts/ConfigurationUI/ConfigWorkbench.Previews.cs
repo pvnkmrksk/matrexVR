@@ -105,20 +105,24 @@ namespace ConfigurationUI
                 cancellation?.Cancel();pendingKey=key;changedAt=DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();generation++;
                 caption.text="Updating preview…";
             }
-            private bool Visible()
+            private bool Displayed()
             {
                 if(!attached||panel==null||resolvedStyle.display==DisplayStyle.None||worldBound.width<=0)return false;
                 for(var parent=hierarchy.parent;parent!=null;parent=parent.hierarchy.parent)
-                {
                     if(parent.resolvedStyle.display==DisplayStyle.None)return false;
+                return true;
+            }
+            private bool Visible()
+            {
+                if(!Displayed())return false;
+                for(var parent=hierarchy.parent;parent!=null;parent=parent.hierarchy.parent)
                     if(parent is ScrollView scroll&&!scroll.contentViewport.worldBound.Overlaps(worldBound))return false;
-                }
                 return true;
             }
             private async void Tick()
             {
                 if(!ConfigurationPreviewRenderer.Idle){generation++;cancellation?.Cancel();renderedKey=null;Release();caption.text="Preview paused during experiment";return;}
-                if(busy||rendering||!Visible()||renderedKey==pendingKey||DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()-changedAt<220)return;
+                if(busy||rendering||!Displayed()||renderedKey==pendingKey||DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()-changedAt<220)return;
                 busy=true;rendering=true;cancellation=new CancellationTokenSource();var requestCancellation=cancellation;int request=generation;string key=pendingKey;Texture2D next=null;
                 try
                 {
