@@ -56,6 +56,49 @@ GUID_RE = re.compile(r"guid:\s*([0-9a-f]{32})")
 BUILD_SCENE_RE = re.compile(r"-\s+enabled:\s*(\d+)\s+path:\s*([^\n]+?)\s+guid:\s*([0-9a-f]{32})")
 CONTROL_METHODS_RE = re.compile(r"ControlMethods\s*=\s*\{([^}]+)\}")
 MD_LINK_RE = re.compile(r"!?\[[^\]]*\]\(([^)]+)\)")
+HTML_ATTR_LINK_RE = re.compile(r'(?:href|src)=["\']([^"\']+)["\']')
+INLINE_CODE_RE = re.compile(r"`[^`]*`")
+
+
+def _strip_markdown_code(text: str) -> str:
+    cleaned: list[str] = []
+    in_fence = False
+    fence_marker = ""
+    for line in text.splitlines():
+        stripped = line.lstrip()
+        if stripped.startswith("```") or stripped.startswith("~~~"):
+            marker = stripped[:3]
+            if not in_fence:
+                in_fence = True
+                fence_marker = marker
+            elif marker == fence_marker:
+                in_fence = False
+            cleaned.append("")
+            continue
+        if in_fence:
+            cleaned.append("")
+        else:
+            cleaned.append(INLINE_CODE_RE.sub("", line))
+    return "\n".join(cleaned)
+
+
+def _check_markdown_relative_links(doc_path: Path, root: Path, errors: list[str]) -> None:
+    rel = doc_path.relative_to(root).as_posix()
+    scannable = _strip_markdown_code(doc_path.read_text(encoding="utf-8", errors="replace"))
+    targets = MD_LINK_RE.findall(scannable) + HTML_ATTR_LINK_RE.findall(scannable)
+    for raw_target in targets:
+        cleaned_target = raw_target.strip()
+        if not cleaned_target:
+            continue
+        target_str = cleaned_target.split()[0].strip("<>")
+        if not target_str or target_str.startswith("#"):
+            continue
+        parsed = urlsplit(target_str)
+        if parsed.scheme or parsed.netloc or not parsed.path:
+            continue
+        resolved = (doc_path.parent / unquote(parsed.path)).resolve()
+        if not resolved.exists():
+            errors.append(f"Broken relative link in {rel}: {raw_target}")
 
 
 def _iter_repo_paths(root: Path):
@@ -185,6 +228,18 @@ def check_docs_hygiene(root: Path) -> list[str]:
             errors.append(
                 f"Unreferenced dated JSON dump in docs/ root: {json_file.relative_to(root).as_posix()} (keep temporary validation logs in .local/)."
             )
+
+    markdown_docs = [
+        root / "README.md",
+        root / "AGENTS.md",
+        *(p for p in sorted(docs_dir.rglob("*.md")) if not p.is_relative_to(docs_dir / "site")),
+    ]
+    seen_docs: set[Path] = set()
+    for md_path in markdown_docs:
+        if md_path in seen_docs or not md_path.is_file():
+            continue
+        seen_docs.add(md_path)
+        _check_markdown_relative_links(md_path, root, errors)
     return errors
 
 
@@ -312,15 +367,7 @@ def check_agent_harness_docs(root: Path) -> list[str]:
         if not doc_path.is_file():
             errors.append(f"Missing required agent harness guide: {rel}")
             continue
-        text = doc_path.read_text(encoding="utf-8", errors="replace")
-        for raw_target in MD_LINK_RE.findall(text):
-            target_str = raw_target.strip().split()[0]
-            parsed = urlsplit(target_str)
-            if parsed.scheme or parsed.netloc or not parsed.path:
-                continue
-            resolved = (doc_path.parent / unquote(parsed.path)).resolve()
-            if not resolved.exists():
-                errors.append(f"Broken relative link in {rel}: {raw_target}")
+        _check_markdown_relative_links(doc_path, root, errors)
     return errors
 
 
@@ -335,7 +382,11 @@ def validate_repository(root: Path) -> list[str]:
     errors.extend(check_schemas_and_templates(root))
     errors.extend(check_mcp_parity(root))
     errors.extend(check_agent_harness_docs(root))
-    return errors
+    seen_errors: list[str] = []
+    for err in errors:
+        if err not in seen_errors:
+            seen_errors.append(err)
+    return seen_errors
 
 
 def main(argv: list[str] | None = None) -> int:

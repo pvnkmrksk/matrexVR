@@ -115,8 +115,8 @@ WorldUp keeps the rig level. SurfaceNormal tilts its up direction to the sampled
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 | `exclusiveMinimum` | `0` |
 
 ## clearanceCm group
@@ -132,7 +132,7 @@ Vertical eye clearance in centimeters. A positive Height above terrain value ove
 | Default | `null` |
 | UI unit label | cm |
 | `minimum` | `0` |
-| `maximum` | `3.4028235e+38` |
+| `maximum` | `3.40282347e+38` |
 
 ## textureScale group
 
@@ -146,8 +146,8 @@ Ground albedo texture repetition multiplier. Authored terrain scenes use 1; 4 ma
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | × authored tiling |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 | `exclusiveMinimum` | `0` |
 
 ## absoluteHeight group
@@ -162,8 +162,8 @@ Fixed world Y in scene units when heightMode is Absolute. It is not an above-gro
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | world Y (scene units) |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 
 ## heightSmoothingCm group
 
@@ -178,7 +178,7 @@ Grid spacing in centimetres for smoothing the terrain height followed by the eye
 | Default | `null` |
 | UI unit label | cm |
 | `minimum` | `0` |
-| `maximum` | `3.4028235e+38` |
+| `maximum` | `3.40282347e+38` |
 
 ## normalRadiusCm group
 
@@ -193,7 +193,7 @@ Radius in centimetres used to sample nearby terrain normals. Zero samples the lo
 | Default | `null` |
 | UI unit label | cm |
 | `minimum` | `0` |
-| `maximum` | `3.4028235e+38` |
+| `maximum` | `3.40282347e+38` |
 
 ## tiltResponse group
 
@@ -207,7 +207,7 @@ Tilt response rate in inverse seconds. Zero follows the sampled normal immediate
 | Required by parent schema | No |
 | Default | `null` |
 | `minimum` | `0` |
-| `maximum` | `3.4028235e+38` |
+| `maximum` | `3.40282347e+38` |
 
 ## normalSamples group
 

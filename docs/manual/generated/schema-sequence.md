@@ -182,8 +182,8 @@ Block duration in seconds (positive number). When a phased experiment defines pr
 | Required by parent schema | Yes |
 | Default | `0.0` |
 | UI unit label | seconds |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 | `exclusiveMinimum` | `0` |
 | UI soft slider range | `{"min":1.0,"max":3600.0,"step":1.0}`; display/edit convenience, not an extra runtime constraint. |
 
@@ -196,8 +196,8 @@ Historical Bogong/Kinefly signed yaw gain, applied on scene load and in-place tr
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `1.0` |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 | UI soft slider range | `{"min":0.0,"max":50.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `sequences[].autoTrim`
@@ -505,8 +505,8 @@ WorldUp keeps the rig level. SurfaceNormal tilts its up direction to the sampled
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 | `exclusiveMinimum` | `0` |
 
 ### `sequences[].parameters.rugosity.clearanceCm`
@@ -520,7 +520,7 @@ Vertical eye clearance in centimeters. A positive Height above terrain value ove
 | Default | `null` |
 | UI unit label | cm |
 | `minimum` | `0` |
-| `maximum` | `3.4028235e+38` |
+| `maximum` | `3.40282347e+38` |
 
 ### `sequences[].parameters.rugosity.textureScale`
 
@@ -532,8 +532,8 @@ Ground albedo texture repetition multiplier. Authored terrain scenes use 1; 4 ma
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | × authored tiling |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 | `exclusiveMinimum` | `0` |
 
 ### `sequences[].parameters.rugosity.absoluteHeight`
@@ -546,8 +546,8 @@ Fixed world Y in scene units when heightMode is Absolute. It is not an above-gro
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | world Y (scene units) |
-| `minimum` | `-3.4028235e+38` |
-| `maximum` | `3.4028235e+38` |
+| `minimum` | `-3.40282347e+38` |
+| `maximum` | `3.40282347e+38` |
 
 ### `sequences[].parameters.rugosity.heightSmoothingCm`
 
@@ -560,7 +560,7 @@ Grid spacing in centimetres for smoothing the terrain height followed by the eye
 | Default | `null` |
 | UI unit label | cm |
 | `minimum` | `0` |
-| `maximum` | `3.4028235e+38` |
+| `maximum` | `3.40282347e+38` |
 
 ### `sequences[].parameters.rugosity.normalRadiusCm`
 
@@ -573,7 +573,7 @@ Radius in centimetres used to sample nearby terrain normals. Zero samples the lo
 | Default | `null` |
 | UI unit label | cm |
 | `minimum` | `0` |
-| `maximum` | `3.4028235e+38` |
+| `maximum` | `3.40282347e+38` |
 
 ### `sequences[].parameters.rugosity.tiltResponse`
 
@@ -585,7 +585,7 @@ Tilt response rate in inverse seconds. Zero follows the sampled normal immediate
 | Required by parent schema | No |
 | Default | `null` |
 | `minimum` | `0` |
-| `maximum` | `3.4028235e+38` |
+| `maximum` | `3.40282347e+38` |
 
 ### `sequences[].parameters.rugosity.normalSamples`
 

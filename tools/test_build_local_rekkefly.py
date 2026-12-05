@@ -22,7 +22,7 @@ class LocalNativeTests(unittest.TestCase):
         for reuse in (False, True):
             with self.subTest(reuse=reuse), tempfile.TemporaryDirectory() as temp:
                 root = Path(temp)
-                argv = ['build_local_desktop.py', '--app', str(root / 'MATREX VR.app'), '--skip-local-dashboard']
+                argv = ['build_local_desktop.py', '--app', str(root / 'MATREX VR.app'), '--with-companions', '--skip-local-dashboard']
                 if reuse:
                     argv += ['--verified-native-binary', str(root / 'unsigned'), '--native-binary-provenance', str(root / 'receipt.json')]
                 with patch.object(sys, 'argv', argv), patch.object(desktop.platform, 'machine', return_value='arm64'), \
@@ -37,22 +37,26 @@ class LocalNativeTests(unittest.TestCase):
                     self.assertNotIn('--binary-provenance', native_command)
 
     def test_desktop_builder_preserves_existing_native_and_companion_opt_outs(self):
-        for option in ('--skip-companions', '--skip-native-camera-fix'):
-            with self.subTest(option=option), tempfile.TemporaryDirectory() as temp:
-                argv = ['build_local_desktop.py', '--app', str(Path(temp) / 'MATREX VR.app'), '--skip-local-dashboard', option]
+        for options in ((), ('--skip-companions',), ('--with-companions', '--skip-native-camera-fix')):
+            with self.subTest(options=options), tempfile.TemporaryDirectory() as temp:
+                argv = ['build_local_desktop.py', '--app', str(Path(temp) / 'MATREX VR.app'), '--skip-local-dashboard', *options]
                 with patch.object(sys, 'argv', argv), patch.object(desktop.platform, 'machine', return_value='arm64'), \
                      patch.object(desktop, 'prepare'), patch.object(desktop, 'run') as launched, redirect_stdout(io.StringIO()):
                     desktop.main()
                 commands = [str(value) for call in launched.call_args_list for value in call.args]
                 self.assertFalse(any(value.endswith('/build_local_rekkefly.py') for value in commands))
-                if option == '--skip-companions':
+                if '--with-companions' in options:
+                    self.assertTrue(any(value.endswith('/companion_bundles.py') for value in commands))
+                else:
                     self.assertFalse(any(value.endswith('/companion_bundles.py') for value in commands))
                 self.assertIn('/usr/bin/codesign', commands)
 
     def test_desktop_reuse_rejects_partial_pair_or_ignored_native_reuse(self):
-        cases = [ ['--verified-native-binary', '/unused'], ['--native-binary-provenance', '/unused'],
+        cases = [ ['--with-companions', '--verified-native-binary', '/unused'],
+                  ['--with-companions', '--native-binary-provenance', '/unused'],
+                  ['--verified-native-binary', '/unused', '--native-binary-provenance', '/unused'],
                   ['--verified-native-binary', '/unused', '--native-binary-provenance', '/unused', '--skip-companions'],
-                  ['--verified-native-binary', '/unused', '--native-binary-provenance', '/unused', '--skip-native-camera-fix'] ]
+                  ['--with-companions', '--verified-native-binary', '/unused', '--native-binary-provenance', '/unused', '--skip-native-camera-fix'] ]
         for options in cases:
             with self.subTest(options=options), patch.object(sys, 'argv', ['build_local_desktop.py', *options]), \
                  patch.object(desktop.platform, 'machine', return_value='arm64'), patch.object(desktop, 'prepare') as prepared, redirect_stderr(io.StringIO()):

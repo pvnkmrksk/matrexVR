@@ -115,7 +115,7 @@
 <ul>
 <li><strong>Vertical bar fixation / stripe tracking (<code>Choice</code> or <code>Optomotor</code>):</strong>
 <ul>
-<li><em>Closed-loop landmark bar in <code>Choice</code>:</em> Add one <code>ScalingCylinder</code> or <code>Cylinder</code> in <code>objects[]</code> with polar coordinates (<code>"polar": {"radius": 100, "angleDegrees": 0}</code>), <code>"material": "Black"</code> against <code>"uniformSkyColor": {"r": 1, "g": 1, "b": 1}</code>, or enable <code>visualAngleDegrees</code> on <code>ScalingCylinder</code> to hold constant subtended angular width regardless of walking distance!</li>
+<li><em>Closed-loop landmark bar in <code>Choice</code>:</em> Add one <code>ScalingCylinder</code> or <code>Cylinder</code> in <code>objects[]</code> with polar coordinates (<code>"position": {"radius": 100, "angle": 0, "height": 0}</code>), <code>"material": "Black"</code> against <code>"uniformSkyColor": {"r": 1, "g": 1, "b": 1}</code>, or enable <code>visualAngleDegrees</code> on <code>ScalingCylinder</code> to hold constant subtended angular width regardless of walking distance!</li>
 <li><em>Pure angular bar on the 360° sphere in <code>Optomotor</code>:</em> Set <code>frequency: 1</code>, <code>waveform: "Square"</code>, <code>contrast: 1.0</code>, and <code>dutyCycle: 0.0833</code> (30° / 360° bar) with <code>closedLoopOrientation: true</code> and <code>speed: 0</code>.</li>
 </ul></li>
 <li><strong>Single or plural dots (<code>Kannadi</code>/<code>Swarm</code> or <code>Choice</code>):</strong>
@@ -130,7 +130,7 @@
 <li><strong>Setting physical size, scale, and position:</strong>
 <ul>
 <li><em>Cartesian placement:</em> <code>"position": {"x": -40, "y": 0, "z": 120}</code> and <code>"rotation": {"x": 0, "y": 0, "z": 0}</code>.</li>
-<li><em>Egocentric polar placement:</em> <code>"polar"</code> / angular distance &amp; azimuth around the start origin (visualized live on the 2D Top-Down Arena Map in <code>Stimulus Studio</code>).</li>
+<li><em>Egocentric polar placement:</em> <code>"position": {"radius": 100, "angle": 30, "height": 0}</code> in <code>Choice</code> (<code>SceneObjectConfig</code>) or <code>"polar": {"radius": 100, "angle": 30, "height": 0}</code> in <code>Choice_desync</code> (<code>DynamicSequenceController</code>), visualized live on the 2D Top-Down Arena Map in <code>Stimulus Studio</code>.</li>
 <li><em>Sizing:</em> Use <code>"scale": {"x": 1, "y": 1, "z": 1}</code> for multiplier scaling, <code>"targetSizeMeters": 0.15</code> to normalize an imported <code>.glb</code>'s longest bounding-box dimension to an exact physical size, or <code>"visualAngleDegrees": 15</code> (<code>ScaleWithDistance</code>) for distance-invariant angular size. Set <code>"groundOnTerrain": true</code> to rest the mesh's lowest vertex (<code>bounds.min.y</code>) cleanly on uneven terrain.</li>
 </ul></li>
 <li><strong>Placing who is where across rigs (<code>VR1</code>–<code>VR16</code>):</strong>

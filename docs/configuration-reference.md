@@ -11,7 +11,7 @@ This reference describes the experiment configuration code, tested with Unity **
 1. Use the complete `Templates/system_config.template.json`, `Templates/experiment.template.json` and `Templates/sequence.template.json` as a matched Kinefly flight starting set. Set actual hardware addresses and displays. The local `system_config.json` is Git-ignored and is not replaced by cleanup.
 2. For other paradigms, choose a complete file from [Templates](../Assets/StreamingAssets/Templates/README.md); use [Examples](../Assets/StreamingAssets/Examples/README.md) for variations. Relative references resolve from `RuntimePaths.ConfigRoot` (Editor: StreamingAssets; current standalone: writable profile Config). Dynamic Choice uses `parameters.design`; other experiment controllers use `parameters.configFile`.
 3. Open `Assets/Scenes/ControlScene.unity`, enter Play, enter metadata, and start the sequence. Sex is visible for each animal, with Unspecified as the fresh default. Saved Female/Male values are restored on reload. Focus Game for hotkeys.
-4. The prior Selwyn sequence and all files in `Kannadi/` are preserved; current source defaults to the TerrainCueLab demonstration. The old collection is under `Archive/Legacy/`, with original bytes and a checksum manifest. If an experiment reference is missing at its current path, the loader checks that archive, so unchanged Kannadi sequences can still resolve their old Choice dependency.
+4. The prior Selwyn sequence and all files in `Kannadi/` are preserved; current source defaults to the TerrainCueLab demonstration. Historical legacy configs are archived under `tests/fixtures/legacy-configs/Legacy/` with original bytes and a checksum manifest.
 
 System config owns physical camera layout and sphere calibration. Sequence config owns scene order and duration. Experiment configs own stimuli and tracked motion. Kannadi/Swarm merge inline `parameters` over `configFile` (arrays replace, rather than append), while autopilot remains owned by the referenced file. Choice/Optomotor read their referenced file without merging inline stimulus fields. Dynamic Choice uses `parameters.design`, not `configFile`.
 
@@ -333,7 +333,7 @@ Template: `dynamic-choice.template.json`, loaded via `parameters.design`. This s
 
 Replay uses the Control UI and ReplayController inspector fields, not a standalone JSON motion config. Select a run directory and its data files. The environment loader can use a saved dynamic design, including step names, object names, polar positions, scales, materials, and camera backgrounds. Operator bindings are in [Unity 6 controls](unity6-controls.md); data requirements are in [data formats](data-formats.md).
 
-Older files in `StreamingAssets/Archive/Legacy` and `Assets/StreamingAssets/Archive/LegacyLocustInputs` are retained research inputs, not the authoritative template library. Read the modern parser before reusing an old parameter: a silently ignored `rot`, `sync`, or unsupported tracking setting will not produce the intended experiment.
+Older files in `tests/fixtures/legacy-configs/Legacy` and `tests/fixtures/legacy-configs/LegacyLocustInputs` are retained research inputs, not the authoritative template library. Read the modern parser before reusing an old parameter: a silently ignored `rot`, `sync`, or unsupported tracking setting will not produce the intended experiment.
 
 ## Heading-relative presentations, telemetry and status
 

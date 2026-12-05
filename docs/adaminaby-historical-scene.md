@@ -3,7 +3,7 @@
 The Adaminaby experiment was added on `BogongAustralia` in commit `ef8a68b2ad2ff690e803007511666296a31eda5a` (also present as `d9f9810bb5eb9da31392dc2017ce82f5692b2bb5`). That commit contains an image and a Choice configuration, not a separate Adaminaby Unity scene. Both files are restored here:
 
 - `Assets/StreamingAssets/Photosphere/adaminaby.png`: original image bytes, Git blob `92d7a4e0d0cfcd3bd297bf56d62905aee59aa3d3`. The image's metadata GUID is restored from `f36f318c88186f646f61e8fdb9bbea9fd03ab0f8`.
-- `Assets/StreamingAssets/choice__SM_adaminaby.json`: original settings, with the trailing comma removed for valid JSON. It has no spawned objects, enables closed-loop orientation and position, starts at `(0, 10.7, 0)`, and randomizes the initial yaw.
+- `tests/fixtures/legacy-configs/Legacy/choice__SM_adaminaby.json` (adapted for current Choice scenes at `Assets/StreamingAssets/Examples/Flight/adaminaby-panorama.example.json`): original settings, with the trailing comma removed for valid JSON. It has no spawned objects, enables closed-loop orientation and position, starts at `(0, 10.7, 0)`, and randomizes the initial yaw.
 
 ## Run from ControlScene
 

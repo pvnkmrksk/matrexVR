@@ -115,7 +115,7 @@ Files under `Assets/StreamingAssets/Examples/Rugosity/`:
 
 ![Procedural TerrainCueLab cross-sections with a 1 cm eye clearance](terrain-cue-four-conditions.png)
 
-This figure shows the historical TerrainCueLab’s 1 cm walkthrough. The October [camera audit](terrain-matrix-visual-review-20261027.md) also used the procedural terrain. Blue marks the visible surface, dashed orange marks navigation height and purple arrows show the eye position and heading. The forest-floor experiments use the authored Blender relief and a 1.7 cm starter setting.
+This figure shows the historical TerrainCueLab’s 1 cm walkthrough. The October camera audit also used the procedural terrain. Blue marks the visible surface, dashed orange marks navigation height and purple arrows show the eye position and heading. The forest-floor experiments use the authored Blender relief and a 1.7 cm starter setting.
 
 The previous Selwyn sequence remains at `Examples/Sequences/selwyn-before-rugosity.json`.
 
