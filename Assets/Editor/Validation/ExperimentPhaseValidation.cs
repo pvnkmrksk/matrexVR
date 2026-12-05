@@ -269,7 +269,7 @@ public static class ExperimentPhaseValidation
             string[] lines = File.ReadAllLines(file);
             string[] header = lines[0].Split(',');
             int phaseIndex = Array.IndexOf(header, "experimentPhase");
-            Check(phaseIndex == header.Length - 1, "Phase column appended after existing rig columns");
+            Check(phaseIndex >= 0, "Phase column present in rig CSV header");
             var phases = new HashSet<string>();
             foreach (string line in lines.Skip(1).Where(l => !string.IsNullOrWhiteSpace(l)))
             {

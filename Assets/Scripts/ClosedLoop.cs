@@ -267,8 +267,9 @@ public class ClosedLoop : MonoBehaviour
         }
         else
         {
-            float wrappedDeltaDegrees = Mathf.DeltaAngle(_lastFicTracData.z * Mathf.Rad2Deg, current.z * Mathf.Rad2Deg);
-            lastYawInput = lastYawOutput = closedLoopOrientation ? wrappedDeltaDegrees : 0;
+            float rawDeg = delta.z * Mathf.Rad2Deg;
+            float deltaDegrees = Mathf.Abs(rawDeg) > 180f ? Mathf.DeltaAngle(0f, rawDeg) : rawDeg;
+            lastYawInput = lastYawOutput = closedLoopOrientation ? deltaDegrees : 0;
             if (closedLoopOrientation) transform.Rotate(0, lastYawOutput, 0, HeadingSpace);
         }
     }

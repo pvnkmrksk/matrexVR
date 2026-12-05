@@ -195,6 +195,7 @@ public partial class ReplayController : MonoBehaviour
         if(environmentLoader==null)environmentLoader=GetComponent<ReplayEnvironmentLoader>()??gameObject.AddComponent<ReplayEnvironmentLoader>();
         overview=Camera.main;
         if(overview==null)overview=new GameObject("Replay overview",typeof(Camera)).GetComponent<Camera>();
+        overview.tag="MainCamera";
         overviewSkybox=overview.GetComponent<Skybox>()??overview.gameObject.AddComponent<Skybox>();
         SetOverviewSky(null);
         overview.depth=10;overview.rect=CurrentReplayViewport();

@@ -221,7 +221,14 @@ public class ReplayEnvironmentLoader : MonoBehaviour
             catch(Exception error){if(archive?.Presentations.IsCurrentContract==true)throw;Warn("Recorded rig layout unavailable: "+error.Message);}
             // Registry configuration can clone rigs. Templates were already
             // frozen, and this second pass also covers every generated child.
-            foreach(var root in scene.GetRootGameObjects())FreezeHierarchy(root,false);
+            foreach(var root in scene.GetRootGameObjects())
+            {
+                if(root==null)continue;
+                FreezeHierarchy(root,false);
+                // Untag imported rig/scene cameras so Camera.main in ReplayScene always resolves to the ReplayController overview camera.
+                foreach(var camera in root.GetComponentsInChildren<Camera>(true))
+                    if(camera!=null && camera.CompareTag("MainCamera"))camera.tag="Untagged";
+            }
             isolated=true;
             foreach(var light in previewLights.Keys)if(light!=null)light.enabled=false;
             Scene previous=SceneManager.GetActiveScene();
@@ -804,7 +811,13 @@ public class ReplayEnvironmentLoader : MonoBehaviour
                 importedAmbientMode=RenderSettings.ambientMode;importedAmbientLight=RenderSettings.ambientLight;
                 importedAmbientSky=RenderSettings.ambientSkyColor;importedAmbientEquator=RenderSettings.ambientEquatorColor;importedAmbientGround=RenderSettings.ambientGroundColor;
                 importedFog=RenderSettings.fog;importedFogColor=RenderSettings.fogColor;importedFogDensity=RenderSettings.fogDensity;importedFogStart=RenderSettings.fogStartDistance;importedFogEnd=RenderSettings.fogEndDistance;
-                foreach(var root in importedScene.GetRootGameObjects())FreezeHierarchy(root,false);
+                foreach(var root in importedScene.GetRootGameObjects())
+                {
+                    if(root==null)continue;
+                    FreezeHierarchy(root,false);
+                    foreach(var camera in root.GetComponentsInChildren<Camera>(true))
+                        if(camera!=null && camera.CompareTag("MainCamera"))camera.tag="Untagged";
+                }
                 foreach(var root in asynchronousRoots.Values)if(root!=null)FreezeHierarchy(root.gameObject,true);
             }
         }
