@@ -29,17 +29,77 @@ public sealed partial class ExperimentControlEndpoint
         if(main!=null)foreach(var pair in main.SystemConfigs)
         {
             var config=pair.Value;main.VRClosedLoops.TryGetValue(pair.Key,out var loop);var listener=loop!=null?loop.GetComponent<ZmqListener>():null;
+            var heading=loop!=null?loop.GetComponent<StimulusHeadingReference>():null;
+            double? age=listener!=null&&!double.IsInfinity(listener.SecondsSinceLastPose)&&!double.IsNaN(listener.SecondsSinceLastPose)?(double?)listener.SecondsSinceLastPose:null;
             rigs.Add(new JObject{["vrId"]=pair.Key,["backend"]=TrackerBackend.DisplayName(config.closedLoopMode),
                 ["trackingAddress"]=config.zmqAddress,["trackingPort"]=config.zmqPort,["targetDisplay"]=config.targetDisplay,
                 ["inputState"]=listener?.State??"not-initialized",["freshPose"]=listener?.HasFreshPose()??false,
+                ["secondsSinceLastPose"]=age.HasValue?(JToken)age.Value:JValue.CreateNull(),
+                ["motionMode"]=loop?.MotionMode,["closedLoopPosition"]=loop?.PositionTrackingEnabled,["closedLoopOrientation"]=loop?.OrientationTrackingEnabled,
+                ["positionGain"]=loop!=null?(JToken)loop.PositionGain:JValue.CreateNull(),["orientationGain"]=loop!=null?(JToken)loop.OrientationGain:JValue.CreateNull(),
+                ["headingReference"]=heading==null?null:new JObject{["phase"]=heading.Phase,["observing"]=heading.IsObserving,["remainingSeconds"]=heading.RemainingSeconds,
+                    ["meanHeadingDegrees"]=heading.Result?.meanHeadingDegrees,["resultantLength"]=heading.Result?.resultantLength,["sampleCount"]=heading.Result?.sampleCount},
                 ["trackerProcess"]=TrackerProcessManager.Status(pair.Key),["recorder"]=TrackerProcessManager.RecordingState(pair.Key)});
         }
+        var optomotor=FindFirstObjectByType<OptomotorSceneController>();
+        var dynamicChoice=FindFirstObjectByType<DynamicSequenceController>();
+        var rugosity=FindFirstObjectByType<RugosityWorld>();
         return new JObject{["utc"]=DateTimeOffset.UtcNow,["trial"]=main?.currentTrial??0,["step"]=main?.currentStep??0,
             ["stepDurationSeconds"]=main?.CurrentStepDurationSeconds??0,["elapsedStepSeconds"]=main?.CurrentStepElapsedSeconds??0,
             ["remainingStepSeconds"]=main?.RemainingStepSeconds??0,["remainingPhaseSeconds"]=main?.RemainingPhaseSeconds??0,
+            ["autoTrim"]=main?.CurrentAutoTrimEnabled??false,["flightCheck"]=main?.CurrentFlightCheckEnabled??false,
+            ["targetFrameRate"]=main?.TargetFrameRate??Application.targetFrameRate,["vSyncCount"]=main?.VSyncCount??QualitySettings.vSyncCount,
             ["runDirectory"]=MasterDataLogger.Instance?.directoryPath,["runFinalizing"]=MasterDataLogger.Instance?.IsFinalizing??false,
             ["setupPreparing"]=gui?.IsPreparing??false,["preparationStatus"]=gui?.ControlPreparationStatus,
+            ["preparationError"]=gui?.ControlPreparationError,["setupStatus"]=gui?.ControlLastStatus,
+            ["optomotor"]=optomotor==null?null:new JObject{["stimulusIndex"]=optomotor.ReplayStimulusIndex,["parameters"]=JObject.FromObject(optomotor.GetLoggingData()??new Dictionary<string,object>())},
+            ["dynamicChoice"]=dynamicChoice==null?null:new JObject{["active"]=true,["gameObject"]=dynamicChoice.gameObject.name},
+            ["rugosity"]=rugosity==null?null:new JObject{["ready"]=rugosity.IsReady,["lastError"]=rugosity.LastError,
+                ["heightSurface"]=rugosity.HeightSurface?.name,["normalSurface"]=rugosity.NormalSurface?.name,["forestCondition"]=rugosity.ActiveForestCondition?.name},
+            ["sky"]=new JObject{["nightSkyId"]=NightSkyController.CurrentId,["nightSkySampleUtc"]=NightSkyController.CurrentSampleUtc,["hasSkyboxMaterial"]=RenderSettings.skybox!=null},
             ["rigs"]=rigs,["performance"]=fps.Latest==null?null:JObject.FromObject(fps.Latest)};
+    }
+    private static JObject SceneMetadata(string scene)
+    {
+        var surfaces=new JArray();var presets=new JArray();double cmPerUnit=1;
+        if(scene=="Rugosity_RS"){surfaces=new JArray("RS","Flat");cmPerUnit=1;}
+        else if(scene=="TerrainCueLab"){surfaces=new JArray("RoughSmooth","SmoothRough","SmoothSmooth","RoughRough","RS","Flat");cmPerUnit=100;}
+        else if(scene.StartsWith("TerrainChoice_",StringComparison.Ordinal))
+        {
+            surfaces=new JArray("RoughSmooth","SmoothRough","SmoothSmooth","RoughRough","LowPlane");
+            presets=new JArray("terrain-following-walk","flat-level-walk","level-gaze-over-terrain","terrain-following-over-flat-ground","terrain-tilt-over-flat-ground");
+            cmPerUnit=1;
+        }
+        else if(scene=="Choice_Selwyn")cmPerUnit=100;
+        return new JObject{["rugositySurfaces"]=surfaces,["forestConditionPresets"]=presets,["defaultCentimetersPerUnit"]=cmPerUnit};
+    }
+    private static List<string> EnumerateAssets(IEnumerable<string> roots,string[] extensions,int limit)
+    {
+        var results=new List<string>();var seen=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var skip=new HashSet<string>(StringComparer.OrdinalIgnoreCase){"Archive","Companions","Backup","RunData"};
+        foreach(string root in roots.Where(path=>!string.IsNullOrWhiteSpace(path)&&Directory.Exists(path)))
+        {
+            var pending=new Queue<string>();pending.Enqueue(Path.GetFullPath(root));
+            while(pending.Count>0&&results.Count<limit)
+            {
+                string folder=pending.Dequeue();
+                foreach(string file in Directory.EnumerateFiles(folder).OrderBy(path=>path))
+                {
+                    if(results.Count>=limit)break;
+                    string name=Path.GetFileName(file);
+                    if(name.StartsWith(".",StringComparison.Ordinal)||name.EndsWith(".meta",StringComparison.OrdinalIgnoreCase))continue;
+                    if(extensions.Any(ext=>name.EndsWith(ext,StringComparison.OrdinalIgnoreCase))&&seen.Add(Path.GetFullPath(file)))
+                        results.Add(Path.GetFullPath(file));
+                }
+                foreach(string child in Directory.EnumerateDirectories(folder).OrderBy(path=>path))
+                {
+                    string childName=Path.GetFileName(child);
+                    if((File.GetAttributes(child)&FileAttributes.ReparsePoint)==0&&!skip.Contains(childName)&&!childName.StartsWith(".",StringComparison.Ordinal))
+                        pending.Enqueue(child);
+                }
+            }
+        }
+        return results;
     }
     private static JObject Catalog()
     {
@@ -47,22 +107,24 @@ public sealed partial class ExperimentControlEndpoint
         for(int i=0;i<SceneManager.sceneCountInBuildSettings;i++)
         {
             string scene=Path.GetFileNameWithoutExtension(SceneUtility.GetScenePathByBuildIndex(i));
+            var meta=SceneMetadata(scene);
             scenes.Add(new JObject{["name"]=scene,["schemaId"]=ConfigSchema.ForScene(scene),
                 ["experimentSelectable"]=scene!="ControlScene"&&scene!="ReplayScene"&&scene!="Swarm",
+                ["defaultCentimetersPerUnit"]=meta["defaultCentimetersPerUnit"],
+                ["rugositySurfaces"]=meta["rugositySurfaces"],
+                ["forestConditionPresets"]=meta["forestConditionPresets"],
                 ["objects"]=new JArray(assets.Entries(scene,"type").Select(entry=>new JObject{["name"]=entry.Name,["description"]=entry.Description,["source"]=entry.Source})),
                 ["materials"]=new JArray(assets.Entries(scene,"material").Select(entry=>new JObject{["name"]=entry.Name,["description"]=entry.Description}))});
         }
-        // Skip links and archival datasets; the same config root used by the app owns these example files.
-        var files=new List<string>();var pending=new Queue<string>();pending.Enqueue(RuntimePaths.ConfigRoot);
-        while(pending.Count>0&&files.Count<500)
-        {
-            string folder=pending.Dequeue();
-            files.AddRange(Directory.EnumerateFiles(folder,"*.json").Where(path=>!Path.GetFileName(path).StartsWith(".")).OrderBy(path=>path).Take(500-files.Count));
-            foreach(string child in Directory.EnumerateDirectories(folder).OrderBy(path=>path))
-                if((File.GetAttributes(child)&FileAttributes.ReparsePoint)==0&&!new[]{"Archive","Companions","Backup","RunData"}.Contains(Path.GetFileName(child))&&!Path.GetFileName(child).StartsWith("."))pending.Enqueue(child);
-        }
-        return new JObject{["configRoot"]=RuntimePaths.ConfigRoot,["runDataRoot"]=RuntimePaths.RunDataRoot,["scenes"]=scenes,
+        string streaming=Application.streamingAssetsPath;
+        var files=EnumerateAssets(new[]{RuntimePaths.ConfigRoot},new[]{".json"},500);
+        var models=EnumerateAssets(new[]{Path.Combine(RuntimePaths.ConfigRoot,"Models"),Path.Combine(streaming,"Models"),RuntimePaths.ConfigRoot},new[]{".glb"},200);
+        var panoramas=EnumerateAssets(new[]{Path.Combine(RuntimePaths.ConfigRoot,"Photosphere"),Path.Combine(streaming,"Photosphere")},new[]{".png",".jpg",".jpeg",".hdr",".exr"},200);
+        var trajectories=EnumerateAssets(new[]{Path.Combine(RuntimePaths.ConfigRoot,"SwarmData"),Path.Combine(streaming,"SwarmData")},new[]{".csv"},200);
+        return new JObject{["configRoot"]=RuntimePaths.ConfigRoot,["streamingAssetsRoot"]=streaming,["runDataRoot"]=RuntimePaths.RunDataRoot,
+            ["scenes"]=scenes,["sceneCompatibilityAliases"]=new JObject{["Swarm"]="Kannadi"},
             ["configurationFiles"]=new JArray(files),["configurationFilesTruncated"]=files.Count>=500,
+            ["modelFiles"]=new JArray(models),["panoramaFiles"]=new JArray(panoramas),["trajectoryFiles"]=new JArray(trajectories),
             ["cameraDevices"]=CameraInventory(),
             ["cameraScope"]="Configured selections only. Hardware enumeration, formats and calibration use the native companion API; Unity never opens a camera.",
             ["displays"]=new JArray(DesktopDisplay.DisplayNames),
@@ -101,7 +163,7 @@ public sealed partial class ExperimentControlEndpoint
             case "setup_select":
                 var validation=Execute("validate",args);if(!(bool)validation["valid"])throw new ArgumentException("Invalid saved setup: "+validation["errors"]);
                 Setup().SelectFilesFromControl(RequiredPath(args,"systemFile"),RequiredPath(args,"sequenceFile"));return ExecuteExtended("workspace_get",new JObject());
-            case "tracking_initialize":Setup().InitializeTrackingFromControl();return new JObject{["accepted"]=true,["note"]="Tracking preparation requested independently; inspect status.diagnostics.setupPreparing and per-rig freshPose. No experiment was started."};
+            case "tracking_initialize":Setup().InitializeTrackingFromControl();return new JObject{["accepted"]=true,["note"]="Tracking preparation requested independently; inspect status.diagnostics.setupPreparing, preparationError, and per-rig freshPose. No experiment was started."};
             case "tracker_control":
                 var gui=Setup();gui.RequireControlEditReady();string id=RequiredText(args,"vrId"),action=RequiredText(args,"action");
                 var rig=(gui.Workspace.System.Root["configs"] as JArray)?.OfType<JObject>().SingleOrDefault(value=>(string)value["vrId"]==id)??throw new ArgumentException("Unknown configured rig.");
@@ -149,5 +211,5 @@ public sealed partial class ExperimentControlEndpoint
     }
     private static string RequiredText(JObject args,string key)=>args[key]?.Type==JTokenType.String?(string)args[key]:throw new ArgumentException(key+" must be a string.");
     private static bool RequiredBoolean(JObject args,string key)=>args[key]?.Type==JTokenType.Boolean?(bool)args[key]:throw new ArgumentException(key+" must be a boolean.");
-    public static readonly string[] ControlMethods={"status","discover","schemas","workspace_get","config_get","config_create","config_replace","config_save","config_history","setup_select","validate","tracking_initialize","tracker_control","metadata_get","metadata_set","start_current","start_files","stop","recorder_stop","operation_get","recordings_list","replay_open","replay_play","replay_seek","replay_options","replay_view","runtime_control"};
+    public static readonly string[] ControlMethods={"status","discover","schemas","workspace_get","config_get","config_create","config_replace","config_save","config_history","setup_select","validate","tracking_initialize","tracker_control","metadata_get","metadata_set","start_current","start_files","pre_experiment","stop","recorder_stop","operation_get","recordings_list","replay_open","replay_close","replay_play","replay_seek","replay_options","replay_view","runtime_control"};
 }

@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Optomotor &amp; sweeps · MATREX VR manual</title><meta name="description" content="Exact spatial/temporal grating equations, Michelson contrast, waveforms and parameter sweeps.">
+<link rel="canonical" href="https://pvnkmrksk.github.io/matrexVR/manual/optomotor.html"><meta name="theme-color" content="#102d33">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/manual.css"><script src="assets/manual.js" defer></script><noscript><style>.search-open,.mobile-menu{display:none!important}@media(max-width:800px){.left-sidebar{display:block;position:static;width:auto;height:auto;box-shadow:none}}</style></noscript></head>
+<body><a class="skip-link" href="#article">Skip to content</a>
+<header class="docs-header"><a class="docs-brand" href="../index.html"><span class="brand-mark" aria-hidden="true">M</span> MATREX <span>VR</span></a><a class="manual-label" href="index.html">Documentation <span>0.5.0</span></a><div class="header-actions"><a href="modalities.html">9 Modalities</a><a href="gallery.html">Gallery</a><a href="../index.html#downloads">Downloads</a><a href="https://github.com/pvnkmrksk/matrexVR">Source ↗</a><button type="button" class="mobile-menu" aria-controls="manual-nav" aria-expanded="false">Menu</button></div></header>
+<div class="docs-layout"><aside class="left-sidebar" id="manual-nav"><button class="search-open" type="button"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="assets/icons.svg#sliders-horizontal"></use></svg> Search the manual <kbd>/</kbd></button><nav aria-label="Documentation chapters"><details class="nav-group" open><summary>Start here<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="assets/icons.svg#chevron-down"></use></svg></summary><div><a href="index.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="assets/icons.svg#layout-dashboard"></use></svg><span>Manual overview</span></a><a href="five-minute-start.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="assets/icons.svg#play"></use></svg><span>Five-minute start</span></a><a href="modalities.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="assets/icons.svg#maximize"></use></svg><span>Nine modalities</span></a><a href="getting-started.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="assets/icons.svg#play"></use></svg><span>Getting started</span></a><a href="gallery.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="assets/icons.svg#camera"></use></svg><span>Native gallery</span></a></div></details><details class="nav-group"><summary>How it works<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="assets/icons.svg#chevron-down"></use></svg></summary><div><a href="architecture.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="assets/icons.svg#layout-dashboard"></use></svg><span>Runtime architecture</span></a><a href="components.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="assets/icons.svg#ellipsis"></use></svg><span>Component index</span></a><a href="scenes.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="assets/icons.svg#maximize"></use></svg><span>Scenes and Kannadi</span></a><a href="viewports.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="assets/icons.svg#camera"></use></svg><span>Rigs and viewports</span></a><a href="closed-loop.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="assets/icons.svg#circle-dot"></use></svg><span>ClosedLoop and motion</span></a><a href="input-contracts.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="assets/icons.svg#circle-dot"></use></svg><span>Input contracts</span></a><a href="controls.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="assets/icons.svg#sliders-horizontal"></use></svg><span>Keyboard and gamepad</span></a></div></details><details class="nav-group"><summary>Configure<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="assets/icons.svg#chevron-down"></use></svg></summary><div><a href="configuration-studio.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="assets/icons.svg#layout-dashboard"></use></svg><span>Configuration studio</span></a><a href="configuration-ux.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="assets/icons.svg#sliders-horizontal"></use></svg><span>GUI and HUD details</span></a><a href="configuration-reference.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="assets/icons.svg#sliders-horizontal"></use></svg><span>Parameter reference</span></a><a href="animal-agent-compatibility.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="assets/icons.svg#circle-dot"></use></svg><span>Animal and agent names</span></a><a href="experiment-phases.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="assets/icons.svg#skip-forward"></use></svg><span>Experiment phases</span></a><a href="auto-trim.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="assets/icons.svg#sliders-horizontal"></use></svg><span>Flight gate and auto trim</span></a></div></details><details class="nav-group"><summary>Schema field atlas<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="assets/icons.svg#chevron-down"></use></svg></summary><div><a href="schema-index.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="assets/icons.svg#sliders-horizontal"></use></svg><span>Full schema index</span></a><a href="schema-system.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="assets/icons.svg#sliders-horizontal"></use></svg><span>System fields</span></a><a href="schema-sequence.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="assets/icons.svg#sliders-horizontal"></use></svg><span>Sequence fields</span></a><a href="schema-choice.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="assets/icons.svg#sliders-horizontal"></use></svg><span>Choice fields</span></a><a href="schema-swarm.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="assets/icons.svg#sliders-horizontal"></use></svg><span>Swarm fields</span></a><a href="schema-kannadi.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="assets/icons.svg#sliders-horizontal"></use></svg><span>Kannadi fields</span></a><a href="schema-optomotor.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="assets/icons.svg#sliders-horizontal"></use></svg><span>Optomotor fields</span></a><a href="schema-rugosity.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="assets/icons.svg#sliders-horizontal"></use></svg><span>Rugosity fields</span></a><a href="schema-dynamic-choice.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="assets/icons.svg#sliders-horizontal"></use></svg><span>Dynamic-Choice fields</span></a></div></details><details class="nav-group" open><summary>Stimuli<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="assets/icons.svg#chevron-down"></use></svg></summary><div><a href="optomotor.html" class="active" aria-current="page"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="assets/icons.svg#refresh-cw"></use></svg><span>Optomotor &amp; sweeps</span></a><a href="night-sky.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="assets/icons.svg#circle-dot"></use></svg><span>Astronomical night sky</span></a><a href="generated-swarms.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="assets/icons.svg#maximize"></use></svg><span>Generated swarms</span></a><a href="swarm-playback.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="assets/icons.svg#play"></use></svg><span>Recorded swarm playback</span></a><a href="selwyn-cycle.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="assets/icons.svg#skip-forward"></use></svg><span>Selwyn sky and swarm cycle</span></a><a href="rugosity.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="assets/icons.svg#maximize"></use></svg><span>Visual/navigation rugosity</span></a><a href="selwyn-terrain.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="assets/icons.svg#maximize"></use></svg><span>Selwyn terrain source</span></a><a href="historical-panorama.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="assets/icons.svg#camera"></use></svg><span>Historical panorama recipe</span></a></div></details><details class="nav-group"><summary>Data and replay<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="assets/icons.svg#chevron-down"></use></svg></summary><div><a href="recording-pipeline.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="assets/icons.svg#rotate-ccw"></use></svg><span>Recording pipeline</span></a><a href="data-formats.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="assets/icons.svg#ellipsis"></use></svg><span>Saved data formats</span></a><a href="run-config-snapshots.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="assets/icons.svg#rotate-ccw"></use></svg><span>Configuration snapshots</span></a><a href="telemetry.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="assets/icons.svg#circle-dot"></use></svg><span>Live telemetry and headings</span></a><a href="live-monitoring.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="assets/icons.svg#circle-dot"></use></svg><span>Live browser monitoring</span></a><a href="replay.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="assets/icons.svg#play"></use></svg><span>Replay a recorded run</span></a></div></details><details class="nav-group"><summary>Extend and validate<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="assets/icons.svg#chevron-down"></use></svg></summary><div><a href="satellite-terrain.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="assets/icons.svg#maximize"></use></svg><span>Satellite terrains (RWT)</span></a><a href="custom-experiments.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="assets/icons.svg#sliders-horizontal"></use></svg><span>Custom experiments &amp; agents</span></a><a href="ai-control.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="assets/icons.svg#sliders-horizontal"></use></svg><span>Agent and MCP control</span></a><a href="agent-workflow.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="assets/icons.svg#layout-dashboard"></use></svg><span>Agent workflow</span></a><a href="extending.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="assets/icons.svg#sliders-horizontal"></use></svg><span>Extend the source</span></a><a href="experiment-workflow.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="assets/icons.svg#skip-forward"></use></svg><span>Experiment workflow</span></a><a href="scene-lifecycle.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="assets/icons.svg#refresh-cw"></use></svg><span>Scene lifecycle</span></a><a href="diagnostics-performance.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="assets/icons.svg#layout-dashboard"></use></svg><span>Diagnostics and performance</span></a><a href="scene-reload-investigation.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="assets/icons.svg#refresh-cw"></use></svg><span>Scene reload investigation</span></a><a href="six-camera-rig.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="assets/icons.svg#camera"></use></svg><span>Six-camera reference</span></a><a href="kannadi-history.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="assets/icons.svg#rotate-ccw"></use></svg><span>Kannadi integration history</span></a><a href="releases.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="assets/icons.svg#skip-forward"></use></svg><span>Releases and rebuilding</span></a></div></details><details class="nav-group"><summary>Hardware and ecosystem<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="assets/icons.svg#chevron-down"></use></svg></summary><div><a href="hardware.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="assets/icons.svg#sliders-horizontal"></use></svg><span>Hardware and calibration</span></a><a href="integrations.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="assets/icons.svg#circle-dot"></use></svg><span>Trackers and analysis</span></a><a href="tracker-integration.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="assets/icons.svg#circle-dot"></use></svg><span>Native tracker integration</span></a><a href="citation.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="assets/icons.svg#ellipsis"></use></svg><span>Cite MATREX VR</span></a></div></details></nav><div class="sidebar-footer"><a href="citation.html">Cite the software</a><a href="https://github.com/pvnkmrksk/matrexVR/blob/main/docs/optomotor.md">Edit this page ↗</a></div></aside>
+<main id="article" tabindex="-1"><div class="article-context"><span>Stimuli</span><span>MATREX VR / source manual</span></div><article class="prose"><h1 id="optomotor-stimuli--parameter-sweeps">Optomotor stimuli &amp; parameter sweeps</h1>
+<p>The <code>Optomotor</code> environment presents full-field 360° rotational motion cues around up to 16 independent tracked rigs (<code>VR1</code>–<code>VR16</code>) to measure optomotor stabilization, temporal- and spatial-frequency tuning, Michelson contrast sensitivity, directional asymmetries, and three-axis rotational reflexes (<code>Yaw</code>, <code>Pitch</code>, <code>Roll</code>).</p>
+<hr>
+<h2 id="1-enclosure-geometry-and-coordinate-convention">1. Enclosure geometry and coordinate convention</h2>
+<ul>
+<li><strong>Full-field 360° × 180° spherical enclosure:</strong> <code>OptomotorSceneController</code> surrounds each rig with a closed 360° azimuthal × 180° elevation stimulus enclosure (<code>Optomotor/OptomotorGrating.shader</code>) so all six cube-map viewport faces (<code>D</code>, <code>R</code>, <code>B</code>, <code>L</code>, <code>F</code>, <code>U</code>) view a continuous, alias-free pattern without open top or bottom cylinder edges.</li>
+<li><strong>Autopilot safety interlock:</strong> <code>OptomotorSceneController</code> automatically disables keyboard forward autopilot (<code>Keyboard.SetAutopilotMode(false)</code>) so stimulus angular velocity is owned strictly by the configured <code>stimuli[]</code> schedule and per-step closed-loop flags.</li>
+<li><strong>Three orthogonal rotation axes (<code>DrumRotator</code>):</strong>
+<ul>
+<li><code>"Yaw"</code> — rotation about world <code>+Y</code> (vertical axis; horizontal azimuthal drift). <code>clockwise: true</code> rotates <code>+Y</code> clockwise when viewed from above (<code>+ω</code>); <code>clockwise: false</code> rotates counter-clockwise (<code>−ω</code>).</li>
+<li><code>"Pitch"</code> — rotation about animal lateral axis <code>+X</code> (<code>Euler(0, 0, -90)</code> enclosure orientation; vertical pitch optic flow).</li>
+<li><code>"Roll"</code> — rotation about animal longitudinal axis <code>+Z</code> (<code>Euler(90, 0, 0)</code> enclosure orientation; roll optic flow).</li>
+</ul></li>
+<li><strong>Phase continuity across steps:</strong> By default (<code>resetPhase: false</code>), transitioning to a <code>speed: 0</code> baseline pause holds the instantaneous grating phase <code>φ(t)</code> stationary rather than snapping grating edges back to <code>0°</code>. Set <code>resetPhase: true</code> on a stimulus step when an explicit phase reset at step onset is desired.</li>
+</ul>
+<hr>
+<h2 id="2-exact-psychophysical-parameter-quantification">2. Exact psychophysical parameter quantification</h2>
+<p>Every parameter in <code>OptomotorStimulus</code> maps to an exact physical quantity at the animal's eye:</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>JSON field</th>
+<th>Symbol</th>
+<th>Unit</th>
+<th>Exact physical definition &amp; formula</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>frequency</code></td>
+<td><code>f</code></td>
+<td>cycles / rev (<code>cpr</code>)</td>
+<td>Number of complete spatial periods around 360°.<br><strong>Spatial wavelength:</strong> <code>λ_θ = 360° / f</code><br><strong>Angular spatial frequency:</strong> <code>f_s = f / 360</code> cycles/deg (<code>cpd</code>)</td>
+</tr>
+<tr>
+<td><code>speed</code></td>
+<td>`</td>
+<td>ω</td>
+<td>`</td>
+</tr>
+<tr>
+<td><code>contrast</code></td>
+<td><code>c</code></td>
+<td>dimensionless <code>[0, 1]</code></td>
+<td><strong>Michelson contrast</strong> (<code>contrastCurve: "linear"</code>, default):<br><code>I(θ, t) = I_mean · [1 + c · W(f · θ − φ(t))]</code>, where <code>I_mean = 0.5 · (C_1 + C_2)</code> and <code>c = (I_max − I_min) / (I_max + I_min)</code>.<br><em>(Optional <code>"legacy"</code> curve retains the pre-0.5 algebraic sigmoid for historical replication.)</em></td>
+</tr>
+<tr>
+<td><code>waveform</code></td>
+<td><code>W</code></td>
+<td>enum</td>
+<td><code>"Sine"</code> (<code>sin(2πu)</code>), <code>"Square"</code> (hard duty-cycle grating), <code>"Sawtooth"</code> (linear directional ramp), <code>"Checkerboard"</code> (2D azimuth × elevation checks), or <code>"RandomDots"</code> (coherent rigid-sphere dot field).</td>
+</tr>
+<tr>
+<td><code>dutyCycle</code></td>
+<td><code>d</code></td>
+<td>fraction <code>[0, 1]</code></td>
+<td>Light-phase fraction of each spatial period for <code>"Square"</code> gratings (or when <code>contrast &gt;= 0.99</code> in legacy mode): <code>W = +1</code> for <code>(u · f) mod 1 &lt; d</code>, else <code>−1</code>.<br><strong>Single vertical bar recipe:</strong> <code>frequency = 1</code>, <code>waveform: "Square"</code>, <code>dutyCycle = Δθ / 360°</code> produces a single bar of angular width <code>Δθ°</code>.</td>
+</tr>
+<tr>
+<td><code>color1</code>, <code>color2</code></td>
+<td><code>C_1, C_2</code></td>
+<td>Hex RGB (<code>#RRGGBB</code>)</td>
+<td>Trough (<code>C_1</code>, default <code>#000000</code>) and peak (<code>C_2</code>, default <code>#FFFFFF</code>) chromatic endpoints interpolated in linear contrast space. Use narrow-band hex values (e.g. <code>#000000</code> / <code>#00FF00</code> or <code>#0000FF</code>) for single-channel LED panels.</td>
+</tr>
+<tr>
+<td><code>duration</code></td>
+<td><code>T</code></td>
+<td>seconds (<code>&gt; 0</code>)</td>
+<td>Exact step hold time before advancing to the next entry in <code>stimuli[]</code>.</td>
+</tr>
+<tr>
+<td><code>closedLoopOrientation</code></td>
+<td>—</td>
+<td>boolean</td>
+<td><code>false</code>: open-loop retinal velocity equals <code>ω_drum</code> (classic tethered torque/wingbeat/walking optomotor assay).<br><code>true</code>: animal yaw velocity <code>ω_animal</code> counter-rotates the rig inside the drifting world; <strong>retinal slip</strong> is <code>ω_slip = ω_drum − ω_animal</code>.</td>
+</tr>
+<tr>
+<td><code>closedLoopPosition</code></td>
+<td>—</td>
+<td>boolean</td>
+<td><code>false</code> keeps the animal centered at the sphere origin <code>(0, 0, 0)</code> so angular spatial frequency <code>f_s</code> stays spatially uniform across all azimuths.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="worked-tuning-reference-table">Worked tuning reference table</h3>
+<p>| <code>frequency</code> (<code>f</code>, cpr) | Spatial period <code>λ_θ</code> (°/cycle) | Spatial freq <code>f_s</code> (cpd) | <code>speed</code> (<code>|ω|</code>, °/s) | Temporal freq <code>f_t</code> (Hz) | Typical insect assay regime | | ---: | ---: | ---: | ---: | ---: | --- | | <code>4</code> | <code>90.0°</code> | <code>0.0111</code> | <code>36.0</code> | <code>0.40 Hz</code> | Wide-field coarse grating | | <code>8</code> | <code>45.0°</code> | <code>0.0222</code> | <code>60.0</code> | <code>1.33 Hz</code> | Standard walking optomotor peak (<em>Drosophila</em> / locust / ant) | | <code>16</code> | <code>22.5°</code> | <code>0.0444</code> | <code>36.0</code> | <code>1.60 Hz</code> | Intermediate acuity / tethered flight stabilization | | <code>16</code> | <code>22.5°</code> | <code>0.0444</code> | <code>144.0</code> | <code>6.40 Hz</code> | Fast temporal frequency flight regime (hawkmoth / Bogong / bee) | | <code>32</code> | <code>11.25°</code> | <code>0.0889</code> | <code>72.0</code> | <code>6.40 Hz</code> | Fine spatial acuity limit test (verify LED pixel Nyquist ≥ 2 px/half-cycle) |</p>
+<blockquote>
+<p><strong>LED Nyquist reminder:</strong> If a rig's horizontal ring spans <code>N_px</code> pixels over 360° (for example, <code>4 × 128 = 512 px</code> → <code>0.703°/px</code>), the physical display Nyquist limit is <code>f_max = N_px / 2 = 256 cpr</code> (<code>λ_min = 1.41°</code>). Keep <code>λ_θ &gt;= 4 × pixel pitch</code> for smooth sinusoidal luminance profiles.</p>
+</blockquote>
+<hr>
+<h2 id="3-canonical-parameter-sweep-designs">3. Canonical parameter sweep designs</h2>
+<p>MATREX VR ships ready-to-run parameter sweep configurations under <code>Assets/StreamingAssets/Examples/Optomotor/</code> (and a live <strong>Optomotor Parameter Sweep Builder</strong> inside the <code>Stimulus Studio</code> GUI):</p>
+<ol type="1">
+<li><strong>Temporal / Angular Speed Sweep (<code>Examples/Optomotor/temporal-frequency-sweep.example.json</code> &amp; <code>frequency-speed-sweep.example.json</code>):</strong>
+<ul>
+<li>Holds spatial frequency constant (<code>f = 16 cpr</code>, <code>λ_θ = 22.5°</code>) while sweeping <code>|ω| = 36 · 2^k deg/s</code> for <code>k ∈ {−3, −2, −1, 0, 1, 2, 3}</code> (<code>4.5, 9, 18, 36, 72, 144, 288 °/s</code>, spanning <code>f_t = 0.2–12.8 Hz</code>).</li>
+<li>Each speed is presented in counterbalanced <strong>CW → stationary pause (<code>speed: 0</code>) → CCW → stationary pause</strong> blocks so optomotor turning/wing-stroke syndirectionality and post-stimulus motion aftereffects are cleanly separated.</li>
+</ul></li>
+<li><strong>Spatial Frequency Sweep (<code>Examples/Optomotor/spatial-frequency-sweep.example.json</code>):</strong>
+<ul>
+<li>Holds angular velocity constant (<code>|ω| = 36 °/s</code>) while sweeping <code>f = 16 · 2^k cpr</code> for <code>k ∈ {−3 … 3}</code> (<code>2, 4, 8, 16, 32, 64, 128 cpr</code>, spanning <code>λ_θ = 180° → 2.8125°</code>) with counterbalanced CW/CCW pairs and inter-trial stationary baselines.</li>
+</ul></li>
+<li><strong>Michelson Contrast Sensitivity Sweep (<code>Examples/Optomotor/contrast-sensitivity-sweep.example.json</code>):</strong>
+<ul>
+<li>Holds optimal <code>f</code> and <code>|ω|</code> fixed (<code>waveform: "Sine"</code>, <code>contrastCurve: "linear"</code>) while stepping Michelson contrast <code>c ∈ {0.02, 0.05, 0.10, 0.20, 0.40, 0.80, 1.00}</code> in both CW and CCW directions around a constant mean luminance <code>I_mean</code>.</li>
+</ul></li>
+<li><strong>Waveforms &amp; Three-Axis Rotational Sweeps (<code>Examples/Optomotor/waveforms-and-3d-axes.example.json</code>, <code>Examples/Sequences/optomotor-axes.example.json</code>, <code>yaw.example.json</code>, <code>pitch.example.json</code>, <code>roll.example.json</code>, <code>phased-static-motion-static.example.json</code>):</strong>
+<ul>
+<li>Tests <code>Sine</code>, <code>Square</code>, <code>Sawtooth</code>, <code>Checkerboard</code>, and <code>RandomDots</code> waveforms plus <code>Yaw</code> (<code>+Y</code>), <code>Pitch</code> (<code>Euler(0, 0, -90)</code> → <code>+X</code>), and <code>Roll</code> (<code>Euler(90, 0, 0)</code> → <code>+Z</code>) rotational optic flow without scene reloads.</li>
+</ul></li>
+</ol>
+<h3 id="copyable-sweep-configuration-example">Copyable sweep configuration example</h3>
+<pre class="json"><code>{
+  &quot;title&quot;: &quot;Optomotor · Log2 Temporal/Speed Sweep (CW/Pause/CCW)&quot;,
+  &quot;comments&quot;: &quot;Fixed f=16 cpr (lambda=22.5 deg), linear Michelson contrast c=1.0, counterbalanced CW/CCW with stationary baseline holds.&quot;,
+  &quot;loop&quot;: false,
+  &quot;resetPositionOnStart&quot;: true,
+  &quot;resetRotationOnStart&quot;: true,
+  &quot;stimuli&quot;: [
+    {
+      &quot;duration&quot;: 10.0,
+      &quot;waveform&quot;: &quot;Sine&quot;,
+      &quot;contrastCurve&quot;: &quot;linear&quot;,
+      &quot;frequency&quot;: 16.0,
+      &quot;contrast&quot;: 1.0,
+      &quot;dutyCycle&quot;: 0.5,
+      &quot;speed&quot;: 18.0,
+      &quot;clockwise&quot;: true,
+      &quot;rotationAxis&quot;: &quot;Yaw&quot;,
+      &quot;resetPhase&quot;: false,
+      &quot;color1&quot;: &quot;#000000&quot;,
+      &quot;color2&quot;: &quot;#FFFFFF&quot;,
+      &quot;closedLoopOrientation&quot;: false,
+      &quot;closedLoopPosition&quot;: false
+    },
+    {
+      &quot;duration&quot;: 5.0,
+      &quot;waveform&quot;: &quot;Sine&quot;,
+      &quot;contrastCurve&quot;: &quot;linear&quot;,
+      &quot;frequency&quot;: 16.0,
+      &quot;contrast&quot;: 1.0,
+      &quot;dutyCycle&quot;: 0.5,
+      &quot;speed&quot;: 0.0,
+      &quot;clockwise&quot;: true,
+      &quot;rotationAxis&quot;: &quot;Yaw&quot;,
+      &quot;resetPhase&quot;: false,
+      &quot;color1&quot;: &quot;#000000&quot;,
+      &quot;color2&quot;: &quot;#FFFFFF&quot;,
+      &quot;closedLoopOrientation&quot;: false,
+      &quot;closedLoopPosition&quot;: false
+    },
+    {
+      &quot;duration&quot;: 10.0,
+      &quot;waveform&quot;: &quot;Sine&quot;,
+      &quot;contrastCurve&quot;: &quot;linear&quot;,
+      &quot;frequency&quot;: 16.0,
+      &quot;contrast&quot;: 1.0,
+      &quot;dutyCycle&quot;: 0.5,
+      &quot;speed&quot;: 18.0,
+      &quot;clockwise&quot;: false,
+      &quot;rotationAxis&quot;: &quot;Yaw&quot;,
+      &quot;resetPhase&quot;: false,
+      &quot;color1&quot;: &quot;#000000&quot;,
+      &quot;color2&quot;: &quot;#FFFFFF&quot;,
+      &quot;closedLoopOrientation&quot;: false,
+      &quot;closedLoopPosition&quot;: false
+    }
+  ]
+}</code></pre>
+<p>Reference this file from any sequence block with <code>"sceneName": "Optomotor"</code> and <code>"duration"</code> equal to the total sweep duration (<code>sum(stimulus.duration)</code>).</p>
+<hr>
+<h2 id="4-recorded-data-columns-and-optomotor-response-quantification">4. Recorded data columns and optomotor response quantification</h2>
+<p><code>OptomotorDataLogger</code> writes stimulus state alongside per-frame rig kinematics, and <code>DatasetReadmeGenerator</code> documents the exact columns inside every finalized <code>&lt;run&gt;/README.md</code>:</p>
+<ul>
+<li><strong>Stimulus CSV (<code>*_Optomotor_*.csv</code>) &amp; <code>world_state.jsonl</code>:</strong>
+<ul>
+<li><code>StimulusIndex</code>, <code>Waveform</code>, <code>Frequency</code> (<code>f</code>, cpr), <code>SpatialWavelengthDeg</code> (<code>λ_θ</code>), <code>SpatialFrequencyCpd</code> (<code>f_s</code>), <code>Contrast</code> (<code>c</code>), <code>DutyCycle</code> (<code>d</code>), <code>Speed</code> (<code>|ω|</code>, °/s), <code>ClockwiseRotation</code>, <code>RotationAxis</code>, <code>DrumAngleDeg</code> (<code>φ</code>), <code>DrumVelocityDegPerSec</code> (<code>ω_drum</code>), <code>TemporalFrequencyHz</code> (<code>f_t</code>), <code>ClosedLoopOrientation</code>, <code>ClosedLoopPosition</code>.</li>
+</ul></li>
+<li><strong>Animal Rig CSV (<code>*_&lt;VR&gt;_.csv</code>):</strong>
+<ul>
+<li><code>monotonicTime</code>, <code>unityFrame</code>, <code>presentationId</code>, <code>GameObjectRotY</code> (cumulative virtual heading, deg), <code>yawOutputDegPerSecond</code> (flight turning rate, deg/s), <code>SensRot*</code> / <code>SensPos*</code> (raw tracker ball or wing-stroke measurements), and <code>RetinalSlipDegPerSec</code> (<code>ω_drum − ω_animal</code> when closed-loop orientation is active).</li>
+</ul></li>
+<li><strong>Standard syndirectional optomotor gain:</strong> <code>Gain(f, ω, c) = (mean_rate_CW − mean_rate_CCW) / (2 · |ω_drum|)</code> Comparing CW minus CCW turning rates cancels static animal handedness/trim bias while isolating visual motion response across your swept <code>(f, ω, c)</code> grid.</li>
+</ul>
+</article><nav class="chapter-pager" aria-label="Adjacent chapters"><a href="schema-dynamic-choice.html"><small>Previous</small>Dynamic-Choice fields</a><a href="night-sky.html"><small>Next</small>Astronomical night sky<span aria-hidden="true"> →</span></a></nav><footer class="article-footer">Static documentation · software contracts and recorded evidence. <a href="citation.html">Citation and credits</a></footer></main>
+<aside class="right-sidebar"><nav aria-label="On this page"><p>On this page</p><a href="#1-enclosure-geometry-and-coordinate-convention" class="toc-level-2">1. Enclosure geometry and coordinate convention</a><a href="#2-exact-psychophysical-parameter-quantification" class="toc-level-2">2. Exact psychophysical parameter quantification</a><a href="#worked-tuning-reference-table" class="toc-level-3">Worked tuning reference table</a><a href="#3-canonical-parameter-sweep-designs" class="toc-level-2">3. Canonical parameter sweep designs</a><a href="#copyable-sweep-configuration-example" class="toc-level-3">Copyable sweep configuration example</a><a href="#4-recorded-data-columns-and-optomotor-response-quantification" class="toc-level-2">4. Recorded data columns and optomotor response quantification</a></nav><a class="source-link" href="https://github.com/pvnkmrksk/matrexVR/blob/main/docs/optomotor.md">View Markdown source ↗</a></aside></div>
+<dialog class="search-dialog" aria-labelledby="search-title"><form method="dialog"><h2 id="search-title">Search documentation</h2><button class="search-close" aria-label="Close search">×</button></form><label class="sr-only" for="manual-search">Search every manual section</label><input id="manual-search" type="search" placeholder="Try: ViewportSetter, yaw units, replay, sky…" autocomplete="off"><p class="search-status" role="status">Search runs locally in your browser.</p><div class="search-results"></div><p class="search-hint">Enter a term · Tab to a result · Escape to close</p></dialog>
+</body></html>

@@ -52,6 +52,11 @@
           "previewResource": "ConfigurationUI/AssetPreviews/3da0b96ed66f8d0a0802b986e41f213c_5359356435596721786"
         },
         {
+          "name": "ScalingCylinder",
+          "description": "Prefabs",
+          "source": "Assets/Prefabs/ScalingCylinder.prefab"
+        },
+        {
           "name": "Sphere",
           "description": "Prefabs",
           "source": "Assets/Prefabs/Sphere.prefab",
@@ -230,6 +235,11 @@
           "description": "Prefabs",
           "source": "Assets/Prefabs/LocustBand_black.prefab",
           "previewResource": "ConfigurationUI/AssetPreviews/3da0b96ed66f8d0a0802b986e41f213c_5359356435596721786"
+        },
+        {
+          "name": "ScalingCylinder",
+          "description": "Prefabs",
+          "source": "Assets/Prefabs/ScalingCylinder.prefab"
         },
         {
           "name": "Sphere",
@@ -414,24 +424,334 @@
       "materials": []
     },
     "TerrainChoice_BothRough": {
-      "objects": [],
-      "materials": []
+      "objects": [
+        {
+          "name": "Cube",
+          "description": "Prefabs",
+          "source": "Assets/Prefabs/Cube.prefab"
+        },
+        {
+          "name": "Cylinder",
+          "description": "Prefabs",
+          "source": "Assets/Prefabs/Cylinder.prefab"
+        },
+        {
+          "name": "ScalingCylinder",
+          "description": "Prefabs",
+          "source": "Assets/Prefabs/ScalingCylinder.prefab"
+        },
+        {
+          "name": "Sphere",
+          "description": "Prefabs",
+          "source": "Assets/Prefabs/Sphere.prefab"
+        },
+        {
+          "name": "tree01",
+          "description": "Nature",
+          "source": "Assets/NatureStarterKit2/Nature/tree01.prefab"
+        }
+      ],
+      "materials": [
+        {
+          "name": "Black",
+          "description": "Standard",
+          "source": "Assets/Materials/Black.mat"
+        },
+        {
+          "name": "Blue",
+          "description": "Standard",
+          "source": "Assets/Materials/Blue.mat"
+        },
+        {
+          "name": "Green",
+          "description": "Standard",
+          "source": "Assets/Materials/Green.mat"
+        },
+        {
+          "name": "Grey_141414",
+          "description": "Standard",
+          "source": "Assets/Materials/Grey_141414.mat"
+        },
+        {
+          "name": "Grey_969696",
+          "description": "Standard",
+          "source": "Assets/Materials/Grey_969696.mat"
+        },
+        {
+          "name": "Red",
+          "description": "Standard",
+          "source": "Assets/Materials/Red.mat"
+        },
+        {
+          "name": "White",
+          "description": "Standard",
+          "source": "Assets/Materials/White.mat"
+        }
+      ]
     },
     "TerrainChoice_BothSmooth": {
-      "objects": [],
-      "materials": []
+      "objects": [
+        {
+          "name": "Cube",
+          "description": "Prefabs",
+          "source": "Assets/Prefabs/Cube.prefab"
+        },
+        {
+          "name": "Cylinder",
+          "description": "Prefabs",
+          "source": "Assets/Prefabs/Cylinder.prefab"
+        },
+        {
+          "name": "ScalingCylinder",
+          "description": "Prefabs",
+          "source": "Assets/Prefabs/ScalingCylinder.prefab"
+        },
+        {
+          "name": "Sphere",
+          "description": "Prefabs",
+          "source": "Assets/Prefabs/Sphere.prefab"
+        },
+        {
+          "name": "tree01",
+          "description": "Nature",
+          "source": "Assets/NatureStarterKit2/Nature/tree01.prefab"
+        }
+      ],
+      "materials": [
+        {
+          "name": "Black",
+          "description": "Standard",
+          "source": "Assets/Materials/Black.mat"
+        },
+        {
+          "name": "Blue",
+          "description": "Standard",
+          "source": "Assets/Materials/Blue.mat"
+        },
+        {
+          "name": "Green",
+          "description": "Standard",
+          "source": "Assets/Materials/Green.mat"
+        },
+        {
+          "name": "Grey_141414",
+          "description": "Standard",
+          "source": "Assets/Materials/Grey_141414.mat"
+        },
+        {
+          "name": "Grey_969696",
+          "description": "Standard",
+          "source": "Assets/Materials/Grey_969696.mat"
+        },
+        {
+          "name": "Red",
+          "description": "Standard",
+          "source": "Assets/Materials/Red.mat"
+        },
+        {
+          "name": "White",
+          "description": "Standard",
+          "source": "Assets/Materials/White.mat"
+        }
+      ]
     },
     "TerrainChoice_RoughLeft_SmoothRight": {
-      "objects": [],
-      "materials": []
+      "objects": [
+        {
+          "name": "Cube",
+          "description": "Prefabs",
+          "source": "Assets/Prefabs/Cube.prefab"
+        },
+        {
+          "name": "Cylinder",
+          "description": "Prefabs",
+          "source": "Assets/Prefabs/Cylinder.prefab"
+        },
+        {
+          "name": "ScalingCylinder",
+          "description": "Prefabs",
+          "source": "Assets/Prefabs/ScalingCylinder.prefab"
+        },
+        {
+          "name": "Sphere",
+          "description": "Prefabs",
+          "source": "Assets/Prefabs/Sphere.prefab"
+        },
+        {
+          "name": "tree01",
+          "description": "Nature",
+          "source": "Assets/NatureStarterKit2/Nature/tree01.prefab"
+        }
+      ],
+      "materials": [
+        {
+          "name": "Black",
+          "description": "Standard",
+          "source": "Assets/Materials/Black.mat"
+        },
+        {
+          "name": "Blue",
+          "description": "Standard",
+          "source": "Assets/Materials/Blue.mat"
+        },
+        {
+          "name": "Green",
+          "description": "Standard",
+          "source": "Assets/Materials/Green.mat"
+        },
+        {
+          "name": "Grey_141414",
+          "description": "Standard",
+          "source": "Assets/Materials/Grey_141414.mat"
+        },
+        {
+          "name": "Grey_969696",
+          "description": "Standard",
+          "source": "Assets/Materials/Grey_969696.mat"
+        },
+        {
+          "name": "Red",
+          "description": "Standard",
+          "source": "Assets/Materials/Red.mat"
+        },
+        {
+          "name": "White",
+          "description": "Standard",
+          "source": "Assets/Materials/White.mat"
+        }
+      ]
     },
     "TerrainChoice_SmoothLeft_RoughRight": {
-      "objects": [],
-      "materials": []
+      "objects": [
+        {
+          "name": "Cube",
+          "description": "Prefabs",
+          "source": "Assets/Prefabs/Cube.prefab"
+        },
+        {
+          "name": "Cylinder",
+          "description": "Prefabs",
+          "source": "Assets/Prefabs/Cylinder.prefab"
+        },
+        {
+          "name": "ScalingCylinder",
+          "description": "Prefabs",
+          "source": "Assets/Prefabs/ScalingCylinder.prefab"
+        },
+        {
+          "name": "Sphere",
+          "description": "Prefabs",
+          "source": "Assets/Prefabs/Sphere.prefab"
+        },
+        {
+          "name": "tree01",
+          "description": "Nature",
+          "source": "Assets/NatureStarterKit2/Nature/tree01.prefab"
+        }
+      ],
+      "materials": [
+        {
+          "name": "Black",
+          "description": "Standard",
+          "source": "Assets/Materials/Black.mat"
+        },
+        {
+          "name": "Blue",
+          "description": "Standard",
+          "source": "Assets/Materials/Blue.mat"
+        },
+        {
+          "name": "Green",
+          "description": "Standard",
+          "source": "Assets/Materials/Green.mat"
+        },
+        {
+          "name": "Grey_141414",
+          "description": "Standard",
+          "source": "Assets/Materials/Grey_141414.mat"
+        },
+        {
+          "name": "Grey_969696",
+          "description": "Standard",
+          "source": "Assets/Materials/Grey_969696.mat"
+        },
+        {
+          "name": "Red",
+          "description": "Standard",
+          "source": "Assets/Materials/Red.mat"
+        },
+        {
+          "name": "White",
+          "description": "Standard",
+          "source": "Assets/Materials/White.mat"
+        }
+      ]
     },
     "TerrainCueLab": {
-      "objects": [],
-      "materials": []
+      "objects": [
+        {
+          "name": "Cube",
+          "description": "Prefabs",
+          "source": "Assets/Prefabs/Cube.prefab"
+        },
+        {
+          "name": "Cylinder",
+          "description": "Prefabs",
+          "source": "Assets/Prefabs/Cylinder.prefab"
+        },
+        {
+          "name": "ScalingCylinder",
+          "description": "Prefabs",
+          "source": "Assets/Prefabs/ScalingCylinder.prefab"
+        },
+        {
+          "name": "Sphere",
+          "description": "Prefabs",
+          "source": "Assets/Prefabs/Sphere.prefab"
+        },
+        {
+          "name": "tree01",
+          "description": "Nature",
+          "source": "Assets/NatureStarterKit2/Nature/tree01.prefab"
+        }
+      ],
+      "materials": [
+        {
+          "name": "Black",
+          "description": "Standard",
+          "source": "Assets/Materials/Black.mat"
+        },
+        {
+          "name": "Blue",
+          "description": "Standard",
+          "source": "Assets/Materials/Blue.mat"
+        },
+        {
+          "name": "Green",
+          "description": "Standard",
+          "source": "Assets/Materials/Green.mat"
+        },
+        {
+          "name": "Grey_141414",
+          "description": "Standard",
+          "source": "Assets/Materials/Grey_141414.mat"
+        },
+        {
+          "name": "Grey_969696",
+          "description": "Standard",
+          "source": "Assets/Materials/Grey_969696.mat"
+        },
+        {
+          "name": "Red",
+          "description": "Standard",
+          "source": "Assets/Materials/Red.mat"
+        },
+        {
+          "name": "White",
+          "description": "Standard",
+          "source": "Assets/Materials/White.mat"
+        }
+      ]
     },
     "Kannadi": {
       "objects": [
@@ -446,6 +766,64 @@
           "description": "Prefabs",
           "source": "Assets/Prefabs/BrownCylinder.prefab",
           "previewResource": "ConfigurationUI/AssetPreviews/b351c2361cf451e75be98c20e073f899_6900320540568269874"
+        },
+        {
+          "name": "changingLuminance",
+          "description": "Prefabs",
+          "source": "Assets/Prefabs/changingLuminance.prefab",
+          "previewResource": "ConfigurationUI/AssetPreviews/75197810c9f6e11a7a70fa2d0b85c939_4200047036864494803"
+        },
+        {
+          "name": "Cube",
+          "description": "Prefabs",
+          "source": "Assets/Prefabs/Cube.prefab"
+        },
+        {
+          "name": "Cylinder",
+          "description": "Prefabs",
+          "source": "Assets/Prefabs/Cylinder.prefab"
+        },
+        {
+          "name": "Cylinder_3D_black",
+          "description": "Locust",
+          "source": "Assets/Prefabs/Locust/Cylinder_3D_black.prefab",
+          "previewResource": "ConfigurationUI/AssetPreviews/4063ecd025fa4cbc78ff94a335e26dcd_6398141713017070807"
+        },
+        {
+          "name": "Cylinder_3D_white",
+          "description": "Locust",
+          "source": "Assets/Prefabs/Locust/Cylinder_3D_white.prefab",
+          "previewResource": "ConfigurationUI/AssetPreviews/599cea4e46d9ea760a8702e987f2fc1b_283201206045152796"
+        },
+        {
+          "name": "cylinder_3Dblack",
+          "description": "Locust",
+          "source": "Assets/Prefabs/Locust/cylinder_3Dblack.prefab",
+          "previewResource": "ConfigurationUI/AssetPreviews/9d54b31b458622b4883e1294b79aa616_2794025205052658551"
+        },
+        {
+          "name": "cylinder_3Dwhite",
+          "description": "Locust",
+          "source": "Assets/Prefabs/Locust/cylinder_3Dwhite.prefab",
+          "previewResource": "ConfigurationUI/AssetPreviews/8c64855f5c49db8b4b29524255fbb01d_5334075467416726835"
+        },
+        {
+          "name": "cylinder_b",
+          "description": "Locust",
+          "source": "Assets/Prefabs/Locust/cylinder_b.prefab",
+          "previewResource": "ConfigurationUI/AssetPreviews/459189666926523af85e7682495837d2_2420050282771736873"
+        },
+        {
+          "name": "Cylinder_black",
+          "description": "Locust",
+          "source": "Assets/Prefabs/Locust/Cylinder_black.prefab",
+          "previewResource": "ConfigurationUI/AssetPreviews/910aab7e55085edadbf17aaab051aa79_4961463237354851949"
+        },
+        {
+          "name": "cylinder_w",
+          "description": "Locust",
+          "source": "Assets/Prefabs/Locust/cylinder_w.prefab",
+          "previewResource": "ConfigurationUI/AssetPreviews/5c4406aff85d4aaa2ac774d4b6469190_494461695701329242"
         },
         {
           "name": "CylinderBand_3D_black",
@@ -482,24 +860,6 @@
           "description": "Prefabs",
           "source": "Assets/Prefabs/CylinderBand_white.prefab",
           "previewResource": "ConfigurationUI/AssetPreviews/e17cefe36c8f4be9b4e29b715225a775_5360470824835091895"
-        },
-        {
-          "name": "Cylinder_3D_black",
-          "description": "Locust",
-          "source": "Assets/Prefabs/Locust/Cylinder_3D_black.prefab",
-          "previewResource": "ConfigurationUI/AssetPreviews/4063ecd025fa4cbc78ff94a335e26dcd_6398141713017070807"
-        },
-        {
-          "name": "Cylinder_3D_white",
-          "description": "Locust",
-          "source": "Assets/Prefabs/Locust/Cylinder_3D_white.prefab",
-          "previewResource": "ConfigurationUI/AssetPreviews/599cea4e46d9ea760a8702e987f2fc1b_283201206045152796"
-        },
-        {
-          "name": "Cylinder_black",
-          "description": "Locust",
-          "source": "Assets/Prefabs/Locust/Cylinder_black.prefab",
-          "previewResource": "ConfigurationUI/AssetPreviews/910aab7e55085edadbf17aaab051aa79_4961463237354851949"
         },
         {
           "name": "InanimatedBand",
@@ -598,6 +958,48 @@
           "previewResource": "ConfigurationUI/AssetPreviews/4ddc52669d76f426187bd17a1e19775a_1616747004011761651"
         },
         {
+          "name": "Locust_3Dblack",
+          "description": "Locust",
+          "source": "Assets/Prefabs/Locust/Locust_3Dblack.prefab",
+          "previewResource": "ConfigurationUI/AssetPreviews/99978ec984fae621793991e187cb5b40_5265705847518342656"
+        },
+        {
+          "name": "Locust_3Dwhite",
+          "description": "Locust",
+          "source": "Assets/Prefabs/Locust/Locust_3Dwhite.prefab",
+          "previewResource": "ConfigurationUI/AssetPreviews/99ba2a4601e3de8f58505d98f5069022_4563240660965353295"
+        },
+        {
+          "name": "Locust_black",
+          "description": "Locust",
+          "source": "Assets/Prefabs/Locust/Locust_black.prefab",
+          "previewResource": "ConfigurationUI/AssetPreviews/c69f7f8a9c04152c099dc8e43deb2b9f_5958323684924412648"
+        },
+        {
+          "name": "Locust_green",
+          "description": "Locust",
+          "source": "Assets/Prefabs/Locust/Locust_green.prefab",
+          "previewResource": "ConfigurationUI/AssetPreviews/8a145ee36413fe685b51cbdfcc262dc9_2496022753320354903"
+        },
+        {
+          "name": "Locust_white",
+          "description": "Locust",
+          "source": "Assets/Prefabs/Locust/Locust_white.prefab",
+          "previewResource": "ConfigurationUI/AssetPreviews/e3e7caa264dc7ac3c9d764b56081b50a_3525772074909644603"
+        },
+        {
+          "name": "Locust_yellow1",
+          "description": "Locust",
+          "source": "Assets/Prefabs/Locust/Locust_yellow1.prefab",
+          "previewResource": "ConfigurationUI/AssetPreviews/c6fe967b1fbec1f578586b4dc90a44fe_7213716345219618523"
+        },
+        {
+          "name": "Locust_yellow2",
+          "description": "Locust",
+          "source": "Assets/Prefabs/Locust/Locust_yellow2.prefab",
+          "previewResource": "ConfigurationUI/AssetPreviews/0b3000d24cb0d3218940e53bbc8f42e5_2590477857001696130"
+        },
+        {
           "name": "LocustBand",
           "description": "Prefabs",
           "source": "Assets/Prefabs/LocustBand.prefab",
@@ -664,48 +1066,6 @@
           "previewResource": "ConfigurationUI/AssetPreviews/e01f8b6a9b334493ab91f24c8fb07122_5359356435596721786"
         },
         {
-          "name": "Locust_3Dblack",
-          "description": "Locust",
-          "source": "Assets/Prefabs/Locust/Locust_3Dblack.prefab",
-          "previewResource": "ConfigurationUI/AssetPreviews/99978ec984fae621793991e187cb5b40_5265705847518342656"
-        },
-        {
-          "name": "Locust_3Dwhite",
-          "description": "Locust",
-          "source": "Assets/Prefabs/Locust/Locust_3Dwhite.prefab",
-          "previewResource": "ConfigurationUI/AssetPreviews/99ba2a4601e3de8f58505d98f5069022_4563240660965353295"
-        },
-        {
-          "name": "Locust_black",
-          "description": "Locust",
-          "source": "Assets/Prefabs/Locust/Locust_black.prefab",
-          "previewResource": "ConfigurationUI/AssetPreviews/c69f7f8a9c04152c099dc8e43deb2b9f_5958323684924412648"
-        },
-        {
-          "name": "Locust_green",
-          "description": "Locust",
-          "source": "Assets/Prefabs/Locust/Locust_green.prefab",
-          "previewResource": "ConfigurationUI/AssetPreviews/8a145ee36413fe685b51cbdfcc262dc9_2496022753320354903"
-        },
-        {
-          "name": "Locust_white",
-          "description": "Locust",
-          "source": "Assets/Prefabs/Locust/Locust_white.prefab",
-          "previewResource": "ConfigurationUI/AssetPreviews/e3e7caa264dc7ac3c9d764b56081b50a_3525772074909644603"
-        },
-        {
-          "name": "Locust_yellow1",
-          "description": "Locust",
-          "source": "Assets/Prefabs/Locust/Locust_yellow1.prefab",
-          "previewResource": "ConfigurationUI/AssetPreviews/c6fe967b1fbec1f578586b4dc90a44fe_7213716345219618523"
-        },
-        {
-          "name": "Locust_yellow2",
-          "description": "Locust",
-          "source": "Assets/Prefabs/Locust/Locust_yellow2.prefab",
-          "previewResource": "ConfigurationUI/AssetPreviews/0b3000d24cb0d3218940e53bbc8f42e5_2590477857001696130"
-        },
-        {
           "name": "ScalingCylinder",
           "description": "Prefabs",
           "source": "Assets/Prefabs/ScalingCylinder.prefab",
@@ -724,37 +1084,119 @@
           "previewResource": "ConfigurationUI/AssetPreviews/87af0590a96c14e5ba5ce499eb8de0d4_168781855370994105"
         },
         {
-          "name": "changingLuminance",
+          "name": "Sphere",
           "description": "Prefabs",
-          "source": "Assets/Prefabs/changingLuminance.prefab",
-          "previewResource": "ConfigurationUI/AssetPreviews/75197810c9f6e11a7a70fa2d0b85c939_4200047036864494803"
+          "source": "Assets/Prefabs/Sphere.prefab"
         },
         {
-          "name": "cylinder_3Dblack",
-          "description": "Locust",
-          "source": "Assets/Prefabs/Locust/cylinder_3Dblack.prefab",
-          "previewResource": "ConfigurationUI/AssetPreviews/9d54b31b458622b4883e1294b79aa616_2794025205052658551"
-        },
-        {
-          "name": "cylinder_3Dwhite",
-          "description": "Locust",
-          "source": "Assets/Prefabs/Locust/cylinder_3Dwhite.prefab",
-          "previewResource": "ConfigurationUI/AssetPreviews/8c64855f5c49db8b4b29524255fbb01d_5334075467416726835"
-        },
-        {
-          "name": "cylinder_b",
-          "description": "Locust",
-          "source": "Assets/Prefabs/Locust/cylinder_b.prefab",
-          "previewResource": "ConfigurationUI/AssetPreviews/459189666926523af85e7682495837d2_2420050282771736873"
-        },
-        {
-          "name": "cylinder_w",
-          "description": "Locust",
-          "source": "Assets/Prefabs/Locust/cylinder_w.prefab",
-          "previewResource": "ConfigurationUI/AssetPreviews/5c4406aff85d4aaa2ac774d4b6469190_494461695701329242"
+          "name": "tree01",
+          "description": "Nature",
+          "source": "Assets/NatureStarterKit2/Nature/tree01.prefab"
         }
       ],
-      "materials": []
+      "materials": [
+        {
+          "name": "Black",
+          "description": "Standard",
+          "source": "Assets/Materials/Black.mat"
+        },
+        {
+          "name": "Blue",
+          "description": "Standard",
+          "source": "Assets/Materials/Blue.mat"
+        },
+        {
+          "name": "Green",
+          "description": "Standard",
+          "source": "Assets/Materials/Green.mat"
+        },
+        {
+          "name": "Grey_141414",
+          "description": "Standard",
+          "source": "Assets/Materials/Grey_141414.mat"
+        },
+        {
+          "name": "Grey_969696",
+          "description": "Standard",
+          "source": "Assets/Materials/Grey_969696.mat"
+        },
+        {
+          "name": "Red",
+          "description": "Standard",
+          "source": "Assets/Materials/Red.mat"
+        },
+        {
+          "name": "White",
+          "description": "Standard",
+          "source": "Assets/Materials/White.mat"
+        }
+      ]
+    },
+    "Optomotor": {
+      "objects": [
+        {
+          "name": "Cube",
+          "description": "Prefabs",
+          "source": "Assets/Prefabs/Cube.prefab"
+        },
+        {
+          "name": "Cylinder",
+          "description": "Prefabs",
+          "source": "Assets/Prefabs/Cylinder.prefab"
+        },
+        {
+          "name": "ScalingCylinder",
+          "description": "Prefabs",
+          "source": "Assets/Prefabs/ScalingCylinder.prefab"
+        },
+        {
+          "name": "Sphere",
+          "description": "Prefabs",
+          "source": "Assets/Prefabs/Sphere.prefab"
+        },
+        {
+          "name": "tree01",
+          "description": "Nature",
+          "source": "Assets/NatureStarterKit2/Nature/tree01.prefab"
+        }
+      ],
+      "materials": [
+        {
+          "name": "Black",
+          "description": "Standard",
+          "source": "Assets/Materials/Black.mat"
+        },
+        {
+          "name": "Blue",
+          "description": "Standard",
+          "source": "Assets/Materials/Blue.mat"
+        },
+        {
+          "name": "Green",
+          "description": "Standard",
+          "source": "Assets/Materials/Green.mat"
+        },
+        {
+          "name": "Grey_141414",
+          "description": "Standard",
+          "source": "Assets/Materials/Grey_141414.mat"
+        },
+        {
+          "name": "Grey_969696",
+          "description": "Standard",
+          "source": "Assets/Materials/Grey_969696.mat"
+        },
+        {
+          "name": "Red",
+          "description": "Standard",
+          "source": "Assets/Materials/Red.mat"
+        },
+        {
+          "name": "White",
+          "description": "Standard",
+          "source": "Assets/Materials/White.mat"
+        }
+      ]
     }
   }
 }

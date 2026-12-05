@@ -1,6 +1,6 @@
 # Dynamic-Choice schema fields
 
-This atlas lists **186 emitted property paths** from the current `dynamic-choice` runtime/UI schema. It is generated from the actual bundled JSON rather than a second handwritten parameter list.
+This atlas lists **231 emitted property paths** from the current `dynamic-choice` runtime/UI schema. It is generated from the actual bundled JSON rather than a second handwritten parameter list.
 
 The schema default is a serialized type default, not a guarantee that it overrides an authored scene/prefab or a field retained by an in-place controller. Production loaders also enforce cross-field rules. A UI slider is a convenience range, not a runtime clamp. See [parameter semantics](../../configuration-reference.md) and [the exact emitted schema](schema-source.json).
 
@@ -116,8 +116,8 @@ Apply the initial orientation when this experiment begins. When disabled, retain
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `85.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `intertrial.pathGround.pathVisible`
 
@@ -176,8 +176,8 @@ Time trigger duration.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 UI `visibleWhen`: `{"property":"type","oneOf":["time"]}`. This governs the form, not removal of stored values.
 
@@ -226,8 +226,8 @@ Legacy fields not consulted by trigger construction; use trigger fields.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `1.5` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.01,"max":5.0,"step":0.01}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"type","oneOf":["area"]}`. This governs the form, not removal of stored values.
@@ -253,8 +253,8 @@ Cylinder dimensions in world units; controller applies fallback/minimum geometry
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 UI `visibleWhen`: `{"property":"type","oneOf":["area"]}`. This governs the form, not removal of stored values.
 
@@ -267,8 +267,8 @@ Fraction of display width/height.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 UI `visibleWhen`: `{"property":"type","oneOf":["area"]}`. This governs the form, not removal of stored values.
 
@@ -282,8 +282,8 @@ Positive timeout, otherwise wait indefinitely for area event.
 | Required by parent schema | No |
 | Default | `0.0` |
 | UI unit label | seconds |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 UI `visibleWhen`: `{"property":"type","oneOf":["area"]}`. This governs the form, not removal of stored values.
 
@@ -358,8 +358,46 @@ Model animation playback multiplier. 1 uses the model's authored timing; 0 freez
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `1.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
+
+### `intertrial.objects[].targetSizeMeters`
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number or null` |
+| Required by parent schema | No |
+| Default | `null` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
+
+### `intertrial.objects[].enableCollider`
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `boolean` |
+| Required by parent schema | No |
+| Default | `false` |
+
+### `intertrial.objects[].groundOnTerrain`
+
+Place this object on the active terrain at its X/Z position. Its configured Y becomes an extra height above terrain. Off uses the explicit world position.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `boolean` |
+| Required by parent schema | No |
+| Default | `false` |
+
+### `intertrial.objects[].lockAgentWithAnimalPosition`
+
+Translate agents with their parent animal.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `boolean` |
+| Required by parent schema | No |
+| Default | `false` |
 
 ### `intertrial.objects[].useHeadingReference`
 
@@ -370,6 +408,184 @@ Add the measured per-rig heading to mu and rotate its spawn/boundary frame accor
 | Type | `boolean` |
 | Required by parent schema | No |
 | Default | `false` |
+
+### `intertrial.objects[].headingReferenceId`
+
+Named per-animal mean saved by headingReference.saveAs in an earlier block of this cycle. Empty uses the current experiment's result. Missing named references stop the run.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `string or null` |
+| Required by parent schema | No |
+| Default | `""` |
+
+UI `enabledWhen`: `{"property":"useHeadingReference","oneOf":[true]}`. This governs the form, not removal of stored values.
+
+### `intertrial.objects[].appearance`
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `object or null` |
+| Required by parent schema | No |
+| Default | `null` |
+| `additionalProperties` | `true` |
+
+### `intertrial.objects[].appearance.enabled`
+
+Override this object's surface without changing the original model file.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `boolean` |
+| Required by parent schema | No |
+| Default | `false` |
+
+### `intertrial.objects[].appearance.color`
+
+Normalized color channels from 0 to 1. Use the JSON object or array format shown for this parameter; alpha is optional where supported. These are stimulus values, not calibrated luminance.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `object or null` |
+| Required by parent schema | No |
+| `additionalProperties` | `true` |
+
+<details><summary>Exact emitted default JSON</summary>
+
+```json
+{
+  "r": 1.0,
+  "g": 1.0,
+  "b": 1.0,
+  "a": 1.0
+}
+```
+
+</details>
+
+### `intertrial.objects[].appearance.color.r`
+
+Red channel, normalized from 0 (none) to 1 (full intensity). This is a stimulus value, not a calibrated luminance.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number` |
+| Required by parent schema | No |
+| Default | `0.0` |
+| `minimum` | `0` |
+| `maximum` | `1` |
+| UI soft slider range | `{"min":0.0,"max":1.0,"step":0.01}`; display/edit convenience, not an extra runtime constraint. |
+
+### `intertrial.objects[].appearance.color.g`
+
+Green channel, normalized from 0 (none) to 1 (full intensity).
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number` |
+| Required by parent schema | No |
+| Default | `0.0` |
+| `minimum` | `0` |
+| `maximum` | `1` |
+| UI soft slider range | `{"min":0.0,"max":1.0,"step":0.01}`; display/edit convenience, not an extra runtime constraint. |
+
+### `intertrial.objects[].appearance.color.b`
+
+Blue channel, normalized from 0 (none) to 1 (full intensity).
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number` |
+| Required by parent schema | No |
+| Default | `0.0` |
+| `minimum` | `0` |
+| `maximum` | `1` |
+| UI soft slider range | `{"min":0.0,"max":1.0,"step":0.01}`; display/edit convenience, not an extra runtime constraint. |
+
+### `intertrial.objects[].appearance.color.a`
+
+Alpha channel, from 0 (transparent) to 1 (opaque).
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number` |
+| Required by parent schema | No |
+| Default | `0.0` |
+| `minimum` | `0` |
+| `maximum` | `1` |
+| UI soft slider range | `{"min":0.0,"max":1.0,"step":0.01}`; display/edit convenience, not an extra runtime constraint. |
+
+### `intertrial.objects[].appearance.keepTexture`
+
+Keep the model's base-color texture. Disable for a uniform chosen color.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `boolean` |
+| Required by parent schema | No |
+| Default | `true` |
+
+### `intertrial.objects[].appearance.metallic`
+
+Legacy compatibility; unlit visual ignores PBR lighting.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number` |
+| Required by parent schema | No |
+| Default | `0.0` |
+| `minimum` | `0` |
+| `maximum` | `1` |
+
+### `intertrial.objects[].appearance.smoothness`
+
+Legacy compatibility; unlit visual ignores PBR lighting.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number` |
+| Required by parent schema | No |
+| Default | `0.5` |
+| `minimum` | `0` |
+| `maximum` | `1` |
+
+### `intertrial.objects[].appearance.textureVariants`
+
+Named replacement base-color images for this model's existing UVs. Use PNG or JPEG.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `array or null` |
+| Required by parent schema | No |
+| Default | `null` |
+
+### `intertrial.objects[].appearance.textureVariants[].name`
+
+Logged step label; keep names unique and avoid CSV delimiters.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `string or null` |
+| Required by parent schema | No |
+| Default | `null` |
+
+### `intertrial.objects[].appearance.textureVariants[].texturePath`
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `string or null` |
+| Required by parent schema | No |
+| Default | `null` |
+
+### `intertrial.objects[].appearance.selectedTextureVariant`
+
+Select a named base-color texture. An empty selection retains the original texture settings.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `string or null` |
+| Required by parent schema | No |
+| Default | `""` |
 
 ### `intertrial.objects[].type`
 
@@ -401,8 +617,8 @@ Cylinder dimensions in world units; controller applies fallback/minimum geometry
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `intertrial.objects[].polar.angle`
 
@@ -413,8 +629,8 @@ Polar angle in degrees. Zero points along Unity +Z/north; positive 90 points +X/
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `intertrial.objects[].polar.height`
 
@@ -425,8 +641,8 @@ Fraction of display width/height.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `intertrial.objects[].scale`
 
@@ -448,8 +664,8 @@ X component. Unity +X points right/east. Distances use scene units: metres on te
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `intertrial.objects[].scale.y`
 
@@ -460,8 +676,8 @@ Y component. Unity +Y points up. Distances use scene units: metres on terrain, c
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `intertrial.objects[].scale.z`
 
@@ -472,8 +688,8 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `intertrial.objects[].material`
 
@@ -525,8 +741,8 @@ Angular size for prefabs with ScaleWithDistance; example 10.
 | Required by parent schema | No |
 | Default | `0.0` |
 | UI unit label | degrees |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `intertrial.objects[].randomInitialRotation`
 
@@ -548,8 +764,8 @@ Mean/explicit yaw in degrees.
 | Required by parent schema | No |
 | Default | `0.0` |
 | UI unit label | degrees |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":-180.0,"max":180.0,"step":1.0}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `intertrial.objects[].prefab`
@@ -630,7 +846,7 @@ Camera background clearing mode, such as Skybox or SolidColor. SolidColor uses t
 | --- | --- |
 | Type | `string or integer` |
 | Required by parent schema | No |
-| Default | `"SolidColor"` |
+| Default | `"Color"` |
 | `enum` | `["Skybox","Color","SolidColor","Depth","Nothing",1,2,2,3,4]` |
 
 ### `intertrial.camera[].bgColor`
@@ -813,8 +1029,8 @@ Positive delay before swapping object colors; 0 disables.
 | Required by parent schema | No |
 | Default | `0.0` |
 | UI unit label | seconds |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ## steps group
 
@@ -866,8 +1082,8 @@ Apply the initial orientation when this experiment begins. When disabled, retain
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `85.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `steps[].pathGround.pathVisible`
 
@@ -926,8 +1142,8 @@ Time trigger duration.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 UI `visibleWhen`: `{"property":"type","oneOf":["time"]}`. This governs the form, not removal of stored values.
 
@@ -976,8 +1192,8 @@ Legacy fields not consulted by trigger construction; use trigger fields.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `1.5` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.01,"max":5.0,"step":0.01}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"type","oneOf":["area"]}`. This governs the form, not removal of stored values.
@@ -1003,8 +1219,8 @@ Cylinder dimensions in world units; controller applies fallback/minimum geometry
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 UI `visibleWhen`: `{"property":"type","oneOf":["area"]}`. This governs the form, not removal of stored values.
 
@@ -1017,8 +1233,8 @@ Fraction of display width/height.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 UI `visibleWhen`: `{"property":"type","oneOf":["area"]}`. This governs the form, not removal of stored values.
 
@@ -1032,8 +1248,8 @@ Positive timeout, otherwise wait indefinitely for area event.
 | Required by parent schema | No |
 | Default | `0.0` |
 | UI unit label | seconds |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 UI `visibleWhen`: `{"property":"type","oneOf":["area"]}`. This governs the form, not removal of stored values.
 
@@ -1108,8 +1324,46 @@ Model animation playback multiplier. 1 uses the model's authored timing; 0 freez
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `1.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
+
+### `steps[].objects[].targetSizeMeters`
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number or null` |
+| Required by parent schema | No |
+| Default | `null` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
+
+### `steps[].objects[].enableCollider`
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `boolean` |
+| Required by parent schema | No |
+| Default | `false` |
+
+### `steps[].objects[].groundOnTerrain`
+
+Place this object on the active terrain at its X/Z position. Its configured Y becomes an extra height above terrain. Off uses the explicit world position.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `boolean` |
+| Required by parent schema | No |
+| Default | `false` |
+
+### `steps[].objects[].lockAgentWithAnimalPosition`
+
+Translate agents with their parent animal.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `boolean` |
+| Required by parent schema | No |
+| Default | `false` |
 
 ### `steps[].objects[].useHeadingReference`
 
@@ -1120,6 +1374,184 @@ Add the measured per-rig heading to mu and rotate its spawn/boundary frame accor
 | Type | `boolean` |
 | Required by parent schema | No |
 | Default | `false` |
+
+### `steps[].objects[].headingReferenceId`
+
+Named per-animal mean saved by headingReference.saveAs in an earlier block of this cycle. Empty uses the current experiment's result. Missing named references stop the run.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `string or null` |
+| Required by parent schema | No |
+| Default | `""` |
+
+UI `enabledWhen`: `{"property":"useHeadingReference","oneOf":[true]}`. This governs the form, not removal of stored values.
+
+### `steps[].objects[].appearance`
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `object or null` |
+| Required by parent schema | No |
+| Default | `null` |
+| `additionalProperties` | `true` |
+
+### `steps[].objects[].appearance.enabled`
+
+Override this object's surface without changing the original model file.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `boolean` |
+| Required by parent schema | No |
+| Default | `false` |
+
+### `steps[].objects[].appearance.color`
+
+Normalized color channels from 0 to 1. Use the JSON object or array format shown for this parameter; alpha is optional where supported. These are stimulus values, not calibrated luminance.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `object or null` |
+| Required by parent schema | No |
+| `additionalProperties` | `true` |
+
+<details><summary>Exact emitted default JSON</summary>
+
+```json
+{
+  "r": 1.0,
+  "g": 1.0,
+  "b": 1.0,
+  "a": 1.0
+}
+```
+
+</details>
+
+### `steps[].objects[].appearance.color.r`
+
+Red channel, normalized from 0 (none) to 1 (full intensity). This is a stimulus value, not a calibrated luminance.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number` |
+| Required by parent schema | No |
+| Default | `0.0` |
+| `minimum` | `0` |
+| `maximum` | `1` |
+| UI soft slider range | `{"min":0.0,"max":1.0,"step":0.01}`; display/edit convenience, not an extra runtime constraint. |
+
+### `steps[].objects[].appearance.color.g`
+
+Green channel, normalized from 0 (none) to 1 (full intensity).
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number` |
+| Required by parent schema | No |
+| Default | `0.0` |
+| `minimum` | `0` |
+| `maximum` | `1` |
+| UI soft slider range | `{"min":0.0,"max":1.0,"step":0.01}`; display/edit convenience, not an extra runtime constraint. |
+
+### `steps[].objects[].appearance.color.b`
+
+Blue channel, normalized from 0 (none) to 1 (full intensity).
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number` |
+| Required by parent schema | No |
+| Default | `0.0` |
+| `minimum` | `0` |
+| `maximum` | `1` |
+| UI soft slider range | `{"min":0.0,"max":1.0,"step":0.01}`; display/edit convenience, not an extra runtime constraint. |
+
+### `steps[].objects[].appearance.color.a`
+
+Alpha channel, from 0 (transparent) to 1 (opaque).
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number` |
+| Required by parent schema | No |
+| Default | `0.0` |
+| `minimum` | `0` |
+| `maximum` | `1` |
+| UI soft slider range | `{"min":0.0,"max":1.0,"step":0.01}`; display/edit convenience, not an extra runtime constraint. |
+
+### `steps[].objects[].appearance.keepTexture`
+
+Keep the model's base-color texture. Disable for a uniform chosen color.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `boolean` |
+| Required by parent schema | No |
+| Default | `true` |
+
+### `steps[].objects[].appearance.metallic`
+
+Legacy compatibility; unlit visual ignores PBR lighting.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number` |
+| Required by parent schema | No |
+| Default | `0.0` |
+| `minimum` | `0` |
+| `maximum` | `1` |
+
+### `steps[].objects[].appearance.smoothness`
+
+Legacy compatibility; unlit visual ignores PBR lighting.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number` |
+| Required by parent schema | No |
+| Default | `0.5` |
+| `minimum` | `0` |
+| `maximum` | `1` |
+
+### `steps[].objects[].appearance.textureVariants`
+
+Named replacement base-color images for this model's existing UVs. Use PNG or JPEG.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `array or null` |
+| Required by parent schema | No |
+| Default | `null` |
+
+### `steps[].objects[].appearance.textureVariants[].name`
+
+Logged step label; keep names unique and avoid CSV delimiters.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `string or null` |
+| Required by parent schema | No |
+| Default | `null` |
+
+### `steps[].objects[].appearance.textureVariants[].texturePath`
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `string or null` |
+| Required by parent schema | No |
+| Default | `null` |
+
+### `steps[].objects[].appearance.selectedTextureVariant`
+
+Select a named base-color texture. An empty selection retains the original texture settings.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `string or null` |
+| Required by parent schema | No |
+| Default | `""` |
 
 ### `steps[].objects[].type`
 
@@ -1151,8 +1583,8 @@ Cylinder dimensions in world units; controller applies fallback/minimum geometry
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `steps[].objects[].polar.angle`
 
@@ -1163,8 +1595,8 @@ Polar angle in degrees. Zero points along Unity +Z/north; positive 90 points +X/
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `steps[].objects[].polar.height`
 
@@ -1175,8 +1607,8 @@ Fraction of display width/height.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `steps[].objects[].scale`
 
@@ -1198,8 +1630,8 @@ X component. Unity +X points right/east. Distances use scene units: metres on te
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `steps[].objects[].scale.y`
 
@@ -1210,8 +1642,8 @@ Y component. Unity +Y points up. Distances use scene units: metres on terrain, c
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `steps[].objects[].scale.z`
 
@@ -1222,8 +1654,8 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `steps[].objects[].material`
 
@@ -1275,8 +1707,8 @@ Angular size for prefabs with ScaleWithDistance; example 10.
 | Required by parent schema | No |
 | Default | `0.0` |
 | UI unit label | degrees |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `steps[].objects[].randomInitialRotation`
 
@@ -1298,8 +1730,8 @@ Mean/explicit yaw in degrees.
 | Required by parent schema | No |
 | Default | `0.0` |
 | UI unit label | degrees |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":-180.0,"max":180.0,"step":1.0}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `steps[].objects[].prefab`
@@ -1380,7 +1812,7 @@ Camera background clearing mode, such as Skybox or SolidColor. SolidColor uses t
 | --- | --- |
 | Type | `string or integer` |
 | Required by parent schema | No |
-| Default | `"SolidColor"` |
+| Default | `"Color"` |
 | `enum` | `["Skybox","Color","SolidColor","Depth","Nothing",1,2,2,3,4]` |
 
 ### `steps[].camera[].bgColor`
@@ -1563,8 +1995,8 @@ Positive delay before swapping object colors; 0 disables.
 | Required by parent schema | No |
 | Default | `0.0` |
 | UI unit label | seconds |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ## size group
 
@@ -1577,8 +2009,8 @@ Legacy fields not consulted by trigger construction; use trigger fields.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `1.5` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.01,"max":5.0,"step":0.01}`; display/edit convenience, not an extra runtime constraint. |
 
 ## boxSize group
@@ -1625,8 +2057,8 @@ Initial normalized gray for adaptive decision trials. 0 is black and 1 is white.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.5` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `adaptiveDecision.grayStep`
 
@@ -1637,8 +2069,8 @@ Normalized change in adaptive gray after each decision (0–1 luminance channel 
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.05` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `adaptiveDecision.controlEvery`
 
@@ -1662,8 +2094,8 @@ Duration, in seconds, of a no-bar adaptive control trial.
 | Required by parent schema | No |
 | Default | `20.0` |
 | UI unit label | seconds |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ## title group
 
@@ -1722,7 +2154,7 @@ Brightness of the directional sun. Zero gives no direct illumination.
 | Required by parent schema | No |
 | Default | `1.0` |
 | `minimum` | `0` |
-| `maximum` | `3.40282347e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `sun.color`
 
@@ -2000,9 +2432,54 @@ false: exact starting instant, then start+30 minutes, start+60 minutes, etc. Opt
 | Required by parent schema | No |
 | Default | `0.0` |
 | UI unit label | degrees |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":360.0,"step":1.0}`; display/edit convenience, not an extra runtime constraint. |
+
+### `nightSky.skyEulerOffset`
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `object or null` |
+| Required by parent schema | No |
+| Default | `null` |
+| `additionalProperties` | `true` |
+
+### `nightSky.skyEulerOffset.x`
+
+X component. Unity +X points right/east. Distances use scene units: metres on terrain, centimetres for walking.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number` |
+| Required by parent schema | No |
+| Default | `0.0` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
+
+### `nightSky.skyEulerOffset.y`
+
+Y component. Unity +Y points up. Distances use scene units: metres on terrain, centimetres for walking.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number` |
+| Required by parent schema | No |
+| Default | `0.0` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
+
+### `nightSky.skyEulerOffset.z`
+
+Z component. Unity +Z points forward/north. Distances use scene units: metres on terrain, centimetres for walking.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number` |
+| Required by parent schema | No |
+| Default | `0.0` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `nightSky.exposure`
 
@@ -2013,8 +2490,8 @@ false: exact starting instant, then start+30 minutes, start+60 minutes, etc. Opt
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `1.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.1,"max":5.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `nightSky.faintDetailCutoff`
@@ -2026,8 +2503,8 @@ false: exact starting instant, then start+30 minutes, start+60 minutes, etc. Opt
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":1.0,"step":0.01}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `nightSky.maskBelowHorizon`
@@ -2039,6 +2516,17 @@ true: black below zero altitude. False shows the whole celestial sphere. Scene g
 | Type | `boolean` |
 | Required by parent schema | No |
 | Default | `true` |
+
+### `nightSky.horizonMaskDegrees`
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number` |
+| Required by parent schema | No |
+| Default | `0.0` |
+| UI unit label | degrees |
+| `minimum` | `-90` |
+| `maximum` | `90` |
 
 ### `nightSky.imageWidth`
 
@@ -2129,6 +2617,34 @@ Panorama path under StreamingAssets; takes precedence over nightSky. Uses Choice
 | Type | `string` |
 | Required by parent schema | No |
 | Default | `""` |
+
+## nearClipPlane group
+
+### `nearClipPlane`
+
+Optional rig camera near clip plane override (e.g. 0.05 m on continental terrains).
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number or null` |
+| Required by parent schema | No |
+| Default | No default emitted at this path. |
+| UI unit label | scene units |
+| `exclusiveMinimum` | `0` |
+
+## farClipPlane group
+
+### `farClipPlane`
+
+Optional rig camera far clip plane override (e.g. 65000 m on continental terrains).
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number or null` |
+| Required by parent schema | No |
+| Default | No default emitted at this path. |
+| UI unit label | scene units |
+| `exclusiveMinimum` | `0` |
 
 ## panoramaRotationDegrees group
 

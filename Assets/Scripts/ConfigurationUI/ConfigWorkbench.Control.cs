@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.IO;
 using System.Text;
@@ -11,18 +12,58 @@ namespace ConfigurationUI
     /// <summary>Automation uses the same explicit Start action and preserves pending drafts.</summary>
     public sealed partial class ConfigWorkbench
     {
+        private string lastControlError;
         private bool ControlTextEditing => root?.panel?.focusController?.focusedElement is VisualElement focused &&
             (focused is TextField || focused.GetFirstAncestorOfType<TextField>() != null);
         public bool ControlHasUnsavedDraft => rawPending || HasUnsavedChanges || ControlTextEditing;
         public bool ControlHasModal => modal != null;
         public bool ControlHasPendingInput => rawPending||HasPendingEditorDrafts||ControlTextEditing;
+        public string ControlPreparationStatus => IsPreparing ? preparationStatus : null;
+        public string ControlLastStatus => PreExperimentOpen ? preExperimentStatus?.text : status?.text;
+        public string ControlPreparationError => !IsPreparing && status != null && status.ClassListContains("error") && !string.IsNullOrWhiteSpace(status.text)
+            ? status.text : lastControlError;
+        public JObject ControlModalInfo
+        {
+            get
+            {
+                if (modal == null) return null;
+                var labels = modal.Query<Label>().ToList()
+                    .Select(label => label.text?.Trim())
+                    .Where(text => !string.IsNullOrEmpty(text))
+                    .Take(3)
+                    .ToList();
+                var logger = MasterDataLogger.Instance;
+                bool finalizationAttention = !string.IsNullOrEmpty(logger?.FinalizationError) && acknowledgedFinalizationErrorDirectory != logger?.directoryPath;
+                return new JObject
+                {
+                    ["open"] = true,
+                    ["title"] = labels.Count > 0 ? labels[0] : null,
+                    ["detail"] = labels.Count > 1 ? labels[1] : null,
+                    ["previousRecordingAttention"] = finalizationAttention,
+                    ["previousRecordingError"] = finalizationAttention ? logger?.FinalizationError : null
+                };
+            }
+        }
+        public JObject ControlPreExperimentState()
+        {
+            if (!PreExperimentOpen) return null;
+            var missing = UpdatePreExperimentPanel();
+            return new JObject
+            {
+                ["open"] = true,
+                ["preparing"] = IsPreparing,
+                ["status"] = preExperimentStatus?.text,
+                ["filesChanged"] = preExperimentFilesChanged,
+                ["missingTrackingRigs"] = new JArray(missing),
+                ["warnings"] = new JArray(companionWarnings)
+            };
+        }
         public void RefreshControlFiles()
         {
             bool changed=false;
             foreach(var doc in Workspace.Documents.ToArray())changed|=doc.CheckExternalChange();
             Workspace.RefreshReferences();if(changed)RebuildPreservingView(true);
         }
-        public string ControlPreparationStatus => preparationStatus;
         public void RequireControlEditReady()
         {
             if(modal!=null||IsPreparing||PreExperimentOpen||rawPending||HasPendingEditorDrafts||ControlTextEditing)
@@ -34,7 +75,12 @@ namespace ConfigurationUI
             if(ControlHasUnsavedDraft)throw new InvalidOperationException("Save/discard the existing GUI draft before selecting different files.");
             Workspace.SelectPrimary("system",system);Workspace.SelectPrimary("sequence",sequence);Select(Workspace.Sequence);
         }
-        public void InitializeTrackingFromControl(){RequireControlEditReady();OpenQuickTracker();}
+        public void InitializeTrackingFromControl()
+        {
+            lastControlError = null;
+            try { RequireControlEditReady(); OpenQuickTracker(); }
+            catch (Exception error) { lastControlError = error.GetBaseException().Message; throw; }
+        }
         public static string ControlRevision(ConfigDocument document)
         {return RunConfigArchive.Hash(Encoding.UTF8.GetBytes(document.Root.ToString(Formatting.None)+"\n"+document.LoadError+(document.LoadError!=null?document.SourceText:"")));}
         public ConfigDocument ControlDocument(string file)
@@ -106,22 +152,90 @@ namespace ConfigurationUI
             if(save){SaveMetadata();current=RunConfigArchive.Hash(Encoding.UTF8.GetBytes(MetadataFingerprint()));}
             return new JObject{["revision"]=current,["value"]=JObject.FromObject(metadata),["saved"]=save,["savedOnStart"]=true};
         }
-        public void StartCurrentFromControl()
+        public void StartCurrentFromControl(bool respectPreExperiment = false)
         {
+            lastControlError = null;
             if (modal != null || IsPreparing || PreExperimentOpen) throw new InvalidOperationException("Finish the open setup dialog/preparation before starting.");
-            // A normal button click commits a delayed text field by moving focus.
-            root?.panel?.focusController?.focusedElement?.Blur();
-            StartExperiment(false);
+            try
+            {
+                // A normal button click commits a delayed text field by moving focus.
+                root?.panel?.focusController?.focusedElement?.Blur();
+                StartExperiment(respectPreExperiment);
+            }
+            catch (Exception error) { lastControlError = error.GetBaseException().Message; throw; }
         }
-        public void StartFilesFromControl(string system, string sequence)
+        public void StartFilesFromControl(string system, string sequence, bool respectPreExperiment = false)
         {
+            lastControlError = null;
             if (modal != null || IsPreparing || PreExperimentOpen) throw new InvalidOperationException("Finish the open setup dialog/preparation before starting.");
             if (ControlTextEditing)
                 throw new InvalidOperationException("Finish editing the focused text field before replacing the selected setup, or use start_current.");
-            RequireApplied();
-            if (ControlHasUnsavedDraft) throw new InvalidOperationException("Unsaved setup changes are preserved. Save/discard them or use start_current to run the current GUI draft.");
-            SelectFilesFromControl(system,sequence);
-            StartExperiment(false);
+            try
+            {
+                RequireApplied();
+                if (ControlHasUnsavedDraft) throw new InvalidOperationException("Unsaved setup changes are preserved. Save/discard them or use start_current to run the current GUI draft.");
+                SelectFilesFromControl(system,sequence);
+                StartExperiment(respectPreExperiment);
+            }
+            catch (Exception error) { lastControlError = error.GetBaseException().Message; throw; }
+        }
+        public JObject ControlPreExperiment(string action, bool allowMissingTracking = false)
+        {
+            lastControlError = null;
+            try
+            {
+                if (action == "open")
+                {
+                    if (PreExperimentOpen) throw new InvalidOperationException("Pre-experiment scene is already open.");
+                    if (modal != null || IsPreparing) throw new InvalidOperationException("Finish the open setup dialog/preparation before opening pre-experiment.");
+                    root?.panel?.focusController?.focusedElement?.Blur();
+                    RequireApplied();
+                    var errors = ValidateSetupForStart(Workspace);
+                    if (errors.Count > 0) throw new InvalidOperationException(string.Join("\n", errors));
+                    PrepareRunMetadata(); Workspace.SaveAll(); SaveMetadata();
+                    if (!CurrentDemo && (DesktopQuickStart.IsQuickStart(Workspace) || DesktopApparatusProfile.ShouldPrepareCompanions(Workspace.System.Root)))
+                        BeginTrackerPreparation(true, null, OpenPreExperiment);
+                    else { companionWarnings.Clear(); OpenPreExperiment(); }
+                    return new JObject { ["accepted"] = true, ["preExperimentOpen"] = PreExperimentOpen, ["preparing"] = IsPreparing };
+                }
+                if (action == "commit")
+                {
+                    if (!PreExperimentOpen || MainController.Instance?.PreExperimentActive != true)
+                        throw new InvalidOperationException("Open the pre-experiment scene before committing to start.");
+                    if (IsPreparing || containedTopicEditors.Count > 0)
+                        throw new InvalidOperationException("Finish the active preparation or metadata topic editor before starting.");
+                    if (Workspace.Documents.Any(document => document.CheckExternalChange() || document.Conflict))
+                    {
+                        preExperimentFilesChanged = true;
+                        preExperimentConfirmation = null;
+                        UpdatePreExperimentPanel("Configuration files changed. Cancel setup and prepare again with the updated files.");
+                        throw new IOException("Configuration files changed on disk during pre-experiment; cancel setup and prepare again.");
+                    }
+                    var missing = UpdatePreExperimentPanel();
+                    if (missing.Count > 0 && !allowMissingTracking)
+                        throw new InvalidOperationException("Tracking is missing or stale for " + string.Join(", ", missing) + ". Pass allowMissingTracking=true only when explicitly authorized.");
+                    if (missing.Count > 0)
+                        companionWarnings.Add("Operator started with tracking missing or stale for " + string.Join(", ", missing) + ".");
+                    preExperimentConfirmation = null;
+                    preExperimentMessage = null;
+                    StartAfterPreviousRecording();
+                    return new JObject { ["accepted"] = true, ["missingTrackingRigs"] = new JArray(missing), ["preparing"] = IsPreparing };
+                }
+                if (action == "cancel")
+                {
+                    if (!PreExperimentOpen) return new JObject { ["accepted"] = true, ["preExperimentOpen"] = false };
+                    if (MainController.Instance?.SequencePreparing == true || MainController.Instance?.SequenceRunning == true)
+                        throw new InvalidOperationException("Experiment sequence is already starting or running; use stop instead.");
+                    CancelPreExperiment();
+                    return new JObject { ["accepted"] = true, ["preExperimentOpen"] = PreExperimentOpen };
+                }
+                throw new ArgumentException("Pre-experiment action must be open, commit, or cancel.");
+            }
+            catch (Exception error)
+            {
+                lastControlError = error.GetBaseException().Message;
+                throw;
+            }
         }
     }
 }

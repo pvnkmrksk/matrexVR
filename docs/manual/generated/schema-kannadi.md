@@ -1,6 +1,6 @@
 # Kannadi schema fields
 
-This atlas lists **1515 emitted property paths** from the current `kannadi` runtime/UI schema. It is generated from the actual bundled JSON rather than a second handwritten parameter list.
+This atlas lists **1579 emitted property paths** from the current `kannadi` runtime/UI schema. It is generated from the actual bundled JSON rather than a second handwritten parameter list.
 
 The schema default is a serialized type default, not a guarantee that it overrides an authored scene/prefab or a field retained by an in-place controller. Production loaders also enforce cross-field rules. A UI slider is a convenience range, not a runtime clamp. See [parameter semantics](../../configuration-reference.md) and [the exact emitted schema](schema-source.json).
 
@@ -84,8 +84,27 @@ Model animation playback multiplier. 1 uses the model's authored timing; 0 freez
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `1.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
+
+### `objects[].targetSizeMeters`
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number or null` |
+| Required by parent schema | No |
+| Default | `null` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
+| `exclusiveMinimum` | `0` |
+
+### `objects[].enableCollider`
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `boolean` |
+| Required by parent schema | No |
+| Default | `false` |
 
 ### `objects[].groundOnTerrain`
 
@@ -106,6 +125,18 @@ Add the measured per-rig heading to mu and rotate its spawn/boundary frame accor
 | Type | `boolean` |
 | Required by parent schema | No |
 | Default | `false` |
+
+### `objects[].headingReferenceId`
+
+Named per-animal mean saved by headingReference.saveAs in an earlier block of this cycle. Empty uses the current experiment's result. Missing named references stop the run.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `string or null` |
+| Required by parent schema | No |
+| Default | `""` |
+
+UI `enabledWhen`: `{"property":"useHeadingReference","oneOf":[true]}`. This governs the form, not removal of stored values.
 
 ### `objects[].type`
 
@@ -137,8 +168,8 @@ Cylinder dimensions in world units; controller applies fallback/minimum geometry
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `objects[].position.angle`
 
@@ -149,8 +180,8 @@ Polar angle in degrees. Zero points along Unity +Z/north; positive 90 points +X/
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `objects[].position.height`
 
@@ -161,8 +192,8 @@ Fraction of display width/height.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `objects[].position.x`
 
@@ -173,8 +204,8 @@ X component. Unity +X points right/east. Distances use scene units: metres on te
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `objects[].position.y`
 
@@ -185,8 +216,8 @@ Y component. Unity +Y points up. Distances use scene units: metres on terrain, c
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `objects[].position.z`
 
@@ -197,8 +228,8 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `objects[].material`
 
@@ -396,8 +427,8 @@ X component. Unity +X points right/east. Distances use scene units: metres on te
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `objects[].scale.y`
 
@@ -408,8 +439,8 @@ Y component. Unity +Y points up. Distances use scene units: metres on terrain, c
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `objects[].scale.z`
 
@@ -420,8 +451,8 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `objects[].rotation`
 
@@ -443,8 +474,8 @@ X component. Unity +X points right/east. Distances use scene units: metres on te
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `objects[].rotation.y`
 
@@ -455,8 +486,8 @@ Y component. Unity +Y points up. Distances use scene units: metres on terrain, c
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `objects[].rotation.z`
 
@@ -467,8 +498,8 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `objects[].flip`
 
@@ -489,8 +520,8 @@ cm/s on LocustMover/band movement components; example 2.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":100.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `objects[].mu`
@@ -503,8 +534,8 @@ Mean/explicit yaw in degrees.
 | Required by parent schema | No |
 | Default | `0.0` |
 | UI unit label | degrees |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":-180.0,"max":180.0,"step":1.0}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `objects[].visualAngleDegrees`
@@ -517,8 +548,8 @@ Angular size for prefabs with ScaleWithDistance; example 10.
 | Required by parent schema | No |
 | Default | `0.0` |
 | UI unit label | degrees |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `objects[].meanBlueA`
 
@@ -529,8 +560,8 @@ Blue-channel means for supported color-drift stimuli; normalized 0–1.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `objects[].meanBlueB`
 
@@ -541,8 +572,8 @@ Blue-channel means for supported color-drift stimuli; normalized 0–1.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `objects[].switchInterval`
 
@@ -553,8 +584,8 @@ Color switching period, seconds; set positive for switching.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `objects[].numberOfInstances`
 
@@ -577,8 +608,8 @@ Band spawn extent in world units; example 100 each.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `objects[].spawnLengthZ`
 
@@ -589,8 +620,8 @@ Band spawn extent in world units; example 100 each.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `objects[].gridType`
 
@@ -612,8 +643,8 @@ Dimensionless heading concentration: 0 uniform, 10 concentrated, 100000 aligned.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":1000.0,"step":1.0}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `objects[].visibleOffDuration`
@@ -625,8 +656,8 @@ Band invisibility/visibility durations in seconds; example 0/10.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `objects[].visibleOnDuration`
 
@@ -637,8 +668,8 @@ Band invisibility/visibility durations in seconds; example 0/10.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `objects[].boundaryLengthZ`
 
@@ -649,8 +680,8 @@ Total periodic length along Z in scene units. With a fixed agent count, a smalle
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `objects[].boundaryLengthX`
 
@@ -661,8 +692,8 @@ Total periodic width along X in scene units. With a fixed agent count, a smaller
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `objects[].lockBoundaryWithAnimalPosition`
 
@@ -703,8 +734,8 @@ Band grid spacing parameter in world units; example 10.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `objects[].sectionLengthZ`
 
@@ -715,8 +746,8 @@ Band grid section dimensions; example 100 each.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `objects[].sectionLengthX`
 
@@ -727,8 +758,8 @@ Band grid section dimensions; example 100 each.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `objects[].rotationAngle`
 
@@ -739,8 +770,8 @@ Band layout rotation in degrees.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ## sun group
 
@@ -775,7 +806,7 @@ Brightness of the directional sun. Zero gives no direct illumination.
 | Required by parent schema | No |
 | Default | `1.0` |
 | `minimum` | `0` |
-| `maximum` | `3.40282347e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `sun.color`
 
@@ -1131,8 +1162,8 @@ Number of texture repeats across this axis of the ground mesh. Leave blank for t
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `200` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | `exclusiveMinimum` | `0` |
 
 ### `groundAppearance.tilingY`
@@ -1144,8 +1175,8 @@ Number of texture repeats across this axis of the ground mesh. Leave blank for t
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `200` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | `exclusiveMinimum` | `0` |
 
 ## initialHeadingSeed group
@@ -1189,8 +1220,8 @@ Scale of the spacing between ring copies. The periodic arena can wrap these copi
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | scene units |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ## spacing group
 
@@ -1203,8 +1234,8 @@ Legacy alias, overridden by hexRadius.
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ## mirrorSpawn group
 
@@ -1238,8 +1269,8 @@ Full X width of the tracked start area. Must fit inside the periodic X length wh
 | Required by parent schema | No |
 | Default | `100.0` |
 | UI unit label | scene units |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | `exclusiveMinimum` | `0` |
 
 ### `mirrorSpawn.depth`
@@ -1252,8 +1283,8 @@ Full Z depth of the tracked start area. Must fit inside the periodic Z length wh
 | Required by parent schema | No |
 | Default | `100.0` |
 | UI unit label | scene units |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | `exclusiveMinimum` | `0` |
 
 ## avatarCopyOffsets group
@@ -1282,8 +1313,8 @@ X component. Unity +X points right/east. Distances use scene units: metres on te
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `avatarCopyOffsets[].y`
 
@@ -1294,8 +1325,8 @@ Y component. Unity +Y points up. Distances use scene units: metres on terrain, c
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `avatarCopyOffsets[].z`
 
@@ -1306,8 +1337,8 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ## seamlessPeriodicView group
 
@@ -1518,9 +1549,54 @@ false: exact starting instant, then start+30 minutes, start+60 minutes, etc. Opt
 | Required by parent schema | No |
 | Default | `0.0` |
 | UI unit label | degrees |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":360.0,"step":1.0}`; display/edit convenience, not an extra runtime constraint. |
+
+### `nightSky.skyEulerOffset`
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `object or null` |
+| Required by parent schema | No |
+| Default | `null` |
+| `additionalProperties` | `true` |
+
+### `nightSky.skyEulerOffset.x`
+
+X component. Unity +X points right/east. Distances use scene units: metres on terrain, centimetres for walking.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number` |
+| Required by parent schema | No |
+| Default | `0.0` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
+
+### `nightSky.skyEulerOffset.y`
+
+Y component. Unity +Y points up. Distances use scene units: metres on terrain, centimetres for walking.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number` |
+| Required by parent schema | No |
+| Default | `0.0` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
+
+### `nightSky.skyEulerOffset.z`
+
+Z component. Unity +Z points forward/north. Distances use scene units: metres on terrain, centimetres for walking.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number` |
+| Required by parent schema | No |
+| Default | `0.0` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `nightSky.exposure`
 
@@ -1531,8 +1607,8 @@ false: exact starting instant, then start+30 minutes, start+60 minutes, etc. Opt
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `1.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.1,"max":5.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `nightSky.faintDetailCutoff`
@@ -1544,8 +1620,8 @@ false: exact starting instant, then start+30 minutes, start+60 minutes, etc. Opt
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":1.0,"step":0.01}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `nightSky.maskBelowHorizon`
@@ -1558,6 +1634,17 @@ true: black below zero altitude. False shows the whole celestial sphere. Scene g
 | Required by parent schema | No |
 | Default | `true` |
 
+### `nightSky.horizonMaskDegrees`
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number` |
+| Required by parent schema | No |
+| Default | `0.0` |
+| UI unit label | degrees |
+| `minimum` | `-90` |
+| `maximum` | `90` |
+
 ### `nightSky.imageWidth`
 
 4096; also accepts 2048 or 1024. Height is half width.
@@ -1568,6 +1655,66 @@ true: black below zero altitude. False shows the whole celestial sphere. Scene g
 | Required by parent schema | No |
 | Default | `4096` |
 | `enum` | `[1024,2048,4096]` |
+| `minimum` | `-2147483648` |
+| `maximum` | `2147483647` |
+
+## windSpeed group
+
+### `windSpeed`
+
+Nonnegative world units/s, independent of FicTrac position gain. Zero disables drift.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number` |
+| Required by parent schema | No |
+| Default | `0.0` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
+| UI soft slider range | `{"min":0.0,"max":20.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
+
+## windDirection group
+
+### `windDirection`
+
+Degrees wind comes FROM: 0 from +Z, 90 from +X. Motion is opposite.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number` |
+| Required by parent schema | No |
+| Default | `0.0` |
+| UI unit label | degrees |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
+| UI soft slider range | `{"min":0.0,"max":360.0,"step":1.0}`; display/edit convenience, not an extra runtime constraint. |
+
+## aglHeight group
+
+### `aglHeight`
+
+Height above ground in world units. Zero disables height regulation. Examples: 10, 100, 1000.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number` |
+| Required by parent schema | No |
+| Default | `0.0` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
+| UI soft slider range | `{"min":0.0,"max":1000.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
+
+## groundLayerMask group
+
+### `groundLayerMask`
+
+Unity physics layer bitmask used to find terrain below the flying animal for altitude control. -1 includes every layer. Use a mask containing your ground/terrain layers; it is not a distance.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `integer` |
+| Required by parent schema | No |
+| Default | `1` |
 | `minimum` | `-2147483648` |
 | `maximum` | `2147483647` |
 
@@ -1595,8 +1742,8 @@ Forward autopilot speed in scene units per second: m/s on terrain, cm/s for walk
 | Required by parent schema | No |
 | Default | `10.0` |
 | UI unit label | scene units / s |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":30.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `enabledWhen`: `{"property":"autopilotEnabled","oneOf":[true]}`. This governs the form, not removal of stored values.
@@ -1712,8 +1859,8 @@ X component. Unity +X points right/east. Distances use scene units: metres on te
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `vrConfigs[].initialPosition.y`
 
@@ -1724,8 +1871,8 @@ Y component. Unity +Y points up. Distances use scene units: metres on terrain, c
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `vrConfigs[].initialPosition.z`
 
@@ -1736,8 +1883,8 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `vrConfigs[].initialRotation`
 
@@ -1759,8 +1906,8 @@ X component. Unity +X points right/east. Distances use scene units: metres on te
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `vrConfigs[].initialRotation.y`
 
@@ -1771,8 +1918,8 @@ Y component. Unity +Y points up. Distances use scene units: metres on terrain, c
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `vrConfigs[].initialRotation.z`
 
@@ -1783,8 +1930,8 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `vrConfigs[].watchIndex`
 
@@ -1807,8 +1954,8 @@ Use the animal’s measured translation to move its virtual rig. Orientation rem
 | Type | `number or boolean or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":5.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `vrConfigs[].closedLoopOrientation`
@@ -1820,8 +1967,8 @@ Use the animal’s measured orientation to control virtual yaw. Position is cont
 | Type | `number or boolean or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":5.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 ## closedLoopPosition group
@@ -1835,8 +1982,8 @@ Use the animal’s measured translation to move its virtual rig. Orientation rem
 | Type | `number or boolean or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":5.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 ## closedLoopOrientation group
@@ -1850,8 +1997,8 @@ Use the animal’s measured orientation to control virtual yaw. Position is cont
 | Type | `number or boolean or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":5.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 ## modelPath group
@@ -1865,6 +2012,18 @@ Optional embedded .glb model path relative to StreamingAssets. Overrides the bui
 | Type | `string or null` |
 | Required by parent schema | No |
 | Default | `""` |
+
+## targetSizeMeters group
+
+### `targetSizeMeters`
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number or null` |
+| Required by parent schema | No |
+| Default | `null` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ## modelAppearance group
 
@@ -2091,8 +2250,8 @@ Number of CSV distance units per metre. Use 1 for sanitized metre data and 1000 
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `1.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `playback.loop`
 
@@ -2114,8 +2273,8 @@ Playback time multiplier. 1 reproduces recorded timing; 2 runs twice as fast. Th
 | Required by parent schema | No |
 | Default | `1.0` |
 | UI unit label | × time |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":100.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `playback.startTimeSeconds`
@@ -2128,8 +2287,8 @@ Shared clock offset.
 | Required by parent schema | No |
 | Default | `0.0` |
 | UI unit label | seconds |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `playback.maxGapSeconds`
 
@@ -2141,8 +2300,8 @@ Interpolate across gaps no longer than this; longer missing intervals are invisi
 | Required by parent schema | No |
 | Default | `0.1` |
 | UI unit label | seconds |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `playback.yawOffsetDegrees`
 
@@ -2154,8 +2313,8 @@ Clockwise presentation yaw independent of steering.
 | Required by parent schema | No |
 | Default | `0.0` |
 | UI unit label | degrees |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `playback.centerOnAnimal`
 
@@ -2197,8 +2356,8 @@ In continuation mode, retire a moth when its 3D distance from the current animal
 | Required by parent schema | No |
 | Default | `100.0` |
 | UI unit label | metres |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 UI `enabledWhen`: `{"property":"continueAfterTrack","oneOf":[true]}`. This governs the form, not removal of stored values.
 
@@ -2212,8 +2371,8 @@ Estimate outgoing velocity from approximately the final 0.1 s of each uninterrup
 | Required by parent schema | No |
 | Default | `0.1` |
 | UI unit label | seconds |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 UI `enabledWhen`: `{"property":"continueAfterTrack","oneOf":[true]}`. This governs the form, not removal of stored values.
 
@@ -2226,8 +2385,8 @@ Physical speed override for extrapolated incoming/outgoing lines; positive m/s, 
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 UI `enabledWhen`: `{"property":"continueAfterTrack","oneOf":[true]}`. This governs the form, not removal of stored values.
 
@@ -2241,8 +2400,8 @@ Seconds of straight-line incoming extrapolation before a segment's first sample.
 | Required by parent schema | No |
 | Default | `0.0` |
 | UI unit label | seconds |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 UI `enabledWhen`: `{"property":"continueAfterTrack","oneOf":[true]}`. This governs the form, not removal of stored values.
 
@@ -2257,8 +2416,8 @@ Physical scene scale: 1 terrain or 100 walking.
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ## nearClipMetres group
 
@@ -2272,8 +2431,8 @@ Physical scene scale: 1 terrain or 100 walking.
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | metres |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ## farClipMetres group
 
@@ -2287,8 +2446,8 @@ Maximum depth rendered by stimulus cameras, in metres. Sets the camera far plane
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | metres |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ## useHeadingReference group
 
@@ -2394,8 +2553,8 @@ Optional agents per world-unit area (2D) or volume (3D). Used only when numberOf
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ## spawnType group
 
@@ -2422,8 +2581,8 @@ Width and length of the initial square in scene units. In 3D this is also its he
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | scene units |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | `exclusiveMinimum` | `0` |
 
 ## mu group
@@ -2438,8 +2597,8 @@ Mean/explicit yaw in degrees.
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | degrees |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":-180.0,"max":180.0,"step":1.0}`; display/edit convenience, not an extra runtime constraint. |
 
 ## kappa group
@@ -2453,8 +2612,8 @@ Dimensionless heading concentration: 0 uniform, 10 concentrated, 100000 aligned.
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":1000.0,"step":1.0}`; display/edit convenience, not an extra runtime constraint. |
 
 ## locustSpeed group
@@ -2469,8 +2628,8 @@ Generated mean speed in world units/s: cm/s in walking scenes, m/s on terrain. R
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | scene units / s |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":30.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 ## locustSpeedStdDev group
@@ -2486,7 +2645,7 @@ Generated speed standard deviation, not variance. Sampled once per agent; zero r
 | Default | `0.0` |
 | UI unit label | scene units / s |
 | `minimum` | `0` |
-| `maximum` | `3.40282347e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":10.0,"step":0.01}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"trajectoryFile","oneOf":[""]}`. This governs the form, not removal of stored values.
@@ -2504,7 +2663,7 @@ Generated agent speed in scene units/s. Takes precedence over locustSpeed and lo
 | Default | `null` |
 | UI unit label | scene units / s |
 | `minimum` | `0` |
-| `maximum` | `3.40282347e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":30.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"trajectoryFile","oneOf":[""]}`. This governs the form, not removal of stored values.
@@ -2522,7 +2681,7 @@ Generated speed standard deviation, not variance. Sampled once per agent; zero r
 | Default | `null` |
 | UI unit label | scene units / s |
 | `minimum` | `0` |
-| `maximum` | `3.40282347e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":10.0,"step":0.01}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"trajectoryFile","oneOf":[""]}`. This governs the form, not removal of stored values.
@@ -2540,7 +2699,7 @@ Legacy agent-speed spelling. Used only when agentSpeed and locustSpeed are omitt
 | Default | `null` |
 | UI unit label | scene units / s |
 | `minimum` | `0` |
-| `maximum` | `3.40282347e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":30.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"trajectoryFile","oneOf":[""]}`. This governs the form, not removal of stored values.
@@ -2608,8 +2767,8 @@ X component. Unity +X points right/east. Distances use scene units: metres on te
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `agentGroups[].spawnOffset.y`
 
@@ -2620,8 +2779,8 @@ Y component. Unity +Y points up. Distances use scene units: metres on terrain, c
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `agentGroups[].spawnOffset.z`
 
@@ -2632,8 +2791,8 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `agentGroups[].appearance`
 
@@ -2658,8 +2817,8 @@ Physical half extent of the generated arena. 2 gives +/-2 m, a 4 m span. Supplie
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | metres |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | `exclusiveMinimum` | `0` |
 | UI soft slider range | `{"min":0.1,"max":10.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
@@ -2714,8 +2873,8 @@ X component. Unity +X points right/east. Distances use scene units: metres on te
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `spawnCenter.y`
 
@@ -2726,8 +2885,8 @@ Y component. Unity +Y points up. Distances use scene units: metres on terrain, c
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `spawnCenter.z`
 
@@ -2738,8 +2897,8 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ## spawnVolumeSize group
 
@@ -2763,8 +2922,8 @@ X component. Unity +X points right/east. Distances use scene units: metres on te
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `spawnVolumeSize.y`
 
@@ -2775,8 +2934,8 @@ Y component. Unity +Y points up. Distances use scene units: metres on terrain, c
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `spawnVolumeSize.z`
 
@@ -2787,8 +2946,8 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ## muElevation group
 
@@ -2802,8 +2961,8 @@ Unity X pitch in degrees: negative tilts upward, positive downward; ignored in 2
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | degrees |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":-90.0,"max":90.0,"step":1.0}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"dimension","oneOf":["3D"]}`. This governs the form, not removal of stored values.
@@ -2819,8 +2978,8 @@ UI `visibleWhen`: `{"property":"dimension","oneOf":["3D"]}`. This governs the fo
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":1000.0,"step":1.0}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"dimension","oneOf":["3D"]}`. This governs the form, not removal of stored values.
@@ -2837,8 +2996,8 @@ Total vertical span of a 3D periodic arena. Applies when Wrap Y is enabled. An o
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | scene units |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | `exclusiveMinimum` | `0` |
 
 UI `visibleWhen`: `{"property":"dimension","oneOf":["3D"]}`. This governs the form, not removal of stored values.
@@ -2906,8 +3065,8 @@ Length along local +Z.
 | Required by parent schema | No |
 | Default | `0.0254` |
 | UI unit label | metres |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 UI `visibleWhen`: `{"property":"shape","oneOf":["Moth"]}`. This governs the form, not removal of stored values.
 
@@ -2921,8 +3080,8 @@ Physical diameter of the cigar-shaped moth body, in metres. 0.01 means 1 cm. Ind
 | Required by parent schema | No |
 | Default | `0.01` |
 | UI unit label | metres |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 UI `visibleWhen`: `{"property":"shape","oneOf":["Moth"]}`. This governs the form, not removal of stored values.
 
@@ -2936,8 +3095,8 @@ Total two-wing width.
 | Required by parent schema | No |
 | Default | `0.04` |
 | UI unit label | metres |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 UI `visibleWhen`: `{"property":"shape","oneOf":["Moth"]}`. This governs the form, not removal of stored values.
 
@@ -2950,8 +3109,8 @@ Flap cycles/s; zero gives a static pose.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `30.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":100.0,"step":1.0}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"shape","oneOf":["Moth"]}`. This governs the form, not removal of stored values.
@@ -2965,8 +3124,8 @@ Faint wing blur opacity, 0–1.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.25` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":1.0,"step":0.01}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"shape","oneOf":["Moth"]}`. This governs the form, not removal of stored values.
@@ -3003,8 +3162,8 @@ Diameter of a Dot in scene units when sizeMode is World. Moth uses physical body
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.5` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.01,"max":5.0,"step":0.01}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"sizeMode","oneOf":["World"]}`. This governs the form, not removal of stored values.
@@ -3019,8 +3178,8 @@ Dot diameter, or nominal moth body length, in Angular mode; orientation still ch
 | Required by parent schema | No |
 | Default | `1.0` |
 | UI unit label | degrees |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.1,"max":10.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"sizeMode","oneOf":["Angular"]}`. This governs the form, not removal of stored values.
@@ -3109,8 +3268,8 @@ Legacy compatibility; unlit visual ignores PBR lighting.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `bogongVisual.smoothness`
 
@@ -3121,8 +3280,8 @@ Legacy compatibility; unlit visual ignores PBR lighting.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.25` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `bogongVisual.flickerFrequencyHz`
 
@@ -3133,8 +3292,8 @@ Whole-agent flicker separate from flap. Zero disables.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `bogongVisual.flickerDutyCycle`
 
@@ -3145,8 +3304,8 @@ Visible fraction, 0–1.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.5` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":1.0,"step":0.01}`; display/edit convenience, not an extra runtime constraint. |
 
 ## periodicBoundary group
@@ -3173,8 +3332,8 @@ Total periodic width along X in scene units. With a fixed agent count, a smaller
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | scene units |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | `exclusiveMinimum` | `0` |
 
 ## boundaryLengthZ group
@@ -3189,8 +3348,8 @@ Total periodic length along Z in scene units. With a fixed agent count, a smalle
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | scene units |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | `exclusiveMinimum` | `0` |
 
 ## animateOnMove group
@@ -3216,8 +3375,8 @@ cm/s planar translation; animate only strictly above threshold. Rotation alone d
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.5` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":5.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `enabledWhen`: `{"property":"animateOnMove","oneOf":[true]}`. This governs the form, not removal of stored values.
@@ -3246,8 +3405,8 @@ X component. Unity +X points right/east. Distances use scene units: metres on te
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `initialPosition.y`
 
@@ -3258,8 +3417,8 @@ Y component. Unity +Y points up. Distances use scene units: metres on terrain, c
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `initialPosition.z`
 
@@ -3270,8 +3429,8 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ## initialRotation group
 
@@ -3297,8 +3456,8 @@ Initial Euler pitch about Unity +X, in degrees.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `initialRotation.y`
 
@@ -3309,8 +3468,8 @@ Initial Euler yaw about Unity +Y, in degrees. 0 faces +Z/north; +90 faces +X/eas
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `initialRotation.z`
 
@@ -3321,8 +3480,8 @@ Initial Euler roll about Unity +Z, in degrees.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ## title group
 
@@ -3347,6 +3506,34 @@ Optional notes retained in this configuration and the run archive.
 | Type | `string` |
 | Required by parent schema | No |
 | Default | `""` |
+
+## nearClipPlane group
+
+### `nearClipPlane`
+
+Optional rig camera near clip plane override (e.g. 0.05 m on continental terrains).
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number or null` |
+| Required by parent schema | No |
+| Default | No default emitted at this path. |
+| UI unit label | scene units |
+| `exclusiveMinimum` | `0` |
+
+## farClipPlane group
+
+### `farClipPlane`
+
+Optional rig camera far clip plane override (e.g. 65000 m on continental terrains).
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number or null` |
+| Required by parent schema | No |
+| Default | No default emitted at this path. |
+| UI unit label | scene units |
+| `exclusiveMinimum` | `0` |
 
 ## panoramaRotationDegrees group
 
@@ -3959,8 +4146,27 @@ Model animation playback multiplier. 1 uses the model's authored timing; 0 freez
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `1.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
+
+### `preStimulus.objects[].targetSizeMeters`
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number or null` |
+| Required by parent schema | No |
+| Default | `null` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
+| `exclusiveMinimum` | `0` |
+
+### `preStimulus.objects[].enableCollider`
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `boolean` |
+| Required by parent schema | No |
+| Default | `false` |
 
 ### `preStimulus.objects[].groundOnTerrain`
 
@@ -3981,6 +4187,18 @@ Add the measured per-rig heading to mu and rotate its spawn/boundary frame accor
 | Type | `boolean` |
 | Required by parent schema | No |
 | Default | `false` |
+
+### `preStimulus.objects[].headingReferenceId`
+
+Named per-animal mean saved by headingReference.saveAs in an earlier block of this cycle. Empty uses the current experiment's result. Missing named references stop the run.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `string or null` |
+| Required by parent schema | No |
+| Default | `""` |
+
+UI `enabledWhen`: `{"property":"useHeadingReference","oneOf":[true]}`. This governs the form, not removal of stored values.
 
 ### `preStimulus.objects[].type`
 
@@ -4012,8 +4230,8 @@ Cylinder dimensions in world units; controller applies fallback/minimum geometry
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.objects[].position.angle`
 
@@ -4024,8 +4242,8 @@ Polar angle in degrees. Zero points along Unity +Z/north; positive 90 points +X/
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.objects[].position.height`
 
@@ -4036,8 +4254,8 @@ Fraction of display width/height.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.objects[].position.x`
 
@@ -4048,8 +4266,8 @@ X component. Unity +X points right/east. Distances use scene units: metres on te
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.objects[].position.y`
 
@@ -4060,8 +4278,8 @@ Y component. Unity +Y points up. Distances use scene units: metres on terrain, c
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.objects[].position.z`
 
@@ -4072,8 +4290,8 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.objects[].material`
 
@@ -4271,8 +4489,8 @@ X component. Unity +X points right/east. Distances use scene units: metres on te
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.objects[].scale.y`
 
@@ -4283,8 +4501,8 @@ Y component. Unity +Y points up. Distances use scene units: metres on terrain, c
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.objects[].scale.z`
 
@@ -4295,8 +4513,8 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.objects[].rotation`
 
@@ -4318,8 +4536,8 @@ X component. Unity +X points right/east. Distances use scene units: metres on te
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.objects[].rotation.y`
 
@@ -4330,8 +4548,8 @@ Y component. Unity +Y points up. Distances use scene units: metres on terrain, c
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.objects[].rotation.z`
 
@@ -4342,8 +4560,8 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.objects[].flip`
 
@@ -4364,8 +4582,8 @@ cm/s on LocustMover/band movement components; example 2.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":100.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `preStimulus.objects[].mu`
@@ -4378,8 +4596,8 @@ Mean/explicit yaw in degrees.
 | Required by parent schema | No |
 | Default | `0.0` |
 | UI unit label | degrees |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":-180.0,"max":180.0,"step":1.0}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `preStimulus.objects[].visualAngleDegrees`
@@ -4392,8 +4610,8 @@ Angular size for prefabs with ScaleWithDistance; example 10.
 | Required by parent schema | No |
 | Default | `0.0` |
 | UI unit label | degrees |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.objects[].meanBlueA`
 
@@ -4404,8 +4622,8 @@ Blue-channel means for supported color-drift stimuli; normalized 0–1.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.objects[].meanBlueB`
 
@@ -4416,8 +4634,8 @@ Blue-channel means for supported color-drift stimuli; normalized 0–1.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.objects[].switchInterval`
 
@@ -4428,8 +4646,8 @@ Color switching period, seconds; set positive for switching.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.objects[].numberOfInstances`
 
@@ -4452,8 +4670,8 @@ Band spawn extent in world units; example 100 each.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.objects[].spawnLengthZ`
 
@@ -4464,8 +4682,8 @@ Band spawn extent in world units; example 100 each.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.objects[].gridType`
 
@@ -4487,8 +4705,8 @@ Dimensionless heading concentration: 0 uniform, 10 concentrated, 100000 aligned.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":1000.0,"step":1.0}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `preStimulus.objects[].visibleOffDuration`
@@ -4500,8 +4718,8 @@ Band invisibility/visibility durations in seconds; example 0/10.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.objects[].visibleOnDuration`
 
@@ -4512,8 +4730,8 @@ Band invisibility/visibility durations in seconds; example 0/10.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.objects[].boundaryLengthZ`
 
@@ -4524,8 +4742,8 @@ Total periodic length along Z in scene units. With a fixed agent count, a smalle
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.objects[].boundaryLengthX`
 
@@ -4536,8 +4754,8 @@ Total periodic width along X in scene units. With a fixed agent count, a smaller
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.objects[].lockBoundaryWithAnimalPosition`
 
@@ -4578,8 +4796,8 @@ Band grid spacing parameter in world units; example 10.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.objects[].sectionLengthZ`
 
@@ -4590,8 +4808,8 @@ Band grid section dimensions; example 100 each.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.objects[].sectionLengthX`
 
@@ -4602,8 +4820,8 @@ Band grid section dimensions; example 100 each.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.objects[].rotationAngle`
 
@@ -4614,8 +4832,8 @@ Band layout rotation in degrees.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.sun`
 
@@ -4648,7 +4866,7 @@ Brightness of the directional sun. Zero gives no direct illumination.
 | Required by parent schema | No |
 | Default | `1.0` |
 | `minimum` | `0` |
-| `maximum` | `3.40282347e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.sun.color`
 
@@ -4990,8 +5208,8 @@ Number of texture repeats across this axis of the ground mesh. Leave blank for t
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `200` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | `exclusiveMinimum` | `0` |
 
 ### `preStimulus.groundAppearance.tilingY`
@@ -5003,8 +5221,8 @@ Number of texture repeats across this axis of the ground mesh. Leave blank for t
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `200` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | `exclusiveMinimum` | `0` |
 
 ### `preStimulus.initialHeadingSeed`
@@ -5042,8 +5260,8 @@ Scale of the spacing between ring copies. The periodic arena can wrap these copi
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | scene units |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.spacing`
 
@@ -5054,8 +5272,8 @@ Legacy alias, overridden by hexRadius.
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.mirrorSpawn`
 
@@ -5087,8 +5305,8 @@ Full X width of the tracked start area. Must fit inside the periodic X length wh
 | Required by parent schema | No |
 | Default | `100.0` |
 | UI unit label | scene units |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | `exclusiveMinimum` | `0` |
 
 ### `preStimulus.mirrorSpawn.depth`
@@ -5101,8 +5319,8 @@ Full Z depth of the tracked start area. Must fit inside the periodic Z length wh
 | Required by parent schema | No |
 | Default | `100.0` |
 | UI unit label | scene units |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | `exclusiveMinimum` | `0` |
 
 ### `preStimulus.avatarCopyOffsets`
@@ -5127,8 +5345,8 @@ X component. Unity +X points right/east. Distances use scene units: metres on te
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.avatarCopyOffsets[].y`
 
@@ -5139,8 +5357,8 @@ Y component. Unity +Y points up. Distances use scene units: metres on terrain, c
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.avatarCopyOffsets[].z`
 
@@ -5151,8 +5369,8 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.seamlessPeriodicView`
 
@@ -5351,9 +5569,54 @@ false: exact starting instant, then start+30 minutes, start+60 minutes, etc. Opt
 | Required by parent schema | No |
 | Default | `0.0` |
 | UI unit label | degrees |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":360.0,"step":1.0}`; display/edit convenience, not an extra runtime constraint. |
+
+### `preStimulus.nightSky.skyEulerOffset`
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `object or null` |
+| Required by parent schema | No |
+| Default | `null` |
+| `additionalProperties` | `true` |
+
+### `preStimulus.nightSky.skyEulerOffset.x`
+
+X component. Unity +X points right/east. Distances use scene units: metres on terrain, centimetres for walking.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number` |
+| Required by parent schema | No |
+| Default | `0.0` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
+
+### `preStimulus.nightSky.skyEulerOffset.y`
+
+Y component. Unity +Y points up. Distances use scene units: metres on terrain, centimetres for walking.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number` |
+| Required by parent schema | No |
+| Default | `0.0` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
+
+### `preStimulus.nightSky.skyEulerOffset.z`
+
+Z component. Unity +Z points forward/north. Distances use scene units: metres on terrain, centimetres for walking.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number` |
+| Required by parent schema | No |
+| Default | `0.0` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.nightSky.exposure`
 
@@ -5364,8 +5627,8 @@ false: exact starting instant, then start+30 minutes, start+60 minutes, etc. Opt
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `1.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.1,"max":5.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `preStimulus.nightSky.faintDetailCutoff`
@@ -5377,8 +5640,8 @@ false: exact starting instant, then start+30 minutes, start+60 minutes, etc. Opt
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":1.0,"step":0.01}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `preStimulus.nightSky.maskBelowHorizon`
@@ -5391,6 +5654,17 @@ true: black below zero altitude. False shows the whole celestial sphere. Scene g
 | Required by parent schema | No |
 | Default | `true` |
 
+### `preStimulus.nightSky.horizonMaskDegrees`
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number` |
+| Required by parent schema | No |
+| Default | `0.0` |
+| UI unit label | degrees |
+| `minimum` | `-90` |
+| `maximum` | `90` |
+
 ### `preStimulus.nightSky.imageWidth`
 
 4096; also accepts 2048 or 1024. Height is half width.
@@ -5401,6 +5675,58 @@ true: black below zero altitude. False shows the whole celestial sphere. Scene g
 | Required by parent schema | No |
 | Default | `4096` |
 | `enum` | `[1024,2048,4096]` |
+| `minimum` | `-2147483648` |
+| `maximum` | `2147483647` |
+
+### `preStimulus.windSpeed`
+
+Nonnegative world units/s, independent of FicTrac position gain. Zero disables drift.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number` |
+| Required by parent schema | No |
+| Default | `0.0` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
+| UI soft slider range | `{"min":0.0,"max":20.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
+
+### `preStimulus.windDirection`
+
+Degrees wind comes FROM: 0 from +Z, 90 from +X. Motion is opposite.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number` |
+| Required by parent schema | No |
+| Default | `0.0` |
+| UI unit label | degrees |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
+| UI soft slider range | `{"min":0.0,"max":360.0,"step":1.0}`; display/edit convenience, not an extra runtime constraint. |
+
+### `preStimulus.aglHeight`
+
+Height above ground in world units. Zero disables height regulation. Examples: 10, 100, 1000.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number` |
+| Required by parent schema | No |
+| Default | `0.0` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
+| UI soft slider range | `{"min":0.0,"max":1000.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
+
+### `preStimulus.groundLayerMask`
+
+Unity physics layer bitmask used to find terrain below the flying animal for altitude control. -1 includes every layer. Use a mask containing your ground/terrain layers; it is not a distance.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `integer` |
+| Required by parent schema | No |
+| Default | `1` |
 | `minimum` | `-2147483648` |
 | `maximum` | `2147483647` |
 
@@ -5424,8 +5750,8 @@ Forward autopilot speed in scene units per second: m/s on terrain, cm/s for walk
 | Required by parent schema | No |
 | Default | `10.0` |
 | UI unit label | scene units / s |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":30.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `enabledWhen`: `{"property":"autopilotEnabled","oneOf":[true]}`. This governs the form, not removal of stored values.
@@ -5535,8 +5861,8 @@ X component. Unity +X points right/east. Distances use scene units: metres on te
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.vrConfigs[].initialPosition.y`
 
@@ -5547,8 +5873,8 @@ Y component. Unity +Y points up. Distances use scene units: metres on terrain, c
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.vrConfigs[].initialPosition.z`
 
@@ -5559,8 +5885,8 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.vrConfigs[].initialRotation`
 
@@ -5582,8 +5908,8 @@ X component. Unity +X points right/east. Distances use scene units: metres on te
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.vrConfigs[].initialRotation.y`
 
@@ -5594,8 +5920,8 @@ Y component. Unity +Y points up. Distances use scene units: metres on terrain, c
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.vrConfigs[].initialRotation.z`
 
@@ -5606,8 +5932,8 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.vrConfigs[].watchIndex`
 
@@ -5630,8 +5956,8 @@ Use the animal’s measured translation to move its virtual rig. Orientation rem
 | Type | `number or boolean or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":5.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `preStimulus.vrConfigs[].closedLoopOrientation`
@@ -5643,8 +5969,8 @@ Use the animal’s measured orientation to control virtual yaw. Position is cont
 | Type | `number or boolean or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":5.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `preStimulus.closedLoopPosition`
@@ -5656,8 +5982,8 @@ Use the animal’s measured translation to move its virtual rig. Orientation rem
 | Type | `number or boolean or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":5.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `preStimulus.closedLoopOrientation`
@@ -5669,8 +5995,8 @@ Use the animal’s measured orientation to control virtual yaw. Position is cont
 | Type | `number or boolean or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":5.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `preStimulus.modelPath`
@@ -5682,6 +6008,16 @@ Optional embedded .glb model path relative to StreamingAssets. Overrides the bui
 | Type | `string or null` |
 | Required by parent schema | No |
 | Default | `""` |
+
+### `preStimulus.targetSizeMeters`
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number or null` |
+| Required by parent schema | No |
+| Default | `null` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.modelAppearance`
 
@@ -5902,8 +6238,8 @@ Number of CSV distance units per metre. Use 1 for sanitized metre data and 1000 
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `1.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.playback.loop`
 
@@ -5925,8 +6261,8 @@ Playback time multiplier. 1 reproduces recorded timing; 2 runs twice as fast. Th
 | Required by parent schema | No |
 | Default | `1.0` |
 | UI unit label | × time |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":100.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `preStimulus.playback.startTimeSeconds`
@@ -5939,8 +6275,8 @@ Shared clock offset.
 | Required by parent schema | No |
 | Default | `0.0` |
 | UI unit label | seconds |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.playback.maxGapSeconds`
 
@@ -5952,8 +6288,8 @@ Interpolate across gaps no longer than this; longer missing intervals are invisi
 | Required by parent schema | No |
 | Default | `0.1` |
 | UI unit label | seconds |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.playback.yawOffsetDegrees`
 
@@ -5965,8 +6301,8 @@ Clockwise presentation yaw independent of steering.
 | Required by parent schema | No |
 | Default | `0.0` |
 | UI unit label | degrees |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.playback.centerOnAnimal`
 
@@ -6008,8 +6344,8 @@ In continuation mode, retire a moth when its 3D distance from the current animal
 | Required by parent schema | No |
 | Default | `100.0` |
 | UI unit label | metres |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 UI `enabledWhen`: `{"property":"continueAfterTrack","oneOf":[true]}`. This governs the form, not removal of stored values.
 
@@ -6023,8 +6359,8 @@ Estimate outgoing velocity from approximately the final 0.1 s of each uninterrup
 | Required by parent schema | No |
 | Default | `0.1` |
 | UI unit label | seconds |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 UI `enabledWhen`: `{"property":"continueAfterTrack","oneOf":[true]}`. This governs the form, not removal of stored values.
 
@@ -6037,8 +6373,8 @@ Physical speed override for extrapolated incoming/outgoing lines; positive m/s, 
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 UI `enabledWhen`: `{"property":"continueAfterTrack","oneOf":[true]}`. This governs the form, not removal of stored values.
 
@@ -6052,8 +6388,8 @@ Seconds of straight-line incoming extrapolation before a segment's first sample.
 | Required by parent schema | No |
 | Default | `0.0` |
 | UI unit label | seconds |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 UI `enabledWhen`: `{"property":"continueAfterTrack","oneOf":[true]}`. This governs the form, not removal of stored values.
 
@@ -6066,8 +6402,8 @@ Physical scene scale: 1 terrain or 100 walking.
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.nearClipMetres`
 
@@ -6079,8 +6415,8 @@ Physical scene scale: 1 terrain or 100 walking.
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | metres |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.farClipMetres`
 
@@ -6092,8 +6428,8 @@ Maximum depth rendered by stimulus cameras, in metres. Sets the camera far plane
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | metres |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.useHeadingReference`
 
@@ -6183,8 +6519,8 @@ Optional agents per world-unit area (2D) or volume (3D). Used only when numberOf
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.spawnType`
 
@@ -6207,8 +6543,8 @@ Width and length of the initial square in scene units. In 3D this is also its he
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | scene units |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | `exclusiveMinimum` | `0` |
 
 ### `preStimulus.mu`
@@ -6221,8 +6557,8 @@ Mean/explicit yaw in degrees.
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | degrees |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":-180.0,"max":180.0,"step":1.0}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `preStimulus.kappa`
@@ -6234,8 +6570,8 @@ Dimensionless heading concentration: 0 uniform, 10 concentrated, 100000 aligned.
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":1000.0,"step":1.0}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `preStimulus.locustSpeed`
@@ -6248,8 +6584,8 @@ Generated mean speed in world units/s: cm/s in walking scenes, m/s on terrain. R
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | scene units / s |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":30.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `preStimulus.locustSpeedStdDev`
@@ -6263,7 +6599,7 @@ Generated speed standard deviation, not variance. Sampled once per agent; zero r
 | Default | `0.0` |
 | UI unit label | scene units / s |
 | `minimum` | `0` |
-| `maximum` | `3.40282347e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":10.0,"step":0.01}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"trajectoryFile","oneOf":[""]}`. This governs the form, not removal of stored values.
@@ -6279,7 +6615,7 @@ Generated agent speed in scene units/s. Takes precedence over locustSpeed and lo
 | Default | `null` |
 | UI unit label | scene units / s |
 | `minimum` | `0` |
-| `maximum` | `3.40282347e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":30.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"trajectoryFile","oneOf":[""]}`. This governs the form, not removal of stored values.
@@ -6295,7 +6631,7 @@ Generated speed standard deviation, not variance. Sampled once per agent; zero r
 | Default | `null` |
 | UI unit label | scene units / s |
 | `minimum` | `0` |
-| `maximum` | `3.40282347e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":10.0,"step":0.01}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"trajectoryFile","oneOf":[""]}`. This governs the form, not removal of stored values.
@@ -6311,7 +6647,7 @@ Legacy agent-speed spelling. Used only when agentSpeed and locustSpeed are omitt
 | Default | `null` |
 | UI unit label | scene units / s |
 | `minimum` | `0` |
-| `maximum` | `3.40282347e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":30.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"trajectoryFile","oneOf":[""]}`. This governs the form, not removal of stored values.
@@ -6375,8 +6711,8 @@ X component. Unity +X points right/east. Distances use scene units: metres on te
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.agentGroups[].spawnOffset.y`
 
@@ -6387,8 +6723,8 @@ Y component. Unity +Y points up. Distances use scene units: metres on terrain, c
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.agentGroups[].spawnOffset.z`
 
@@ -6399,8 +6735,8 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.agentGroups[].appearance`
 
@@ -6423,8 +6759,8 @@ Physical half extent of the generated arena. 2 gives +/-2 m, a 4 m span. Supplie
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | metres |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | `exclusiveMinimum` | `0` |
 | UI soft slider range | `{"min":0.1,"max":10.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
@@ -6473,8 +6809,8 @@ X component. Unity +X points right/east. Distances use scene units: metres on te
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.spawnCenter.y`
 
@@ -6485,8 +6821,8 @@ Y component. Unity +Y points up. Distances use scene units: metres on terrain, c
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.spawnCenter.z`
 
@@ -6497,8 +6833,8 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.spawnVolumeSize`
 
@@ -6520,8 +6856,8 @@ X component. Unity +X points right/east. Distances use scene units: metres on te
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.spawnVolumeSize.y`
 
@@ -6532,8 +6868,8 @@ Y component. Unity +Y points up. Distances use scene units: metres on terrain, c
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.spawnVolumeSize.z`
 
@@ -6544,8 +6880,8 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.muElevation`
 
@@ -6557,8 +6893,8 @@ Unity X pitch in degrees: negative tilts upward, positive downward; ignored in 2
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | degrees |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":-90.0,"max":90.0,"step":1.0}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"dimension","oneOf":["3D"]}`. This governs the form, not removal of stored values.
@@ -6572,8 +6908,8 @@ UI `visibleWhen`: `{"property":"dimension","oneOf":["3D"]}`. This governs the fo
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":1000.0,"step":1.0}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"dimension","oneOf":["3D"]}`. This governs the form, not removal of stored values.
@@ -6588,8 +6924,8 @@ Total vertical span of a 3D periodic arena. Applies when Wrap Y is enabled. An o
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | scene units |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | `exclusiveMinimum` | `0` |
 
 UI `visibleWhen`: `{"property":"dimension","oneOf":["3D"]}`. This governs the form, not removal of stored values.
@@ -6651,8 +6987,8 @@ Length along local +Z.
 | Required by parent schema | No |
 | Default | `0.0254` |
 | UI unit label | metres |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 UI `visibleWhen`: `{"property":"shape","oneOf":["Moth"]}`. This governs the form, not removal of stored values.
 
@@ -6666,8 +7002,8 @@ Physical diameter of the cigar-shaped moth body, in metres. 0.01 means 1 cm. Ind
 | Required by parent schema | No |
 | Default | `0.01` |
 | UI unit label | metres |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 UI `visibleWhen`: `{"property":"shape","oneOf":["Moth"]}`. This governs the form, not removal of stored values.
 
@@ -6681,8 +7017,8 @@ Total two-wing width.
 | Required by parent schema | No |
 | Default | `0.04` |
 | UI unit label | metres |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 UI `visibleWhen`: `{"property":"shape","oneOf":["Moth"]}`. This governs the form, not removal of stored values.
 
@@ -6695,8 +7031,8 @@ Flap cycles/s; zero gives a static pose.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `30.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":100.0,"step":1.0}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"shape","oneOf":["Moth"]}`. This governs the form, not removal of stored values.
@@ -6710,8 +7046,8 @@ Faint wing blur opacity, 0–1.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.25` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":1.0,"step":0.01}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"shape","oneOf":["Moth"]}`. This governs the form, not removal of stored values.
@@ -6748,8 +7084,8 @@ Legacy fields not consulted by trigger construction; use trigger fields.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.5` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.01,"max":5.0,"step":0.01}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"sizeMode","oneOf":["World"]}`. This governs the form, not removal of stored values.
@@ -6764,8 +7100,8 @@ Dot diameter, or nominal moth body length, in Angular mode; orientation still ch
 | Required by parent schema | No |
 | Default | `1.0` |
 | UI unit label | degrees |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.1,"max":10.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"sizeMode","oneOf":["Angular"]}`. This governs the form, not removal of stored values.
@@ -6854,8 +7190,8 @@ Legacy compatibility; unlit visual ignores PBR lighting.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.bogongVisual.smoothness`
 
@@ -6866,8 +7202,8 @@ Legacy compatibility; unlit visual ignores PBR lighting.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.25` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.bogongVisual.flickerFrequencyHz`
 
@@ -6878,8 +7214,8 @@ Whole-agent flicker separate from flap. Zero disables.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.bogongVisual.flickerDutyCycle`
 
@@ -6890,8 +7226,8 @@ Visible fraction, 0–1.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.5` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":1.0,"step":0.01}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `preStimulus.periodicBoundary`
@@ -6914,8 +7250,8 @@ Total periodic width along X in scene units. With a fixed agent count, a smaller
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | scene units |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | `exclusiveMinimum` | `0` |
 
 ### `preStimulus.boundaryLengthZ`
@@ -6928,8 +7264,8 @@ Total periodic length along Z in scene units. With a fixed agent count, a smalle
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | scene units |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | `exclusiveMinimum` | `0` |
 
 ### `preStimulus.animateOnMove`
@@ -6951,8 +7287,8 @@ cm/s planar translation; animate only strictly above threshold. Rotation alone d
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.5` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":5.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `enabledWhen`: `{"property":"animateOnMove","oneOf":[true]}`. This governs the form, not removal of stored values.
@@ -6979,8 +7315,8 @@ X component. Unity +X points right/east. Distances use scene units: metres on te
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.initialPosition.y`
 
@@ -6991,8 +7327,8 @@ Y component. Unity +Y points up. Distances use scene units: metres on terrain, c
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.initialPosition.z`
 
@@ -7003,8 +7339,8 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.initialRotation`
 
@@ -7028,8 +7364,8 @@ X component. Unity +X points right/east. Distances use scene units: metres on te
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.initialRotation.y`
 
@@ -7040,8 +7376,8 @@ Y component. Unity +Y points up. Distances use scene units: metres on terrain, c
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.initialRotation.z`
 
@@ -7052,8 +7388,32 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
+
+### `preStimulus.nearClipPlane`
+
+Optional rig camera near clip plane override (e.g. 0.05 m on continental terrains).
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number or null` |
+| Required by parent schema | No |
+| Default | No default emitted at this path. |
+| UI unit label | scene units |
+| `exclusiveMinimum` | `0` |
+
+### `preStimulus.farClipPlane`
+
+Optional rig camera far clip plane override (e.g. 65000 m on continental terrains).
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number or null` |
+| Required by parent schema | No |
+| Default | No default emitted at this path. |
+| UI unit label | scene units |
+| `exclusiveMinimum` | `0` |
 
 ### `preStimulus.panoramaRotationDegrees`
 
@@ -7621,6 +7981,16 @@ Optional embedded .glb model path relative to StreamingAssets. Overrides the bui
 | Required by parent schema | No |
 | Default | `""` |
 
+### `preStimulus.swarm.targetSizeMeters`
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number or null` |
+| Required by parent schema | No |
+| Default | `null` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
+
 ### `preStimulus.swarm.modelAppearance`
 
 | Contract | Emitted value |
@@ -7840,8 +8210,8 @@ Number of CSV distance units per metre. Use 1 for sanitized metre data and 1000 
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `1.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.swarm.playback.loop`
 
@@ -7863,8 +8233,8 @@ Playback time multiplier. 1 reproduces recorded timing; 2 runs twice as fast. Th
 | Required by parent schema | No |
 | Default | `1.0` |
 | UI unit label | × time |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":100.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `preStimulus.swarm.playback.startTimeSeconds`
@@ -7877,8 +8247,8 @@ Shared clock offset.
 | Required by parent schema | No |
 | Default | `0.0` |
 | UI unit label | seconds |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.swarm.playback.maxGapSeconds`
 
@@ -7890,8 +8260,8 @@ Interpolate across gaps no longer than this; longer missing intervals are invisi
 | Required by parent schema | No |
 | Default | `0.1` |
 | UI unit label | seconds |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.swarm.playback.yawOffsetDegrees`
 
@@ -7903,8 +8273,8 @@ Clockwise presentation yaw independent of steering.
 | Required by parent schema | No |
 | Default | `0.0` |
 | UI unit label | degrees |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.swarm.playback.centerOnAnimal`
 
@@ -7946,8 +8316,8 @@ In continuation mode, retire a moth when its 3D distance from the current animal
 | Required by parent schema | No |
 | Default | `100.0` |
 | UI unit label | metres |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 UI `enabledWhen`: `{"property":"continueAfterTrack","oneOf":[true]}`. This governs the form, not removal of stored values.
 
@@ -7961,8 +8331,8 @@ Estimate outgoing velocity from approximately the final 0.1 s of each uninterrup
 | Required by parent schema | No |
 | Default | `0.1` |
 | UI unit label | seconds |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 UI `enabledWhen`: `{"property":"continueAfterTrack","oneOf":[true]}`. This governs the form, not removal of stored values.
 
@@ -7975,8 +8345,8 @@ Physical speed override for extrapolated incoming/outgoing lines; positive m/s, 
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 UI `enabledWhen`: `{"property":"continueAfterTrack","oneOf":[true]}`. This governs the form, not removal of stored values.
 
@@ -7990,8 +8360,8 @@ Seconds of straight-line incoming extrapolation before a segment's first sample.
 | Required by parent schema | No |
 | Default | `0.0` |
 | UI unit label | seconds |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 UI `enabledWhen`: `{"property":"continueAfterTrack","oneOf":[true]}`. This governs the form, not removal of stored values.
 
@@ -8004,8 +8374,8 @@ Physical scene scale: 1 terrain or 100 walking.
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.swarm.nearClipMetres`
 
@@ -8017,8 +8387,8 @@ Physical scene scale: 1 terrain or 100 walking.
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | metres |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.swarm.farClipMetres`
 
@@ -8030,8 +8400,8 @@ Maximum depth rendered by stimulus cameras, in metres. Sets the camera far plane
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | metres |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.swarm.useHeadingReference`
 
@@ -8121,8 +8491,8 @@ Optional agents per world-unit area (2D) or volume (3D). Used only when numberOf
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.swarm.spawnType`
 
@@ -8145,8 +8515,8 @@ Width and length of the initial square in scene units. In 3D this is also its he
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | scene units |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | `exclusiveMinimum` | `0` |
 
 ### `preStimulus.swarm.mu`
@@ -8159,8 +8529,8 @@ Mean/explicit yaw in degrees.
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | degrees |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":-180.0,"max":180.0,"step":1.0}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `preStimulus.swarm.kappa`
@@ -8172,8 +8542,8 @@ Dimensionless heading concentration: 0 uniform, 10 concentrated, 100000 aligned.
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":1000.0,"step":1.0}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `preStimulus.swarm.locustSpeed`
@@ -8186,8 +8556,8 @@ Generated mean speed in world units/s: cm/s in walking scenes, m/s on terrain. R
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | scene units / s |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":30.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `preStimulus.swarm.locustSpeedStdDev`
@@ -8201,7 +8571,7 @@ Generated speed standard deviation, not variance. Sampled once per agent; zero r
 | Default | `0.0` |
 | UI unit label | scene units / s |
 | `minimum` | `0` |
-| `maximum` | `3.40282347e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":10.0,"step":0.01}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"trajectoryFile","oneOf":[""]}`. This governs the form, not removal of stored values.
@@ -8217,7 +8587,7 @@ Generated agent speed in scene units/s. Takes precedence over locustSpeed and lo
 | Default | `null` |
 | UI unit label | scene units / s |
 | `minimum` | `0` |
-| `maximum` | `3.40282347e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":30.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"trajectoryFile","oneOf":[""]}`. This governs the form, not removal of stored values.
@@ -8233,7 +8603,7 @@ Generated speed standard deviation, not variance. Sampled once per agent; zero r
 | Default | `null` |
 | UI unit label | scene units / s |
 | `minimum` | `0` |
-| `maximum` | `3.40282347e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":10.0,"step":0.01}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"trajectoryFile","oneOf":[""]}`. This governs the form, not removal of stored values.
@@ -8249,7 +8619,7 @@ Legacy agent-speed spelling. Used only when agentSpeed and locustSpeed are omitt
 | Default | `null` |
 | UI unit label | scene units / s |
 | `minimum` | `0` |
-| `maximum` | `3.40282347e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":30.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"trajectoryFile","oneOf":[""]}`. This governs the form, not removal of stored values.
@@ -8313,8 +8683,8 @@ X component. Unity +X points right/east. Distances use scene units: metres on te
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.swarm.agentGroups[].spawnOffset.y`
 
@@ -8325,8 +8695,8 @@ Y component. Unity +Y points up. Distances use scene units: metres on terrain, c
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.swarm.agentGroups[].spawnOffset.z`
 
@@ -8337,8 +8707,8 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.swarm.agentGroups[].appearance`
 
@@ -8361,8 +8731,8 @@ Physical half extent of the generated arena. 2 gives +/-2 m, a 4 m span. Supplie
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | metres |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | `exclusiveMinimum` | `0` |
 | UI soft slider range | `{"min":0.1,"max":10.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
@@ -8411,8 +8781,8 @@ X component. Unity +X points right/east. Distances use scene units: metres on te
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.swarm.spawnCenter.y`
 
@@ -8423,8 +8793,8 @@ Y component. Unity +Y points up. Distances use scene units: metres on terrain, c
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.swarm.spawnCenter.z`
 
@@ -8435,8 +8805,8 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.swarm.spawnVolumeSize`
 
@@ -8458,8 +8828,8 @@ X component. Unity +X points right/east. Distances use scene units: metres on te
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.swarm.spawnVolumeSize.y`
 
@@ -8470,8 +8840,8 @@ Y component. Unity +Y points up. Distances use scene units: metres on terrain, c
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.swarm.spawnVolumeSize.z`
 
@@ -8482,8 +8852,8 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.swarm.muElevation`
 
@@ -8495,8 +8865,8 @@ Unity X pitch in degrees: negative tilts upward, positive downward; ignored in 2
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | degrees |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":-90.0,"max":90.0,"step":1.0}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"dimension","oneOf":["3D"]}`. This governs the form, not removal of stored values.
@@ -8510,8 +8880,8 @@ UI `visibleWhen`: `{"property":"dimension","oneOf":["3D"]}`. This governs the fo
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":1000.0,"step":1.0}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"dimension","oneOf":["3D"]}`. This governs the form, not removal of stored values.
@@ -8526,8 +8896,8 @@ Total vertical span of a 3D periodic arena. Applies when Wrap Y is enabled. An o
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | scene units |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | `exclusiveMinimum` | `0` |
 
 UI `visibleWhen`: `{"property":"dimension","oneOf":["3D"]}`. This governs the form, not removal of stored values.
@@ -8589,8 +8959,8 @@ Length along local +Z.
 | Required by parent schema | No |
 | Default | `0.0254` |
 | UI unit label | metres |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 UI `visibleWhen`: `{"property":"shape","oneOf":["Moth"]}`. This governs the form, not removal of stored values.
 
@@ -8604,8 +8974,8 @@ Physical diameter of the cigar-shaped moth body, in metres. 0.01 means 1 cm. Ind
 | Required by parent schema | No |
 | Default | `0.01` |
 | UI unit label | metres |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 UI `visibleWhen`: `{"property":"shape","oneOf":["Moth"]}`. This governs the form, not removal of stored values.
 
@@ -8619,8 +8989,8 @@ Total two-wing width.
 | Required by parent schema | No |
 | Default | `0.04` |
 | UI unit label | metres |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 UI `visibleWhen`: `{"property":"shape","oneOf":["Moth"]}`. This governs the form, not removal of stored values.
 
@@ -8633,8 +9003,8 @@ Flap cycles/s; zero gives a static pose.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `30.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":100.0,"step":1.0}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"shape","oneOf":["Moth"]}`. This governs the form, not removal of stored values.
@@ -8648,8 +9018,8 @@ Faint wing blur opacity, 0–1.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.25` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":1.0,"step":0.01}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"shape","oneOf":["Moth"]}`. This governs the form, not removal of stored values.
@@ -8686,8 +9056,8 @@ Legacy fields not consulted by trigger construction; use trigger fields.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.5` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.01,"max":5.0,"step":0.01}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"sizeMode","oneOf":["World"]}`. This governs the form, not removal of stored values.
@@ -8702,8 +9072,8 @@ Dot diameter, or nominal moth body length, in Angular mode; orientation still ch
 | Required by parent schema | No |
 | Default | `1.0` |
 | UI unit label | degrees |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.1,"max":10.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"sizeMode","oneOf":["Angular"]}`. This governs the form, not removal of stored values.
@@ -8792,8 +9162,8 @@ Legacy compatibility; unlit visual ignores PBR lighting.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.swarm.bogongVisual.smoothness`
 
@@ -8804,8 +9174,8 @@ Legacy compatibility; unlit visual ignores PBR lighting.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.25` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.swarm.bogongVisual.flickerFrequencyHz`
 
@@ -8816,8 +9186,8 @@ Whole-agent flicker separate from flap. Zero disables.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `preStimulus.swarm.bogongVisual.flickerDutyCycle`
 
@@ -8828,8 +9198,8 @@ Visible fraction, 0–1.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.5` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":1.0,"step":0.01}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `preStimulus.swarm.periodicBoundary`
@@ -8852,8 +9222,8 @@ Total periodic width along X in scene units. With a fixed agent count, a smaller
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | scene units |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | `exclusiveMinimum` | `0` |
 
 ### `preStimulus.swarm.boundaryLengthZ`
@@ -8866,8 +9236,8 @@ Total periodic length along Z in scene units. With a fixed agent count, a smalle
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | scene units |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | `exclusiveMinimum` | `0` |
 
 ### `preStimulus.swarm.animateOnMove`
@@ -8889,8 +9259,8 @@ cm/s planar translation; animate only strictly above threshold. Rotation alone d
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.5` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":5.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `enabledWhen`: `{"property":"animateOnMove","oneOf":[true]}`. This governs the form, not removal of stored values.
@@ -8978,8 +9348,27 @@ Model animation playback multiplier. 1 uses the model's authored timing; 0 freez
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `1.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
+
+### `stimulus.objects[].targetSizeMeters`
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number or null` |
+| Required by parent schema | No |
+| Default | `null` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
+| `exclusiveMinimum` | `0` |
+
+### `stimulus.objects[].enableCollider`
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `boolean` |
+| Required by parent schema | No |
+| Default | `false` |
 
 ### `stimulus.objects[].groundOnTerrain`
 
@@ -9000,6 +9389,18 @@ Add the measured per-rig heading to mu and rotate its spawn/boundary frame accor
 | Type | `boolean` |
 | Required by parent schema | No |
 | Default | `false` |
+
+### `stimulus.objects[].headingReferenceId`
+
+Named per-animal mean saved by headingReference.saveAs in an earlier block of this cycle. Empty uses the current experiment's result. Missing named references stop the run.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `string or null` |
+| Required by parent schema | No |
+| Default | `""` |
+
+UI `enabledWhen`: `{"property":"useHeadingReference","oneOf":[true]}`. This governs the form, not removal of stored values.
 
 ### `stimulus.objects[].type`
 
@@ -9031,8 +9432,8 @@ Cylinder dimensions in world units; controller applies fallback/minimum geometry
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.objects[].position.angle`
 
@@ -9043,8 +9444,8 @@ Polar angle in degrees. Zero points along Unity +Z/north; positive 90 points +X/
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.objects[].position.height`
 
@@ -9055,8 +9456,8 @@ Fraction of display width/height.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.objects[].position.x`
 
@@ -9067,8 +9468,8 @@ X component. Unity +X points right/east. Distances use scene units: metres on te
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.objects[].position.y`
 
@@ -9079,8 +9480,8 @@ Y component. Unity +Y points up. Distances use scene units: metres on terrain, c
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.objects[].position.z`
 
@@ -9091,8 +9492,8 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.objects[].material`
 
@@ -9290,8 +9691,8 @@ X component. Unity +X points right/east. Distances use scene units: metres on te
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.objects[].scale.y`
 
@@ -9302,8 +9703,8 @@ Y component. Unity +Y points up. Distances use scene units: metres on terrain, c
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.objects[].scale.z`
 
@@ -9314,8 +9715,8 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.objects[].rotation`
 
@@ -9337,8 +9738,8 @@ X component. Unity +X points right/east. Distances use scene units: metres on te
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.objects[].rotation.y`
 
@@ -9349,8 +9750,8 @@ Y component. Unity +Y points up. Distances use scene units: metres on terrain, c
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.objects[].rotation.z`
 
@@ -9361,8 +9762,8 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.objects[].flip`
 
@@ -9383,8 +9784,8 @@ cm/s on LocustMover/band movement components; example 2.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":100.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `stimulus.objects[].mu`
@@ -9397,8 +9798,8 @@ Mean/explicit yaw in degrees.
 | Required by parent schema | No |
 | Default | `0.0` |
 | UI unit label | degrees |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":-180.0,"max":180.0,"step":1.0}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `stimulus.objects[].visualAngleDegrees`
@@ -9411,8 +9812,8 @@ Angular size for prefabs with ScaleWithDistance; example 10.
 | Required by parent schema | No |
 | Default | `0.0` |
 | UI unit label | degrees |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.objects[].meanBlueA`
 
@@ -9423,8 +9824,8 @@ Blue-channel means for supported color-drift stimuli; normalized 0–1.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.objects[].meanBlueB`
 
@@ -9435,8 +9836,8 @@ Blue-channel means for supported color-drift stimuli; normalized 0–1.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.objects[].switchInterval`
 
@@ -9447,8 +9848,8 @@ Color switching period, seconds; set positive for switching.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.objects[].numberOfInstances`
 
@@ -9471,8 +9872,8 @@ Band spawn extent in world units; example 100 each.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.objects[].spawnLengthZ`
 
@@ -9483,8 +9884,8 @@ Band spawn extent in world units; example 100 each.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.objects[].gridType`
 
@@ -9506,8 +9907,8 @@ Dimensionless heading concentration: 0 uniform, 10 concentrated, 100000 aligned.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":1000.0,"step":1.0}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `stimulus.objects[].visibleOffDuration`
@@ -9519,8 +9920,8 @@ Band invisibility/visibility durations in seconds; example 0/10.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.objects[].visibleOnDuration`
 
@@ -9531,8 +9932,8 @@ Band invisibility/visibility durations in seconds; example 0/10.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.objects[].boundaryLengthZ`
 
@@ -9543,8 +9944,8 @@ Total periodic length along Z in scene units. With a fixed agent count, a smalle
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.objects[].boundaryLengthX`
 
@@ -9555,8 +9956,8 @@ Total periodic width along X in scene units. With a fixed agent count, a smaller
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.objects[].lockBoundaryWithAnimalPosition`
 
@@ -9597,8 +9998,8 @@ Band grid spacing parameter in world units; example 10.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.objects[].sectionLengthZ`
 
@@ -9609,8 +10010,8 @@ Band grid section dimensions; example 100 each.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.objects[].sectionLengthX`
 
@@ -9621,8 +10022,8 @@ Band grid section dimensions; example 100 each.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.objects[].rotationAngle`
 
@@ -9633,8 +10034,8 @@ Band layout rotation in degrees.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.sun`
 
@@ -9667,7 +10068,7 @@ Brightness of the directional sun. Zero gives no direct illumination.
 | Required by parent schema | No |
 | Default | `1.0` |
 | `minimum` | `0` |
-| `maximum` | `3.40282347e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.sun.color`
 
@@ -10009,8 +10410,8 @@ Number of texture repeats across this axis of the ground mesh. Leave blank for t
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `200` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | `exclusiveMinimum` | `0` |
 
 ### `stimulus.groundAppearance.tilingY`
@@ -10022,8 +10423,8 @@ Number of texture repeats across this axis of the ground mesh. Leave blank for t
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `200` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | `exclusiveMinimum` | `0` |
 
 ### `stimulus.initialHeadingSeed`
@@ -10061,8 +10462,8 @@ Scale of the spacing between ring copies. The periodic arena can wrap these copi
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | scene units |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.spacing`
 
@@ -10073,8 +10474,8 @@ Legacy alias, overridden by hexRadius.
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.mirrorSpawn`
 
@@ -10106,8 +10507,8 @@ Full X width of the tracked start area. Must fit inside the periodic X length wh
 | Required by parent schema | No |
 | Default | `100.0` |
 | UI unit label | scene units |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | `exclusiveMinimum` | `0` |
 
 ### `stimulus.mirrorSpawn.depth`
@@ -10120,8 +10521,8 @@ Full Z depth of the tracked start area. Must fit inside the periodic Z length wh
 | Required by parent schema | No |
 | Default | `100.0` |
 | UI unit label | scene units |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | `exclusiveMinimum` | `0` |
 
 ### `stimulus.avatarCopyOffsets`
@@ -10146,8 +10547,8 @@ X component. Unity +X points right/east. Distances use scene units: metres on te
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.avatarCopyOffsets[].y`
 
@@ -10158,8 +10559,8 @@ Y component. Unity +Y points up. Distances use scene units: metres on terrain, c
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.avatarCopyOffsets[].z`
 
@@ -10170,8 +10571,8 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.seamlessPeriodicView`
 
@@ -10370,9 +10771,54 @@ false: exact starting instant, then start+30 minutes, start+60 minutes, etc. Opt
 | Required by parent schema | No |
 | Default | `0.0` |
 | UI unit label | degrees |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":360.0,"step":1.0}`; display/edit convenience, not an extra runtime constraint. |
+
+### `stimulus.nightSky.skyEulerOffset`
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `object or null` |
+| Required by parent schema | No |
+| Default | `null` |
+| `additionalProperties` | `true` |
+
+### `stimulus.nightSky.skyEulerOffset.x`
+
+X component. Unity +X points right/east. Distances use scene units: metres on terrain, centimetres for walking.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number` |
+| Required by parent schema | No |
+| Default | `0.0` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
+
+### `stimulus.nightSky.skyEulerOffset.y`
+
+Y component. Unity +Y points up. Distances use scene units: metres on terrain, centimetres for walking.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number` |
+| Required by parent schema | No |
+| Default | `0.0` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
+
+### `stimulus.nightSky.skyEulerOffset.z`
+
+Z component. Unity +Z points forward/north. Distances use scene units: metres on terrain, centimetres for walking.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number` |
+| Required by parent schema | No |
+| Default | `0.0` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.nightSky.exposure`
 
@@ -10383,8 +10829,8 @@ false: exact starting instant, then start+30 minutes, start+60 minutes, etc. Opt
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `1.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.1,"max":5.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `stimulus.nightSky.faintDetailCutoff`
@@ -10396,8 +10842,8 @@ false: exact starting instant, then start+30 minutes, start+60 minutes, etc. Opt
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":1.0,"step":0.01}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `stimulus.nightSky.maskBelowHorizon`
@@ -10410,6 +10856,17 @@ true: black below zero altitude. False shows the whole celestial sphere. Scene g
 | Required by parent schema | No |
 | Default | `true` |
 
+### `stimulus.nightSky.horizonMaskDegrees`
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number` |
+| Required by parent schema | No |
+| Default | `0.0` |
+| UI unit label | degrees |
+| `minimum` | `-90` |
+| `maximum` | `90` |
+
 ### `stimulus.nightSky.imageWidth`
 
 4096; also accepts 2048 or 1024. Height is half width.
@@ -10420,6 +10877,58 @@ true: black below zero altitude. False shows the whole celestial sphere. Scene g
 | Required by parent schema | No |
 | Default | `4096` |
 | `enum` | `[1024,2048,4096]` |
+| `minimum` | `-2147483648` |
+| `maximum` | `2147483647` |
+
+### `stimulus.windSpeed`
+
+Nonnegative world units/s, independent of FicTrac position gain. Zero disables drift.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number` |
+| Required by parent schema | No |
+| Default | `0.0` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
+| UI soft slider range | `{"min":0.0,"max":20.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
+
+### `stimulus.windDirection`
+
+Degrees wind comes FROM: 0 from +Z, 90 from +X. Motion is opposite.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number` |
+| Required by parent schema | No |
+| Default | `0.0` |
+| UI unit label | degrees |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
+| UI soft slider range | `{"min":0.0,"max":360.0,"step":1.0}`; display/edit convenience, not an extra runtime constraint. |
+
+### `stimulus.aglHeight`
+
+Height above ground in world units. Zero disables height regulation. Examples: 10, 100, 1000.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number` |
+| Required by parent schema | No |
+| Default | `0.0` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
+| UI soft slider range | `{"min":0.0,"max":1000.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
+
+### `stimulus.groundLayerMask`
+
+Unity physics layer bitmask used to find terrain below the flying animal for altitude control. -1 includes every layer. Use a mask containing your ground/terrain layers; it is not a distance.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `integer` |
+| Required by parent schema | No |
+| Default | `1` |
 | `minimum` | `-2147483648` |
 | `maximum` | `2147483647` |
 
@@ -10443,8 +10952,8 @@ Forward autopilot speed in scene units per second: m/s on terrain, cm/s for walk
 | Required by parent schema | No |
 | Default | `10.0` |
 | UI unit label | scene units / s |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":30.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `enabledWhen`: `{"property":"autopilotEnabled","oneOf":[true]}`. This governs the form, not removal of stored values.
@@ -10554,8 +11063,8 @@ X component. Unity +X points right/east. Distances use scene units: metres on te
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.vrConfigs[].initialPosition.y`
 
@@ -10566,8 +11075,8 @@ Y component. Unity +Y points up. Distances use scene units: metres on terrain, c
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.vrConfigs[].initialPosition.z`
 
@@ -10578,8 +11087,8 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.vrConfigs[].initialRotation`
 
@@ -10601,8 +11110,8 @@ X component. Unity +X points right/east. Distances use scene units: metres on te
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.vrConfigs[].initialRotation.y`
 
@@ -10613,8 +11122,8 @@ Y component. Unity +Y points up. Distances use scene units: metres on terrain, c
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.vrConfigs[].initialRotation.z`
 
@@ -10625,8 +11134,8 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.vrConfigs[].watchIndex`
 
@@ -10649,8 +11158,8 @@ Use the animal’s measured translation to move its virtual rig. Orientation rem
 | Type | `number or boolean or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":5.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `stimulus.vrConfigs[].closedLoopOrientation`
@@ -10662,8 +11171,8 @@ Use the animal’s measured orientation to control virtual yaw. Position is cont
 | Type | `number or boolean or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":5.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `stimulus.closedLoopPosition`
@@ -10675,8 +11184,8 @@ Use the animal’s measured translation to move its virtual rig. Orientation rem
 | Type | `number or boolean or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":5.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `stimulus.closedLoopOrientation`
@@ -10688,8 +11197,8 @@ Use the animal’s measured orientation to control virtual yaw. Position is cont
 | Type | `number or boolean or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":5.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `stimulus.modelPath`
@@ -10701,6 +11210,16 @@ Optional embedded .glb model path relative to StreamingAssets. Overrides the bui
 | Type | `string or null` |
 | Required by parent schema | No |
 | Default | `""` |
+
+### `stimulus.targetSizeMeters`
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number or null` |
+| Required by parent schema | No |
+| Default | `null` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.modelAppearance`
 
@@ -10921,8 +11440,8 @@ Number of CSV distance units per metre. Use 1 for sanitized metre data and 1000 
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `1.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.playback.loop`
 
@@ -10944,8 +11463,8 @@ Playback time multiplier. 1 reproduces recorded timing; 2 runs twice as fast. Th
 | Required by parent schema | No |
 | Default | `1.0` |
 | UI unit label | × time |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":100.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `stimulus.playback.startTimeSeconds`
@@ -10958,8 +11477,8 @@ Shared clock offset.
 | Required by parent schema | No |
 | Default | `0.0` |
 | UI unit label | seconds |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.playback.maxGapSeconds`
 
@@ -10971,8 +11490,8 @@ Interpolate across gaps no longer than this; longer missing intervals are invisi
 | Required by parent schema | No |
 | Default | `0.1` |
 | UI unit label | seconds |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.playback.yawOffsetDegrees`
 
@@ -10984,8 +11503,8 @@ Clockwise presentation yaw independent of steering.
 | Required by parent schema | No |
 | Default | `0.0` |
 | UI unit label | degrees |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.playback.centerOnAnimal`
 
@@ -11027,8 +11546,8 @@ In continuation mode, retire a moth when its 3D distance from the current animal
 | Required by parent schema | No |
 | Default | `100.0` |
 | UI unit label | metres |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 UI `enabledWhen`: `{"property":"continueAfterTrack","oneOf":[true]}`. This governs the form, not removal of stored values.
 
@@ -11042,8 +11561,8 @@ Estimate outgoing velocity from approximately the final 0.1 s of each uninterrup
 | Required by parent schema | No |
 | Default | `0.1` |
 | UI unit label | seconds |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 UI `enabledWhen`: `{"property":"continueAfterTrack","oneOf":[true]}`. This governs the form, not removal of stored values.
 
@@ -11056,8 +11575,8 @@ Physical speed override for extrapolated incoming/outgoing lines; positive m/s, 
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 UI `enabledWhen`: `{"property":"continueAfterTrack","oneOf":[true]}`. This governs the form, not removal of stored values.
 
@@ -11071,8 +11590,8 @@ Seconds of straight-line incoming extrapolation before a segment's first sample.
 | Required by parent schema | No |
 | Default | `0.0` |
 | UI unit label | seconds |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 UI `enabledWhen`: `{"property":"continueAfterTrack","oneOf":[true]}`. This governs the form, not removal of stored values.
 
@@ -11085,8 +11604,8 @@ Physical scene scale: 1 terrain or 100 walking.
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.nearClipMetres`
 
@@ -11098,8 +11617,8 @@ Physical scene scale: 1 terrain or 100 walking.
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | metres |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.farClipMetres`
 
@@ -11111,8 +11630,8 @@ Maximum depth rendered by stimulus cameras, in metres. Sets the camera far plane
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | metres |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.useHeadingReference`
 
@@ -11202,8 +11721,8 @@ Optional agents per world-unit area (2D) or volume (3D). Used only when numberOf
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.spawnType`
 
@@ -11226,8 +11745,8 @@ Width and length of the initial square in scene units. In 3D this is also its he
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | scene units |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | `exclusiveMinimum` | `0` |
 
 ### `stimulus.mu`
@@ -11240,8 +11759,8 @@ Mean/explicit yaw in degrees.
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | degrees |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":-180.0,"max":180.0,"step":1.0}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `stimulus.kappa`
@@ -11253,8 +11772,8 @@ Dimensionless heading concentration: 0 uniform, 10 concentrated, 100000 aligned.
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":1000.0,"step":1.0}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `stimulus.locustSpeed`
@@ -11267,8 +11786,8 @@ Generated mean speed in world units/s: cm/s in walking scenes, m/s on terrain. R
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | scene units / s |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":30.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `stimulus.locustSpeedStdDev`
@@ -11282,7 +11801,7 @@ Generated speed standard deviation, not variance. Sampled once per agent; zero r
 | Default | `0.0` |
 | UI unit label | scene units / s |
 | `minimum` | `0` |
-| `maximum` | `3.40282347e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":10.0,"step":0.01}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"trajectoryFile","oneOf":[""]}`. This governs the form, not removal of stored values.
@@ -11298,7 +11817,7 @@ Generated agent speed in scene units/s. Takes precedence over locustSpeed and lo
 | Default | `null` |
 | UI unit label | scene units / s |
 | `minimum` | `0` |
-| `maximum` | `3.40282347e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":30.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"trajectoryFile","oneOf":[""]}`. This governs the form, not removal of stored values.
@@ -11314,7 +11833,7 @@ Generated speed standard deviation, not variance. Sampled once per agent; zero r
 | Default | `null` |
 | UI unit label | scene units / s |
 | `minimum` | `0` |
-| `maximum` | `3.40282347e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":10.0,"step":0.01}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"trajectoryFile","oneOf":[""]}`. This governs the form, not removal of stored values.
@@ -11330,7 +11849,7 @@ Legacy agent-speed spelling. Used only when agentSpeed and locustSpeed are omitt
 | Default | `null` |
 | UI unit label | scene units / s |
 | `minimum` | `0` |
-| `maximum` | `3.40282347e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":30.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"trajectoryFile","oneOf":[""]}`. This governs the form, not removal of stored values.
@@ -11394,8 +11913,8 @@ X component. Unity +X points right/east. Distances use scene units: metres on te
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.agentGroups[].spawnOffset.y`
 
@@ -11406,8 +11925,8 @@ Y component. Unity +Y points up. Distances use scene units: metres on terrain, c
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.agentGroups[].spawnOffset.z`
 
@@ -11418,8 +11937,8 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.agentGroups[].appearance`
 
@@ -11442,8 +11961,8 @@ Physical half extent of the generated arena. 2 gives +/-2 m, a 4 m span. Supplie
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | metres |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | `exclusiveMinimum` | `0` |
 | UI soft slider range | `{"min":0.1,"max":10.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
@@ -11492,8 +12011,8 @@ X component. Unity +X points right/east. Distances use scene units: metres on te
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.spawnCenter.y`
 
@@ -11504,8 +12023,8 @@ Y component. Unity +Y points up. Distances use scene units: metres on terrain, c
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.spawnCenter.z`
 
@@ -11516,8 +12035,8 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.spawnVolumeSize`
 
@@ -11539,8 +12058,8 @@ X component. Unity +X points right/east. Distances use scene units: metres on te
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.spawnVolumeSize.y`
 
@@ -11551,8 +12070,8 @@ Y component. Unity +Y points up. Distances use scene units: metres on terrain, c
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.spawnVolumeSize.z`
 
@@ -11563,8 +12082,8 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.muElevation`
 
@@ -11576,8 +12095,8 @@ Unity X pitch in degrees: negative tilts upward, positive downward; ignored in 2
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | degrees |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":-90.0,"max":90.0,"step":1.0}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"dimension","oneOf":["3D"]}`. This governs the form, not removal of stored values.
@@ -11591,8 +12110,8 @@ UI `visibleWhen`: `{"property":"dimension","oneOf":["3D"]}`. This governs the fo
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":1000.0,"step":1.0}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"dimension","oneOf":["3D"]}`. This governs the form, not removal of stored values.
@@ -11607,8 +12126,8 @@ Total vertical span of a 3D periodic arena. Applies when Wrap Y is enabled. An o
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | scene units |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | `exclusiveMinimum` | `0` |
 
 UI `visibleWhen`: `{"property":"dimension","oneOf":["3D"]}`. This governs the form, not removal of stored values.
@@ -11670,8 +12189,8 @@ Length along local +Z.
 | Required by parent schema | No |
 | Default | `0.0254` |
 | UI unit label | metres |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 UI `visibleWhen`: `{"property":"shape","oneOf":["Moth"]}`. This governs the form, not removal of stored values.
 
@@ -11685,8 +12204,8 @@ Physical diameter of the cigar-shaped moth body, in metres. 0.01 means 1 cm. Ind
 | Required by parent schema | No |
 | Default | `0.01` |
 | UI unit label | metres |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 UI `visibleWhen`: `{"property":"shape","oneOf":["Moth"]}`. This governs the form, not removal of stored values.
 
@@ -11700,8 +12219,8 @@ Total two-wing width.
 | Required by parent schema | No |
 | Default | `0.04` |
 | UI unit label | metres |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 UI `visibleWhen`: `{"property":"shape","oneOf":["Moth"]}`. This governs the form, not removal of stored values.
 
@@ -11714,8 +12233,8 @@ Flap cycles/s; zero gives a static pose.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `30.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":100.0,"step":1.0}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"shape","oneOf":["Moth"]}`. This governs the form, not removal of stored values.
@@ -11729,8 +12248,8 @@ Faint wing blur opacity, 0–1.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.25` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":1.0,"step":0.01}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"shape","oneOf":["Moth"]}`. This governs the form, not removal of stored values.
@@ -11767,8 +12286,8 @@ Legacy fields not consulted by trigger construction; use trigger fields.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.5` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.01,"max":5.0,"step":0.01}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"sizeMode","oneOf":["World"]}`. This governs the form, not removal of stored values.
@@ -11783,8 +12302,8 @@ Dot diameter, or nominal moth body length, in Angular mode; orientation still ch
 | Required by parent schema | No |
 | Default | `1.0` |
 | UI unit label | degrees |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.1,"max":10.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"sizeMode","oneOf":["Angular"]}`. This governs the form, not removal of stored values.
@@ -11873,8 +12392,8 @@ Legacy compatibility; unlit visual ignores PBR lighting.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.bogongVisual.smoothness`
 
@@ -11885,8 +12404,8 @@ Legacy compatibility; unlit visual ignores PBR lighting.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.25` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.bogongVisual.flickerFrequencyHz`
 
@@ -11897,8 +12416,8 @@ Whole-agent flicker separate from flap. Zero disables.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.bogongVisual.flickerDutyCycle`
 
@@ -11909,8 +12428,8 @@ Visible fraction, 0–1.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.5` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":1.0,"step":0.01}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `stimulus.periodicBoundary`
@@ -11933,8 +12452,8 @@ Total periodic width along X in scene units. With a fixed agent count, a smaller
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | scene units |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | `exclusiveMinimum` | `0` |
 
 ### `stimulus.boundaryLengthZ`
@@ -11947,8 +12466,8 @@ Total periodic length along Z in scene units. With a fixed agent count, a smalle
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | scene units |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | `exclusiveMinimum` | `0` |
 
 ### `stimulus.animateOnMove`
@@ -11970,8 +12489,8 @@ cm/s planar translation; animate only strictly above threshold. Rotation alone d
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.5` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":5.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `enabledWhen`: `{"property":"animateOnMove","oneOf":[true]}`. This governs the form, not removal of stored values.
@@ -11998,8 +12517,8 @@ X component. Unity +X points right/east. Distances use scene units: metres on te
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.initialPosition.y`
 
@@ -12010,8 +12529,8 @@ Y component. Unity +Y points up. Distances use scene units: metres on terrain, c
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.initialPosition.z`
 
@@ -12022,8 +12541,8 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.initialRotation`
 
@@ -12047,8 +12566,8 @@ X component. Unity +X points right/east. Distances use scene units: metres on te
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.initialRotation.y`
 
@@ -12059,8 +12578,8 @@ Y component. Unity +Y points up. Distances use scene units: metres on terrain, c
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.initialRotation.z`
 
@@ -12071,8 +12590,32 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
+
+### `stimulus.nearClipPlane`
+
+Optional rig camera near clip plane override (e.g. 0.05 m on continental terrains).
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number or null` |
+| Required by parent schema | No |
+| Default | No default emitted at this path. |
+| UI unit label | scene units |
+| `exclusiveMinimum` | `0` |
+
+### `stimulus.farClipPlane`
+
+Optional rig camera far clip plane override (e.g. 65000 m on continental terrains).
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number or null` |
+| Required by parent schema | No |
+| Default | No default emitted at this path. |
+| UI unit label | scene units |
+| `exclusiveMinimum` | `0` |
 
 ### `stimulus.panoramaRotationDegrees`
 
@@ -12640,6 +13183,16 @@ Optional embedded .glb model path relative to StreamingAssets. Overrides the bui
 | Required by parent schema | No |
 | Default | `""` |
 
+### `stimulus.swarm.targetSizeMeters`
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number or null` |
+| Required by parent schema | No |
+| Default | `null` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
+
 ### `stimulus.swarm.modelAppearance`
 
 | Contract | Emitted value |
@@ -12859,8 +13412,8 @@ Number of CSV distance units per metre. Use 1 for sanitized metre data and 1000 
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `1.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.swarm.playback.loop`
 
@@ -12882,8 +13435,8 @@ Playback time multiplier. 1 reproduces recorded timing; 2 runs twice as fast. Th
 | Required by parent schema | No |
 | Default | `1.0` |
 | UI unit label | × time |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":100.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `stimulus.swarm.playback.startTimeSeconds`
@@ -12896,8 +13449,8 @@ Shared clock offset.
 | Required by parent schema | No |
 | Default | `0.0` |
 | UI unit label | seconds |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.swarm.playback.maxGapSeconds`
 
@@ -12909,8 +13462,8 @@ Interpolate across gaps no longer than this; longer missing intervals are invisi
 | Required by parent schema | No |
 | Default | `0.1` |
 | UI unit label | seconds |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.swarm.playback.yawOffsetDegrees`
 
@@ -12922,8 +13475,8 @@ Clockwise presentation yaw independent of steering.
 | Required by parent schema | No |
 | Default | `0.0` |
 | UI unit label | degrees |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.swarm.playback.centerOnAnimal`
 
@@ -12965,8 +13518,8 @@ In continuation mode, retire a moth when its 3D distance from the current animal
 | Required by parent schema | No |
 | Default | `100.0` |
 | UI unit label | metres |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 UI `enabledWhen`: `{"property":"continueAfterTrack","oneOf":[true]}`. This governs the form, not removal of stored values.
 
@@ -12980,8 +13533,8 @@ Estimate outgoing velocity from approximately the final 0.1 s of each uninterrup
 | Required by parent schema | No |
 | Default | `0.1` |
 | UI unit label | seconds |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 UI `enabledWhen`: `{"property":"continueAfterTrack","oneOf":[true]}`. This governs the form, not removal of stored values.
 
@@ -12994,8 +13547,8 @@ Physical speed override for extrapolated incoming/outgoing lines; positive m/s, 
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 UI `enabledWhen`: `{"property":"continueAfterTrack","oneOf":[true]}`. This governs the form, not removal of stored values.
 
@@ -13009,8 +13562,8 @@ Seconds of straight-line incoming extrapolation before a segment's first sample.
 | Required by parent schema | No |
 | Default | `0.0` |
 | UI unit label | seconds |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 UI `enabledWhen`: `{"property":"continueAfterTrack","oneOf":[true]}`. This governs the form, not removal of stored values.
 
@@ -13023,8 +13576,8 @@ Physical scene scale: 1 terrain or 100 walking.
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.swarm.nearClipMetres`
 
@@ -13036,8 +13589,8 @@ Physical scene scale: 1 terrain or 100 walking.
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | metres |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.swarm.farClipMetres`
 
@@ -13049,8 +13602,8 @@ Maximum depth rendered by stimulus cameras, in metres. Sets the camera far plane
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | metres |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.swarm.useHeadingReference`
 
@@ -13140,8 +13693,8 @@ Optional agents per world-unit area (2D) or volume (3D). Used only when numberOf
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.swarm.spawnType`
 
@@ -13164,8 +13717,8 @@ Width and length of the initial square in scene units. In 3D this is also its he
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | scene units |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | `exclusiveMinimum` | `0` |
 
 ### `stimulus.swarm.mu`
@@ -13178,8 +13731,8 @@ Mean/explicit yaw in degrees.
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | degrees |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":-180.0,"max":180.0,"step":1.0}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `stimulus.swarm.kappa`
@@ -13191,8 +13744,8 @@ Dimensionless heading concentration: 0 uniform, 10 concentrated, 100000 aligned.
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":1000.0,"step":1.0}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `stimulus.swarm.locustSpeed`
@@ -13205,8 +13758,8 @@ Generated mean speed in world units/s: cm/s in walking scenes, m/s on terrain. R
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | scene units / s |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":30.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `stimulus.swarm.locustSpeedStdDev`
@@ -13220,7 +13773,7 @@ Generated speed standard deviation, not variance. Sampled once per agent; zero r
 | Default | `0.0` |
 | UI unit label | scene units / s |
 | `minimum` | `0` |
-| `maximum` | `3.40282347e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":10.0,"step":0.01}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"trajectoryFile","oneOf":[""]}`. This governs the form, not removal of stored values.
@@ -13236,7 +13789,7 @@ Generated agent speed in scene units/s. Takes precedence over locustSpeed and lo
 | Default | `null` |
 | UI unit label | scene units / s |
 | `minimum` | `0` |
-| `maximum` | `3.40282347e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":30.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"trajectoryFile","oneOf":[""]}`. This governs the form, not removal of stored values.
@@ -13252,7 +13805,7 @@ Generated speed standard deviation, not variance. Sampled once per agent; zero r
 | Default | `null` |
 | UI unit label | scene units / s |
 | `minimum` | `0` |
-| `maximum` | `3.40282347e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":10.0,"step":0.01}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"trajectoryFile","oneOf":[""]}`. This governs the form, not removal of stored values.
@@ -13268,7 +13821,7 @@ Legacy agent-speed spelling. Used only when agentSpeed and locustSpeed are omitt
 | Default | `null` |
 | UI unit label | scene units / s |
 | `minimum` | `0` |
-| `maximum` | `3.40282347e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":30.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"trajectoryFile","oneOf":[""]}`. This governs the form, not removal of stored values.
@@ -13332,8 +13885,8 @@ X component. Unity +X points right/east. Distances use scene units: metres on te
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.swarm.agentGroups[].spawnOffset.y`
 
@@ -13344,8 +13897,8 @@ Y component. Unity +Y points up. Distances use scene units: metres on terrain, c
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.swarm.agentGroups[].spawnOffset.z`
 
@@ -13356,8 +13909,8 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.swarm.agentGroups[].appearance`
 
@@ -13380,8 +13933,8 @@ Physical half extent of the generated arena. 2 gives +/-2 m, a 4 m span. Supplie
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | metres |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | `exclusiveMinimum` | `0` |
 | UI soft slider range | `{"min":0.1,"max":10.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
@@ -13430,8 +13983,8 @@ X component. Unity +X points right/east. Distances use scene units: metres on te
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.swarm.spawnCenter.y`
 
@@ -13442,8 +13995,8 @@ Y component. Unity +Y points up. Distances use scene units: metres on terrain, c
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.swarm.spawnCenter.z`
 
@@ -13454,8 +14007,8 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.swarm.spawnVolumeSize`
 
@@ -13477,8 +14030,8 @@ X component. Unity +X points right/east. Distances use scene units: metres on te
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.swarm.spawnVolumeSize.y`
 
@@ -13489,8 +14042,8 @@ Y component. Unity +Y points up. Distances use scene units: metres on terrain, c
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.swarm.spawnVolumeSize.z`
 
@@ -13501,8 +14054,8 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.swarm.muElevation`
 
@@ -13514,8 +14067,8 @@ Unity X pitch in degrees: negative tilts upward, positive downward; ignored in 2
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | degrees |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":-90.0,"max":90.0,"step":1.0}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"dimension","oneOf":["3D"]}`. This governs the form, not removal of stored values.
@@ -13529,8 +14082,8 @@ UI `visibleWhen`: `{"property":"dimension","oneOf":["3D"]}`. This governs the fo
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":1000.0,"step":1.0}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"dimension","oneOf":["3D"]}`. This governs the form, not removal of stored values.
@@ -13545,8 +14098,8 @@ Total vertical span of a 3D periodic arena. Applies when Wrap Y is enabled. An o
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | scene units |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | `exclusiveMinimum` | `0` |
 
 UI `visibleWhen`: `{"property":"dimension","oneOf":["3D"]}`. This governs the form, not removal of stored values.
@@ -13608,8 +14161,8 @@ Length along local +Z.
 | Required by parent schema | No |
 | Default | `0.0254` |
 | UI unit label | metres |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 UI `visibleWhen`: `{"property":"shape","oneOf":["Moth"]}`. This governs the form, not removal of stored values.
 
@@ -13623,8 +14176,8 @@ Physical diameter of the cigar-shaped moth body, in metres. 0.01 means 1 cm. Ind
 | Required by parent schema | No |
 | Default | `0.01` |
 | UI unit label | metres |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 UI `visibleWhen`: `{"property":"shape","oneOf":["Moth"]}`. This governs the form, not removal of stored values.
 
@@ -13638,8 +14191,8 @@ Total two-wing width.
 | Required by parent schema | No |
 | Default | `0.04` |
 | UI unit label | metres |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 UI `visibleWhen`: `{"property":"shape","oneOf":["Moth"]}`. This governs the form, not removal of stored values.
 
@@ -13652,8 +14205,8 @@ Flap cycles/s; zero gives a static pose.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `30.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":100.0,"step":1.0}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"shape","oneOf":["Moth"]}`. This governs the form, not removal of stored values.
@@ -13667,8 +14220,8 @@ Faint wing blur opacity, 0–1.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.25` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":1.0,"step":0.01}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"shape","oneOf":["Moth"]}`. This governs the form, not removal of stored values.
@@ -13705,8 +14258,8 @@ Legacy fields not consulted by trigger construction; use trigger fields.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.5` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.01,"max":5.0,"step":0.01}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"sizeMode","oneOf":["World"]}`. This governs the form, not removal of stored values.
@@ -13721,8 +14274,8 @@ Dot diameter, or nominal moth body length, in Angular mode; orientation still ch
 | Required by parent schema | No |
 | Default | `1.0` |
 | UI unit label | degrees |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.1,"max":10.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"sizeMode","oneOf":["Angular"]}`. This governs the form, not removal of stored values.
@@ -13811,8 +14364,8 @@ Legacy compatibility; unlit visual ignores PBR lighting.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.swarm.bogongVisual.smoothness`
 
@@ -13823,8 +14376,8 @@ Legacy compatibility; unlit visual ignores PBR lighting.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.25` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.swarm.bogongVisual.flickerFrequencyHz`
 
@@ -13835,8 +14388,8 @@ Whole-agent flicker separate from flap. Zero disables.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `stimulus.swarm.bogongVisual.flickerDutyCycle`
 
@@ -13847,8 +14400,8 @@ Visible fraction, 0–1.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.5` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":1.0,"step":0.01}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `stimulus.swarm.periodicBoundary`
@@ -13871,8 +14424,8 @@ Total periodic width along X in scene units. With a fixed agent count, a smaller
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | scene units |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | `exclusiveMinimum` | `0` |
 
 ### `stimulus.swarm.boundaryLengthZ`
@@ -13885,8 +14438,8 @@ Total periodic length along Z in scene units. With a fixed agent count, a smalle
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | scene units |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | `exclusiveMinimum` | `0` |
 
 ### `stimulus.swarm.animateOnMove`
@@ -13908,8 +14461,8 @@ cm/s planar translation; animate only strictly above threshold. Rotation alone d
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.5` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":5.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `enabledWhen`: `{"property":"animateOnMove","oneOf":[true]}`. This governs the form, not removal of stored values.
@@ -13997,8 +14550,27 @@ Model animation playback multiplier. 1 uses the model's authored timing; 0 freez
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `1.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
+
+### `postStimulus.objects[].targetSizeMeters`
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number or null` |
+| Required by parent schema | No |
+| Default | `null` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
+| `exclusiveMinimum` | `0` |
+
+### `postStimulus.objects[].enableCollider`
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `boolean` |
+| Required by parent schema | No |
+| Default | `false` |
 
 ### `postStimulus.objects[].groundOnTerrain`
 
@@ -14019,6 +14591,18 @@ Add the measured per-rig heading to mu and rotate its spawn/boundary frame accor
 | Type | `boolean` |
 | Required by parent schema | No |
 | Default | `false` |
+
+### `postStimulus.objects[].headingReferenceId`
+
+Named per-animal mean saved by headingReference.saveAs in an earlier block of this cycle. Empty uses the current experiment's result. Missing named references stop the run.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `string or null` |
+| Required by parent schema | No |
+| Default | `""` |
+
+UI `enabledWhen`: `{"property":"useHeadingReference","oneOf":[true]}`. This governs the form, not removal of stored values.
 
 ### `postStimulus.objects[].type`
 
@@ -14050,8 +14634,8 @@ Cylinder dimensions in world units; controller applies fallback/minimum geometry
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.objects[].position.angle`
 
@@ -14062,8 +14646,8 @@ Polar angle in degrees. Zero points along Unity +Z/north; positive 90 points +X/
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.objects[].position.height`
 
@@ -14074,8 +14658,8 @@ Fraction of display width/height.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.objects[].position.x`
 
@@ -14086,8 +14670,8 @@ X component. Unity +X points right/east. Distances use scene units: metres on te
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.objects[].position.y`
 
@@ -14098,8 +14682,8 @@ Y component. Unity +Y points up. Distances use scene units: metres on terrain, c
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.objects[].position.z`
 
@@ -14110,8 +14694,8 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.objects[].material`
 
@@ -14309,8 +14893,8 @@ X component. Unity +X points right/east. Distances use scene units: metres on te
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.objects[].scale.y`
 
@@ -14321,8 +14905,8 @@ Y component. Unity +Y points up. Distances use scene units: metres on terrain, c
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.objects[].scale.z`
 
@@ -14333,8 +14917,8 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.objects[].rotation`
 
@@ -14356,8 +14940,8 @@ X component. Unity +X points right/east. Distances use scene units: metres on te
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.objects[].rotation.y`
 
@@ -14368,8 +14952,8 @@ Y component. Unity +Y points up. Distances use scene units: metres on terrain, c
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.objects[].rotation.z`
 
@@ -14380,8 +14964,8 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.objects[].flip`
 
@@ -14402,8 +14986,8 @@ cm/s on LocustMover/band movement components; example 2.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":100.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `postStimulus.objects[].mu`
@@ -14416,8 +15000,8 @@ Mean/explicit yaw in degrees.
 | Required by parent schema | No |
 | Default | `0.0` |
 | UI unit label | degrees |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":-180.0,"max":180.0,"step":1.0}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `postStimulus.objects[].visualAngleDegrees`
@@ -14430,8 +15014,8 @@ Angular size for prefabs with ScaleWithDistance; example 10.
 | Required by parent schema | No |
 | Default | `0.0` |
 | UI unit label | degrees |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.objects[].meanBlueA`
 
@@ -14442,8 +15026,8 @@ Blue-channel means for supported color-drift stimuli; normalized 0–1.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.objects[].meanBlueB`
 
@@ -14454,8 +15038,8 @@ Blue-channel means for supported color-drift stimuli; normalized 0–1.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.objects[].switchInterval`
 
@@ -14466,8 +15050,8 @@ Color switching period, seconds; set positive for switching.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.objects[].numberOfInstances`
 
@@ -14490,8 +15074,8 @@ Band spawn extent in world units; example 100 each.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.objects[].spawnLengthZ`
 
@@ -14502,8 +15086,8 @@ Band spawn extent in world units; example 100 each.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.objects[].gridType`
 
@@ -14525,8 +15109,8 @@ Dimensionless heading concentration: 0 uniform, 10 concentrated, 100000 aligned.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":1000.0,"step":1.0}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `postStimulus.objects[].visibleOffDuration`
@@ -14538,8 +15122,8 @@ Band invisibility/visibility durations in seconds; example 0/10.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.objects[].visibleOnDuration`
 
@@ -14550,8 +15134,8 @@ Band invisibility/visibility durations in seconds; example 0/10.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.objects[].boundaryLengthZ`
 
@@ -14562,8 +15146,8 @@ Total periodic length along Z in scene units. With a fixed agent count, a smalle
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.objects[].boundaryLengthX`
 
@@ -14574,8 +15158,8 @@ Total periodic width along X in scene units. With a fixed agent count, a smaller
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.objects[].lockBoundaryWithAnimalPosition`
 
@@ -14616,8 +15200,8 @@ Band grid spacing parameter in world units; example 10.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.objects[].sectionLengthZ`
 
@@ -14628,8 +15212,8 @@ Band grid section dimensions; example 100 each.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.objects[].sectionLengthX`
 
@@ -14640,8 +15224,8 @@ Band grid section dimensions; example 100 each.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.objects[].rotationAngle`
 
@@ -14652,8 +15236,8 @@ Band layout rotation in degrees.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.sun`
 
@@ -14686,7 +15270,7 @@ Brightness of the directional sun. Zero gives no direct illumination.
 | Required by parent schema | No |
 | Default | `1.0` |
 | `minimum` | `0` |
-| `maximum` | `3.40282347e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.sun.color`
 
@@ -15028,8 +15612,8 @@ Number of texture repeats across this axis of the ground mesh. Leave blank for t
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `200` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | `exclusiveMinimum` | `0` |
 
 ### `postStimulus.groundAppearance.tilingY`
@@ -15041,8 +15625,8 @@ Number of texture repeats across this axis of the ground mesh. Leave blank for t
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `200` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | `exclusiveMinimum` | `0` |
 
 ### `postStimulus.initialHeadingSeed`
@@ -15080,8 +15664,8 @@ Scale of the spacing between ring copies. The periodic arena can wrap these copi
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | scene units |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.spacing`
 
@@ -15092,8 +15676,8 @@ Legacy alias, overridden by hexRadius.
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.mirrorSpawn`
 
@@ -15125,8 +15709,8 @@ Full X width of the tracked start area. Must fit inside the periodic X length wh
 | Required by parent schema | No |
 | Default | `100.0` |
 | UI unit label | scene units |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | `exclusiveMinimum` | `0` |
 
 ### `postStimulus.mirrorSpawn.depth`
@@ -15139,8 +15723,8 @@ Full Z depth of the tracked start area. Must fit inside the periodic Z length wh
 | Required by parent schema | No |
 | Default | `100.0` |
 | UI unit label | scene units |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | `exclusiveMinimum` | `0` |
 
 ### `postStimulus.avatarCopyOffsets`
@@ -15165,8 +15749,8 @@ X component. Unity +X points right/east. Distances use scene units: metres on te
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.avatarCopyOffsets[].y`
 
@@ -15177,8 +15761,8 @@ Y component. Unity +Y points up. Distances use scene units: metres on terrain, c
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.avatarCopyOffsets[].z`
 
@@ -15189,8 +15773,8 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.seamlessPeriodicView`
 
@@ -15389,9 +15973,54 @@ false: exact starting instant, then start+30 minutes, start+60 minutes, etc. Opt
 | Required by parent schema | No |
 | Default | `0.0` |
 | UI unit label | degrees |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":360.0,"step":1.0}`; display/edit convenience, not an extra runtime constraint. |
+
+### `postStimulus.nightSky.skyEulerOffset`
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `object or null` |
+| Required by parent schema | No |
+| Default | `null` |
+| `additionalProperties` | `true` |
+
+### `postStimulus.nightSky.skyEulerOffset.x`
+
+X component. Unity +X points right/east. Distances use scene units: metres on terrain, centimetres for walking.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number` |
+| Required by parent schema | No |
+| Default | `0.0` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
+
+### `postStimulus.nightSky.skyEulerOffset.y`
+
+Y component. Unity +Y points up. Distances use scene units: metres on terrain, centimetres for walking.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number` |
+| Required by parent schema | No |
+| Default | `0.0` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
+
+### `postStimulus.nightSky.skyEulerOffset.z`
+
+Z component. Unity +Z points forward/north. Distances use scene units: metres on terrain, centimetres for walking.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number` |
+| Required by parent schema | No |
+| Default | `0.0` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.nightSky.exposure`
 
@@ -15402,8 +16031,8 @@ false: exact starting instant, then start+30 minutes, start+60 minutes, etc. Opt
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `1.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.1,"max":5.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `postStimulus.nightSky.faintDetailCutoff`
@@ -15415,8 +16044,8 @@ false: exact starting instant, then start+30 minutes, start+60 minutes, etc. Opt
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":1.0,"step":0.01}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `postStimulus.nightSky.maskBelowHorizon`
@@ -15429,6 +16058,17 @@ true: black below zero altitude. False shows the whole celestial sphere. Scene g
 | Required by parent schema | No |
 | Default | `true` |
 
+### `postStimulus.nightSky.horizonMaskDegrees`
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number` |
+| Required by parent schema | No |
+| Default | `0.0` |
+| UI unit label | degrees |
+| `minimum` | `-90` |
+| `maximum` | `90` |
+
 ### `postStimulus.nightSky.imageWidth`
 
 4096; also accepts 2048 or 1024. Height is half width.
@@ -15439,6 +16079,58 @@ true: black below zero altitude. False shows the whole celestial sphere. Scene g
 | Required by parent schema | No |
 | Default | `4096` |
 | `enum` | `[1024,2048,4096]` |
+| `minimum` | `-2147483648` |
+| `maximum` | `2147483647` |
+
+### `postStimulus.windSpeed`
+
+Nonnegative world units/s, independent of FicTrac position gain. Zero disables drift.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number` |
+| Required by parent schema | No |
+| Default | `0.0` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
+| UI soft slider range | `{"min":0.0,"max":20.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
+
+### `postStimulus.windDirection`
+
+Degrees wind comes FROM: 0 from +Z, 90 from +X. Motion is opposite.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number` |
+| Required by parent schema | No |
+| Default | `0.0` |
+| UI unit label | degrees |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
+| UI soft slider range | `{"min":0.0,"max":360.0,"step":1.0}`; display/edit convenience, not an extra runtime constraint. |
+
+### `postStimulus.aglHeight`
+
+Height above ground in world units. Zero disables height regulation. Examples: 10, 100, 1000.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number` |
+| Required by parent schema | No |
+| Default | `0.0` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
+| UI soft slider range | `{"min":0.0,"max":1000.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
+
+### `postStimulus.groundLayerMask`
+
+Unity physics layer bitmask used to find terrain below the flying animal for altitude control. -1 includes every layer. Use a mask containing your ground/terrain layers; it is not a distance.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `integer` |
+| Required by parent schema | No |
+| Default | `1` |
 | `minimum` | `-2147483648` |
 | `maximum` | `2147483647` |
 
@@ -15462,8 +16154,8 @@ Forward autopilot speed in scene units per second: m/s on terrain, cm/s for walk
 | Required by parent schema | No |
 | Default | `10.0` |
 | UI unit label | scene units / s |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":30.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `enabledWhen`: `{"property":"autopilotEnabled","oneOf":[true]}`. This governs the form, not removal of stored values.
@@ -15573,8 +16265,8 @@ X component. Unity +X points right/east. Distances use scene units: metres on te
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.vrConfigs[].initialPosition.y`
 
@@ -15585,8 +16277,8 @@ Y component. Unity +Y points up. Distances use scene units: metres on terrain, c
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.vrConfigs[].initialPosition.z`
 
@@ -15597,8 +16289,8 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.vrConfigs[].initialRotation`
 
@@ -15620,8 +16312,8 @@ X component. Unity +X points right/east. Distances use scene units: metres on te
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.vrConfigs[].initialRotation.y`
 
@@ -15632,8 +16324,8 @@ Y component. Unity +Y points up. Distances use scene units: metres on terrain, c
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.vrConfigs[].initialRotation.z`
 
@@ -15644,8 +16336,8 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.vrConfigs[].watchIndex`
 
@@ -15668,8 +16360,8 @@ Use the animal’s measured translation to move its virtual rig. Orientation rem
 | Type | `number or boolean or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":5.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `postStimulus.vrConfigs[].closedLoopOrientation`
@@ -15681,8 +16373,8 @@ Use the animal’s measured orientation to control virtual yaw. Position is cont
 | Type | `number or boolean or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":5.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `postStimulus.closedLoopPosition`
@@ -15694,8 +16386,8 @@ Use the animal’s measured translation to move its virtual rig. Orientation rem
 | Type | `number or boolean or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":5.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `postStimulus.closedLoopOrientation`
@@ -15707,8 +16399,8 @@ Use the animal’s measured orientation to control virtual yaw. Position is cont
 | Type | `number or boolean or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":5.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `postStimulus.modelPath`
@@ -15720,6 +16412,16 @@ Optional embedded .glb model path relative to StreamingAssets. Overrides the bui
 | Type | `string or null` |
 | Required by parent schema | No |
 | Default | `""` |
+
+### `postStimulus.targetSizeMeters`
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number or null` |
+| Required by parent schema | No |
+| Default | `null` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.modelAppearance`
 
@@ -15940,8 +16642,8 @@ Number of CSV distance units per metre. Use 1 for sanitized metre data and 1000 
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `1.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.playback.loop`
 
@@ -15963,8 +16665,8 @@ Playback time multiplier. 1 reproduces recorded timing; 2 runs twice as fast. Th
 | Required by parent schema | No |
 | Default | `1.0` |
 | UI unit label | × time |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":100.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `postStimulus.playback.startTimeSeconds`
@@ -15977,8 +16679,8 @@ Shared clock offset.
 | Required by parent schema | No |
 | Default | `0.0` |
 | UI unit label | seconds |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.playback.maxGapSeconds`
 
@@ -15990,8 +16692,8 @@ Interpolate across gaps no longer than this; longer missing intervals are invisi
 | Required by parent schema | No |
 | Default | `0.1` |
 | UI unit label | seconds |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.playback.yawOffsetDegrees`
 
@@ -16003,8 +16705,8 @@ Clockwise presentation yaw independent of steering.
 | Required by parent schema | No |
 | Default | `0.0` |
 | UI unit label | degrees |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.playback.centerOnAnimal`
 
@@ -16046,8 +16748,8 @@ In continuation mode, retire a moth when its 3D distance from the current animal
 | Required by parent schema | No |
 | Default | `100.0` |
 | UI unit label | metres |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 UI `enabledWhen`: `{"property":"continueAfterTrack","oneOf":[true]}`. This governs the form, not removal of stored values.
 
@@ -16061,8 +16763,8 @@ Estimate outgoing velocity from approximately the final 0.1 s of each uninterrup
 | Required by parent schema | No |
 | Default | `0.1` |
 | UI unit label | seconds |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 UI `enabledWhen`: `{"property":"continueAfterTrack","oneOf":[true]}`. This governs the form, not removal of stored values.
 
@@ -16075,8 +16777,8 @@ Physical speed override for extrapolated incoming/outgoing lines; positive m/s, 
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 UI `enabledWhen`: `{"property":"continueAfterTrack","oneOf":[true]}`. This governs the form, not removal of stored values.
 
@@ -16090,8 +16792,8 @@ Seconds of straight-line incoming extrapolation before a segment's first sample.
 | Required by parent schema | No |
 | Default | `0.0` |
 | UI unit label | seconds |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 UI `enabledWhen`: `{"property":"continueAfterTrack","oneOf":[true]}`. This governs the form, not removal of stored values.
 
@@ -16104,8 +16806,8 @@ Physical scene scale: 1 terrain or 100 walking.
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.nearClipMetres`
 
@@ -16117,8 +16819,8 @@ Physical scene scale: 1 terrain or 100 walking.
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | metres |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.farClipMetres`
 
@@ -16130,8 +16832,8 @@ Maximum depth rendered by stimulus cameras, in metres. Sets the camera far plane
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | metres |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.useHeadingReference`
 
@@ -16221,8 +16923,8 @@ Optional agents per world-unit area (2D) or volume (3D). Used only when numberOf
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.spawnType`
 
@@ -16245,8 +16947,8 @@ Width and length of the initial square in scene units. In 3D this is also its he
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | scene units |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | `exclusiveMinimum` | `0` |
 
 ### `postStimulus.mu`
@@ -16259,8 +16961,8 @@ Mean/explicit yaw in degrees.
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | degrees |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":-180.0,"max":180.0,"step":1.0}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `postStimulus.kappa`
@@ -16272,8 +16974,8 @@ Dimensionless heading concentration: 0 uniform, 10 concentrated, 100000 aligned.
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":1000.0,"step":1.0}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `postStimulus.locustSpeed`
@@ -16286,8 +16988,8 @@ Generated mean speed in world units/s: cm/s in walking scenes, m/s on terrain. R
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | scene units / s |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":30.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `postStimulus.locustSpeedStdDev`
@@ -16301,7 +17003,7 @@ Generated speed standard deviation, not variance. Sampled once per agent; zero r
 | Default | `0.0` |
 | UI unit label | scene units / s |
 | `minimum` | `0` |
-| `maximum` | `3.40282347e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":10.0,"step":0.01}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"trajectoryFile","oneOf":[""]}`. This governs the form, not removal of stored values.
@@ -16317,7 +17019,7 @@ Generated agent speed in scene units/s. Takes precedence over locustSpeed and lo
 | Default | `null` |
 | UI unit label | scene units / s |
 | `minimum` | `0` |
-| `maximum` | `3.40282347e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":30.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"trajectoryFile","oneOf":[""]}`. This governs the form, not removal of stored values.
@@ -16333,7 +17035,7 @@ Generated speed standard deviation, not variance. Sampled once per agent; zero r
 | Default | `null` |
 | UI unit label | scene units / s |
 | `minimum` | `0` |
-| `maximum` | `3.40282347e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":10.0,"step":0.01}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"trajectoryFile","oneOf":[""]}`. This governs the form, not removal of stored values.
@@ -16349,7 +17051,7 @@ Legacy agent-speed spelling. Used only when agentSpeed and locustSpeed are omitt
 | Default | `null` |
 | UI unit label | scene units / s |
 | `minimum` | `0` |
-| `maximum` | `3.40282347e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":30.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"trajectoryFile","oneOf":[""]}`. This governs the form, not removal of stored values.
@@ -16413,8 +17115,8 @@ X component. Unity +X points right/east. Distances use scene units: metres on te
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.agentGroups[].spawnOffset.y`
 
@@ -16425,8 +17127,8 @@ Y component. Unity +Y points up. Distances use scene units: metres on terrain, c
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.agentGroups[].spawnOffset.z`
 
@@ -16437,8 +17139,8 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.agentGroups[].appearance`
 
@@ -16461,8 +17163,8 @@ Physical half extent of the generated arena. 2 gives +/-2 m, a 4 m span. Supplie
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | metres |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | `exclusiveMinimum` | `0` |
 | UI soft slider range | `{"min":0.1,"max":10.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
@@ -16511,8 +17213,8 @@ X component. Unity +X points right/east. Distances use scene units: metres on te
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.spawnCenter.y`
 
@@ -16523,8 +17225,8 @@ Y component. Unity +Y points up. Distances use scene units: metres on terrain, c
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.spawnCenter.z`
 
@@ -16535,8 +17237,8 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.spawnVolumeSize`
 
@@ -16558,8 +17260,8 @@ X component. Unity +X points right/east. Distances use scene units: metres on te
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.spawnVolumeSize.y`
 
@@ -16570,8 +17272,8 @@ Y component. Unity +Y points up. Distances use scene units: metres on terrain, c
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.spawnVolumeSize.z`
 
@@ -16582,8 +17284,8 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.muElevation`
 
@@ -16595,8 +17297,8 @@ Unity X pitch in degrees: negative tilts upward, positive downward; ignored in 2
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | degrees |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":-90.0,"max":90.0,"step":1.0}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"dimension","oneOf":["3D"]}`. This governs the form, not removal of stored values.
@@ -16610,8 +17312,8 @@ UI `visibleWhen`: `{"property":"dimension","oneOf":["3D"]}`. This governs the fo
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":1000.0,"step":1.0}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"dimension","oneOf":["3D"]}`. This governs the form, not removal of stored values.
@@ -16626,8 +17328,8 @@ Total vertical span of a 3D periodic arena. Applies when Wrap Y is enabled. An o
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | scene units |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | `exclusiveMinimum` | `0` |
 
 UI `visibleWhen`: `{"property":"dimension","oneOf":["3D"]}`. This governs the form, not removal of stored values.
@@ -16689,8 +17391,8 @@ Length along local +Z.
 | Required by parent schema | No |
 | Default | `0.0254` |
 | UI unit label | metres |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 UI `visibleWhen`: `{"property":"shape","oneOf":["Moth"]}`. This governs the form, not removal of stored values.
 
@@ -16704,8 +17406,8 @@ Physical diameter of the cigar-shaped moth body, in metres. 0.01 means 1 cm. Ind
 | Required by parent schema | No |
 | Default | `0.01` |
 | UI unit label | metres |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 UI `visibleWhen`: `{"property":"shape","oneOf":["Moth"]}`. This governs the form, not removal of stored values.
 
@@ -16719,8 +17421,8 @@ Total two-wing width.
 | Required by parent schema | No |
 | Default | `0.04` |
 | UI unit label | metres |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 UI `visibleWhen`: `{"property":"shape","oneOf":["Moth"]}`. This governs the form, not removal of stored values.
 
@@ -16733,8 +17435,8 @@ Flap cycles/s; zero gives a static pose.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `30.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":100.0,"step":1.0}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"shape","oneOf":["Moth"]}`. This governs the form, not removal of stored values.
@@ -16748,8 +17450,8 @@ Faint wing blur opacity, 0–1.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.25` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":1.0,"step":0.01}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"shape","oneOf":["Moth"]}`. This governs the form, not removal of stored values.
@@ -16786,8 +17488,8 @@ Legacy fields not consulted by trigger construction; use trigger fields.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.5` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.01,"max":5.0,"step":0.01}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"sizeMode","oneOf":["World"]}`. This governs the form, not removal of stored values.
@@ -16802,8 +17504,8 @@ Dot diameter, or nominal moth body length, in Angular mode; orientation still ch
 | Required by parent schema | No |
 | Default | `1.0` |
 | UI unit label | degrees |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.1,"max":10.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"sizeMode","oneOf":["Angular"]}`. This governs the form, not removal of stored values.
@@ -16892,8 +17594,8 @@ Legacy compatibility; unlit visual ignores PBR lighting.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.bogongVisual.smoothness`
 
@@ -16904,8 +17606,8 @@ Legacy compatibility; unlit visual ignores PBR lighting.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.25` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.bogongVisual.flickerFrequencyHz`
 
@@ -16916,8 +17618,8 @@ Whole-agent flicker separate from flap. Zero disables.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.bogongVisual.flickerDutyCycle`
 
@@ -16928,8 +17630,8 @@ Visible fraction, 0–1.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.5` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":1.0,"step":0.01}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `postStimulus.periodicBoundary`
@@ -16952,8 +17654,8 @@ Total periodic width along X in scene units. With a fixed agent count, a smaller
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | scene units |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | `exclusiveMinimum` | `0` |
 
 ### `postStimulus.boundaryLengthZ`
@@ -16966,8 +17668,8 @@ Total periodic length along Z in scene units. With a fixed agent count, a smalle
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | scene units |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | `exclusiveMinimum` | `0` |
 
 ### `postStimulus.animateOnMove`
@@ -16989,8 +17691,8 @@ cm/s planar translation; animate only strictly above threshold. Rotation alone d
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.5` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":5.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `enabledWhen`: `{"property":"animateOnMove","oneOf":[true]}`. This governs the form, not removal of stored values.
@@ -17017,8 +17719,8 @@ X component. Unity +X points right/east. Distances use scene units: metres on te
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.initialPosition.y`
 
@@ -17029,8 +17731,8 @@ Y component. Unity +Y points up. Distances use scene units: metres on terrain, c
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.initialPosition.z`
 
@@ -17041,8 +17743,8 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.initialRotation`
 
@@ -17066,8 +17768,8 @@ X component. Unity +X points right/east. Distances use scene units: metres on te
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.initialRotation.y`
 
@@ -17078,8 +17780,8 @@ Y component. Unity +Y points up. Distances use scene units: metres on terrain, c
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.initialRotation.z`
 
@@ -17090,8 +17792,32 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
+
+### `postStimulus.nearClipPlane`
+
+Optional rig camera near clip plane override (e.g. 0.05 m on continental terrains).
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number or null` |
+| Required by parent schema | No |
+| Default | No default emitted at this path. |
+| UI unit label | scene units |
+| `exclusiveMinimum` | `0` |
+
+### `postStimulus.farClipPlane`
+
+Optional rig camera far clip plane override (e.g. 65000 m on continental terrains).
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number or null` |
+| Required by parent schema | No |
+| Default | No default emitted at this path. |
+| UI unit label | scene units |
+| `exclusiveMinimum` | `0` |
 
 ### `postStimulus.panoramaRotationDegrees`
 
@@ -17659,6 +18385,16 @@ Optional embedded .glb model path relative to StreamingAssets. Overrides the bui
 | Required by parent schema | No |
 | Default | `""` |
 
+### `postStimulus.swarm.targetSizeMeters`
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number or null` |
+| Required by parent schema | No |
+| Default | `null` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
+
 ### `postStimulus.swarm.modelAppearance`
 
 | Contract | Emitted value |
@@ -17878,8 +18614,8 @@ Number of CSV distance units per metre. Use 1 for sanitized metre data and 1000 
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `1.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.swarm.playback.loop`
 
@@ -17901,8 +18637,8 @@ Playback time multiplier. 1 reproduces recorded timing; 2 runs twice as fast. Th
 | Required by parent schema | No |
 | Default | `1.0` |
 | UI unit label | × time |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":100.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `postStimulus.swarm.playback.startTimeSeconds`
@@ -17915,8 +18651,8 @@ Shared clock offset.
 | Required by parent schema | No |
 | Default | `0.0` |
 | UI unit label | seconds |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.swarm.playback.maxGapSeconds`
 
@@ -17928,8 +18664,8 @@ Interpolate across gaps no longer than this; longer missing intervals are invisi
 | Required by parent schema | No |
 | Default | `0.1` |
 | UI unit label | seconds |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.swarm.playback.yawOffsetDegrees`
 
@@ -17941,8 +18677,8 @@ Clockwise presentation yaw independent of steering.
 | Required by parent schema | No |
 | Default | `0.0` |
 | UI unit label | degrees |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.swarm.playback.centerOnAnimal`
 
@@ -17984,8 +18720,8 @@ In continuation mode, retire a moth when its 3D distance from the current animal
 | Required by parent schema | No |
 | Default | `100.0` |
 | UI unit label | metres |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 UI `enabledWhen`: `{"property":"continueAfterTrack","oneOf":[true]}`. This governs the form, not removal of stored values.
 
@@ -17999,8 +18735,8 @@ Estimate outgoing velocity from approximately the final 0.1 s of each uninterrup
 | Required by parent schema | No |
 | Default | `0.1` |
 | UI unit label | seconds |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 UI `enabledWhen`: `{"property":"continueAfterTrack","oneOf":[true]}`. This governs the form, not removal of stored values.
 
@@ -18013,8 +18749,8 @@ Physical speed override for extrapolated incoming/outgoing lines; positive m/s, 
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 UI `enabledWhen`: `{"property":"continueAfterTrack","oneOf":[true]}`. This governs the form, not removal of stored values.
 
@@ -18028,8 +18764,8 @@ Seconds of straight-line incoming extrapolation before a segment's first sample.
 | Required by parent schema | No |
 | Default | `0.0` |
 | UI unit label | seconds |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 UI `enabledWhen`: `{"property":"continueAfterTrack","oneOf":[true]}`. This governs the form, not removal of stored values.
 
@@ -18042,8 +18778,8 @@ Physical scene scale: 1 terrain or 100 walking.
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.swarm.nearClipMetres`
 
@@ -18055,8 +18791,8 @@ Physical scene scale: 1 terrain or 100 walking.
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | metres |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.swarm.farClipMetres`
 
@@ -18068,8 +18804,8 @@ Maximum depth rendered by stimulus cameras, in metres. Sets the camera far plane
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | metres |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.swarm.useHeadingReference`
 
@@ -18159,8 +18895,8 @@ Optional agents per world-unit area (2D) or volume (3D). Used only when numberOf
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.swarm.spawnType`
 
@@ -18183,8 +18919,8 @@ Width and length of the initial square in scene units. In 3D this is also its he
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | scene units |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | `exclusiveMinimum` | `0` |
 
 ### `postStimulus.swarm.mu`
@@ -18197,8 +18933,8 @@ Mean/explicit yaw in degrees.
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | degrees |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":-180.0,"max":180.0,"step":1.0}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `postStimulus.swarm.kappa`
@@ -18210,8 +18946,8 @@ Dimensionless heading concentration: 0 uniform, 10 concentrated, 100000 aligned.
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":1000.0,"step":1.0}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `postStimulus.swarm.locustSpeed`
@@ -18224,8 +18960,8 @@ Generated mean speed in world units/s: cm/s in walking scenes, m/s on terrain. R
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | scene units / s |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":30.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `postStimulus.swarm.locustSpeedStdDev`
@@ -18239,7 +18975,7 @@ Generated speed standard deviation, not variance. Sampled once per agent; zero r
 | Default | `0.0` |
 | UI unit label | scene units / s |
 | `minimum` | `0` |
-| `maximum` | `3.40282347e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":10.0,"step":0.01}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"trajectoryFile","oneOf":[""]}`. This governs the form, not removal of stored values.
@@ -18255,7 +18991,7 @@ Generated agent speed in scene units/s. Takes precedence over locustSpeed and lo
 | Default | `null` |
 | UI unit label | scene units / s |
 | `minimum` | `0` |
-| `maximum` | `3.40282347e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":30.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"trajectoryFile","oneOf":[""]}`. This governs the form, not removal of stored values.
@@ -18271,7 +19007,7 @@ Generated speed standard deviation, not variance. Sampled once per agent; zero r
 | Default | `null` |
 | UI unit label | scene units / s |
 | `minimum` | `0` |
-| `maximum` | `3.40282347e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":10.0,"step":0.01}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"trajectoryFile","oneOf":[""]}`. This governs the form, not removal of stored values.
@@ -18287,7 +19023,7 @@ Legacy agent-speed spelling. Used only when agentSpeed and locustSpeed are omitt
 | Default | `null` |
 | UI unit label | scene units / s |
 | `minimum` | `0` |
-| `maximum` | `3.40282347e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":30.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"trajectoryFile","oneOf":[""]}`. This governs the form, not removal of stored values.
@@ -18351,8 +19087,8 @@ X component. Unity +X points right/east. Distances use scene units: metres on te
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.swarm.agentGroups[].spawnOffset.y`
 
@@ -18363,8 +19099,8 @@ Y component. Unity +Y points up. Distances use scene units: metres on terrain, c
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.swarm.agentGroups[].spawnOffset.z`
 
@@ -18375,8 +19111,8 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.swarm.agentGroups[].appearance`
 
@@ -18399,8 +19135,8 @@ Physical half extent of the generated arena. 2 gives +/-2 m, a 4 m span. Supplie
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | metres |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | `exclusiveMinimum` | `0` |
 | UI soft slider range | `{"min":0.1,"max":10.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
@@ -18449,8 +19185,8 @@ X component. Unity +X points right/east. Distances use scene units: metres on te
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.swarm.spawnCenter.y`
 
@@ -18461,8 +19197,8 @@ Y component. Unity +Y points up. Distances use scene units: metres on terrain, c
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.swarm.spawnCenter.z`
 
@@ -18473,8 +19209,8 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.swarm.spawnVolumeSize`
 
@@ -18496,8 +19232,8 @@ X component. Unity +X points right/east. Distances use scene units: metres on te
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.swarm.spawnVolumeSize.y`
 
@@ -18508,8 +19244,8 @@ Y component. Unity +Y points up. Distances use scene units: metres on terrain, c
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.swarm.spawnVolumeSize.z`
 
@@ -18520,8 +19256,8 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.swarm.muElevation`
 
@@ -18533,8 +19269,8 @@ Unity X pitch in degrees: negative tilts upward, positive downward; ignored in 2
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | degrees |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":-90.0,"max":90.0,"step":1.0}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"dimension","oneOf":["3D"]}`. This governs the form, not removal of stored values.
@@ -18548,8 +19284,8 @@ UI `visibleWhen`: `{"property":"dimension","oneOf":["3D"]}`. This governs the fo
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":1000.0,"step":1.0}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"dimension","oneOf":["3D"]}`. This governs the form, not removal of stored values.
@@ -18564,8 +19300,8 @@ Total vertical span of a 3D periodic arena. Applies when Wrap Y is enabled. An o
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | scene units |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | `exclusiveMinimum` | `0` |
 
 UI `visibleWhen`: `{"property":"dimension","oneOf":["3D"]}`. This governs the form, not removal of stored values.
@@ -18627,8 +19363,8 @@ Length along local +Z.
 | Required by parent schema | No |
 | Default | `0.0254` |
 | UI unit label | metres |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 UI `visibleWhen`: `{"property":"shape","oneOf":["Moth"]}`. This governs the form, not removal of stored values.
 
@@ -18642,8 +19378,8 @@ Physical diameter of the cigar-shaped moth body, in metres. 0.01 means 1 cm. Ind
 | Required by parent schema | No |
 | Default | `0.01` |
 | UI unit label | metres |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 UI `visibleWhen`: `{"property":"shape","oneOf":["Moth"]}`. This governs the form, not removal of stored values.
 
@@ -18657,8 +19393,8 @@ Total two-wing width.
 | Required by parent schema | No |
 | Default | `0.04` |
 | UI unit label | metres |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 UI `visibleWhen`: `{"property":"shape","oneOf":["Moth"]}`. This governs the form, not removal of stored values.
 
@@ -18671,8 +19407,8 @@ Flap cycles/s; zero gives a static pose.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `30.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":100.0,"step":1.0}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"shape","oneOf":["Moth"]}`. This governs the form, not removal of stored values.
@@ -18686,8 +19422,8 @@ Faint wing blur opacity, 0–1.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.25` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":1.0,"step":0.01}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"shape","oneOf":["Moth"]}`. This governs the form, not removal of stored values.
@@ -18724,8 +19460,8 @@ Legacy fields not consulted by trigger construction; use trigger fields.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.5` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.01,"max":5.0,"step":0.01}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"sizeMode","oneOf":["World"]}`. This governs the form, not removal of stored values.
@@ -18740,8 +19476,8 @@ Dot diameter, or nominal moth body length, in Angular mode; orientation still ch
 | Required by parent schema | No |
 | Default | `1.0` |
 | UI unit label | degrees |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.1,"max":10.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"sizeMode","oneOf":["Angular"]}`. This governs the form, not removal of stored values.
@@ -18830,8 +19566,8 @@ Legacy compatibility; unlit visual ignores PBR lighting.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.swarm.bogongVisual.smoothness`
 
@@ -18842,8 +19578,8 @@ Legacy compatibility; unlit visual ignores PBR lighting.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.25` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.swarm.bogongVisual.flickerFrequencyHz`
 
@@ -18854,8 +19590,8 @@ Whole-agent flicker separate from flap. Zero disables.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `postStimulus.swarm.bogongVisual.flickerDutyCycle`
 
@@ -18866,8 +19602,8 @@ Visible fraction, 0–1.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.5` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":1.0,"step":0.01}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `postStimulus.swarm.periodicBoundary`
@@ -18890,8 +19626,8 @@ Total periodic width along X in scene units. With a fixed agent count, a smaller
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | scene units |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | `exclusiveMinimum` | `0` |
 
 ### `postStimulus.swarm.boundaryLengthZ`
@@ -18904,8 +19640,8 @@ Total periodic length along Z in scene units. With a fixed agent count, a smalle
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | scene units |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | `exclusiveMinimum` | `0` |
 
 ### `postStimulus.swarm.animateOnMove`
@@ -18927,8 +19663,8 @@ cm/s planar translation; animate only strictly above threshold. Rotation alone d
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.5` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":5.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `enabledWhen`: `{"property":"animateOnMove","oneOf":[true]}`. This governs the form, not removal of stored values.
@@ -18955,6 +19691,16 @@ Optional embedded .glb model path relative to StreamingAssets. Overrides the bui
 | Type | `string or null` |
 | Required by parent schema | No |
 | Default | `""` |
+
+### `swarm.targetSizeMeters`
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `number or null` |
+| Required by parent schema | No |
+| Default | `null` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `swarm.modelAppearance`
 
@@ -19175,8 +19921,8 @@ Number of CSV distance units per metre. Use 1 for sanitized metre data and 1000 
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `1.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `swarm.playback.loop`
 
@@ -19198,8 +19944,8 @@ Playback time multiplier. 1 reproduces recorded timing; 2 runs twice as fast. Th
 | Required by parent schema | No |
 | Default | `1.0` |
 | UI unit label | × time |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":100.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `swarm.playback.startTimeSeconds`
@@ -19212,8 +19958,8 @@ Shared clock offset.
 | Required by parent schema | No |
 | Default | `0.0` |
 | UI unit label | seconds |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `swarm.playback.maxGapSeconds`
 
@@ -19225,8 +19971,8 @@ Interpolate across gaps no longer than this; longer missing intervals are invisi
 | Required by parent schema | No |
 | Default | `0.1` |
 | UI unit label | seconds |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `swarm.playback.yawOffsetDegrees`
 
@@ -19238,8 +19984,8 @@ Clockwise presentation yaw independent of steering.
 | Required by parent schema | No |
 | Default | `0.0` |
 | UI unit label | degrees |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `swarm.playback.centerOnAnimal`
 
@@ -19281,8 +20027,8 @@ In continuation mode, retire a moth when its 3D distance from the current animal
 | Required by parent schema | No |
 | Default | `100.0` |
 | UI unit label | metres |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 UI `enabledWhen`: `{"property":"continueAfterTrack","oneOf":[true]}`. This governs the form, not removal of stored values.
 
@@ -19296,8 +20042,8 @@ Estimate outgoing velocity from approximately the final 0.1 s of each uninterrup
 | Required by parent schema | No |
 | Default | `0.1` |
 | UI unit label | seconds |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 UI `enabledWhen`: `{"property":"continueAfterTrack","oneOf":[true]}`. This governs the form, not removal of stored values.
 
@@ -19310,8 +20056,8 @@ Physical speed override for extrapolated incoming/outgoing lines; positive m/s, 
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 UI `enabledWhen`: `{"property":"continueAfterTrack","oneOf":[true]}`. This governs the form, not removal of stored values.
 
@@ -19325,8 +20071,8 @@ Seconds of straight-line incoming extrapolation before a segment's first sample.
 | Required by parent schema | No |
 | Default | `0.0` |
 | UI unit label | seconds |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 UI `enabledWhen`: `{"property":"continueAfterTrack","oneOf":[true]}`. This governs the form, not removal of stored values.
 
@@ -19339,8 +20085,8 @@ Physical scene scale: 1 terrain or 100 walking.
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `swarm.nearClipMetres`
 
@@ -19352,8 +20098,8 @@ Physical scene scale: 1 terrain or 100 walking.
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | metres |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `swarm.farClipMetres`
 
@@ -19365,8 +20111,8 @@ Maximum depth rendered by stimulus cameras, in metres. Sets the camera far plane
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | metres |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `swarm.useHeadingReference`
 
@@ -19456,8 +20202,8 @@ Optional agents per world-unit area (2D) or volume (3D). Used only when numberOf
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `swarm.spawnType`
 
@@ -19480,8 +20226,8 @@ Width and length of the initial square in scene units. In 3D this is also its he
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | scene units |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | `exclusiveMinimum` | `0` |
 
 ### `swarm.mu`
@@ -19494,8 +20240,8 @@ Mean/explicit yaw in degrees.
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | degrees |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":-180.0,"max":180.0,"step":1.0}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `swarm.kappa`
@@ -19507,8 +20253,8 @@ Dimensionless heading concentration: 0 uniform, 10 concentrated, 100000 aligned.
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":1000.0,"step":1.0}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `swarm.locustSpeed`
@@ -19521,8 +20267,8 @@ Generated mean speed in world units/s: cm/s in walking scenes, m/s on terrain. R
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | scene units / s |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":30.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `swarm.locustSpeedStdDev`
@@ -19536,7 +20282,7 @@ Generated speed standard deviation, not variance. Sampled once per agent; zero r
 | Default | `0.0` |
 | UI unit label | scene units / s |
 | `minimum` | `0` |
-| `maximum` | `3.40282347e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":10.0,"step":0.01}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"trajectoryFile","oneOf":[""]}`. This governs the form, not removal of stored values.
@@ -19552,7 +20298,7 @@ Generated agent speed in scene units/s. Takes precedence over locustSpeed and lo
 | Default | `null` |
 | UI unit label | scene units / s |
 | `minimum` | `0` |
-| `maximum` | `3.40282347e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":30.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"trajectoryFile","oneOf":[""]}`. This governs the form, not removal of stored values.
@@ -19568,7 +20314,7 @@ Generated speed standard deviation, not variance. Sampled once per agent; zero r
 | Default | `null` |
 | UI unit label | scene units / s |
 | `minimum` | `0` |
-| `maximum` | `3.40282347e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":10.0,"step":0.01}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"trajectoryFile","oneOf":[""]}`. This governs the form, not removal of stored values.
@@ -19584,7 +20330,7 @@ Legacy agent-speed spelling. Used only when agentSpeed and locustSpeed are omitt
 | Default | `null` |
 | UI unit label | scene units / s |
 | `minimum` | `0` |
-| `maximum` | `3.40282347e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":30.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"trajectoryFile","oneOf":[""]}`. This governs the form, not removal of stored values.
@@ -19648,8 +20394,8 @@ X component. Unity +X points right/east. Distances use scene units: metres on te
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `swarm.agentGroups[].spawnOffset.y`
 
@@ -19660,8 +20406,8 @@ Y component. Unity +Y points up. Distances use scene units: metres on terrain, c
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `swarm.agentGroups[].spawnOffset.z`
 
@@ -19672,8 +20418,8 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `swarm.agentGroups[].appearance`
 
@@ -19696,8 +20442,8 @@ Physical half extent of the generated arena. 2 gives +/-2 m, a 4 m span. Supplie
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | metres |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | `exclusiveMinimum` | `0` |
 | UI soft slider range | `{"min":0.1,"max":10.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
@@ -19746,8 +20492,8 @@ X component. Unity +X points right/east. Distances use scene units: metres on te
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `swarm.spawnCenter.y`
 
@@ -19758,8 +20504,8 @@ Y component. Unity +Y points up. Distances use scene units: metres on terrain, c
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `swarm.spawnCenter.z`
 
@@ -19770,8 +20516,8 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `swarm.spawnVolumeSize`
 
@@ -19793,8 +20539,8 @@ X component. Unity +X points right/east. Distances use scene units: metres on te
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `swarm.spawnVolumeSize.y`
 
@@ -19805,8 +20551,8 @@ Y component. Unity +Y points up. Distances use scene units: metres on terrain, c
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `swarm.spawnVolumeSize.z`
 
@@ -19817,8 +20563,8 @@ Z component. Unity +Z points forward/north. Distances use scene units: metres on
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `swarm.muElevation`
 
@@ -19830,8 +20576,8 @@ Unity X pitch in degrees: negative tilts upward, positive downward; ignored in 2
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | degrees |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":-90.0,"max":90.0,"step":1.0}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"dimension","oneOf":["3D"]}`. This governs the form, not removal of stored values.
@@ -19845,8 +20591,8 @@ UI `visibleWhen`: `{"property":"dimension","oneOf":["3D"]}`. This governs the fo
 | Type | `number or null` |
 | Required by parent schema | No |
 | Default | `null` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":1000.0,"step":1.0}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"dimension","oneOf":["3D"]}`. This governs the form, not removal of stored values.
@@ -19861,8 +20607,8 @@ Total vertical span of a 3D periodic arena. Applies when Wrap Y is enabled. An o
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | scene units |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | `exclusiveMinimum` | `0` |
 
 UI `visibleWhen`: `{"property":"dimension","oneOf":["3D"]}`. This governs the form, not removal of stored values.
@@ -19924,8 +20670,8 @@ Length along local +Z.
 | Required by parent schema | No |
 | Default | `0.0254` |
 | UI unit label | metres |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 UI `visibleWhen`: `{"property":"shape","oneOf":["Moth"]}`. This governs the form, not removal of stored values.
 
@@ -19939,8 +20685,8 @@ Physical diameter of the cigar-shaped moth body, in metres. 0.01 means 1 cm. Ind
 | Required by parent schema | No |
 | Default | `0.01` |
 | UI unit label | metres |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 UI `visibleWhen`: `{"property":"shape","oneOf":["Moth"]}`. This governs the form, not removal of stored values.
 
@@ -19954,8 +20700,8 @@ Total two-wing width.
 | Required by parent schema | No |
 | Default | `0.04` |
 | UI unit label | metres |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 UI `visibleWhen`: `{"property":"shape","oneOf":["Moth"]}`. This governs the form, not removal of stored values.
 
@@ -19968,8 +20714,8 @@ Flap cycles/s; zero gives a static pose.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `30.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":100.0,"step":1.0}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"shape","oneOf":["Moth"]}`. This governs the form, not removal of stored values.
@@ -19983,8 +20729,8 @@ Faint wing blur opacity, 0–1.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.25` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":1.0,"step":0.01}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"shape","oneOf":["Moth"]}`. This governs the form, not removal of stored values.
@@ -20021,8 +20767,8 @@ Legacy fields not consulted by trigger construction; use trigger fields.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.5` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.01,"max":5.0,"step":0.01}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"sizeMode","oneOf":["World"]}`. This governs the form, not removal of stored values.
@@ -20037,8 +20783,8 @@ Dot diameter, or nominal moth body length, in Angular mode; orientation still ch
 | Required by parent schema | No |
 | Default | `1.0` |
 | UI unit label | degrees |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.1,"max":10.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `visibleWhen`: `{"property":"sizeMode","oneOf":["Angular"]}`. This governs the form, not removal of stored values.
@@ -20127,8 +20873,8 @@ Legacy compatibility; unlit visual ignores PBR lighting.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `swarm.bogongVisual.smoothness`
 
@@ -20139,8 +20885,8 @@ Legacy compatibility; unlit visual ignores PBR lighting.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.25` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `swarm.bogongVisual.flickerFrequencyHz`
 
@@ -20151,8 +20897,8 @@ Whole-agent flicker separate from flap. Zero disables.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `swarm.bogongVisual.flickerDutyCycle`
 
@@ -20163,8 +20909,8 @@ Visible fraction, 0–1.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.5` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":1.0,"step":0.01}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `swarm.periodicBoundary`
@@ -20187,8 +20933,8 @@ Total periodic width along X in scene units. With a fixed agent count, a smaller
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | scene units |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | `exclusiveMinimum` | `0` |
 
 ### `swarm.boundaryLengthZ`
@@ -20201,8 +20947,8 @@ Total periodic length along Z in scene units. With a fixed agent count, a smalle
 | Required by parent schema | No |
 | Default | `null` |
 | UI unit label | scene units |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | `exclusiveMinimum` | `0` |
 
 ### `swarm.animateOnMove`
@@ -20224,8 +20970,8 @@ cm/s planar translation; animate only strictly above threshold. Rotation alone d
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.5` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":5.0,"step":0.1}`; display/edit convenience, not an extra runtime constraint. |
 
 UI `enabledWhen`: `{"property":"animateOnMove","oneOf":[true]}`. This governs the form, not removal of stored values.

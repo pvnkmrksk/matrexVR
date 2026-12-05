@@ -17,6 +17,14 @@
   },
   {
     "group": "Start here",
+    "title": "Nine modalities",
+    "slug": "modalities",
+    "source": "docs/experimental-modalities.md",
+    "icon": "maximize",
+    "summary": "All nine experimental capabilities, schemas, units and starter examples."
+  },
+  {
+    "group": "Start here",
     "title": "Getting started",
     "slug": "getting-started",
     "source": "docs/getting-started.md",
@@ -209,6 +217,14 @@
   },
   {
     "group": "Stimuli",
+    "title": "Optomotor & sweeps",
+    "slug": "optomotor",
+    "source": "docs/optomotor.md",
+    "icon": "refresh-cw",
+    "summary": "Exact spatial/temporal grating equations, Michelson contrast, waveforms and parameter sweeps."
+  },
+  {
+    "group": "Stimuli",
     "title": "Astronomical night sky",
     "slug": "night-sky",
     "source": "docs/night-sky.md",
@@ -301,7 +317,7 @@
     "slug": "live-monitoring",
     "source": "docs/manual/live-monitoring.md",
     "icon": "circle-dot",
-    "summary": "Post-0.3 context heartbeat, ZMQ-to-SSE browser bridge and read-only viewing."
+    "summary": "Context heartbeat, ZMQ-to-SSE browser bridge and read-only viewing."
   },
   {
     "group": "Data and replay",
@@ -310,6 +326,22 @@
     "source": "docs/replay.md",
     "icon": "play",
     "summary": "Folder browser, shared timeline, archived stimuli and reconstruction limits."
+  },
+  {
+    "group": "Extend and validate",
+    "title": "Satellite terrains (RWT)",
+    "slug": "satellite-terrain",
+    "source": "docs/satellite-terrain-rwt.md",
+    "icon": "maximize",
+    "summary": "Step-by-step workflow for adding continental terrains with Real World Terrain."
+  },
+  {
+    "group": "Extend and validate",
+    "title": "Custom experiments & agents",
+    "slug": "custom-experiments",
+    "source": "docs/agents/custom-experiments.md",
+    "icon": "sliders-horizontal",
+    "summary": "Four-tier extension harness and automated contract checks for researchers and coding agents."
   },
   {
     "group": "Extend and validate",

@@ -1,64 +1,49 @@
 # Scenes and capabilities
 
-A **scene** supplies authored geometry, rig templates and a compatible controller. An **experiment file** supplies its stimulus/motion parameters. A **sequence** chooses scene/file combinations and timing. Reusing an environment with a different JSON file is usually preferable to duplicating a whole scene for a parameter change.
+A **scene** supplies authored geometry, rig templates, and a controller (`IInSceneSequencer`). An **experiment JSON** supplies stimulus, sky, and motion parameters. A **sequence JSON** orders blocks, durations, gains, and phase groups. Prefer configuring a new JSON recipe or `.glb` asset in an existing scene before authoring a new Unity scene; see [Nine experimental modalities](../experimental-modalities.md).
 
 ## Compact desktop scene set
 
-| Scene | Purpose | Controller/config path |
+| Scene | World scale | Purpose & controller |
 | --- | --- | --- |
-| `ControlScene` | Operator studio and sequence launch | MainController, ConfigWorkbench, session metadata |
-| `Choice` | Objects, bars, backgrounds and ordinary choice/visual tasks | ChoiceController; `parameters.configFile` |
-| `Choice_desync` | Design-driven Choice with independent per-animal progression | DynamicSequenceController; `parameters.design` |
-| `Choice_Selwyn` | Terrain-scale Choice/flight, astronomical sky and compatible embedded swarm | Choice family plus authored terrain |
-| `Swarm` | Generated or recorded virtual population around each animal rig | SwarmController and Kannadi/Swarm schema |
-| `Kannadi` | Matrix of mirrored animal poses | Kannadi and its prefab catalog |
-| `Optomotor` | Rotating drum/grating stimulus | OptomotorSceneController and optomotor config |
-| `TerrainCueLab` | Independent visual/navigation geometry, height and tilt controls | Choice-compatible configuration plus RugosityWorld |
-| `TerrainChoice_RoughLeft_SmoothRight` | Rough left / smooth right spatial choice | Shared ForestFloorWorld with selectable cue presets |
-| `TerrainChoice_SmoothLeft_RoughRight` | Smooth left / rough right spatial choice | Same shared world and terrain treatment config |
-| `TerrainChoice_BothSmooth` | Both-smooth spatial control | Same shared world and terrain treatment config |
-| `TerrainChoice_BothRough` | Both-rough spatial control | Same shared world and terrain treatment config |
-| `Rugosity_RS` | Preserved earlier rugosity experiment | Historical scene/config behavior retained |
-| `ReplayScene` | Saved-session timeline and inspection views | ReplayController; archived inputs rather than current live JSON |
+| `ControlScene` | UI only | Operator Studio (`ConfigWorkbench`), hardware setup, pre-experiment, and run launcher (`MainController`) |
+| `Optomotor` | Angular (`°`) | Full 360° × 180° grating/dot enclosure and parameter sweeps (`OptomotorSceneController`; [optomotor guide](../optomotor.md)) |
+| `Choice` | `1 unit = 1 cm` | Binary (A/B) or *N*-object choice assays, bars (`ScalingCylinder`), custom `.glb` models, panoramas, and night skies (`ChoiceController`) |
+| `Choice_desync` | `1 unit = 1 cm` | Per-animal asynchronous multi-step sequences, time/area triggers, adaptive staircases, and Ant `PathGround` (`DynamicSequenceController`) |
+| `Choice_Selwyn` | `1 unit = 1 m` | 59.4 × 51.5 km Snowy Mountains satellite terrain (`near=0.05`, `far=65000`), AGL flight, forest clutter, swarms, and Milky Way (`ChoiceController`) |
+| `Choice_Forrest` | `1 unit = 1 cm/m` | Multi-species dense forest landmark environment (`ChoiceController`) |
+| `Choice_Hangar3d` | Mesh scale | 3D-scanned photogrammetry interior/landscape environment (`ChoiceController`) |
+| `Kannadi` | Configurable (`worldUnitsPerMetre`) | **Kannadi (ಕನ್ನಡಿ)** hexagonal peer-mirror matrix (`Mirror`), generated/replayed populations (`Swarm`), and combined (`Mixed`) collective VR (`Kannadi`) |
+| `TerrainCueLab` | `1 unit = 1 m` | Independent visual vs navigation surface, height, and body-tilt decoupling (`ChoiceController` + `RugosityWorld`) |
+| `TerrainChoice_RoughLeft_SmoothRight` | `1 unit = 1 cm` | Forest-floor spatial choice: rough left / smooth right with 5 cue-decoupling presets (`RugosityWorld`) |
+| `TerrainChoice_SmoothLeft_RoughRight` | `1 unit = 1 cm` | Counterbalanced smooth left / rough right layout (`RugosityWorld`) |
+| `TerrainChoice_BothSmooth` | `1 unit = 1 cm` | Both-smooth spatial control (`RugosityWorld`) |
+| `TerrainChoice_BothRough` | `1 unit = 1 cm` | Both-rough spatial control (`RugosityWorld`) |
+| `Rugosity_RS` | `1 unit = 1 cm` | Preserved historical `RS` / `Flat` rugosity scene (`RugosityWorld`) |
+| `ReplayScene` | Archived scene | Read-only Same-Build Replay timeline, God's-eye overview, first-person feeds, and tracker video (`ReplayController`) |
 
-Optional `Choice_Forrest` and the two-tree variants remain in source. Recipes marked `sourceBuildOnly` require enabling those authored scenes and rebuilding. They are not hidden downloads or automatically generated levels. The [gallery](gallery.md) distinguishes genuine source-scene captures from which scenes ship in the compact player. Its forest preview instantiates the bundled Landscape prefab into Choice_Forrest for the capture; that source customization is recorded explicitly and is not the scene’s default ground/forest setup.
+Legacy sequences naming `"sceneName": "Swarm"` automatically resolve to `"Kannadi"` with `populationMode: "Swarm"` via `SceneCompatibility`.
 
-## Choice objects, bars and fixation
+## Choice objects, bars, `.glb` models, and scanned meshes
 
-ChoiceController reads complete experiment JSON and uses its registered prefab/material resources. Trials can place objects at specified positions or angular arrangements, change their appearance, and select tracking/autopilot/reset behavior. Empty or omitted object lists support sky-only terrain conditions where the parser permits them.
-
-Bars and stripe fixation are visual task recipes inside these controller families; they are not a claim of a separate dedicated scene for every stimulus. Dynamic Choice designs can sequence changes within one environment and trigger steps by their configured time/area rules. Keep per-animal step labels in the recording when asynchronous animals advance independently.
+`ChoiceController` and `DynamicSequenceController` place any number of objects (`objects[]`) using built-in catalog prefabs (`Cylinder`, `ScalingCylinder`, `Sphere`, `Cube`, `tree01`, `3dHangar`, etc.) or self-contained `.glb` models (`modelPath`), with Cartesian `position` or egocentric `polar` coordinates, `targetSizeMeters` or `visualAngleDegrees` sizing, `groundOnTerrain` mesh-bottom placement, and `enableCollider` for walking/flying inside 3D-scanned meshes.
 
 ## Swarm populations
 
-Generated agents use preferred `agentCount`, `agentSpeed` and `agentSpeedStdDev` names while old number/speed aliases remain readable. Direction/concentration/elevation, spawn volume, wrapping, density and visual dimensions define the presented population. A generated population and a recorded trajectory file have different timing controls; `playback.speed` does not mean generated agent speed.
-
-The modern Bogong visual supports dot/angular modes and a physical moth representation with GPU wing motion. Recorded tracks can be anchored to each animal's world position and continued according to their recipe. See [generated swarm](../generated-bogong-swarm.md) and [recorded swarm](../swarm-playback.md).
+Generated populations use canonical `agentCount`, `agentSpeed`, and `agentSpeedStdDev` fields (while retaining `numberOfLocusts`, `locustSpeed`, and `locoSpeed` compatibility aliases). Support spans 2D walking bands, 3D von Mises migratory flocks (`Bogong` physical flapping moths or constant-angle `Dot`s), `agentGroups[]` mixtures, and recorded `SwarmData/*.csv` trajectory playback ([generated swarms](../generated-bogong-swarm.md) · [swarm playback](../swarm-playback.md)).
 
 ## Kannadi: the mirror matrix
 
-**ಕನ್ನಡಿ (Kannadi) means “mirror” in Kannada.** Kannadi replicates the tracked animal's pose across a configurable hexagonal matrix. The replicas are virtual **agents**, derived from real animal motion rather than independently measured animals.
+**ಕನ್ನಡಿ (Kannadi) means “mirror” in Kannada.** In `Mirror` and `Mixed` modes, `Kannadi` replicates live-tracked peer animal poses across `numberOfRings` hexagonal rings (`0` rings = 1 body per visible peer; `1` ring = 7 bodies; `2` rings = 19 bodies) spaced by `hexRadius`. The `visibilityMatrix` (`N × N` observer-by-source matrix, diagonal off by default) controls exactly which peer populations each `VR1`–`VR16` observer sees, enabling seamless transitions from private swarm entrainment (`preStimulus`) to live social coupling (`stimulus`).
 
-Each rig sees every other rig by default. Open **Peer visibility** in Basics to enable and edit the observer-by-source matrix. It starts with the diagonal off. The legacy `watchIndex` can select a single population when the matrix is disabled. The floor and shared world stay visible according to their own camera settings.
+## Night sky, panoramas, and terrains
 
-`numberOfRings`, `hexRadius` (legacy `spacing`) and the selected `kannadiTilePrefab` determine the tracked copies. Zero rings displays one body for each visible peer. One ring displays seven bodies per peer, and two rings display nineteen. The **Tracked start layout** can place the source rigs in a grid with evenly spaced headings or sample random poses in a rectangular area. It follows the position and rotation reset switches. Explicit per-rig `vrConfigs` poses take precedence. The spawn width and depth can be smaller than the periodic arena.
-
-**Generated swarm** is a separate population mode for simulated or replayed agents. A sequence can give each animal a private generated swarm for entrainment, then switch to Kannadi multiplayer to expose it to the other tracked animals. Compatible stock bodies share an instanced renderer automatically, with the visibility matrix applied per observer.
-
-The full matrix is a stimulus arrangement, not a second physical tracking array. A recorded Kannadi clone row identifies a visible-model root; a root can contain a mirrored band rather than one biological animal. The [data reference](../data-formats.md) explains the schema, and [integration history](../kannadi-modernization.md) retains the original validation context.
-
-## Night sky, terrain and panoramas
-
-Choice_Selwyn and other supported Choice/Swarm/Kannadi experiments can use `nightSky` to orient the bundled stars/Milky Way to location and time. This is a generated texture stimulus. It does not add atmosphere, planets, the Sun or the Moon.
-
-`skyboxPath` supplies an explicit panorama instead. Generated sky and explicit image precedence are documented per parser. A panorama background does not define collision or navigable terrain; a terrain mesh and its scale remain separate. Homing-style environments can combine authored terrain, configured landmarks and a panoramic background without making them one file format.
-
-The four **TerrainChoice** scenes use mirrored Blender floor layouts. Each forest-floor experiment visits both rough, rough/smooth, smooth/rough and both smooth. The ant starts on the centerline facing two mirrored Tree01 beacons. The presets pair visible relief or a flat floor with level or slope-following gaze. Default eye clearance is 1.7 cm above the selected height reference. In **Terrain-following over flat ground**, the eye follows hidden relief above a textured plane placed at the layout’s 1st percentile. [Forest-floor setup and camera views](../rugosity.md)
+Any `Choice`, `Choice_Selwyn`, `Kannadi`, or `Optomotor` block can select uniform background color, an explicit 360° or horizon panorama (`skyboxPath` + `panoramaRotationDegrees`), or an offline astronomical `nightSky` computed from observer latitude, longitude, date/UTC, and `northYawDegrees`. Panorama backgrounds supply distant visual cues only; navigable relief comes from Unity `Terrain` tiles ([adding satellite terrains](../satellite-terrain-rwt.md)), `RugosityWorld` surfaces ([rugosity guide](../rugosity.md)), or `MeshCollider`-enabled `.glb` scans.
 
 ## Optomotor
 
-The drum/grating path owns stimulus motion and disables general forward autopilot. Its config describes frequency, contrast, duty cycle, speed, axis/direction and tracked loop switches. Stimulus/drum transforms must not be interpreted as the real animal pose. Generated mesh/material/texture ownership matters when repeatedly rebuilding the scene.
+`OptomotorSceneController` drives a closed 360° × 180° spherical grating/dot shader across `Sine`, `Square`, `Sawtooth`, `Checkerboard`, and `RandomDots` waveforms with linear Michelson contrast and `Yaw`/`Pitch`/`Roll` rotation; see [Optomotor & parameter sweeps](../optomotor.md).
 
 ## Scene extension boundary
 
-The studio configures experiments that the build knows how to render. New environments require Unity authoring, controller/prefab registration and build-list changes. There is no general level editor. Follow the [extension workflow](extending.md) when the desired condition cannot be expressed by existing parameters.
+When existing scenes and JSON/asset parameters suffice, stay in Tier 1 (JSON + `.glb`/panorama). To add new satellite terrains or custom controllers, follow [Satellite terrains (RWT)](../satellite-terrain-rwt.md) and [Custom experiments & agent harness](../agents/custom-experiments.md).

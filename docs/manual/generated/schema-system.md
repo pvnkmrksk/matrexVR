@@ -1,6 +1,6 @@
 # System schema fields
 
-This atlas lists **90 emitted property paths** from the current `system` runtime/UI schema. It is generated from the actual bundled JSON rather than a second handwritten parameter list.
+This atlas lists **106 emitted property paths** from the current `system` runtime/UI schema. It is generated from the actual bundled JSON rather than a second handwritten parameter list.
 
 The schema default is a serialized type default, not a guarantee that it overrides an authored scene/prefab or a field retained by an in-place controller. Production loaders also enforce cross-field rules. A UI slider is a convenience range, not a runtime clamp. See [parameter semantics](../../configuration-reference.md) and [the exact emitted schema](schema-source.json).
 
@@ -302,8 +302,8 @@ World units/s for full arrow-key/stick input: cm/s walking, m/s terrain.
 | Required by parent schema | No |
 | Default | `10.0` |
 | UI unit label | scene units / s |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":100.0,"step":1.0}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `configs[].manualControls.rotateSpeed`
@@ -315,8 +315,8 @@ degrees/s for full yaw input.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `50.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":0.0,"max":300.0,"step":1.0}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `configs[].manualControls.maxTranslateSpeed`
@@ -328,8 +328,8 @@ World units/s cap for operator speed adjustment.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `100.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `configs[].manualControls.maxRotateSpeed`
 
@@ -340,8 +340,8 @@ degrees/s cap.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `300.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `configs[].manualControls.allowVerticalTranslation`
 
@@ -372,8 +372,8 @@ Walking ball diameter in centimetres. Hidden in wing-angle flight mode.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `1.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 UI `visibleWhen`: `{"property":"closedLoopMode","oneOf":["FicTrac","Hejjetrac","HejjéTrac","hejjetrak",0,3]}`. This governs the form, not removal of stored values.
 
@@ -671,8 +671,8 @@ Maximum telemetry snapshots per second. Default 20 Hz; captured on the main thre
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `20.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 | UI soft slider range | `{"min":1.0,"max":120.0,"step":1.0}`; display/edit convenience, not an extra runtime constraint. |
 
 ### `telemetry.topic`
@@ -763,8 +763,8 @@ X component. Unity +X points right/east. Distances use scene units: metres on te
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `12.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `statusOverlay.y`
 
@@ -775,8 +775,8 @@ Y component. Unity +Y points up. Distances use scene units: metres on terrain, c
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `12.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ## overheadCamera group
 
@@ -842,8 +842,8 @@ Normalized bottom-left of panel.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.58` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `overheadCamera.y`
 
@@ -854,8 +854,8 @@ Normalized bottom-left of panel.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.02` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `overheadCamera.width`
 
@@ -866,8 +866,8 @@ Fraction of display width/height.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.4` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `overheadCamera.height`
 
@@ -878,8 +878,8 @@ Fraction of display width/height.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.4` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `overheadCamera.resolution`
 
@@ -902,8 +902,8 @@ Fixed screen-size arrow, visible while zooming out.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `14.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `overheadCamera.trailDurationSeconds`
 
@@ -915,8 +915,8 @@ Fading history; use 30 for shorter trails.
 | Required by parent schema | No |
 | Default | `60.0` |
 | UI unit label | seconds |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `overheadCamera.trailSampleInterval`
 
@@ -927,8 +927,8 @@ Seconds between samples.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `0.1` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `overheadCamera.trailWidthPixels`
 
@@ -939,8 +939,8 @@ Screen-space trail width.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `1.5` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `overheadCamera.trailBreakDistance`
 
@@ -951,8 +951,8 @@ World-unit jump that breaks a trail at reset/wrap.
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `50.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ## frameOverlay group
 
@@ -1017,8 +1017,8 @@ X component. Unity +X points right/east. Distances use scene units: metres on te
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `12.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `frameOverlay.y`
 
@@ -1029,8 +1029,8 @@ Y component. Unity +Y points up. Distances use scene units: metres on terrain, c
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `12.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ## desktopControls group
 
@@ -1095,8 +1095,8 @@ X component. Unity +X points right/east. Distances use scene units: metres on te
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `12.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
 
 ### `desktopControls.y`
 
@@ -1107,8 +1107,156 @@ Y component. Unity +Y points up. Distances use scene units: metres on terrain, c
 | Type | `number` |
 | Required by parent schema | No |
 | Default | `12.0` |
-| `minimum` | `-3.40282347e+38` |
-| `maximum` | `3.40282347e+38` |
+| `minimum` | `-3.4028235e+38` |
+| `maximum` | `3.4028235e+38` |
+
+## apparatusConfiguration group
+
+### `apparatusConfiguration`
+
+Hardware and display profile marker saved by Apparatus setup (version=1, configured=true).
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `object or null` |
+| Required by parent schema | No |
+| Default | No default emitted at this path. |
+| `additionalProperties` | `true` |
+
+### `apparatusConfiguration.version`
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `integer` |
+| Required by parent schema | No |
+| Default | `1` |
+| `minimum` | `1` |
+
+### `apparatusConfiguration.configured`
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `boolean` |
+| Required by parent schema | No |
+| Default | `false` |
+
+### `apparatusConfiguration.presentation`
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `string or null` |
+| Required by parent schema | No |
+| Default | `"desktop"` |
+| `enum` | `["led","desktop","monitors",null]` |
+
+### `apparatusConfiguration.monitorCount`
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `integer` |
+| Required by parent schema | No |
+| Default | `1` |
+| `minimum` | `1` |
+
+### `apparatusConfiguration.launchInstalledTrackers`
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `boolean` |
+| Required by parent schema | No |
+| Default | `false` |
+
+## desktopQuickStart group
+
+### `desktopQuickStart`
+
+Hardware-free quick-start profile metadata managed by the demo launcher.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `object or null` |
+| Required by parent schema | No |
+| Default | No default emitted at this path. |
+| `additionalProperties` | `true` |
+
+### `desktopQuickStart.version`
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `integer` |
+| Required by parent schema | No |
+| Default | `1` |
+| `minimum` | `1` |
+
+### `desktopQuickStart.mode`
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `string or null` |
+| Required by parent schema | No |
+| Default | `"flying"` |
+
+### `desktopQuickStart.scene`
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `string or null` |
+| Required by parent schema | No |
+| Default | `"night-sky"` |
+
+### `desktopQuickStart.demo`
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `boolean` |
+| Required by parent schema | No |
+| Default | `true` |
+
+## quickStart group
+
+### `quickStart`
+
+Hardware-free quick-start profile metadata managed by the demo launcher.
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `object or null` |
+| Required by parent schema | No |
+| Default | No default emitted at this path. |
+| `additionalProperties` | `true` |
+
+### `quickStart.version`
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `integer` |
+| Required by parent schema | No |
+| Default | `1` |
+| `minimum` | `1` |
+
+### `quickStart.mode`
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `string or null` |
+| Required by parent schema | No |
+| Default | `"flying"` |
+
+### `quickStart.scene`
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `string or null` |
+| Required by parent schema | No |
+| Default | `"night-sky"` |
+
+### `quickStart.demo`
+
+| Contract | Emitted value |
+| --- | --- |
+| Type | `boolean` |
+| Required by parent schema | No |
+| Default | `true` |
 
 ## Source
 
