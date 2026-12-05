@@ -63,13 +63,14 @@ public sealed class RecordingSessionFinalizer
                     bool readFailure = (bool?)summary["changedDuringScan"] == true ||
                         ((JArray)summary["files"]).OfType<JObject>().Any(file => file["readError"] != null);
                     string error = failures.Length > 0 ? string.Join("; ", failures) : readFailure ? "Some recording files could not be inspected consistently." : null;
-                    summary["metadataFiles"] = RecordingSummary.MetadataInventory(directory);
                     summary["writerEvidence"] = writers; summary["media"] = receipt;
                     summary["lifecycle"] = Lifecycle(error == null ? "finalized" : "error", endReason, failures.Length == 0, error);
                     summary["lifecycle"]["finalizedUtc"] = DateTimeOffset.UtcNow;
                     lock (gate)
                     {
                         if (shutdown) return (JObject)latest.DeepClone();
+                        DatasetReadmeGenerator.WriteAtomic(directory, summary);
+                        summary["metadataFiles"] = RecordingSummary.MetadataInventory(directory);
                         latest = summary; WriteAtomic(directory, latest);
                     }
                     return (JObject)summary.DeepClone();

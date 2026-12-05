@@ -67,17 +67,46 @@ public class MainController : MonoBehaviour
     private string HeadingKey(GameObject rig, string id) =>
         (TryGetSystemConfigForGameObject(rig, out var config) ? config.vrId : rig.name) + ":" + id;
 
+    /// <summary>Saves a per-rig named heading reference for reuse within the active sequence cycle.</summary>
     public void SaveHeadingReference(GameObject rig, string id, HeadingReferenceResult result)
     {
         if (!sequenceStarted || result == null) throw new System.InvalidOperationException("Cannot save a heading outside a running sequence.");
-        savedHeadings[HeadingKey(rig, id)] = result;
+        string key = HeadingKey(rig, id);
+        savedHeadings[key] = result;
+        int rigIndex = RuntimeRigRegistry.ParseIndex(key);
+        StimulusHeadingReference.RecordSavedResult(rigIndex, id, result);
     }
 
+    /// <summary>Looks up a saved heading reference for <paramref name="rigIndex"/> in the active sequence cycle without throwing.</summary>
+    public bool TryResolveHeadingReference(int rigIndex, string id, out HeadingReferenceResult result)
+    {
+        result = null;
+        if (!sequenceStarted || rigIndex < 1 || string.IsNullOrWhiteSpace(id)) return false;
+        return savedHeadings.TryGetValue("VR" + rigIndex + ":" + id, out result) && result != null;
+    }
+
+    /// <summary>Looks up a saved heading reference for <paramref name="rig"/> in the active sequence cycle without throwing.</summary>
+    public bool TryResolveHeadingReference(GameObject rig, string id, out HeadingReferenceResult result)
+    {
+        result = null;
+        if (!sequenceStarted || rig == null || string.IsNullOrWhiteSpace(id)) return false;
+        return savedHeadings.TryGetValue(HeadingKey(rig, id), out result) && result != null;
+    }
+
+    /// <summary>Resolves a required named heading reference measured earlier in the active sequence cycle.</summary>
     public HeadingReferenceResult ResolveHeadingReference(GameObject rig, string id)
     {
-        if (!sequenceStarted || !savedHeadings.TryGetValue(HeadingKey(rig, id), out var result))
+        if (!TryResolveHeadingReference(rig, id, out var result))
             throw new System.InvalidOperationException($"Heading reference '{id}' has not been measured for {rig.name} in this sequence cycle. Run the Milky Way measurement block first.");
         return result;
+    }
+
+    /// <summary>Returns whether live keyboard overrides are enabled for <paramref name="vrId"/>.</summary>
+    public bool ManualControlsEnabledForRig(string vrId)
+    {
+        if (!string.IsNullOrEmpty(vrId) && systemConfigs.TryGetValue(vrId, out var config) && config != null)
+            return config.manualControls?.enabled != false;
+        return systemConfigs.Count == 0 || systemConfigs.Values.Any(c => c?.manualControls?.enabled != false);
     }
     private int selectedVRIndex = 1;
     public int SelectedVRIndex => selectedVRIndex;
@@ -174,6 +203,7 @@ public class MainController : MonoBehaviour
     private double? preExperimentSeconds;
     private int preExperimentFirstScene;
     private int initialPresentationFrame = -1;
+    private int stepSetupFrame = -1;
     public bool PreExperimentActive => preExperimentWorld != null;
     public bool ReturnToSetupAfterSequence { get; private set; }
 
@@ -189,6 +219,7 @@ public class MainController : MonoBehaviour
         preExperimentSeconds = PreExperimentActive ? Time.realtimeSinceStartupAsDouble - preExperimentOpenedAt : null;
         preExperimentFirstScene = 0;
         initialPresentationFrame = -1;
+        stepSetupFrame = -1;
         recordingRunId = null;
         recordingDirectory = null;
         nativeRecordingStartTask = System.Threading.Tasks.Task.CompletedTask;
@@ -198,6 +229,7 @@ public class MainController : MonoBehaviour
         SequenceError = null;
         currentTrial = 0;
         savedHeadings.Clear();
+        StimulusHeadingReference.ClearSavedResults();
         LoadSystemConfigurations();
         LoadSequenceConfiguration();
         ReturnToSetupAfterSequence = true;
@@ -505,8 +537,7 @@ public class MainController : MonoBehaviour
         foreach(var rig in RuntimeRigRegistry.Rigs(scene))
         {
             rig.GetComponent<ViewportSetter>()?.RefreshSystemConfig();
-            var listener=rig.GetComponent<ZmqListener>();
-            if(listener!=null&&listener.enabled){listener.enabled=false;listener.enabled=true;}
+            rig.GetComponent<ZmqListener>()?.RestartListener();
         }
     }
 
@@ -562,9 +593,11 @@ public class MainController : MonoBehaviour
         preparationCancellation?.Cancel();
         SequencePreparing = false;
         sequenceStarted = false;
+        stepSetupFrame = -1;
         ClearTrimOverrides();
         DesktopDisplay.SetStimulusResolution(null);
         savedHeadings.Clear();
+        StimulusHeadingReference.ClearSavedResults();
         phaseRunner?.Cancel();
         currentStep = 0;
         foreach (ClosedLoop rig in vrClosedLoops.Values)
@@ -650,7 +683,7 @@ public class MainController : MonoBehaviour
 
         if (sequenceSteps.Count == 0)
         {
-            Debug.LogError("Cannot start sequence because no sequence steps were loaded.");
+            FailExperiment(new System.InvalidOperationException("Cannot start sequence because no sequence steps were loaded."));
             return;
         }
 
@@ -744,6 +777,7 @@ public class MainController : MonoBehaviour
         sequenceStarted = true;
         SequenceError = null;
         savedHeadings.Clear();
+        StimulusHeadingReference.ClearSavedResults();
 
         // Initialize execution order
         if (randomise)
@@ -761,6 +795,7 @@ public class MainController : MonoBehaviour
         }
 
         currentStep = 0;
+        stepSetupFrame = Time.frameCount;
         timer = sequenceSteps[executionOrder[currentStep]].duration; // Initialize timer for the first scene
         LoadScene(sequenceSteps[executionOrder[currentStep]]);
     }
@@ -829,7 +864,7 @@ public class MainController : MonoBehaviour
         // No need to scan for them here
 
         activeSceneController = null;
-        foreach (var obj in FindObjectsOfType<MonoBehaviour>()) // MonoBehaviour is the base class for all Unity Behaviours
+        foreach (var obj in FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))
         {
             if (!obj.isActiveAndEnabled || obj.gameObject.scene != scene) continue;
             if (obj is Kannadi)
@@ -841,16 +876,16 @@ public class MainController : MonoBehaviour
                 activeSceneController = (ISceneController)obj;
         }
 
-        if (activeSceneController != null && currentStepData.parameters != null)
-        {
-            if (!currentStepData.parameters.ContainsKey("gain")) currentStepData.parameters["gain"] = currentStepData.gain;
-            InitializeStep(() => ApplyExperiment(currentStepData.parameters, activeSceneController.InitializeScene));
-            timer = currentStepData.duration;
-        }
-        else
-        {
-            Debugger.Log("Either the scene controller or the parameters are null.", 2);
-        }
+        if (currentStepData.parameters == null) currentStepData.parameters = new Dictionary<string, object>();
+        if (!currentStepData.parameters.ContainsKey("gain")) currentStepData.parameters["gain"] = currentStepData.gain;
+        System.Action<Dictionary<string, object>> initializeScene = activeSceneController != null
+            ? (System.Action<Dictionary<string, object>>)activeSceneController.InitializeScene : null;
+        if (activeSceneController == null)
+            Debugger.Log("No active ISceneController in scene; recording static presentation.", 2);
+        InitializeStep(() => ApplyExperiment(currentStepData.parameters, initializeScene));
+        if (!sequenceStarted || SequenceError != null) return;
+        stepSetupFrame = Time.frameCount;
+        timer = currentStepData.duration;
         ApplyGainToClosedLoopComponents(currentStepData.gain);
         ApplyAutoTrimToClosedLoopComponents(currentStepData);
     }
@@ -914,6 +949,7 @@ public class MainController : MonoBehaviour
     private void HandleBogongGainInput()
     {
         if (ExperimentInput.IsEditingText) return;
+        if (systemConfigs.Count > 0 && systemConfigs.Values.All(c => c?.manualControls?.enabled == false)) return;
         var keys = UnityEngine.InputSystem.Keyboard.current;
         if (keys == null) return;
         bool upperRigs = keys.shiftKey.isPressed;
@@ -925,6 +961,7 @@ public class MainController : MonoBehaviour
         }
         if (keys.digit0Key.wasPressedThisFrame || keys.numpad0Key.wasPressedThisFrame) selectedVRIndex = 0;
         string vrId = "VR" + selectedVRIndex;
+        if (!ManualControlsEnabledForRig(vrId)) return;
         if (!vrClosedLoops.TryGetValue(vrId, out ClosedLoop tracking) || tracking == null || !tracking.UsesBogongInput) return;
         // BogongAustralia: dcOffsetStep (0.005) * 100 * dt; held brackets select the direction.
         float offset = tracking.GetYawDCOffset();
@@ -1036,17 +1073,17 @@ public class MainController : MonoBehaviour
 
     void LoadScene(SequenceStep step)
     {
+        string resolvedScene = SceneCompatibility.Resolve(step?.sceneName);
+        if (string.IsNullOrWhiteSpace(resolvedScene) || !Application.CanStreamedLevelBeLoaded(resolvedScene))
+        {
+            SceneTransitionPending = false;
+            FailExperiment(new System.InvalidOperationException($"Scene '{step?.sceneName}' cannot be loaded because it is not included in this build."));
+            return;
+        }
         SceneTransitionPending = true;
         phaseRunner?.Cancel();
         Debugger.Log("MainController.LoadScene()", 3);
-        SyncTimestamp();
-
-        SceneManager.LoadScene(SceneCompatibility.Resolve(step.sceneName));
-    }
-
-    void SyncTimestamp()
-    {
-        string timestamp = System.DateTime.Now.ToString("yyyyMMddHHmmss");
+        SceneManager.LoadScene(resolvedScene);
     }
 
     void LoadSequenceConfiguration()
@@ -1082,6 +1119,8 @@ public class MainController : MonoBehaviour
 
                 if (config != null)
                 {
+                    if (config.sequences == null)
+                        throw new System.ArgumentException("Sequence configuration requires a sequences array.");
                     SwarmHeadingSequenceValidation.Validate(config);
                     randomise = config.randomise; // Get the randomise parameter
                     loopSequence = config.loop; // Set looping based on config
@@ -1170,7 +1209,7 @@ private void ApplyExperiment(Dictionary<string, object> parameters, System.Actio
         {
             var presentation = ReplayPresentationRecorder.Begin(this, document, payload);
             ExperimentVisibility.Restore(SceneManager.GetActiveScene());
-            apply(payload);
+            apply?.Invoke(payload);
             ExperimentWorldObjects.Apply(SceneManager.GetActiveScene(), document);
             ExperimentSun.Apply(SceneManager.GetActiveScene(), document);
             ExperimentSky.ApplyScene(SceneManager.GetActiveScene(), document);
@@ -1249,8 +1288,11 @@ private void FailExperiment(System.Exception error)
     SequencePreparing = false;
     SequenceError = error.Message;
     sequenceStarted = false;
+    stepSetupFrame = -1;
     ClearTrimOverrides();
     DesktopDisplay.SetStimulusResolution(null);
+    savedHeadings.Clear();
+    StimulusHeadingReference.ClearSavedResults();
     phaseRunner?.Cancel();
     foreach (ClosedLoop rig in vrClosedLoops.Values)
         if (rig != null) rig.AutoTrim.Disable();
@@ -1308,7 +1350,22 @@ void ManageTimerAndTransitions()
         foreach (ClosedLoop rig in vrClosedLoops.Values)
         {
             var reference = rig != null ? rig.GetComponent<StimulusHeadingReference>() : null;
-            if (reference != null && (reference.BlocksPresentationTimer || reference.Phase == "error")) return;
+            if (reference == null) continue;
+            if (reference.Phase == "error")
+            {
+                FailExperiment(new System.InvalidOperationException($"Heading reference measurement failed on {rig.name}."));
+                return;
+            }
+            if (reference.BlocksPresentationTimer) return;
+        }
+        if (stepSetupFrame >= 0)
+        {
+            if (Time.frameCount <= stepSetupFrame + 1)
+            {
+                if (Time.frameCount > stepSetupFrame) stepSetupFrame = -1;
+                return;
+            }
+            stepSetupFrame = -1;
         }
         timer -= Time.deltaTime;
     }
@@ -1331,6 +1388,7 @@ void ManageTimerAndTransitions()
             currentStep = LoopStartIndex;
             currentTrial++;
             savedHeadings.Clear(); // Never reuse a previous cycle's baseline.
+            StimulusHeadingReference.ClearSavedResults();
 
             if (randomise) InitializeExecutionOrder();
         }
@@ -1366,10 +1424,13 @@ void ManageTimerAndTransitions()
     if (canMutateInPlace)
     {
         // ★ NEW PATH: keep scene, just tell it to advance
-        if (next.parameters != null && !next.parameters.ContainsKey("gain")) next.parameters["gain"] = next.gain;
+        if (next.parameters == null) next.parameters = new Dictionary<string, object>();
+        if (!next.parameters.ContainsKey("gain")) next.parameters["gain"] = next.gain;
         InitializeStep(() => ApplyExperiment(next.parameters, sequencer.AdvanceStep));
+        if (!sequenceStarted || SequenceError != null) return;
         ApplyGainToClosedLoopComponents(next.gain);
         ApplyAutoTrimToClosedLoopComponents(next);
+        stepSetupFrame = Time.frameCount;
         timer = next.duration;      // restart timer for the new sub-step
     }
     else

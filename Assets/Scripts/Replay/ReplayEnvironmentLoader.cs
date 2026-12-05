@@ -34,6 +34,7 @@ public class ReplayEnvironmentLoader : MonoBehaviour
     private readonly Dictionary<string,Material> materialDict = new Dictionary<string,Material>();
     private readonly Dictionary<string,Transform> importedRigs = new Dictionary<string,Transform>();
     private readonly Dictionary<string,Camera> importedFrontCameras = new Dictionary<string,Camera>();
+    private readonly Dictionary<string,int> recordedFieldCameraMasks = new Dictionary<string,int>(StringComparer.Ordinal);
     private readonly Dictionary<string,string> cameraStateKeys = new Dictionary<string,string>();
     private readonly Dictionary<Camera, Vector2> unmatchedCameraClipPlanes = new Dictionary<Camera, Vector2>();
     private readonly List<string> rigIds = new List<string>();
@@ -79,7 +80,7 @@ public class ReplayEnvironmentLoader : MonoBehaviour
     {
         if (!session.PlaybackPrepared) session.RequireCompatibleBuild();
         worldFrames?.Dispose();worldFrames=frames??(session.Presentations.IsCurrentContract?new RecordedWorldStateReader(session.DirectoryPath):null);
-        archive=session;SetRigIds(ids);requested=null;appliedKey=null;currentConfig=currentVisualConfig=currentPresentation=null;importedName=null;cameraStateKeys.Clear();latestAsynchronousSamples.Clear();
+        archive=session;SetRigIds(ids);requested=null;appliedKey=null;currentConfig=currentVisualConfig=currentPresentation=null;importedName=null;cameraStateKeys.Clear();recordedFieldCameraMasks.Clear();latestAsynchronousSamples.Clear();
         periodicViewArenaSize = null;
         unmatchedCameraClipPlanes.Clear();
         ClearEnvironment();ReleaseSky();archivedModelKeys.Clear();
@@ -107,7 +108,7 @@ public class ReplayEnvironmentLoader : MonoBehaviour
             var target=requested;
             if(importedName!=target.scene)
             {
-                ClearEnvironment();importedRigs.Clear();importedFrontCameras.Clear();cameraStateKeys.Clear();
+                ClearEnvironment();importedRigs.Clear();importedFrontCameras.Clear();recordedFieldCameraMasks.Clear();cameraStateKeys.Clear();
                 if(importedScene.IsValid() && importedScene.isLoaded)yield return SceneManager.UnloadSceneAsync(importedScene);
                 importedScene=default;importedName=target.scene;importedFailure=null;
                 loadedSceneName = Application.CanStreamedLevelBeLoaded(target.scene) ? target.scene : archive.Presentations.IsCurrentContract ? null : SceneCompatibility.Resolve(target.scene);
@@ -371,8 +372,12 @@ public class ReplayEnvironmentLoader : MonoBehaviour
         PeriodicArenaView.Configure(camera, periodicViewArenaSize.HasValue, size.x, size.y);
     }
 
+    /// <summary>Resolves the effective culling mask for animal camera <paramref name="id"/>, honoring per-frame recorded field camera masks when present.</summary>
     public int RecordedAnimalCameraMask(string id, int fallback)
     {
+        string canonicalId = CanonicalRig(id);
+        if (recordedFieldCameraMasks.TryGetValue(canonicalId, out int recordedMask))
+            return recordedMask;
         bool kannadi = string.Equals(importedName, "Kannadi", StringComparison.OrdinalIgnoreCase);
         if (kannadi && currentPresentation?["mixedPopulation"] is JObject)
         {
@@ -565,8 +570,9 @@ public class ReplayEnvironmentLoader : MonoBehaviour
         if(currentSky==id && (skyTexture!=null || string.IsNullOrEmpty(id)))
         {
             // Two phases can reuse identical image bytes with a different
-            // azimuth; the image cache must not skip that configuration change.
-            ExperimentSky.Apply(config);
+            // azimuth; only apply panorama rotation when a panorama material is active.
+            if(skyMaterial!=null && RenderSettings.skybox==skyMaterial)
+                ExperimentSky.Apply(config);
             return;
         }
         ReleaseSky();
@@ -579,6 +585,7 @@ public class ReplayEnvironmentLoader : MonoBehaviour
         if(path==null && string.IsNullOrEmpty(id) && config?["skyboxPath"]?.Type==JTokenType.String)path=archive?.Resolve((string)config["skyboxPath"]);
         if(path!=null)
         {
+            // Decode panorama in sRGB (linear: false) on NightSky/Panorama to match NightSkyController acquisition.
             skyTexture=new Texture2D(2,1,TextureFormat.RGBA32,false,false){name="Recorded replay sky"};
             if(!skyTexture.LoadImage(File.ReadAllBytes(path)))throw new InvalidDataException("Saved sky image could not be decoded.");
             skyTexture.wrapModeU=TextureWrapMode.Repeat;skyTexture.wrapModeV=TextureWrapMode.Clamp;
@@ -590,7 +597,13 @@ public class ReplayEnvironmentLoader : MonoBehaviour
         }
         else
         {
-            RenderSettings.skybox=string.IsNullOrEmpty(id)?importedDefaultSky:null;
+            Material resourceSky=null;
+            if(string.IsNullOrEmpty(id) && config?["skybox"]?.Type==JTokenType.String)
+            {
+                string skyName=(string)config["skybox"];
+                if(!string.IsNullOrWhiteSpace(skyName))resourceSky=Resources.Load<Material>(skyName);
+            }
+            RenderSettings.skybox=string.IsNullOrEmpty(id)?(resourceSky??importedDefaultSky):null;
             if(!string.IsNullOrEmpty(id))Warn("The recorded sky could not be restored; no current-time sky is substituted.");
         }
     }
@@ -795,6 +808,7 @@ public class ReplayEnvironmentLoader : MonoBehaviour
         }
         finally{if(prior.IsValid()&&prior.isLoaded)SceneManager.SetActiveScene(prior);}
     }
+    /// <summary>Applies per-rendered-frame world targets, shader clocks, and recorded camera culling masks from <c>world_state.jsonl</c>.</summary>
     public void ApplyRecordedWorldFrame(ReplaySessionArchive.Sample sample)
     {
         if(Loading||worldFrames==null||sample==null)return;
@@ -805,6 +819,22 @@ public class ReplayEnvironmentLoader : MonoBehaviour
                 clock=worldFrames.Apply(sample.presentationId,sample.unityFrame,FindObjectsByType<RecordedWorldStateTarget>(FindObjectsInactive.Include,FindObjectsSortMode.None));
             foreach(var camera in gameObject.scene.GetRootGameObjects().SelectMany(root=>root.GetComponentsInChildren<Camera>(true)))
                 (camera.GetComponent<ReplayRenderClock>()??camera.gameObject.AddComponent<ReplayRenderClock>()).SetClock((JObject)clock["shaderGlobals"]);
+            bool hadRecordedMasks = recordedFieldCameraMasks.Count > 0;
+            recordedFieldCameraMasks.Clear();
+            if (clock["renderEnvironment"]?["cameras"] is JArray recordedCameras)
+            {
+                int overlayMask = LayerMask.GetMask("OverheadCameraMarkers", "UI");
+                foreach (var entry in recordedCameras.OfType<JObject>())
+                {
+                    string rig = CanonicalRig((string)entry["rig"]);
+                    string camName = (string)entry["camera"];
+                    if (string.IsNullOrEmpty(rig) || entry["cullingMask"] == null) continue;
+                    if (camName == "Main Camera F" || !recordedFieldCameraMasks.ContainsKey(rig))
+                        recordedFieldCameraMasks[rig] = ((int)entry["cullingMask"]) & ~overlayMask;
+                }
+            }
+            if (hadRecordedMasks || recordedFieldCameraMasks.Count > 0)
+                GetComponent<ReplayController>()?.ApplyRecordedCameraMasks();
         }
         catch(Exception error){GetComponent<ReplayController>()?.StopForFidelityError(error.Message);}
     }

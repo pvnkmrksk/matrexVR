@@ -21,7 +21,7 @@ def main():
     dll = __import__("_dotnet_test_env").find_newtonsoft(repo)
     paths = ['Assets/Scripts/Replay/ReplayPresentationJournal.cs', 'Assets/Scripts/Replay/ReplaySessionArchive.cs', 'Assets/Scripts/Replay/ReplayPoseCache.cs', 'Assets/Scripts/Replay/ReplayPoseCacheCodec.cs', 'Assets/Scripts/Replay/RecordingLibrary.cs', 'Assets/Scripts/Replay/RecordedPosePolicy.cs',
              'Assets/Scripts/Loggers/RunConfigArchive.cs', 'Assets/Scripts/Loggers/RecordedCsv.cs',
-             'Assets/Scripts/Loggers/RecordingSummary.cs', 'tools/replay_compatibility/Stubs.cs',
+             'Assets/Scripts/Loggers/RecordingSummary.cs', 'Assets/Scripts/Loggers/DatasetReadmeGenerator.cs', 'tools/replay_compatibility/Stubs.cs',
              'Assets/Scripts/Loggers/PlayerBuildIdentity.cs', 'Assets/Scripts/Swarm/AsyncSwarmWriter.cs', 'Assets/Scripts/Swarm/PopulationRecording.cs',
              'Assets/Scripts/Loggers/RecordingSessionFinalizer.cs',
              'tools/recording_summary/Regression.cs']

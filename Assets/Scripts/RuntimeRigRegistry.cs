@@ -10,6 +10,7 @@ public static class RuntimeRigRegistry
 {
     public const int MaximumRigCount = 16;
     private static readonly Dictionary<int, int> layers = new Dictionary<int, int>();
+    /// <summary>Extracts the 1-based rig index from a <c>VR1</c>–<c>VR16</c> identifier, or 0 when absent.</summary>
     public static int ParseIndex(string name)
     {
         var match = Regex.Match(name ?? "", @"(?<![A-Za-z0-9])VR([1-9][0-9]*)(?![0-9])");
@@ -52,6 +53,7 @@ public static class RuntimeRigRegistry
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void Reset() => layers.Clear();
 
+    /// <summary>Configures authored rigs in <paramref name="scene"/> to match <paramref name="configs"/> (<c>VR1</c>–<c>VR16</c>).</summary>
     public static void Configure(Scene scene, IReadOnlyDictionary<string, SystemConfig> configs)
     {
         var authored = UnityEngine.Object.FindObjectsByType<ClosedLoop>(FindObjectsInactive.Include, FindObjectsSortMode.None)
@@ -77,33 +79,41 @@ public static class RuntimeRigRegistry
         int templateIndex = ParseIndex(template.name);
         int templateLayer = StimulusLayer(templateIndex);
         var existing = authored.GroupBy(r => ParseIndex(r.name)).ToDictionary(g => g.Key, g => g.First());
-        foreach (int index in wanted)
-        {
-            if (existing.ContainsKey(index)) continue;
-            // Instantiating an inactive template lets us rename IDs and masks before any Start.
-            bool active = template.gameObject.activeSelf;
+        bool needsClones = wanted.Any(index => !existing.ContainsKey(index));
+        bool templateWasActive = template.gameObject.activeSelf;
+        if (needsClones && templateWasActive)
             template.gameObject.SetActive(false);
-            GameObject clone;
-            try { clone = UnityEngine.Object.Instantiate(template.gameObject, template.transform.parent); }
-            finally { template.gameObject.SetActive(active); }
-            clone.name = Regex.Replace(template.name, @"VR" + templateIndex + @"(?![0-9])", "VR" + index);
-            if (clone.scene != scene) SceneManager.MoveGameObjectToScene(clone, scene);
-            foreach (Transform item in clone.GetComponentsInChildren<Transform>(true))
+        try
+        {
+            foreach (int index in wanted)
             {
-                item.name = Regex.Replace(item.name, @"VR" + templateIndex + @"(?![0-9])", "VR" + index);
-                if (item.gameObject.layer == templateLayer || item.gameObject.layer == LayerMask.NameToLayer("ChoiceVR" + templateIndex))
-                    item.gameObject.layer = StimulusLayer(index);
-                if (item.CompareTag("ChoiceVR" + Mathf.Clamp(templateIndex, 1, 4))) item.tag = "Untagged";
+                if (existing.ContainsKey(index)) continue;
+                // Instantiating an inactive template lets us rename IDs and masks before any Start.
+                GameObject clone = UnityEngine.Object.Instantiate(template.gameObject, template.transform.parent);
+                clone.name = Regex.Replace(template.name, @"VR" + templateIndex + @"(?![0-9])", "VR" + index);
+                if (clone.scene != scene) SceneManager.MoveGameObjectToScene(clone, scene);
+                foreach (Transform item in clone.GetComponentsInChildren<Transform>(true))
+                {
+                    item.name = Regex.Replace(item.name, @"VR" + templateIndex + @"(?![0-9])", "VR" + index);
+                    if (item.gameObject.layer == templateLayer || item.gameObject.layer == LayerMask.NameToLayer("ChoiceVR" + templateIndex))
+                        item.gameObject.layer = StimulusLayer(index);
+                    if (item.CompareTag("ChoiceVR" + Mathf.Clamp(templateIndex, 1, 4))) item.tag = "Untagged";
+                }
+                foreach (Camera camera in clone.GetComponentsInChildren<Camera>(true))
+                    camera.cullingMask = (camera.cullingMask & ~StimulusMask & ~LayerMask.GetMask("ChoiceVR1", "ChoiceVR2", "ChoiceVR3", "ChoiceVR4")) | (1 << StimulusLayer(index));
+                foreach (LocustSpawner spawner in clone.GetComponentsInChildren<LocustSpawner>(true))
+                {
+                    spawner.layerName = "VR" + index + "_Agents";
+                    spawner.RuntimeLayer = StimulusLayer(index);
+                }
+                existing[index] = clone.GetComponent<ClosedLoop>();
+                clone.SetActive(true);
             }
-            foreach (Camera camera in clone.GetComponentsInChildren<Camera>(true))
-                camera.cullingMask = (camera.cullingMask & ~StimulusMask & ~LayerMask.GetMask("ChoiceVR1", "ChoiceVR2", "ChoiceVR3", "ChoiceVR4")) | (1 << StimulusLayer(index));
-            foreach (LocustSpawner spawner in clone.GetComponentsInChildren<LocustSpawner>(true))
-            {
-                spawner.layerName = "VR" + index + "_Agents";
-                spawner.RuntimeLayer = StimulusLayer(index);
-            }
-            existing[index] = clone.GetComponent<ClosedLoop>();
-            clone.SetActive(true);
+        }
+        finally
+        {
+            if (needsClones && templateWasActive && wanted.Contains(templateIndex))
+                template.gameObject.SetActive(true);
         }
         foreach (var pair in existing)
         {

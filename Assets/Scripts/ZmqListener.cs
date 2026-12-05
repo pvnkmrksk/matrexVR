@@ -5,6 +5,7 @@ using System.Threading;
 using System;
 using Newtonsoft.Json;
 
+/// <summary>Subscribes to a rig's ZeroMQ tracker endpoint on a dedicated worker thread and publishes atomic pose snapshots.</summary>
 public class ZmqListener : MonoBehaviour
 {
     internal static bool TransportShuttingDown { get; private set; }
@@ -53,6 +54,7 @@ public class ZmqListener : MonoBehaviour
 
     private Thread listenerThread;
     private volatile bool isRunning;
+    private volatile bool restartPending;
     private bool started;
     private static int activeWorkerCount;
     public static int ActiveWorkerCount => Volatile.Read(ref activeWorkerCount);
@@ -83,6 +85,7 @@ public class ZmqListener : MonoBehaviour
         public string sourceFrame,sourceSequence,sourceTimestamp,sourceClock,sourceSessionId,receiverSessionId;
         public int sourceEpoch;
     }
+    /// <summary>Atomically copies the latest decoded pose, raw wire angles, and source frame metadata.</summary>
     public RawSample ReadRawSample()
     {
         lock (poseLock) return new RawSample { position = latestPose.position, rotation = latestRawRotation, convertedRotation = latestPose.rotation,
@@ -136,17 +139,40 @@ public class ZmqListener : MonoBehaviour
     }
 
     private void OnEnable() { if (started) StartListener(); }
-    private void OnDisable() => StopListener();
+    private void OnDisable() { restartPending = false; StopListener(); }
+
+    /// <summary>Stops any active subscriber worker and restarts listening with the latest rig configuration.</summary>
+    public void RestartListener()
+    {
+        if (TransportShuttingDown || !isActiveAndEnabled) return;
+        StopListener();
+        if (!started) return;
+        if (listenerThread != null && listenerThread.IsAlive)
+        {
+            restartPending = true;
+            return;
+        }
+        StartListener();
+    }
 
     private void StartListener()
     {
-        if (TransportShuttingDown) return;
-        // A timed-out worker is still owned here. Never overwrite it and create another socket.
+        if (TransportShuttingDown) { restartPending = false; return; }
+        // A timed-out worker is still owned here. Never overwrite it and create another socket;
+        // queue a deferred restart that Update() executes as soon as the previous worker exits.
         if (listenerThread != null && listenerThread.IsAlive)
         {
-            if (!isRunning) Debug.LogError("Tracking listener is still stopping on " + Endpoint + "; wait before re-enabling it.");
+            if (!isRunning)
+            {
+                restartPending = true;
+                workerState = "stopping";
+                Debug.LogWarning("Tracking listener is still stopping on " + Endpoint + "; queued restart once socket closes.");
+            }
             return;
         }
+        restartPending = false;
+        listenerThread = null;
+        wireFormat = null;
         ApplySystemConfig();
         workerFailure = null;
         lock(poseLock) {receiverSessionId=Guid.NewGuid().ToString("N");sourceEpoch=0;sourceFrame=sourceSequence=sourceTimestamp=sourceClock=sourceSessionId=null;hasPose=false;}
@@ -247,6 +273,11 @@ public class ZmqListener : MonoBehaviour
     }
     private void Update()
     {
+        if (restartPending && isActiveAndEnabled && !TransportShuttingDown && (listenerThread == null || !listenerThread.IsAlive))
+        {
+            listenerThread = null;
+            StartListener();
+        }
         string warning = Interlocked.Exchange(ref pendingWarning, null);
         if (warning == null) return;
         if (MainController.Instance != null) MainController.Instance.AddRecordingWarning(warning);
@@ -257,7 +288,7 @@ public class ZmqListener : MonoBehaviour
     private void ApplySystemConfig()
     {
         // Find the MainController
-        MainController mainController = FindObjectOfType<MainController>();
+        MainController mainController = MainController.Instance != null ? MainController.Instance : FindFirstObjectByType<MainController>();
         if (mainController != null)
         {
             // Get config values based on GameObject name

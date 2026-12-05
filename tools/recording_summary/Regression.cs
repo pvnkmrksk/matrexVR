@@ -153,6 +153,7 @@ static class Regression
             Check((string)finalized["lifecycle"]["endReason"]=="stopped"&&(string)finalized["lifecycle"]["sequenceOutcome"]=="stopped","manual stop does not become completed protocol");
             Check((bool)finalized["media"]["pending"]&&!(bool)finalized["media"]["complete"],"pending independent camera stays explicitly incomplete");
             Check(RecordingSummary.TryReadFinalized(finalRun,out _,out _),"finalized output passes freshness policy");
+            Check(File.Exists(Path.Combine(finalRun,DatasetReadmeGenerator.FileName))&&((JArray)finalized["metadataFiles"]).OfType<JObject>().Any(item=>(string)item["relativePath"]==DatasetReadmeGenerator.FileName),"finalized run generates and seals self-documenting README.md");
             var packedSummary = ((JArray)finalized["files"]).OfType<JObject>().Single(item => (string)item["relativePath"] == "population.matpop");
             Check((long)packedSummary["storedRows"] == 1 && (long)packedSummary["storedFrames"] == 1 &&
                 (bool)packedSummary["rowsInspected"] == false && (string)packedSummary["sha256"] == packedHash,
@@ -162,6 +163,7 @@ static class Regression
             using (var zipped = ZipFile.OpenRead(zip))
             {
                 var entry = zipped.GetEntry("population.matpop");
+                Check(zipped.GetEntry(DatasetReadmeGenerator.FileName)!=null,"ZIP includes generated dataset README.md");
                 using (var contents = entry.Open())
                 using (var buffer = new MemoryStream())
                 {

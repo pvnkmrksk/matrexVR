@@ -7,6 +7,7 @@ using UnityEngine;
 /// <summary>Decode tracker transports without changing the upstream numeric conventions.</summary>
 public static class TrackerWireDecoder
 {
+    /// <summary>Decoded tracker sample preserving upstream wire conventions and optional source frame provenance.</summary>
     public struct Sample
     {
         public Vector3 position, rotation;
@@ -20,11 +21,13 @@ public static class TrackerWireDecoder
     {
         public float x, y, z, roll, pitch, yaw;
     }
+    /// <summary>Returns true when <paramref name="text"/> starts with a JSON object or native FicTrac <c>FT,</c> row.</summary>
     public static bool IsPayload(string text)
     {
         string value=(text??"").TrimStart();
         return value.StartsWith("{",StringComparison.Ordinal) || value.StartsWith("FT,",StringComparison.Ordinal);
     }
+    /// <summary>Decodes a single JSON pose or 25-column FicTrac <c>FT</c> row under <paramref name="mode"/>.</summary>
     public static Sample Decode(string text, ClosedLoopMode mode)
     {
         if(string.IsNullOrWhiteSpace(text) || text.Length>32768) throw new FormatException("Tracker messages must contain 1–32768 characters.");
