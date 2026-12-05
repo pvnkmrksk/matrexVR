@@ -193,6 +193,7 @@ public class ReplayEnvironmentLoader : MonoBehaviour
             yield return null;
         }
         Loading=false;
+        GetComponent<ReplayController>()?.NotifyEnvironmentRestored();
     }
 
     private Exception importedFailure;
@@ -588,10 +589,11 @@ public class ReplayEnvironmentLoader : MonoBehaviour
             // Decode panorama in sRGB (linear: false) on NightSky/Panorama to match NightSkyController acquisition.
             skyTexture=new Texture2D(2,1,TextureFormat.RGBA32,false,false){name="Recorded replay sky"};
             if(!skyTexture.LoadImage(File.ReadAllBytes(path)))throw new InvalidDataException("Saved sky image could not be decoded.");
-            skyTexture.wrapModeU=TextureWrapMode.Repeat;skyTexture.wrapModeV=TextureWrapMode.Clamp;
+            skyTexture.wrapModeU=TextureWrapMode.Repeat;skyTexture.wrapModeV=TextureWrapMode.Clamp;skyTexture.filterMode=FilterMode.Bilinear;
             Shader shader=Resources.Load<Shader>("NightSky/Panorama");
             if(shader==null)throw new InvalidOperationException("Recorded sky shader is missing.");
             skyMaterial=new Material(shader){name="Recorded replay sky material"};skyMaterial.mainTexture=skyTexture;
+            NightSkyController.ConfigurePanoramaAspect(skyMaterial,skyTexture.width,skyTexture.height);
             RenderSettings.skybox=skyMaterial;
             ExperimentSky.Apply(config);
         }

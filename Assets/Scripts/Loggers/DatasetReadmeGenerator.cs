@@ -568,9 +568,25 @@ public static class DatasetReadmeGenerator
 
         if (config != null)
         {
-            if (config["spatialFrequency"] != null || config["temporalFrequency"] != null)
+            if (config["stimuli"] is JArray optoStimuli && optoStimuli.Count > 0)
             {
-                parts.Add($"grating sf={config["spatialFrequency"] ?? "?"}, tf={config["temporalFrequency"] ?? "?"}, c={config["contrast"] ?? "?"}");
+                JObject firstStim = optoStimuli.OfType<JObject>().FirstOrDefault();
+                if (optoStimuli.Count == 1 && firstStim != null)
+                {
+                    string wf = NonEmpty((string)firstStim["waveform"]) ?? "Auto";
+                    string axis = NonEmpty((string)firstStim["axis"]) ?? "Yaw";
+                    parts.Add($"optomotor {wf} ({axis}, freq={FormatDouble(firstStim["frequency"], "0.###")}, speed={FormatDouble(firstStim["speed"], "0.###")}°/s, c={FormatDouble(firstStim["contrast"], "0.###")})");
+                }
+                else
+                {
+                    string waveforms = string.Join("/", optoStimuli.OfType<JObject>().Select(s => NonEmpty((string)s["waveform"]) ?? "Auto").Distinct());
+                    string axes = string.Join("/", optoStimuli.OfType<JObject>().Select(s => NonEmpty((string)s["axis"]) ?? "Yaw").Distinct());
+                    parts.Add($"{optoStimuli.Count} optomotor stimuli ({waveforms}; axes={axes})");
+                }
+            }
+            else if (config["spatialFrequency"] != null || config["temporalFrequency"] != null)
+            {
+                parts.Add($"grating sf={FormatDouble(config["spatialFrequency"], "0.###")}, tf={FormatDouble(config["temporalFrequency"], "0.###")}, c={FormatDouble(config["contrast"], "0.###")}");
             }
             if (config["objects"] is JArray objects && objects.Count > 0)
             {
@@ -582,23 +598,41 @@ public static class DatasetReadmeGenerator
             }
             if (config["numberOfLocusts"] != null)
             {
-                parts.Add($"swarm n={config["numberOfLocusts"]}, speed={config["locustSpeed"] ?? "?"}");
+                parts.Add($"swarm n={InvariantToken(config["numberOfLocusts"])}, speed={FormatDouble(config["locustSpeed"], "0.###")}");
             }
             if (config["numberOfInstances"] != null)
             {
-                parts.Add($"band n={config["numberOfInstances"]}, speed={config["speed"] ?? "?"}");
+                parts.Add($"band n={InvariantToken(config["numberOfInstances"])}, speed={FormatDouble(config["speed"], "0.###")}");
             }
+            string topSkyboxPath = NonEmpty((string)config["skyboxPath"]);
             JObject sky = config["nightSky"] as JObject ?? config["sky"] as JObject;
-            if (sky != null)
+            bool nightSkyEnabled = sky != null && (sky["enabled"]?.Type == JTokenType.Boolean
+                ? (bool)sky["enabled"]
+                : (sky["skyboxPath"] != null || sky["mode"] != null || sky["latitude"] != null || sky["utc"] != null || sky["rotationDegrees"] != null));
+            if (topSkyboxPath != null)
             {
-                string skyDesc = NonEmpty((string)sky["skyboxPath"]) ?? NonEmpty((string)sky["mode"]) ?? "configured";
-                if (sky["rotationDegrees"] != null) skyDesc += $", rot={FormatDouble(sky["rotationDegrees"], "0.##")}°";
+                string skyDesc = topSkyboxPath;
+                JToken rotToken = config["panoramaRotationDegrees"] ?? sky?["rotationDegrees"];
+                if (rotToken != null && rotToken.Type != JTokenType.Null)
+                    skyDesc += $", rot={FormatDouble(rotToken, "0.##")}°";
                 parts.Add("sky=" + skyDesc);
+            }
+            else if (nightSkyEnabled)
+            {
+                string skyDesc = NonEmpty((string)sky["skyboxPath"]) ?? NonEmpty((string)sky["mode"]) ?? "ephemeris";
+                JToken rotToken = sky["rotationDegrees"] ?? config["panoramaRotationDegrees"];
+                if (rotToken != null && rotToken.Type != JTokenType.Null)
+                    skyDesc += $", rot={FormatDouble(rotToken, "0.##")}°";
+                parts.Add("sky=" + skyDesc);
+            }
+            else if (config["uniformSkyColor"] is JObject)
+            {
+                parts.Add("sky=uniformColor");
             }
             JObject terrain = config["terrain"] as JObject ?? config["rugosity"] as JObject;
             if (terrain != null && (terrain["wavelength"] != null || terrain["amplitude"] != null))
             {
-                parts.Add($"terrain λ={terrain["wavelength"] ?? "?"}, A={terrain["amplitude"] ?? "?"}");
+                parts.Add($"terrain λ={FormatDouble(terrain["wavelength"], "0.###")}, A={FormatDouble(terrain["amplitude"], "0.###")}");
             }
         }
 
@@ -696,7 +730,10 @@ public static class DatasetReadmeGenerator
             var info = new FileInfo(Path.Combine(directory, name));
             if (!info.Exists && name != "recording_manifest.json") continue;
             anySupporting = true;
-            string sizeNote = info.Exists ? $" ({info.Length.ToString(CultureInfo.InvariantCulture)} bytes)" : " (sealed alongside this README)";
+            // recording_manifest.json is sealed immediately after README.md is written; never report its pre-seal placeholder byte size.
+            string sizeNote = name == "recording_manifest.json" || !info.Exists
+                ? " (sealed alongside this README)"
+                : $" ({info.Length.ToString(CultureInfo.InvariantCulture)} bytes)";
             sb.Append("- `").Append(name).Append("`").Append(sizeNote).Append(": ").AppendLine(purpose);
         }
         if (Directory.Exists(Path.Combine(directory, "Configs")))
@@ -930,9 +967,14 @@ public static class DatasetReadmeGenerator
             case "ScaleY": return ("multiplier", "Local transform Y", "Agent local Y scale.");
             case "ScaleZ": return ("multiplier", "Local transform Z", "Agent local Z scale.");
             case "AnimationState": return ("clip/state name", "Animator", "Active locomotion/wingbeat animation state name.");
-            case "Speed": return ("world units/s or multiplier", "Agent kinematics", "Instantaneous agent speed or animation playback speed.");
+            case "Speed":
+                if (role != null && (role.StartsWith("matpop", StringComparison.Ordinal) || role == "agent-population"))
+                    return ("world units/s or multiplier", "Agent kinematics", "Instantaneous agent speed or animation playback speed.");
+                return ("deg/s", "Optomotor stimulus", "Configured unsigned angular speed of the grating before direction sign.");
             case "VisibilityPhase": return ("`[0, 1]` or rad", "Intermittent band", "Flicker/visibility cycle phase for `Band` agents.");
             case "Visible": return ("bool", "Renderer state", "Whether the agent renderer was visible on this frame.");
+            case "StimulusIndex": return ("0-based index", "Optomotor schedule", "Active stimulus entry index inside `stimuli[]`.");
+            case "Frequency": return ("cycles/rev", "Optomotor sphere", "Configured azimuthal/polar cycles per 360° revolution (`SpatialFrequencyCpd = Frequency / 360`).");
             case "SpatialFrequency":
             case "SpatialFrequencyCpd": return ("cycles/deg", "Optomotor grating", "Angular spatial frequency of the visual grating.");
             case "SpatialWavelengthDeg": return ("deg/cycle", "Optomotor grating", "Angular spatial wavelength (`1 / SpatialFrequencyCpd`).");
@@ -942,8 +984,12 @@ public static class DatasetReadmeGenerator
             case "ContrastCurve": return ("curve mode", "Optomotor grating", "Contrast transfer law (`linear` Michelson or `legacy` clipped).");
             case "Waveform": return ("waveform enum", "Optomotor grating", "Grating waveform (`Sine`, `Square`, `Sawtooth`, `Checkerboard`, `RandomDots`).");
             case "DutyCycle": return ("`[0, 1]`", "Optomotor grating", "Bright-bar / active-dot fraction for binary waveforms.");
-            case "Axis": return ("axis label", "Optomotor sphere", "3D rotation axis (`Yaw`, `Pitch`, `Roll`, or custom polar tilt).");
+            case "RotationAxis":
+            case "Axis": return ("axis label", "Optomotor sphere", "3D stimulus rotation axis (`Yaw`, `Pitch`, or `Roll`).");
+            case "ClockwiseRotation": return ("bool", "Optomotor sphere", "`true` for clockwise (`+Speed`), `false` for counter-clockwise (`-Speed`).");
             case "Direction": return ("`-1`, `0`, `+1`", "Optomotor drum", "Rotation sign (`+1` CW / `-1` CCW / `0` static).");
+            case "ClosedLoopOrientation": return ("bool", "Optomotor closed-loop", "Whether animal yaw feedback remained coupled to stimulus orientation during this step.");
+            case "ClosedLoopPosition": return ("bool", "Optomotor closed-loop", "Whether animal translational closed-loop remained active during this step.");
             case "DrumVelocityDegPerSec":
             case "Velocity": return ("deg/s", "Optomotor sphere", "Signed angular velocity of the optomotor stimulus.");
             case "RetinalSlipDegPerSec": return ("deg/s", "Closed-loop vision", "Instantaneous angular slip (`DrumVelocityDegPerSec - animalYawRateDegPerSec`).");

@@ -30,8 +30,9 @@ namespace UnityEngine {
  public static class Mathf{public static float Max(float a,float b)=>Math.Max(a,b);public static float Min(float a,float b)=>Math.Min(a,b);public static float Clamp(float a,float b,float c)=>Math.Clamp(a,b,c);}
  public static class Time{public static float deltaTime=.5f;}
 }
-public class MainController{public static MainController Instance;public static event Action SystemConfigurationChanged;public bool TryGetSystemConfigForGameObject(object g,out SystemConfig c){c=null;return false;}}
-public class SystemConfig{public ManualControlConfig manualControls;}
+public class MainController{public static MainController Instance;public static event Action SystemConfigurationChanged;public bool TryGetSystemConfigForGameObject(object g,out SystemConfig c){c=null;return false;}public bool AcceptsManualInput(int rigIndex)=>true;}
+public class SystemConfig{public string vrId;public ManualControlConfig manualControls;}
+public static class RuntimeRigRegistry{public static int ParseIndex(string name)=>1;}
 public class RugosityRig{public bool ControlsPose;}
 public class ClosedLoop{public void ApplyManualRotation(Quaternion q){}}
 public static class ExperimentInput {

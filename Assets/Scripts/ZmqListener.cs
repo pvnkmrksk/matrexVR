@@ -337,8 +337,10 @@ public class ZmqListener : MonoBehaviour
 
     private void PublishPose(Pose value)
     {
+        Vector3 euler = value.rotation.eulerAngles;
         lock (poseLock)
         {
+            latestRawRotation = euler;
             latestPose = value;
             isFicTracRow = false;
             hasPose = true;
