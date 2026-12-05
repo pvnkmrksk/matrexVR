@@ -77,6 +77,8 @@ Fullscreen render size for a monitor rig on MATREX display 1. Setup uses native 
 
 ### `stimulusResolution.mode`
 
+Fullscreen stimulus render resolution mode on Display 1 (Native monitor size, fixed preset, or Custom pixel dimensions).
+
 | Contract | Emitted value |
 | --- | --- |
 | Type | `string or null` |
@@ -194,6 +196,8 @@ box or cylinder (capsule collider).
 
 ### `configs[].monitorLayout.faces[].face`
 
+Stimulus camera direction assigned to this physical monitor face (Front, Right, Back, Left, Up, or Down).
+
 | Contract | Emitted value |
 | --- | --- |
 | Type | `string or null` |
@@ -238,6 +242,8 @@ Vertical height in scene units (for cylindrical zones or polar object elevation)
 
 ### `configs[].monitorLayout.faces[].orientation`
 
+Physical screen mounting rotation in degrees (Landscape 0°, Portrait 90°/270°, or Inverted 180°) for this monitor face.
+
 | Contract | Emitted value |
 | --- | --- |
 | Type | `string or null` |
@@ -245,6 +251,8 @@ Vertical height in scene units (for cylindrical zones or polar object elevation)
 | Default | `"landscape"` |
 
 ### `configs[].monitorLayout.faces[].displayName`
+
+Human-readable monitor label or OS display identifier recorded for this calibrated enclosure face.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -750,6 +758,8 @@ Zero-based monitor for the operator status panel. Default 0 is the primary monit
 
 ### `statusOverlay.automaticPlacement`
 
+Automatically place this operator overlay outside calibrated LED panel viewports so physical animal stimulus pixels are never covered.
+
 | Contract | Emitted value |
 | --- | --- |
 | Type | `boolean` |
@@ -960,6 +970,8 @@ World-unit jump that breaks a trail at reset/wrap.
 
 ### `frameOverlay`
 
+Compact frame-timing and synchronization diagnostic overlay for operator displays (never drawn over LED panel pixels).
+
 | Contract | Emitted value |
 | --- | --- |
 | Type | `object or null` |
@@ -1004,6 +1016,8 @@ Zero-based physical display for stimulus cameras. 0 is the primary monitor. The 
 
 ### `frameOverlay.automaticPlacement`
 
+Automatically place this operator overlay outside calibrated LED panel viewports so physical animal stimulus pixels are never covered.
+
 | Contract | Emitted value |
 | --- | --- |
 | Type | `boolean` |
@@ -1037,6 +1051,8 @@ Y component. Unity +Y points up. Distances use scene units: metres on terrain, c
 ## desktopControls group
 
 ### `desktopControls`
+
+On-screen desktop keyboard/mouse simulation HUD shown during hardware-free demo runs.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -1081,6 +1097,8 @@ Zero-based physical display for stimulus cameras. 0 is the primary monitor. The 
 | `maximum` | `2147483647` |
 
 ### `desktopControls.automaticPlacement`
+
+Automatically place this operator overlay outside calibrated LED panel viewports so physical animal stimulus pixels are never covered.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -1193,6 +1211,8 @@ Hardware-free quick-start profile metadata managed by the demo launcher.
 
 ### `desktopQuickStart.version`
 
+Schema format version integer for configuration profile compatibility.
+
 | Contract | Emitted value |
 | --- | --- |
 | Type | `integer` |
@@ -1202,6 +1222,8 @@ Hardware-free quick-start profile metadata managed by the demo launcher.
 
 ### `desktopQuickStart.mode`
 
+Legacy locomotion input preset for desktop demo mode (Flying or Walking).
+
 | Contract | Emitted value |
 | --- | --- |
 | Type | `string or null` |
@@ -1210,6 +1232,8 @@ Hardware-free quick-start profile metadata managed by the demo launcher.
 
 ### `desktopQuickStart.scene`
 
+Legacy default Unity world scene associated with this quick-start demo profile.
+
 | Contract | Emitted value |
 | --- | --- |
 | Type | `string or null` |
@@ -1217,6 +1241,8 @@ Hardware-free quick-start profile metadata managed by the demo launcher.
 | Default | `"night-sky"` |
 
 ### `desktopQuickStart.demo`
+
+Legacy flag indicating a hardware-free desktop demo profile.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -1239,6 +1265,8 @@ Hardware-free quick-start profile metadata managed by the demo launcher.
 
 ### `quickStart.version`
 
+Schema format version integer for configuration profile compatibility.
+
 | Contract | Emitted value |
 | --- | --- |
 | Type | `integer` |
@@ -1248,6 +1276,8 @@ Hardware-free quick-start profile metadata managed by the demo launcher.
 
 ### `quickStart.mode`
 
+Locomotion input preset for desktop demo mode (Flying or Walking).
+
 | Contract | Emitted value |
 | --- | --- |
 | Type | `string or null` |
@@ -1256,6 +1286,8 @@ Hardware-free quick-start profile metadata managed by the demo launcher.
 
 ### `quickStart.scene`
 
+Default Unity world scene associated with this quick-start demo profile.
+
 | Contract | Emitted value |
 | --- | --- |
 | Type | `string or null` |
@@ -1263,6 +1295,8 @@ Hardware-free quick-start profile metadata managed by the demo launcher.
 | Default | `"night-sky"` |
 
 ### `quickStart.demo`
+
+Indicates that this system configuration is a hardware-free desktop demo profile rather than a physical acquisition rig.
 
 | Contract | Emitted value |
 | --- | --- |

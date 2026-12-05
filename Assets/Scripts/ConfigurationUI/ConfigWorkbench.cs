@@ -385,14 +385,14 @@ namespace ConfigurationUI
                 else StudioEdit(selected,_=>Write(Current),false);
             };
             if(TryChoiceCatalogControl(path.Concat(new[]{key}).ToArray(),value,replace,out var catalogControl))control.Add(catalogControl);
-            else if(value==null) control.Add(Button("+ Set value",()=>replace(ConfigSchema.NewValue(schema)),"quiet"));
+            else if(value==null) control.Add(Button("+ Override default",()=>replace(ConfigSchema.NewValue(schema)),"quiet"));
             else if(value is JContainer && !(value is JValue))
             {
                 // JRaw is a scalar JValue; object/array forms are opened lazily.
                 control.Add(Button(value is JArray a?a.Count+" items  →":"Configure  →",()=>{ path.Add(key); BuildContent(); }));
             }
             else if(value.Type==JTokenType.Null)
-            { control.Add(new Label("Unset · null")); control.Add(Button("Set",()=>replace(ConfigSchema.NewValue(schema)))); }
+            { var unsetNote=new Label("Using default"); unsetNote.AddToClassList("muted-note"); control.Add(unsetNote); control.Add(Button("Customize",()=>replace(ConfigSchema.NewValue(schema)),"quiet")); }
             else if(BooleanControl(value,schema))
             {
                 var toggle=StateSwitch(ExperimentBlocks.Flag(value),on=>replace(BooleanValue(on,value,schema))); control.Add(toggle);
@@ -414,8 +414,8 @@ namespace ConfigurationUI
             {
                 if(ConfigSchema.Types(schema).Contains("null") && value.Type!=JTokenType.Null)
                 {
-                    var clear=Button("∅",()=>replace(JValue.CreateNull()),"mini");
-                    clear.tooltip="Set value to null"; actions.Add(clear);
+                    var clear=Button("↺",()=>replace(JValue.CreateNull()),"mini");
+                    clear.tooltip="Clear explicit value"; actions.Add(clear);
                 }
                 if(array)
                 {

@@ -583,6 +583,8 @@ Logged step label; keep names unique and avoid CSV delimiters.
 
 ### `intertrial.objects[].appearance.textureVariants[].texturePath`
 
+PNG or JPEG albedo texture path relative to the active Config / StreamingAssets folder (archived automatically with the run).
+
 | Contract | Emitted value |
 | --- | --- |
 | Type | `string or null` |
@@ -1556,6 +1558,8 @@ Logged step label; keep names unique and avoid CSV delimiters.
 | Default | `null` |
 
 ### `steps[].objects[].appearance.textureVariants[].texturePath`
+
+PNG or JPEG albedo texture path relative to the active Config / StreamingAssets folder (archived automatically with the run).
 
 | Contract | Emitted value |
 | --- | --- |
@@ -3008,6 +3012,8 @@ Enable this feature. Its saved parameters remain in the JSON when disabled.
 | Default | `false` |
 
 ### `visibilityMatrix.rows`
+
+Boolean N×N observer-by-target visibility matrix where rows[observer][target] controls whether observer VR sees target VR's population.
 
 | Contract | Emitted value |
 | --- | --- |

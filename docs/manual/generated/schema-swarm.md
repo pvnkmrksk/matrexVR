@@ -397,6 +397,8 @@ Logged step label; keep names unique and avoid CSV delimiters.
 
 ### `objects[].appearance.textureVariants[].texturePath`
 
+PNG or JPEG albedo texture path relative to the active Config / StreamingAssets folder (archived automatically with the run).
+
 | Contract | Emitted value |
 | --- | --- |
 | Type | `string or null` |
@@ -1144,6 +1146,8 @@ Ground surface preset (Sand or Grass) or custom texture material settings for op
 
 ### `groundAppearance.texture`
 
+Ground surface preset for open walking arenas: Default (scene material), Sand, Grass, or Custom image.
+
 | Contract | Emitted value |
 | --- | --- |
 | Type | `string or integer` |
@@ -1259,6 +1263,8 @@ Optional layout for tracked animals. Grid places rigs in index order and spreads
 | `additionalProperties` | `true` |
 
 ### `mirrorSpawn.layout`
+
+Spatial arrangement of tracked animals inside the start area: Grid spreads rigs and headings evenly; Random samples independent poses.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -2193,6 +2199,8 @@ Logged step label; keep names unique and avoid CSV delimiters.
 
 ### `modelAppearance.textureVariants[].texturePath`
 
+PNG or JPEG albedo texture path relative to the active Config / StreamingAssets folder (archived automatically with the run).
+
 | Contract | Emitted value |
 | --- | --- |
 | Type | `string or null` |
@@ -2742,6 +2750,8 @@ Optional generated stock-locust groups. Each group can have its own count, posit
 ## agentGroups[] group
 
 ### `agentGroups[].count`
+
+Number of generated agents belonging to this sub-population group per active VR rig.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -3890,6 +3900,8 @@ Enable this feature. Its saved parameters remain in the JSON when disabled.
 
 ### `visibilityMatrix.rows`
 
+Boolean N×N observer-by-target visibility matrix where rows[observer][target] controls whether observer VR sees target VR's population.
+
 | Contract | Emitted value |
 | --- | --- |
 | Type | `array or null` |
@@ -4474,6 +4486,8 @@ Logged step label; keep names unique and avoid CSV delimiters.
 | Default | `null` |
 
 ### `preStimulus.objects[].appearance.textureVariants[].texturePath`
+
+PNG or JPEG albedo texture path relative to the active Config / StreamingAssets folder (archived automatically with the run).
 
 | Contract | Emitted value |
 | --- | --- |
@@ -5206,6 +5220,8 @@ Ground surface preset (Sand or Grass) or custom texture material settings for op
 
 ### `preStimulus.groundAppearance.texture`
 
+Ground surface preset for open walking arenas: Default (scene material), Sand, Grass, or Custom image.
+
 | Contract | Emitted value |
 | --- | --- |
 | Type | `string or integer` |
@@ -5311,6 +5327,8 @@ Optional layout for tracked animals. Grid places rigs in index order and spreads
 | `additionalProperties` | `true` |
 
 ### `preStimulus.mirrorSpawn.layout`
+
+Spatial arrangement of tracked animals inside the start area: Grid spreads rigs and headings evenly; Random samples independent poses.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -6201,6 +6219,8 @@ Logged step label; keep names unique and avoid CSV delimiters.
 
 ### `preStimulus.modelAppearance.textureVariants[].texturePath`
 
+PNG or JPEG albedo texture path relative to the active Config / StreamingAssets folder (archived automatically with the run).
+
 | Contract | Emitted value |
 | --- | --- |
 | Type | `string or null` |
@@ -6702,6 +6722,8 @@ Optional generated stock-locust groups. Each group can have its own count, posit
 </details>
 
 ### `preStimulus.agentGroups[].count`
+
+Number of generated agents belonging to this sub-population group per active VR rig.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -7782,6 +7804,8 @@ Enable this feature. Its saved parameters remain in the JSON when disabled.
 
 ### `preStimulus.visibilityMatrix.rows`
 
+Boolean N×N observer-by-target visibility matrix where rows[observer][target] controls whether observer VR sees target VR's population.
+
 | Contract | Emitted value |
 | --- | --- |
 | Type | `array or null` |
@@ -8176,6 +8200,8 @@ Logged step label; keep names unique and avoid CSV delimiters.
 | Default | `null` |
 
 ### `preStimulus.swarm.modelAppearance.textureVariants[].texturePath`
+
+PNG or JPEG albedo texture path relative to the active Config / StreamingAssets folder (archived automatically with the run).
 
 | Contract | Emitted value |
 | --- | --- |
@@ -8678,6 +8704,8 @@ Optional generated stock-locust groups. Each group can have its own count, posit
 </details>
 
 ### `preStimulus.swarm.agentGroups[].count`
+
+Number of generated agents belonging to this sub-population group per active VR rig.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -9697,6 +9725,8 @@ Logged step label; keep names unique and avoid CSV delimiters.
 
 ### `stimulus.objects[].appearance.textureVariants[].texturePath`
 
+PNG or JPEG albedo texture path relative to the active Config / StreamingAssets folder (archived automatically with the run).
+
 | Contract | Emitted value |
 | --- | --- |
 | Type | `string or null` |
@@ -10428,6 +10458,8 @@ Ground surface preset (Sand or Grass) or custom texture material settings for op
 
 ### `stimulus.groundAppearance.texture`
 
+Ground surface preset for open walking arenas: Default (scene material), Sand, Grass, or Custom image.
+
 | Contract | Emitted value |
 | --- | --- |
 | Type | `string or integer` |
@@ -10533,6 +10565,8 @@ Optional layout for tracked animals. Grid places rigs in index order and spreads
 | `additionalProperties` | `true` |
 
 ### `stimulus.mirrorSpawn.layout`
+
+Spatial arrangement of tracked animals inside the start area: Grid spreads rigs and headings evenly; Random samples independent poses.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -11423,6 +11457,8 @@ Logged step label; keep names unique and avoid CSV delimiters.
 
 ### `stimulus.modelAppearance.textureVariants[].texturePath`
 
+PNG or JPEG albedo texture path relative to the active Config / StreamingAssets folder (archived automatically with the run).
+
 | Contract | Emitted value |
 | --- | --- |
 | Type | `string or null` |
@@ -11924,6 +11960,8 @@ Optional generated stock-locust groups. Each group can have its own count, posit
 </details>
 
 ### `stimulus.agentGroups[].count`
+
+Number of generated agents belonging to this sub-population group per active VR rig.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -13004,6 +13042,8 @@ Enable this feature. Its saved parameters remain in the JSON when disabled.
 
 ### `stimulus.visibilityMatrix.rows`
 
+Boolean N×N observer-by-target visibility matrix where rows[observer][target] controls whether observer VR sees target VR's population.
+
 | Contract | Emitted value |
 | --- | --- |
 | Type | `array or null` |
@@ -13398,6 +13438,8 @@ Logged step label; keep names unique and avoid CSV delimiters.
 | Default | `null` |
 
 ### `stimulus.swarm.modelAppearance.textureVariants[].texturePath`
+
+PNG or JPEG albedo texture path relative to the active Config / StreamingAssets folder (archived automatically with the run).
 
 | Contract | Emitted value |
 | --- | --- |
@@ -13900,6 +13942,8 @@ Optional generated stock-locust groups. Each group can have its own count, posit
 </details>
 
 ### `stimulus.swarm.agentGroups[].count`
+
+Number of generated agents belonging to this sub-population group per active VR rig.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -14919,6 +14963,8 @@ Logged step label; keep names unique and avoid CSV delimiters.
 
 ### `postStimulus.objects[].appearance.textureVariants[].texturePath`
 
+PNG or JPEG albedo texture path relative to the active Config / StreamingAssets folder (archived automatically with the run).
+
 | Contract | Emitted value |
 | --- | --- |
 | Type | `string or null` |
@@ -15650,6 +15696,8 @@ Ground surface preset (Sand or Grass) or custom texture material settings for op
 
 ### `postStimulus.groundAppearance.texture`
 
+Ground surface preset for open walking arenas: Default (scene material), Sand, Grass, or Custom image.
+
 | Contract | Emitted value |
 | --- | --- |
 | Type | `string or integer` |
@@ -15755,6 +15803,8 @@ Optional layout for tracked animals. Grid places rigs in index order and spreads
 | `additionalProperties` | `true` |
 
 ### `postStimulus.mirrorSpawn.layout`
+
+Spatial arrangement of tracked animals inside the start area: Grid spreads rigs and headings evenly; Random samples independent poses.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -16645,6 +16695,8 @@ Logged step label; keep names unique and avoid CSV delimiters.
 
 ### `postStimulus.modelAppearance.textureVariants[].texturePath`
 
+PNG or JPEG albedo texture path relative to the active Config / StreamingAssets folder (archived automatically with the run).
+
 | Contract | Emitted value |
 | --- | --- |
 | Type | `string or null` |
@@ -17146,6 +17198,8 @@ Optional generated stock-locust groups. Each group can have its own count, posit
 </details>
 
 ### `postStimulus.agentGroups[].count`
+
+Number of generated agents belonging to this sub-population group per active VR rig.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -18226,6 +18280,8 @@ Enable this feature. Its saved parameters remain in the JSON when disabled.
 
 ### `postStimulus.visibilityMatrix.rows`
 
+Boolean N×N observer-by-target visibility matrix where rows[observer][target] controls whether observer VR sees target VR's population.
+
 | Contract | Emitted value |
 | --- | --- |
 | Type | `array or null` |
@@ -18620,6 +18676,8 @@ Logged step label; keep names unique and avoid CSV delimiters.
 | Default | `null` |
 
 ### `postStimulus.swarm.modelAppearance.textureVariants[].texturePath`
+
+PNG or JPEG albedo texture path relative to the active Config / StreamingAssets folder (archived automatically with the run).
 
 | Contract | Emitted value |
 | --- | --- |
@@ -19122,6 +19180,8 @@ Optional generated stock-locust groups. Each group can have its own count, posit
 </details>
 
 ### `postStimulus.swarm.agentGroups[].count`
+
+Number of generated agents belonging to this sub-population group per active VR rig.
 
 | Contract | Emitted value |
 | --- | --- |
@@ -19932,6 +19992,8 @@ Logged step label; keep names unique and avoid CSV delimiters.
 
 ### `swarm.modelAppearance.textureVariants[].texturePath`
 
+PNG or JPEG albedo texture path relative to the active Config / StreamingAssets folder (archived automatically with the run).
+
 | Contract | Emitted value |
 | --- | --- |
 | Type | `string or null` |
@@ -20433,6 +20495,8 @@ Optional generated stock-locust groups. Each group can have its own count, posit
 </details>
 
 ### `swarm.agentGroups[].count`
+
+Number of generated agents belonging to this sub-population group per active VR rig.
 
 | Contract | Emitted value |
 | --- | --- |

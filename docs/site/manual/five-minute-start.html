@@ -33,7 +33,7 @@
 </tbody>
 </table></div>
 <p>No Unity Editor or Python installation is needed. On a local macOS source build, double-click <strong><code>Preview/Open MATREX VR.command</code></strong> (<code>Preview/Config</code> and <code>Preview/RunData</code> persist across rebuilds).</p>
-<p><strong>Checkpoint:</strong> The MATREX Studio (<code>Run &amp; Session</code>) opens. If an existing profile has <code>autoStart: true</code>, press <strong>Escape</strong> once (or launch with <code>-configure</code>) to return to setup.</p>
+<p><strong>Checkpoint:</strong> The Universal Dark Studio opens on <strong>Run</strong>. If an existing profile has <code>autoStart: true</code>, press <strong>Escape</strong> once (or launch with <code>-configure</code>) to return to setup.</p>
 <h2 id="2-start-the-hardware-free-demo">2. Start the hardware-free demo</h2>
 <p>On a fresh desktop profile, leave <strong>Night sky</strong> (or <strong>Forest</strong>) selected and click <strong>Start demo</strong>. Under <strong>Demo options</strong>, you can switch between simulated flying input and keyboard walking controls. To test a clean demo profile without touching an existing calibrated apparatus, pass explicit <code>--config-dir</code> and <code>--data-dir</code> paths (<a href="getting-started.html#configuration-and-data-locations">storage options</a>).</p>
 <p><strong>Checkpoint:</strong> The 3D world renders and the operator HUD appears (<code>Tab</code> hides/restores operator overlays).</p>
@@ -41,7 +41,7 @@
 <p>Focus the player window: use <strong>Arrow keys</strong> to translate, <strong>A / D</strong> to turn, <strong>Ctrl+Space</strong> to toggle forward autopilot, and <strong>R</strong> to reset pose. After ~30 seconds, press <strong>Escape</strong> once (or click <strong>Back to setup</strong>) and wait for the saving indicator to finish draining writers and sealing the run folder.</p>
 <p><strong>Checkpoint:</strong> Setup returns with zero errors; pose CSVs, <code>Configs/Snapshots/</code>, <code>Skyboxes/</code>, <code>README.md</code>, and <code>recording_manifest.json</code> are sealed.</p>
 <h2 id="4-inspect-runreadmemd-and-replay-the-run">4. Inspect <code>&lt;run&gt;/README.md</code> and replay the run</h2>
-<p>Open <strong>Replay &amp; Data</strong> in the left rail, select your newest completed recording, preview its generated <code>README.md</code> and file summary, and click <strong>Replay selected</strong>:</p>
+<p>Open <strong>Recordings</strong> in the left rail, select your newest completed recording, inspect <strong>Summary &amp; Animals</strong>, <strong>Dataset Guide (<code>README.md</code>)</strong>, and <strong>Files &amp; Manifest</strong>, and click <strong>Replay selected</strong>:</p>
 <ul>
 <li><strong>Space</strong> pauses/resumes; <strong>Left / Right</strong> seeks 1 s (<strong>Shift + Left/Right</strong> seeks 10 s); <strong>N / M</strong> jumps between sequence steps.</li>
 <li>Toggle between the <strong>God's-eye</strong> 3D trajectory overview (right-drag to orbit, wheel to zoom) and synchronized first-person animal views (<strong>Human</strong> smooth vs <strong>Real</strong> LED panel pixel preview).</li>
@@ -49,8 +49,8 @@
 <p><strong>Checkpoint:</strong> Scrubbing moves the animal and restores the exact archived sky and world state read-only (<a href="replay.html">replay guide</a>).</p>
 <h2 id="5-next-steps">5. Next steps</h2>
 <ul>
-<li><strong>Explore all 9 modalities:</strong> Load prepared sequences for Optomotor sweeps, Choice + <code>.glb</code> models, Forest-floor rugosity, Milky Way skies, and Kannadi social coupling (<a href="modalities.html">9 modalities guide</a>).</li>
-<li><strong>Connect real hardware:</strong> Configure <code>VR1</code>–<code>VR16</code> displays and <a href="https://github.com/pvnkmrksk/rekkefly"><strong>Rekkefly</strong></a> / <a href="https://github.com/pvnkmrksk/hejjetrac"><strong>HejjéTrac</strong></a> trackers in <strong>Hardware &amp; Rigs</strong> (<a href="getting-started.html#launch-and-configure">getting started</a>).</li>
+<li><strong>Explore all 9 modalities:</strong> Open <strong>Experiment → ① Experiment Presets</strong> (<code>Alt+3</code>) to load prepared sequences for Optomotor sweeps, Choice + <code>.glb</code> models, Forest-floor rugosity, Milky Way skies, and Kannadi social coupling (<a href="modalities.html">9 modalities guide</a>).</li>
+<li><strong>Connect real hardware:</strong> Configure <code>VR1</code>–<code>VR16</code> displays and <a href="https://github.com/pvnkmrksk/rekkefly"><strong>Rekkefly</strong></a> / <a href="https://github.com/pvnkmrksk/hejjetrac"><strong>HejjéTrac</strong></a> trackers in <strong>Rig Setup</strong> (<code>Alt+5</code>) (<a href="getting-started.html#launch-and-configure">getting started</a>).</li>
 <li><strong>Automate or extend:</strong> Connect an MCP client (<a href="ai-control.html">ai-control.md</a>) or add custom experiments and satellite terrains (<a href="https://github.com/pvnkmrksk/matrexVR/blob/main/AGENTS.md">AGENTS.md</a> · <a href="satellite-terrain.html">satellite-terrain-rwt.md</a>).</li>
 </ul>
 </article><nav class="chapter-pager" aria-label="Adjacent chapters"><a href="index.html"><small>Previous</small>Manual overview</a><a href="modalities.html"><small>Next</small>Nine modalities<span aria-hidden="true"> →</span></a></nav><footer class="article-footer">Static documentation · software contracts and recorded evidence. <a href="citation.html">Citation and credits</a></footer></main>

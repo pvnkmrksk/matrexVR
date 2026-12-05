@@ -21,13 +21,17 @@
 
 # macOS
 open &quot;/path/to/MATREX VR.app&quot; --args -configure</code></pre>
-<p>Inside the Studio's five workspaces:</p>
+<p>Inside the Universal Dark Studio's four operator destinations:</p>
 <ol type="1">
-<li><strong>Run &amp; Session:</strong> Launch hardware-free demos on fresh profiles, inspect the active sequence plan, toggle <code>Save swarm data</code> / <code>Save tracker video</code>, and enter experimenter and per-animal metadata (<code>AnimalID</code>, sex, age, notes; hardware routing keys remain <code>VR1</code>–<code>VR16</code>).</li>
-<li><strong>Experiment Sequence:</strong> Add, reorder, group, loop, or shuffle blocks across all <a href="modalities.html">nine experimental modalities</a>, configure <code>preExperimentScene</code> live placement, and set per-block <code>duration</code>, <code>gain</code>, and <code>autoTrim</code>.</li>
-<li><strong>Stimulus Studio:</strong> Edit modality-specific cards (<code>Stimulus &amp; World</code>, <code>Sky &amp; Lighting</code>, <code>Motion &amp; Heading</code>, <code>Phases &amp; Advanced</code>, and lossless <code>JSON</code>)—including the interactive Optomotor Sweep Builder, 2D Top-Down Choice Arena Map, <code>.glb</code> / Blender importer, 4-tile Sky Picker, and <code>N × N</code> peer visibility matrix.</li>
-<li><strong>Replay &amp; Data:</strong> Browse completed runs, read each dataset's auto-generated <code>&lt;run&gt;/README.md</code>, and launch read-only <strong>Same-Build Replay</strong>.</li>
-<li><strong>Hardware &amp; Rigs:</strong> Configure <code>VR1</code>–<code>VR16</code> display layouts (LED panels with <code>DRBLFU</code> face mapping or multi-monitor calibration), <code>sphereDiameter</code>, and ZMQ endpoints for <a href="https://github.com/pvnkmrksk/rekkefly"><strong>Rekkefly</strong></a> (<code>closedLoopMode: "Rekkefly"</code> / legacy <code>"Kinefly"</code> flight) or <a href="https://github.com/pvnkmrksk/hejjetrac"><strong>HejjéTrac</strong></a> (<code>"Hejjetrac"</code> / legacy <code>"FicTrac"</code> walking). Use <strong>Launch tracker / Initialize tracking</strong> for preflight checks without creating an experiment run folder (<a href="tracker-integration.html">tracker integration</a> · <a href="https://github.com/pvnkmrksk/matrexVR/blob/main/docs/native-recording-control.md">native recording control</a>).</li>
+<li><strong>Run:</strong> Launch hardware-free demos on fresh profiles, inspect the active sequence plan, toggle <code>Save swarm data</code> / <code>Save tracker video</code>, and enter experimenter and per-animal metadata (<code>AnimalID</code>, sex, age, notes; hardware routing keys remain <code>VR1</code>–<code>VR16</code>).</li>
+<li><strong>Experiment</strong> (<code>① Experiment Presets → ② Sequence Steps → ③ Step Details</code>):
+<ul>
+<li><strong>① Experiment Presets:</strong> Browse and load featured starters across all <a href="modalities.html">nine experimental modalities</a> plus 29 ready-made sequences.</li>
+<li><strong>② Sequence Steps:</strong> Add, reorder, group, loop, or shuffle steps, configure <code>preExperimentScene</code> live placement, and set per-step <code>duration</code>, <code>gain</code>, and <code>autoTrim</code>.</li>
+<li><strong>③ Step Details:</strong> Edit progressive schema-aligned section cards—including the interactive Optomotor Sweep Builder, 2D Top-Down Choice Arena Map, <code>.glb</code> / Blender importer (<code>Built-in</code> vs <code>Custom .glb</code>), 4-tile Sky Picker, <code>N × N</code> peer visibility matrix, and lossless <code>JSON</code> inspector.</li>
+</ul></li>
+<li><strong>Recordings:</strong> Browse completed runs, read each dataset's formatted <code>&lt;run&gt;/README.md</code> guide and manifest summary, and launch read-only <strong>Same-Build Replay</strong>.</li>
+<li><strong>Rig Setup:</strong> Switch between <strong>Desktop Demo</strong>, <strong>LED Panel Arena</strong> (<code>DRBLFU</code> face mapping), and <strong>Multi-Monitor</strong> setups, focus individual <code>[VR1]–[VR16]</code> rig tabs (<code>sphereDiameter</code>, display pixel map, ZMQ endpoints) for <a href="https://github.com/pvnkmrksk/rekkefly"><strong>Rekkefly</strong></a> (<code>closedLoopMode: "Rekkefly"</code> / legacy <code>"Kinefly"</code> flight) or <a href="https://github.com/pvnkmrksk/hejjetrac"><strong>HejjéTrac</strong></a> (<code>"Hejjetrac"</code> / legacy <code>"FicTrac"</code> walking), and run <strong>Launch tracker / Initialize tracking</strong> preflight checks without creating an experiment run folder (<a href="tracker-integration.html">tracker integration</a> · <a href="https://github.com/pvnkmrksk/matrexVR/blob/main/docs/native-recording-control.md">native recording control</a>).</li>
 </ol>
 <h2 id="configuration-and-data-locations">Configuration and data locations</h2>
 <p>Portable desktop archives keep writable <strong><code>Config/</code></strong> and <strong><code>RunData/</code></strong> directories beside the player (falling back to a per-installation user-profile folder when installed in a read-only OS directory):</p>
@@ -97,7 +101,7 @@ open &quot;/path/to/MATREX VR.app&quot; --args -configure</code></pre>
 </tr>
 <tr>
 <td><code>Escape</code> (on release)</td>
-<td>Stop run and return to setup (<code>ControlScene</code>); from idle setup, exit standalone player.</td>
+<td>Stop run and return to setup (<code>ControlScene</code>); from idle setup, close a dialog or return to <code>Run</code> (or exit standalone player from <code>Run</code>).</td>
 </tr>
 <tr>
 <td>Right / middle drag; wheel</td>
@@ -126,7 +130,7 @@ open &quot;/path/to/MATREX VR.app&quot; --args -configure</code></pre>
 <tbody>
 <tr>
 <td>Experiment auto-starts before setup appears</td>
-<td>Press <strong>Escape</strong> once, or launch with <code>-configure</code> and turn off <strong>Auto start</strong> in <code>Experiment Sequence</code>.</td>
+<td>Press <strong>Escape</strong> once, or launch with <code>-configure</code> and turn off <strong>Auto start</strong> in <code>Experiment → Sequence Steps</code>.</td>
 </tr>
 <tr>
 <td>Fresh demo is hidden on an already-configured rig</td>
@@ -134,11 +138,11 @@ open &quot;/path/to/MATREX VR.app&quot; --args -configure</code></pre>
 </tr>
 <tr>
 <td>No live closed-loop motion</td>
-<td>Confirm each rig's ZMQ host/port and backend (<code>Rekkefly</code> vs <code>Hejjetrac</code>) in <strong>Hardware &amp; Rigs</strong>, and inspect live <code>freshPose</code> status in preflight or <code>Tab</code> HUD.</td>
+<td>Confirm each rig's ZMQ host/port and backend (<code>Rekkefly</code> vs <code>Hejjetrac</code>) in <strong>Rig Setup</strong>, and inspect live <code>freshPose</code> status in preflight or <code>Tab</code> HUD.</td>
 </tr>
 <tr>
-<td>Run missing from Replay list</td>
-<td>Wait for background recording finalization to finish, click <strong>Refresh</strong>, or use <strong>Browse…</strong> to select an external run folder.</td>
+<td>Run missing from Recordings list</td>
+<td>Wait for background recording finalization to finish, click <strong>Refresh</strong>, or use <strong>Browse…</strong> in <strong>Recordings</strong> to select an external run folder.</td>
 </tr>
 <tr>
 <td>Source project fails to compile</td>

@@ -396,6 +396,8 @@ Logged step label; keep names unique and avoid CSV delimiters.
 
 ### `objects[].appearance.textureVariants[].texturePath`
 
+PNG or JPEG albedo texture path relative to the active Config / StreamingAssets folder (archived automatically with the run).
+
 | Contract | Emitted value |
 | --- | --- |
 | Type | `string or null` |
@@ -1973,6 +1975,8 @@ Enable this feature. Its saved parameters remain in the JSON when disabled.
 
 ### `visibilityMatrix.rows`
 
+Boolean N×N observer-by-target visibility matrix where rows[observer][target] controls whether observer VR sees target VR's population.
+
 | Contract | Emitted value |
 | --- | --- |
 | Type | `array or null` |
@@ -2536,6 +2540,8 @@ Logged step label; keep names unique and avoid CSV delimiters.
 | Default | `null` |
 
 ### `preStimulus.objects[].appearance.textureVariants[].texturePath`
+
+PNG or JPEG albedo texture path relative to the active Config / StreamingAssets folder (archived automatically with the run).
 
 | Contract | Emitted value |
 | --- | --- |
@@ -4082,6 +4088,8 @@ Enable this feature. Its saved parameters remain in the JSON when disabled.
 
 ### `preStimulus.visibilityMatrix.rows`
 
+Boolean N×N observer-by-target visibility matrix where rows[observer][target] controls whether observer VR sees target VR's population.
+
 | Contract | Emitted value |
 | --- | --- |
 | Type | `array or null` |
@@ -4730,6 +4738,8 @@ Logged step label; keep names unique and avoid CSV delimiters.
 | Default | `null` |
 
 ### `stimulus.objects[].appearance.textureVariants[].texturePath`
+
+PNG or JPEG albedo texture path relative to the active Config / StreamingAssets folder (archived automatically with the run).
 
 | Contract | Emitted value |
 | --- | --- |
@@ -6276,6 +6286,8 @@ Enable this feature. Its saved parameters remain in the JSON when disabled.
 
 ### `stimulus.visibilityMatrix.rows`
 
+Boolean N×N observer-by-target visibility matrix where rows[observer][target] controls whether observer VR sees target VR's population.
+
 | Contract | Emitted value |
 | --- | --- |
 | Type | `array or null` |
@@ -6924,6 +6936,8 @@ Logged step label; keep names unique and avoid CSV delimiters.
 | Default | `null` |
 
 ### `postStimulus.objects[].appearance.textureVariants[].texturePath`
+
+PNG or JPEG albedo texture path relative to the active Config / StreamingAssets folder (archived automatically with the run).
 
 | Contract | Emitted value |
 | --- | --- |
@@ -8469,6 +8483,8 @@ Enable this feature. Its saved parameters remain in the JSON when disabled.
 | Default | `false` |
 
 ### `postStimulus.visibilityMatrix.rows`
+
+Boolean N×N observer-by-target visibility matrix where rows[observer][target] controls whether observer VR sees target VR's population.
 
 | Contract | Emitted value |
 | --- | --- |

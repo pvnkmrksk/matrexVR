@@ -378,33 +378,20 @@ def verify_static_assets() -> int:
         assert '"is-active"' not in cs_text, f"{cs_path.name} uses 'is-active' instead of 'is-selected'"
         count += 1
 
-    # 4. Zero-Jargon & Progressive-Reveal Gates on v2 components and modality inspectors
-    zero_jargon_files = [
-        "WorkbenchComponents.cs",
-        "ExperimentStarterCatalog.cs",
-        "ProtocolSelectionModel.cs",
-        "WorkbenchPrimaryActionPolicy.cs",
-        "ConfigWorkbench.Optomotor.cs",
-        "ConfigWorkbench.ArenaMap.cs",
-        "ConfigWorkbench.Objects.cs",
-        "ConfigWorkbench.DynamicChoice.cs",
-        "ConfigWorkbench.Visibility.cs",
-    ]
+    # 4. Zero-Jargon & Progressive-Reveal Gates across ALL ConfigurationUI C# files
     settings_code = strip_cs_comments((ROOT / "Assets/Scripts/ConfigurationUI/ConfigWorkbench.Settings.cs").read_text(encoding="utf-8"))
     assert "PreventDefault()" not in settings_code, "Settings.cs must not call obsolete EventBase.PreventDefault()"
-    if "SchemaSectionCard" in settings_code:
-        zero_jargon_files.append("ConfigWorkbench.Settings.cs")
 
-    forbidden_literals = [
-        '"Unset · null"',
-        '"Set value"',
-        '"Inherited / scene default"',
-        '"sky-background-mode"',
+    forbidden_substrings = [
+        "Unset · null",
+        "Set value",
+        "Inherited / scene default",
+        "sky-background-mode",
     ]
-    for fname in zero_jargon_files:
-        code = strip_cs_comments((ROOT / "Assets/Scripts/ConfigurationUI" / fname).read_text(encoding="utf-8"))
-        for bad in forbidden_literals:
-            assert bad not in code, f"Legacy schema-plumbing UI artifact {bad} found in {fname}"
+    for cs_path in sorted((ROOT / "Assets/Scripts/ConfigurationUI").glob("*.cs")):
+        code = strip_cs_comments(cs_path.read_text(encoding="utf-8"))
+        for bad in forbidden_substrings:
+            assert bad not in code, f"Legacy schema-plumbing UI artifact '{bad}' found in {cs_path.name}"
         count += 1
 
     preview_cs = (ROOT / "Assets/Scripts/ConfigurationUI/ConfigurationPreviewRenderer.cs").read_text(encoding="utf-8")
