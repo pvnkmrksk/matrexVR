@@ -802,7 +802,11 @@ public class ReplayEnvironmentLoader : MonoBehaviour
                 {
                     var host=roots.FirstOrDefault(root=>root.GetComponentInChildren<Kannadi>(true)!=null);
                     if(host!=null)
-                        (host.GetComponent<KannadiWorldObjects>()??host.AddComponent<KannadiWorldObjects>()).Apply(currentVisualConfig?["objects"]?.ToObject<SceneObject[]>(),ReplayExecutionContext.Rigs(importedScene));
+                    {
+                        var worldObjects=host.GetComponent<KannadiWorldObjects>();
+                        if(worldObjects==null)worldObjects=host.AddComponent<KannadiWorldObjects>();
+                        worldObjects.Apply(currentVisualConfig?["objects"]?.ToObject<SceneObject[]>(),ReplayExecutionContext.Rigs(importedScene));
+                    }
                 }
                 LocustGround.Apply(importedScene, currentVisualConfig?[LocustGroundConfig.Field]?.ToObject<LocustGroundConfig>());
                 ExperimentWorldObjects.Apply(importedScene,currentConfig);
@@ -833,7 +837,12 @@ public class ReplayEnvironmentLoader : MonoBehaviour
             using(new ReplayExecutionContext(archive,currentPresentation,archivedModelKeys,archivedTextures))
                 clock=worldFrames.Apply(sample.presentationId,sample.unityFrame,FindObjectsByType<RecordedWorldStateTarget>(FindObjectsInactive.Include,FindObjectsSortMode.None));
             foreach(var camera in gameObject.scene.GetRootGameObjects().SelectMany(root=>root.GetComponentsInChildren<Camera>(true)))
-                (camera.GetComponent<ReplayRenderClock>()??camera.gameObject.AddComponent<ReplayRenderClock>()).SetClock((JObject)clock["shaderGlobals"]);
+            {
+                if(camera==null)continue;
+                var renderClock=camera.GetComponent<ReplayRenderClock>();
+                if(renderClock==null)renderClock=camera.gameObject.AddComponent<ReplayRenderClock>();
+                renderClock.SetClock((JObject)clock["shaderGlobals"]);
+            }
             bool hadRecordedMasks = recordedFieldCameraMasks.Count > 0;
             recordedFieldCameraMasks.Clear();
             if (clock["renderEnvironment"]?["cameras"] is JArray recordedCameras)

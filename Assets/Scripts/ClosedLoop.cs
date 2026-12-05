@@ -267,8 +267,7 @@ public class ClosedLoop : MonoBehaviour
         }
         else
         {
-            float rawDeg = delta.z * Mathf.Rad2Deg;
-            float deltaDegrees = Mathf.Abs(rawDeg) > 180f ? Mathf.DeltaAngle(0f, rawDeg) : rawDeg;
+            float deltaDegrees = delta.z * Mathf.Rad2Deg;
             lastYawInput = lastYawOutput = closedLoopOrientation ? deltaDegrees : 0;
             if (closedLoopOrientation) transform.Rotate(0, lastYawOutput, 0, HeadingSpace);
         }
