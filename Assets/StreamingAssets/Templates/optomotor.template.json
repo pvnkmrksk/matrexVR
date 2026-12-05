@@ -1,4 +1,6 @@
 {
+  "title": "Optomotor · basic grating template",
+  "comments": "Spherical full-field optomotor stimulus template. Waveform supports Sine, Square, Sawtooth, Checkerboard, and RandomDots with linear Michelson contrast in [0, 1].",
   "loop": false,
   "stimuli": [
     {
@@ -6,9 +8,12 @@
       "speed": 20,
       "clockwise": true,
       "rotationAxis": "Yaw",
+      "waveform": "Sine",
       "frequency": 4,
       "contrast": 0.5,
+      "contrastCurve": "linear",
       "dutyCycle": 0.5,
+      "resetPhase": false,
       "color1": "#000000",
       "color2": "#FFFFFF",
       "closedLoopOrientation": false,

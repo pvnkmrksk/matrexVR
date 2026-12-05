@@ -913,6 +913,7 @@ MonoBehaviour:
   - {fileID: 136824, guid: 39ccef0cd735f1ecb8ea7afb9c89b089, type: 3}
   - {fileID: 6398141713017070807, guid: 4063ecd025fa4cbc78ff94a335e26dcd, type: 3}
   - {fileID: 6900320540568269874, guid: b351c2361cf451e75be98c20e073f899, type: 3}
+  - {fileID: 2847650824615190857, guid: b1de23ca45fde9afb9402d7563db3786, type: 3}
   materials:
   - {fileID: 2100000, guid: 68412cf8cf2347368bd2519a5752bb70, type: 2}
   - {fileID: 2100000, guid: 04a0ce8100d744a8eab46dbe477643a8, type: 2}

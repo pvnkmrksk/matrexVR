@@ -4,15 +4,23 @@ using System.Globalization;
 using System.IO;
 using System.Security.Cryptography;
 using System.Text;
+using System.Threading.Tasks;
 using Newtonsoft.Json;
 using UnityEngine;
+using UnityEngine.Experimental.Rendering;
 
-/// <summary>Owns a scene's sky stimulus; archives each image before making it visible.</summary>
+/// <summary>
+/// Owns a scene's sky stimulus (uniform sky color, 360-degree equirectangular/horizon photospheres,
+/// or astronomical Milky Way night skies), archiving each displayed sky image for Same-Build Replay
+/// while offloading live real-time sky PNG encoding to a background worker thread.
+/// </summary>
 [DefaultExecutionOrder(-200)]
 public sealed class NightSkyController : MonoBehaviour
 {
     public const string RendererVersion = "nasa-j2000-panorama-v2";
     private static NightSkyController owner;
+    private static readonly object ArchiveIoLock = new object();
+
     public static string CurrentId => IsCurrent ? owner.currentId : "";
     public static string CurrentSampleUtc => IsCurrent ? owner.sampleUtc : "";
     private static bool IsCurrent => owner != null && owner.isActiveAndEnabled &&
@@ -31,6 +39,23 @@ public sealed class NightSkyController : MonoBehaviour
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics() { owner = null; }
+
+    /// <summary>Configure vertical elevation mapping on NightSky/Panorama for both 2:1 equirectangular and cropped horizon panoramas.</summary>
+    public static void ConfigurePanoramaAspect(Material panoramaMaterial, int width, int height)
+    {
+        if (panoramaMaterial == null || !panoramaMaterial.HasProperty("_VerticalFovRadians"))
+            return;
+        if (width <= 0 || height <= 0)
+        {
+            panoramaMaterial.SetFloat("_VerticalFovRadians", Mathf.PI);
+            return;
+        }
+        // Standard 2:1 equirectangular and taller images span [-90, +90] deg (PI radians).
+        // Wider cylindrical/horizon strips (width > 2 * height) subtend proportional vertical elevation 2*PI*H/W.
+        float aspect = width / (float)height;
+        float verticalSpan = aspect > 2.02f ? (2f * Mathf.PI * height / width) : Mathf.PI;
+        panoramaMaterial.SetFloat("_VerticalFovRadians", Mathf.Clamp(verticalSpan, 0.1f, Mathf.PI));
+    }
 
     public static void Apply(GameObject host, NightSkyConfig settings, string skyboxPath, ColorConfig uniformSkyColor = null)
     {
@@ -68,33 +93,38 @@ public sealed class NightSkyController : MonoBehaviour
                         throw new ArgumentException("uniformSkyColor RGB channels must be finite and in [0,1].");
                 var solid = new Texture2D(2, 1, TextureFormat.RGBA32, false, false);
                 solid.SetPixels(new[] { color, color }); solid.Apply();
+                ConfigurePanoramaAspect(material, 2, 1);
                 try { Commit(solid, null, new { mode = "uniform", color = uniformSkyColor, renderer = RendererVersion }); }
                 catch { Destroy(solid); throw; }
             }
             else if (fromFile)
             {
                 string path = Path.IsPathRooted(skyboxPath) ? skyboxPath : Path.Combine(RuntimePaths.ConfigRoot, skyboxPath);
-                byte[] bytes = ExperimentConfigFiles.ReadAllBytes(path,"skybox");
+                byte[] bytes = ExperimentConfigFiles.ReadAllBytes(path, "skybox");
                 Texture2D loaded = new Texture2D(2, 2, TextureFormat.RGBA32, false, false);
                 try
                 {
-                    if (!loaded.LoadImage(bytes) || loaded.width != 2 * loaded.height)
-                        throw new ArgumentException("skyboxPath must be a 2:1 equirectangular PNG or JPEG image.");
-                    Commit(loaded, null, new { mode = "file", sourcePath = skyboxPath, sourceSha256 = Hash(bytes), renderer = RendererVersion });
+                    if (!loaded.LoadImage(bytes) || loaded.width < 2 || loaded.height < 1)
+                        throw new ArgumentException("skyboxPath must be a valid PNG or JPEG panorama image.");
+                    ConfigurePanoramaAspect(material, loaded.width, loaded.height);
+                    Commit(loaded, null, new {
+                        mode = "file", sourcePath = skyboxPath, sourceSha256 = Hash(bytes),
+                        width = loaded.width, height = loaded.height, renderer = RendererVersion
+                    });
                 }
                 catch { Destroy(loaded); throw; }
             }
             else
             {
+                ConfigurePanoramaAspect(material, 2, 1);
                 startUtc = config.ResolveStartUtc(now);
-                Bake(SampleAtElapsed(0));
+                Bake(SampleAtElapsed(0), asyncDiskWrite: false);
                 advancing = config.advanceWithRealTime;
             }
             EnableRigSkyboxes();
         }
         catch
         {
-            // Never keep an earlier trial's image/ID when a new request fails.
             Release();
             throw;
         }
@@ -105,7 +135,7 @@ public sealed class NightSkyController : MonoBehaviour
         if (!advancing || owner != this) return;
         DateTimeOffset sample = SampleAtElapsed(Time.realtimeSinceStartupAsDouble - startRealtime);
         if (sample == lastSample) return;
-        try { Bake(sample); }
+        try { Bake(sample, asyncDiskWrite: true); }
         catch (Exception error)
         {
             Release();
@@ -120,7 +150,7 @@ public sealed class NightSkyController : MonoBehaviour
         return startUtc.AddSeconds(Math.Floor(Math.Max(0, elapsed) / intervalSeconds) * intervalSeconds);
     }
 
-    private void Bake(DateTimeOffset sample)
+    private void Bake(DateTimeOffset sample, bool asyncDiskWrite = false)
     {
         TextAsset provenance = Resources.Load<TextAsset>("NightSky/source");
         if (provenance == null) throw new FileNotFoundException("Bundled NASA night-sky provenance is missing.");
@@ -136,11 +166,11 @@ public sealed class NightSkyController : MonoBehaviour
                 mode = "astronomical", renderer = RendererVersion,
                 source = JsonConvert.DeserializeObject(provenance.text),
                 sampleUtc = Iso(sample), settings = config, worldToJ2000RowMajor = transform,
-                axes = "+X east, +Y zenith, +Z north before northYawDegrees",
+                axes = "+X east, +Y zenith, +Z north before northYawDegrees and skyEulerOffset",
                 projection = "Unity Skybox/Panoramic 360 equirectangular; north at u=0.25; zenith at v=1",
                 colour = "sRGB 8-bit, bilinear, no mipmaps; faint-detail smoothstep on max linear source channel, then exposure and clipping to [0,1]"
-            });
-            baked = null; // Commit owns the displayed texture.
+            }, asyncDiskWrite);
+            baked = null;
         }
         finally
         {
@@ -148,52 +178,111 @@ public sealed class NightSkyController : MonoBehaviour
         }
     }
 
-    private void Commit(Texture2D next, DateTimeOffset? sample, object description)
+    private void Commit(Texture2D next, DateTimeOffset? sample, object description, bool asyncDiskWrite = false)
     {
         next.wrapModeU = TextureWrapMode.Repeat;
         next.wrapModeV = TextureWrapMode.Clamp;
         next.filterMode = FilterMode.Bilinear;
-        byte[] png = next.EncodeToPNG();
-        string imageHash = Hash(png);
-        string id = Hash(Encoding.UTF8.GetBytes(JsonConvert.SerializeObject(description) + "\n" + imageHash));
         // A sky can outlive Stop for a frame or be displayed in a setup preview.
         // Never let a cached archive path reopen the completed experiment.
         var recorder = MasterDataLogger.Instance;
         if (archiveSessionDirectory != null && (recorder == null || !recorder.AcceptingWrites || recorder.directoryPath != archiveSessionDirectory))
             archiveDirectory = ResolveArchiveDirectory(false);
         Directory.CreateDirectory(archiveDirectory);
-        // Save the exact texture shown, not just a path to an external mutable source.
-        File.WriteAllBytes(Path.Combine(archiveDirectory, id + ".png"), png);
-        File.WriteAllText(Path.Combine(archiveDirectory, id + ".json"), JsonConvert.SerializeObject(new {
-            skyboxId = id, imageFile = id + ".png", imageSha256 = imageHash,
-            width = next.width, height = next.height, description,
-            unityVersion = Application.unityVersion, colourSpace = QualitySettings.activeColorSpace.ToString()
-        }, Formatting.Indented));
+
+        string targetArchiveDir = archiveDirectory;
+        int texWidth = next.width;
+        int texHeight = next.height;
+        string unityVer = Application.unityVersion;
+        string activeColourSpace = QualitySettings.activeColorSpace.ToString();
+        string sceneName = gameObject.scene.name;
+        int frame = Time.frameCount;
         DateTimeOffset applied = DateTimeOffset.UtcNow;
         string appliedLocal = (sample.HasValue ? config.ObserverLocalTime(applied) : applied.ToLocalTime()).ToString("o", CultureInfo.InvariantCulture);
         string sampledLocal = sample.HasValue ? config.ObserverLocalTime(sample.Value).ToString("o", CultureInfo.InvariantCulture) : "";
+        string resolvedStartIso = sample.HasValue ? Iso(startUtc) : null;
+        string sampleIso = sample.HasValue ? Iso(sample.Value) : null;
         string previousId = currentId;
-        File.AppendAllText(Path.Combine(archiveDirectory, "usage.jsonl"), JsonConvert.SerializeObject(new {
-            appliedUtc = Iso(applied), appliedLocal, previousSkyboxId = previousId, skyboxId = id, imageFile = id + ".png",
-            sampleUtc = sample.HasValue ? Iso(sample.Value) : null, sampleLocal = sampledLocal,
-            resolvedStartUtc = sample.HasValue ? Iso(startUtc) : null,
-            scene = gameObject.scene.name, frame = Time.frameCount
-        }) + "\n");
-        string csvPath = Path.Combine(archiveDirectory, "loads.csv");
-        string csv = File.Exists(csvPath) ? "" : "appliedUtc,appliedLocal,sampleUtc,sampleLocal,previousSkyboxId,skyboxId,imageFile,frame\n";
-        csv += string.Join(",", Iso(applied), appliedLocal, sample.HasValue ? Iso(sample.Value) : "", sampledLocal,
-            previousId, id, id + ".png", Time.frameCount.ToString(CultureInfo.InvariantCulture)) + "\n";
-        File.AppendAllText(csvPath, csv);
-        Texture2D old = texture;
+
+        if (asyncDiskWrite)
+        {
+            byte[] rawPixels = next.GetRawTextureData();
+            GraphicsFormat gfxFormat = next.graphicsFormat;
+            string rawHash = Hash(rawPixels);
+            string id = Hash(Encoding.UTF8.GetBytes(JsonConvert.SerializeObject(description) + "\n" + rawHash));
+
+            Texture2D old = texture;
+            texture = next;
+            material.mainTexture = next;
+            RenderSettings.skybox = material;
+            currentId = id;
+            sampleUtc = sampleIso ?? "";
+            if (sample.HasValue) lastSample = sample.Value;
+            if (old != null) Destroy(old);
+
+            Task.Run(() =>
+            {
+                try
+                {
+                    byte[] png = ImageConversion.EncodeArrayToPNG(rawPixels, gfxFormat, (uint)texWidth, (uint)texHeight);
+                    string imageHash = Hash(png);
+                    WriteArchiveRecord(targetArchiveDir, id, png, imageHash, texWidth, texHeight, description,
+                        unityVer, activeColourSpace, applied, appliedLocal, sampleIso, sampledLocal, resolvedStartIso,
+                        previousId, sceneName, frame);
+                }
+                catch (Exception ex)
+                {
+                    Debug.LogError("Background night-sky archive write failed: " + ex);
+                }
+            });
+            return;
+        }
+
+        byte[] syncPng = next.EncodeToPNG();
+        string syncImageHash = Hash(syncPng);
+        string syncId = Hash(Encoding.UTF8.GetBytes(JsonConvert.SerializeObject(description) + "\n" + syncImageHash));
+        WriteArchiveRecord(targetArchiveDir, syncId, syncPng, syncImageHash, texWidth, texHeight, description,
+            unityVer, activeColourSpace, applied, appliedLocal, sampleIso, sampledLocal, resolvedStartIso,
+            previousId, sceneName, frame);
+
+        Texture2D previousTex = texture;
         texture = next;
         material.mainTexture = next;
         RenderSettings.skybox = material;
-        currentId = id;
-        sampleUtc = sample.HasValue ? Iso(sample.Value) : "";
+        currentId = syncId;
+        sampleUtc = sampleIso ?? "";
         if (sample.HasValue) lastSample = sample.Value;
-        if (old != null) Destroy(old);
-        Debug.Log("Night sky loaded " + appliedLocal + ": " + id + ".png in " + archiveDirectory +
+        if (previousTex != null) Destroy(previousTex);
+        Debug.Log("Night sky loaded " + appliedLocal + ": " + syncId + ".png in " + targetArchiveDir +
             (sample.HasValue ? "; sky time " + sampledLocal + " (" + sampleUtc + ")" : " (explicit image)"));
+    }
+
+    private static void WriteArchiveRecord(
+        string dir, string id, byte[] png, string imageHash, int width, int height, object description,
+        string unityVer, string colourSpace, DateTimeOffset applied, string appliedLocal,
+        string sampleIso, string sampledLocal, string resolvedStartIso, string previousId, string sceneName, int frame)
+    {
+        lock (ArchiveIoLock)
+        {
+            Directory.CreateDirectory(dir);
+            File.WriteAllBytes(Path.Combine(dir, id + ".png"), png);
+            File.WriteAllText(Path.Combine(dir, id + ".json"), JsonConvert.SerializeObject(new {
+                skyboxId = id, imageFile = id + ".png", imageSha256 = imageHash,
+                width, height, description,
+                unityVersion = unityVer, colourSpace
+            }, Formatting.Indented));
+            File.AppendAllText(Path.Combine(dir, "usage.jsonl"), JsonConvert.SerializeObject(new {
+                appliedUtc = Iso(applied), appliedLocal, previousSkyboxId = previousId, skyboxId = id, imageFile = id + ".png",
+                sampleUtc = sampleIso, sampleLocal = sampledLocal,
+                resolvedStartUtc = resolvedStartIso,
+                scene = sceneName, frame
+            }) + "\n");
+            string csvPath = Path.Combine(dir, "loads.csv");
+            string csv = File.Exists(csvPath) ? "" : "appliedUtc,appliedLocal,sampleUtc,sampleLocal,previousSkyboxId,skyboxId,imageFile,frame\n";
+            csv += string.Join(",", Iso(applied), appliedLocal, sampleIso ?? "", sampledLocal,
+                previousId, id, id + ".png", frame.ToString(CultureInfo.InvariantCulture)) + "\n";
+            File.AppendAllText(csvPath, csv);
+        }
     }
 
     private string ResolveArchiveDirectory(bool useCurrentRun = true)
@@ -214,7 +303,6 @@ public sealed class NightSkyController : MonoBehaviour
 
     private void EnableRigSkyboxes()
     {
-        // Include inactive face cameras without enabling them or changing panel layout.
         foreach (ViewportSetter rig in FindObjectsByType<ViewportSetter>(FindObjectsInactive.Include, FindObjectsSortMode.None))
         {
             if (rig.gameObject.scene != gameObject.scene) continue;
@@ -249,5 +337,6 @@ public sealed class NightSkyController : MonoBehaviour
     {
         using (SHA256 sha = SHA256.Create()) return BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-", "").ToLowerInvariant();
     }
+
     private static string Iso(DateTimeOffset time) => time.UtcDateTime.ToString("o", CultureInfo.InvariantCulture);
 }

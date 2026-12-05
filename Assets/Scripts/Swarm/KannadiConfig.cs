@@ -41,6 +41,10 @@ public class KannadiConfig : SwarmConfig
     public string kannadiTilePrefab;
     public string skyboxPath; // An explicit horizontal panorama takes precedence over nightSky.
     public NightSkyConfig nightSky; // Omitted preserves the existing scene background.
+    public float windSpeed = 0f;
+    public float windDirection = 0f;
+    public float aglHeight = 0f;
+    public int groundLayerMask = 1;
     public bool autopilotEnabled = false;
     public float autopilotSpeed = 10f;
     public ColorConfig backgroundColor;
@@ -125,6 +129,8 @@ public class KannadiConfig : SwarmConfig
             (!string.IsNullOrWhiteSpace(kannadiTilePrefab) && kannadiTilePrefab != "SimulatedLocust")))
             throw new ArgumentException("agentGroups require the built-in SimulatedLocust model.");
         if (string.IsNullOrWhiteSpace(skyboxPath) && nightSky != null && nightSky.enabled) nightSky.Validate();
+        if (!Finite(windSpeed) || windSpeed < 0 || !Finite(windDirection) || !Finite(aglHeight) || aglHeight < 0)
+            throw new ArgumentException("windSpeed and aglHeight must be finite and nonnegative; windDirection must be finite.");
         if (!Finite(autopilotSpeed) || autopilotSpeed < 0)
             throw new ArgumentException("autopilotSpeed must be finite and nonnegative (world units per second).");
         ValidateGain(closedLoopPosition); ValidateGain(closedLoopOrientation);
@@ -306,6 +312,7 @@ public class SwarmConfig
 {
     internal const float DefaultBoundaryLength = 200f;
     public string modelPath; // Optional embedded GLB visual for generated or recorded agents.
+    public float? targetSizeMeters;
     public ModelAppearanceConfig modelAppearance;
     public string trajectoryFile = ""; // Blank retains the generated swarm.
     public SwarmPlaybackConfig playback = new SwarmPlaybackConfig();
@@ -358,6 +365,8 @@ public class SwarmConfig
     public void ValidateSwarm()
     {
         modelAppearance?.Validate();
+        if (targetSizeMeters.HasValue && (!Finite(targetSizeMeters.Value) || targetSizeMeters.Value <= 0))
+            throw new ArgumentException("targetSizeMeters must be positive and finite.");
         if (!string.IsNullOrWhiteSpace(headingReferenceId) && !useHeadingReference)
             throw new ArgumentException("headingReferenceId requires useHeadingReference=true.");
         if (!string.Equals(directionDistribution, "Legacy", StringComparison.OrdinalIgnoreCase) &&

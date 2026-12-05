@@ -241,15 +241,31 @@ public class Kannadi : MonoBehaviour, IInSceneSequencer
                 batch = new MirrorBatch(rigs);
             }
             foreach (var rig in rigs) rig.mirrorBatch = batch;
+            bool phased = ExperimentPhases.IsPhase(parameters);
+            bool holdForHeading = !next.IsMixed && !phased && next.headingReference?.enabled == true && !next.headingReference.measureDuringPresentation;
             for (int i = 0; i < rigs.Length; i++)
             {
                 var rig = rigs[i];
                 var tracking = rig.GetComponent<ClosedLoop>();
-                if (!next.IsMixed && !ExperimentPhases.IsPhase(parameters) && tracking != null)
-                    StimulusHeadingReference.For(tracking).Begin(next.headingReference, result => {
-                        if (result != null && next.useHeadingReference) rig.GenerateHexGrid();
+                using (ExperimentRandom.ScopeFor(rig, "kannadi-initialization")) rig.Apply(next, selected[i], i, rigs.Length, holdForHeading);
+                if (!next.IsMixed && !phased && tracking != null && next.headingReference?.enabled == true)
+                {
+                    var capturedPrefab = selected[i];
+                    StimulusHeadingReference.For(tracking).Begin(next.headingReference, result =>
+                    {
+                        if (result == null) return;
+                        if (rig.IsSwarm)
+                        {
+                            if (next.SwarmEnabled && (next.useHeadingReference || holdForHeading) && rig.swarmSpawner != null)
+                                SwarmConfiguration.Apply(rig.swarmSpawner, next, tracking);
+                        }
+                        else if (next.useHeadingReference || holdForHeading)
+                        {
+                            rig.GenerateHexGrid();
+                            rig.mirrorBatch?.RebuildIfPending();
+                        }
                     });
-                using (ExperimentRandom.ScopeFor(rig, "kannadi-initialization")) rig.Apply(next, selected[i], i, rigs.Length);
+                }
             }
             if (next.IsMixed)
             {
@@ -292,7 +308,7 @@ public class Kannadi : MonoBehaviour, IInSceneSequencer
         return prefab;
     }
 
-    private void Apply(KannadiConfig next, GameObject prefab, int ordinal, int rigCount)
+    private void Apply(KannadiConfig next, GameObject prefab, int ordinal, int rigCount, bool holdForHeading = false)
     {
         bool wasSwarm = IsSwarm;
         bool wasMixed = IsMixed;
@@ -332,6 +348,11 @@ public class Kannadi : MonoBehaviour, IInSceneSequencer
             closedLoop.ApplyStartPose(position, rotation, next.resetPositionOnStart, next.resetRotationOnStart);
             closedLoop.SetLocustGains(vr?.closedLoopPosition ?? next.closedLoopPosition ?? 1f,
                                       vr?.closedLoopOrientation ?? next.closedLoopOrientation ?? 1f);
+            var migration = closedLoop.GetComponent<MigrationMotion>();
+            if (migration == null && (next.windSpeed > 0 || next.aglHeight > 0))
+                migration = closedLoop.gameObject.AddComponent<MigrationMotion>();
+            if (migration != null)
+                migration.Configure(next.windSpeed, next.windDirection, next.aglHeight, next.groundLayerMask);
         }
         else transform.SetPositionAndRotation(next.resetPositionOnStart ? position : transform.position, next.resetRotationOnStart ? rotation : transform.rotation);
         if (IsSwarm || !next.hideStationaryAnimals)
@@ -365,7 +386,7 @@ public class Kannadi : MonoBehaviour, IInSceneSequencer
             swarmSpawner.RuntimeLayer = RuntimeRigRegistry.StimulusLayer(VRIndex);
             swarmSpawner.layerName = "SimulatedLocustsVR" + VRIndex;
             swarmSpawner.loadConfigFromJsonFile = false;
-            if (!next.SwarmEnabled) swarmSpawner.PrepareObservation();
+            if (!next.SwarmEnabled || holdForHeading) swarmSpawner.PrepareObservation();
             else if (!preserve) SwarmConfiguration.Apply(swarmSpawner, next, closedLoop);
             swarmPopulationKey = next.SwarmEnabled ? key : null;
             var logger = GetComponent<SwarmLogger>() ?? gameObject.AddComponent<SwarmLogger>();
@@ -388,7 +409,12 @@ public class Kannadi : MonoBehaviour, IInSceneSequencer
                 next.animationSpeedThreshold, next.hideStationaryAnimals, next.periodicBoundary, next.boundaryLengthX, next.boundaryLengthZ,
                 next.useHeadingReference, watchIndex });
             string appearanceKey = JsonConvert.SerializeObject(next.modelAppearance);
-            if (!(initialized && !wasSwarm && !next.resetPositionOnStart && mirrorPopulationKey == key)) GenerateHexGrid();
+            if (holdForHeading)
+            {
+                CleanupClones();
+                mirrorPopulationKey = null;
+            }
+            else if (!(initialized && !wasSwarm && !next.resetPositionOnStart && mirrorPopulationKey == key)) GenerateHexGrid();
             else if (mirrorAppearanceKey != appearanceKey)
             {
                 mirrorBatch?.Invalidate();
@@ -462,7 +488,9 @@ public class Kannadi : MonoBehaviour, IInSceneSequencer
             {
                 if (skipCenter && q == 0 && r == 0) continue;
                 Vector3 offset = new Vector3(hexRadius * Mathf.Sqrt(3f) * (q + r / 2f), tilePrefab.transform.position.y, RowSpacing * r);
-                var reference = config.useHeadingReference ? GetComponent<StimulusHeadingReference>()?.Result : null;
+                HeadingReferenceResult reference = config.useHeadingReference ? GetComponent<StimulusHeadingReference>()?.Result : null;
+                if (!string.IsNullOrWhiteSpace(config.headingReferenceId) && MainController.Instance != null)
+                    reference = MainController.Instance.ResolveHeadingReference(gameObject, config.headingReferenceId);
                 if (reference != null) offset = Quaternion.Euler(0, (float)reference.meanHeadingDegrees, 0) * offset;
                 copies.Add(CreateAvatar(layer, copies.Count));
                 positions.Add(offset);

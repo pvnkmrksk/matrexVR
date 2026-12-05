@@ -1,7 +1,7 @@
-using UnityEngine;
 using System;
-using System.Collections;
+using UnityEngine;
 
+/// <summary>Supported 3D rotation axes for spherical optomotor stimuli.</summary>
 public enum RotationAxis
 {
     Yaw,
@@ -9,214 +9,179 @@ public enum RotationAxis
     Roll
 }
 
+/// <summary>
+/// Frame-locked 3-axis optomotor enclosure rotator.
+/// Tilts the stimulus polar axis onto Yaw (+Y), Pitch (+X), or Roll (+Z) and spins
+/// continuously around local +Y while preserving phase across static speed=0 pauses
+/// unless an axis change or explicit <c>resetPhase</c> is requested.
+/// </summary>
 public class DrumRotator : MonoBehaviour
 {
     private GameObject drum;
-    private Quaternion initialRotation;
+    private Quaternion initialRotation = Quaternion.identity;
+    private Quaternion baseOrientation = Quaternion.identity;
 
-    // Rotation parameters
-    private float rotationSpeed = 0f;
+    private float rotationSpeed;
     private bool rotateClockwise = true;
-    private Vector3 rotationAxis = Vector3.up; // Default to Yaw (Y-axis)
+    private string currentAxis = "Yaw";
+    private Vector3 rotationAxis = Vector3.up;
+    private float spinAngle;
+    private bool hasConfiguredAxis;
 
-    // Rotation state
-    private bool isRotating = false;
-    private bool isPaused = false;
-    private Coroutine rotationCoroutine;
-
-    // For manual control in debug/development
+    private bool isRotating;
+    private bool isPaused;
     private bool allowManualControl = true;
+    private float totalRotation;
+    private float lastRotationAmount;
 
-    // For debugging
-    private float totalRotation = 0f;
-    private float lastRotationAmount = 0f;
+    /// <summary>Current wrapped phase angle in [0, 360) degrees around the active rotation axis.</summary>
+    public float CurrentAngleDegrees => Mathf.Repeat(spinAngle, 360f);
 
-    void Awake()
+    /// <summary>Unwrapped cumulative signed spin angle in degrees since the last phase reset.</summary>
+    public float SpinAngleDegrees => spinAngle;
+
+    /// <summary>Instantaneous signed angular velocity in degrees/s (+CW, -CCW, 0 when paused or stopped).</summary>
+    public float SignedAngularVelocityDegPerSec =>
+        (!isRotating || isPaused || Mathf.Approximately(rotationSpeed, 0f))
+            ? 0f
+            : (rotateClockwise ? rotationSpeed : -rotationSpeed);
+
+    /// <summary>Active rotation axis name ("Yaw", "Pitch", or "Roll").</summary>
+    public string CurrentAxisName => currentAxis;
+
+    /// <summary>Whether rotation is currently paused by manual operator input.</summary>
+    public bool IsPaused => isPaused;
+
+    private void Awake()
     {
-        Debug.Log($"DrumRotator.Awake() - {gameObject.name}");
         EnsureInitialized();
     }
 
     private void EnsureInitialized()
     {
-        if(drum!=null)return;
-        drum=gameObject;initialRotation=transform.rotation;
+        if (drum != null) return;
+        drum = gameObject;
+        initialRotation = transform.rotation;
+        baseOrientation = initialRotation;
     }
 
-    void Start()
+    /// <summary>Configure rotation speed, direction, and 3D axis while optionally resetting phase.</summary>
+    public void SetRotationParameters(float speed, bool clockwise, string axis, bool resetPhase = false)
     {
-        Debug.Log($"DrumRotator.Start() - {gameObject.name}");
-
-        // // Activate all monitors for multi-monitor setup
-        // Display.displays[0].Activate(); // Main display always activated by default
-        // for (int i = 1; i < Display.displays.Length; i++)
-        // {
-        //     Display.displays[i].Activate();
-        // }
-    }
-
-    // Public method to set rotation parameters from OptomotorSceneController
-    public void SetRotationParameters(float speed, bool clockwise, string axis)
-    {
-        Debug.Log($"DrumRotator.SetRotationParameters() - Speed: {speed}, Clockwise: {clockwise}, Axis: {axis}");
+        EnsureInitialized();
+        string normalizedAxis = NormalizeAxisName(axis);
+        bool axisChanged = !hasConfiguredAxis || !string.Equals(currentAxis, normalizedAxis, StringComparison.OrdinalIgnoreCase);
 
         rotationSpeed = speed;
         rotateClockwise = clockwise;
-        rotationAxis = StringToAxis(axis);
+        currentAxis = normalizedAxis;
+        rotationAxis = StringToAxis(normalizedAxis);
+        hasConfiguredAxis = true;
 
-        // Reset rotation and tracking variables
-        ResetRotation();
-        totalRotation = 0f;
-        lastRotationAmount = 0f;
-
-        // Stop existing coroutine if running
-        if (rotationCoroutine != null)
+        if (axisChanged || resetPhase)
         {
-            StopCoroutine(rotationCoroutine);
-            rotationCoroutine = null;
-            isRotating = false;
-            Debug.Log("Stopped previous rotation coroutine");
-        }
-
-        // Start new rotation if speed is not zero
-        if (rotationSpeed != 0 && !ReplayExecutionContext.Active)
-        {
-            // IMPORTANT: Set isRotating flag BEFORE starting the coroutine
-            isRotating = true;
-            Debug.Log($"Set isRotating to {isRotating} BEFORE starting coroutine");
-
-            rotationCoroutine = StartCoroutine(RotateDrum());
-            Debug.Log($"Started rotation coroutine with speed: {rotationSpeed}");
+            baseOrientation = initialRotation * TiltQuaternionFromAxis(normalizedAxis);
+            spinAngle = 0f;
+            drum.transform.rotation = baseOrientation;
         }
         else
         {
-            isRotating = false;
-            Debug.Log("Speed is zero, not starting rotation");
+            baseOrientation = initialRotation * TiltQuaternionFromAxis(normalizedAxis);
+            drum.transform.rotation = baseOrientation * Quaternion.AngleAxis(spinAngle, Vector3.up);
         }
+
+        totalRotation = 0f;
+        lastRotationAmount = 0f;
+        isRotating = !Mathf.Approximately(rotationSpeed, 0f) && !ReplayExecutionContext.Active;
     }
 
-    private Vector3 StringToAxis(string axisName)
+    /// <summary>Restore a recorded phase angle and axis during deterministic Same-Build Replay.</summary>
+    public void ApplyReplayAngle(string axis, float angleDegrees)
     {
-        Vector3 axis;
-        switch (axisName)
+        EnsureInitialized();
+        currentAxis = NormalizeAxisName(axis);
+        rotationAxis = StringToAxis(currentAxis);
+        hasConfiguredAxis = true;
+        baseOrientation = initialRotation * TiltQuaternionFromAxis(currentAxis);
+        spinAngle = angleDegrees;
+        isRotating = false;
+        drum.transform.rotation = baseOrientation * Quaternion.AngleAxis(spinAngle, Vector3.up);
+    }
+
+    /// <summary>Map local +Y polar axis onto world +Y (Yaw), +X (Pitch), or +Z (Roll).</summary>
+    public static Quaternion TiltQuaternionFromAxis(string axisName)
+    {
+        switch (NormalizeAxisName(axisName))
         {
             case "Pitch":
-                axis = Vector3.right;
-                break;
-            case "Yaw":
-                axis = Vector3.up;
-                break;
+                // -90 deg around Z maps local +Y (0,1,0) onto world +X (1,0,0) in Unity's left-handed frame.
+                return Quaternion.Euler(0f, 0f, -90f);
             case "Roll":
-                axis = Vector3.forward;
-                break;
+                // +90 deg around X maps local +Y (0,1,0) onto world +Z (0,0,1) in Unity's left-handed frame.
+                return Quaternion.Euler(90f, 0f, 0f);
+            case "Yaw":
             default:
-                Debug.LogWarning($"Unknown rotation axis: {axisName}, defaulting to Yaw");
-                axis = Vector3.up;
-                break;
+                return Quaternion.identity;
         }
-
-        Debug.Log($"Converted axis '{axisName}' to {axis}");
-        return axis;
     }
 
+    /// <summary>Normalize axis names case-insensitively with a safe fallback to Yaw.</summary>
+    public static string NormalizeAxisName(string axisName)
+    {
+        if (string.Equals(axisName, "Pitch", StringComparison.OrdinalIgnoreCase)) return "Pitch";
+        if (string.Equals(axisName, "Roll", StringComparison.OrdinalIgnoreCase)) return "Roll";
+        if (!string.IsNullOrWhiteSpace(axisName) && !string.Equals(axisName, "Yaw", StringComparison.OrdinalIgnoreCase))
+            Debug.LogWarning($"Unknown rotation axis '{axisName}', defaulting to Yaw.");
+        return "Yaw";
+    }
+
+    /// <summary>Convert axis name to its unit world vector.</summary>
+    public static Vector3 StringToAxis(string axisName)
+    {
+        switch (NormalizeAxisName(axisName))
+        {
+            case "Pitch": return Vector3.right;
+            case "Roll": return Vector3.forward;
+            default: return Vector3.up;
+        }
+    }
+
+    /// <summary>Reset spin phase to zero on the currently configured axis.</summary>
     public void ResetRotation()
     {
-        Debug.Log("Resetting drum rotation to initial state");
         EnsureInitialized();
-        drum.transform.rotation = initialRotation;
+        spinAngle = 0f;
+        baseOrientation = initialRotation * TiltQuaternionFromAxis(currentAxis);
+        drum.transform.rotation = baseOrientation;
     }
 
-    private IEnumerator RotateDrum()
+    private void Update()
     {
-        Debug.Log($"RotateDrum coroutine started. isRotating={isRotating}");
-
-        // Reset the rotation to initial state
-        ResetRotation();
-
-        // Added a short delay to ensure stability
-        yield return new WaitForEndOfFrame();
-
-        // Debug counter for logging
-        int frameCount = 0;
-        float elapsedTime = 0f;
-
-        // Force log the first rotation to confirm it's working
-        Debug.Log($"Beginning rotation loop. Speed={rotationSpeed}, isRotating={isRotating}");
-
-        while (isRotating)
+        if (isRotating && !isPaused && !ReplayExecutionContext.Active)
         {
-            if (!isPaused)
-            {
-                // Calculate rotation amount for this frame
-                float rotationAmount = rotationSpeed * Time.deltaTime;
-
-                // Apply direction
-                if (!rotateClockwise)
-                {
-                    rotationAmount *= -1;
-                }
-
-                // Apply rotation
-                drum.transform.Rotate(rotationAxis, rotationAmount);
-
-                // Track rotation for debugging
-                totalRotation += Mathf.Abs(rotationAmount);
-                lastRotationAmount = rotationAmount;
-
-                // Log progress occasionally
-                frameCount++;
-                elapsedTime += Time.deltaTime;
-                // if (frameCount % 60 == 0) // Log every ~60 frames
-                // {
-                //     Debug.Log($"Drum rotating: Speed={rotationSpeed}, LastAmount={lastRotationAmount}, TotalRotation={totalRotation}, ElapsedTime={elapsedTime}");
-                // }
-            }
-
-            yield return null;
+            float signedSpeed = rotateClockwise ? rotationSpeed : -rotationSpeed;
+            float delta = signedSpeed * Time.deltaTime;
+            spinAngle += delta;
+            drum.transform.rotation = baseOrientation * Quaternion.AngleAxis(spinAngle, Vector3.up);
+            totalRotation += Mathf.Abs(delta);
+            lastRotationAmount = delta;
         }
 
-        Debug.Log($"RotateDrum coroutine ended. isRotating={isRotating}");
-    }
+        if (!allowManualControl || ReplayExecutionContext.Active) return;
 
-    void Update()
-    {
-        if (!allowManualControl) return;
-
-        // Manual control for debugging/development
-
-        // Reset rotation
         if (ExperimentInput.Pressed("Reset"))
-        {
             ResetRotation();
-        }
 
-        // Pause/resume rotation
         if (ExperimentInput.Pressed("Pause") || ExperimentInput.Pressed("DrumPause"))
-        {
             isPaused = !isPaused;
-            Debug.Log($"Rotation paused: {isPaused}");
-        }
 
-        // Debug current rotation state
         if (ExperimentInput.Pressed("Debug"))
-        {
-            Debug.Log($"Rotation debug: isRotating={isRotating}, isPaused={isPaused}, Speed={rotationSpeed}, TotalRotation={totalRotation}");
-        }
+            Debug.Log($"Optomotor drum: axis={currentAxis}, vel={SignedAngularVelocityDegPerSec:F2} deg/s, angle={CurrentAngleDegrees:F2} deg, total={totalRotation:F1} deg");
     }
 
-    // Add a public method to directly test rotation
+    /// <summary>Convenience helper for manual yaw rotation testing.</summary>
     public void TestRotation(float testSpeed)
     {
-        Debug.Log($"Manual test rotation with speed {testSpeed}");
-        SetRotationParameters(testSpeed, true, "Yaw");
-    }
-
-    void OnDestroy()
-    {
-        Debug.Log("DrumRotator being destroyed");
-        if (rotationCoroutine != null)
-        {
-            StopCoroutine(rotationCoroutine);
-        }
+        SetRotationParameters(testSpeed, true, "Yaw", resetPhase: true);
     }
 }

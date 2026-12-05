@@ -1,6 +1,10 @@
 using Newtonsoft.Json.Linq;
 using UnityEngine;
 
+/// <summary>
+/// Spawns and manages generated or CSV-recorded swarms (SimulatedLocust, Bogong dots/moths, or custom .glb models),
+/// automatically adapting agent scale and 2D ground elevation between centimetre-scale arenas and metre-scale terrains.
+/// </summary>
 public class LocustSpawner : MonoBehaviour
 {
     public GameObject locustPrefab;
@@ -13,36 +17,48 @@ public class LocustSpawner : MonoBehaviour
     public SwarmSpawnType spawnType;
     private float? sceneSpawnAreaSize;
     internal float SceneSpawnAreaSize => sceneSpawnAreaSize ??= spawnAreaSize;
+
+    private bool HasActiveSceneTerrain()
+    {
+        foreach (Terrain terrain in Terrain.activeTerrains)
+            if (terrain != null && terrain.terrainData != null && terrain.gameObject.scene == gameObject.scene)
+                return true;
+        return false;
+    }
+
     internal Vector3 SpawnOrigin
     {
         get
         {
             Vector3 center = useSpawnCenter ? spawnCenter : transform.position;
-            if (!Is3D()) center.y = -0.25f;
+            if (!Is3D())
+            {
+                if (HasActiveSceneTerrain())
+                    center.y = DesktopQuickStart.GroundPosition(new Vector3(center.x, 0f, center.z)).y - 0.25f * (worldUnitsPerMetre / 100f);
+                else if (!useSpawnCenter || Mathf.Approximately(spawnCenter.y, 0f))
+                    center.y = -0.25f;
+            }
             return center;
         }
     }
 
-    //add tooltip
     [Tooltip("The mu value for the Van Mises distribution in degrees (0 to 360)")]
     [Range(0.0f, 360.0f)]
     [System.NonSerialized] public float? authoredMu;
     [System.NonSerialized] public Quaternion spawnRotation = Quaternion.identity;
-    public float mu = 0.0f; // mu value for Van Mises in degrees (0 to 360)
+    public float mu = 0.0f;
 
-    [Tooltip(
-        "The kappa value for the Van Mises distribution (0 to infinity). 0 + eps is uniform distribution, infinity is a point distribution."
-    )]
-    public float kappa = 10000f; // kappa value for Van Mises
+    [Tooltip("The kappa value for the Van Mises distribution (0 to infinity).")]
+    public float kappa = 10000f;
     public string directionDistribution = "Legacy";
 
     [Tooltip("The speed of the locusts")]
-    public float locustSpeed = 3.0f; // Default speed for locusts
+    public float locustSpeed = 3.0f;
     public float locustSpeedStdDev;
     public bool periodicBoundary = true;
     [System.NonSerialized] public int RuntimeLayer = -1;
     public int ResolvedLayer => RuntimeLayer >= 0 ? RuntimeLayer : LayerMask.NameToLayer(layerName);
-    public string layerName = "LocustLayer"; // Default value
+    public string layerName = "LocustLayer";
     public BoundaryManager boundaryManager;
 
     [Tooltip("2D preserves the historical X/Z swarm. 3D samples a volume and wraps Y when enabled.")]
@@ -55,7 +71,7 @@ public class LocustSpawner : MonoBehaviour
     public float kappaElevation = 10000f;
     public float boundaryHeight;
     public bool wrapY;
-    [Tooltip("ScenePrefab uses the existing prefab. Bogong creates an unlit circular patch at runtime.")]
+    [Tooltip("ScenePrefab uses the existing prefab. Bogong creates an unlit circular patch or 3D moth at runtime.")]
     public string agentVisual = "ScenePrefab";
     public BogongVisualConfig bogongVisual = new BogongVisualConfig();
     [Tooltip("Render Bogong dots in one draw per swarm/camera. Disable only for reference comparisons.")]
@@ -63,8 +79,9 @@ public class LocustSpawner : MonoBehaviour
 
     public bool animateOnMove;
     public ModelAppearanceConfig modelAppearance;
+    [System.NonSerialized] public float? targetSizeMeters;
     public float animationSpeedThreshold = 0.5f;
-    public bool loadConfigFromJsonFile = true; // If true, load config from json file, else use default values
+    public bool loadConfigFromJsonFile = true;
 
     private readonly System.Collections.Generic.List<GameObject> spawned = new System.Collections.Generic.List<GameObject>();
     public System.Collections.Generic.IReadOnlyList<GameObject> Spawned => spawned;
@@ -114,41 +131,29 @@ public class LocustSpawner : MonoBehaviour
 
     private void Awake() => RuntimeStatusOverlay.RegisterStatusSource(this);
 
-    void Start()
+    private void Start()
     {
         if (initialized) return;
-        // if load config from json file bool is true, load config from json file
-        // else use default values
-        if (loadConfigFromJsonFile)
-        {
-            LoadConfig();
-        }
+        if (loadConfigFromJsonFile) LoadConfig();
         Rebuild();
     }
 
-    void LoadConfig()
+    private void LoadConfig()
     {
-        // Load the JSON file from the Resources folder
         TextAsset jsonFile = Resources.Load<TextAsset>("LocustConfig");
-
-        // Parse the JSON string
         if (jsonFile == null) { Debug.LogWarning("LocustConfig was not found; using scene parameters."); return; }
         JObject config = JObject.Parse(jsonFile.text);
-
-        // Update class variables
-        // locustPrefab = Resources.Load<GameObject>((string)config["locustPrefab"]);
         numberOfLocusts = (int)config["numberOfLocusts"];
         spawnAreaSize = (float)config["spawnAreaSize"];
         mu = (float)config["mu"];
         kappa = (float)config["kappa"];
         locustSpeed = (float)config["locustSpeed"];
-        // layerName = (string)config["layerName"];
     }
 
     public void PrepareObservation()
     {
         Cleanup();
-        initialized = true; // Start must not spawn during assessment.
+        initialized = true;
     }
 
     internal void InitializeRemovalOrder()
@@ -168,7 +173,6 @@ public class LocustSpawner : MonoBehaviour
         if (removalOrder == null || count < 0 || count > numberOfLocusts)
             throw new System.InvalidOperationException("The shared swarm can only remove generated locusts from its initial population.");
         if (count == numberOfLocusts) return;
-        // Keep the original list slots so the motion, rendering and recorder retain survivor identity.
         for (int i = removalOrder.Length - numberOfLocusts; i < removalOrder.Length - count; i++)
             spawned[removalOrder[i]].SetActive(false);
         numberOfLocusts = count;
@@ -183,13 +187,18 @@ public class LocustSpawner : MonoBehaviour
     {
         using (ExperimentRandom.ScopeFor(this, "swarm-initialization"))
         {
-        Cleanup();
-        initialized = true;
-        if (locustPrefab == null && !UsesBogongVisual()) { Debug.LogError("LocustSpawner requires a locust prefab unless agentVisual is Bogong."); return; }
-        if (!string.IsNullOrWhiteSpace(trajectoryFile)) { SpawnPlayback(); return; }
-        SpawnLocusts();
+            Cleanup();
+            initialized = true;
+            if (locustPrefab == null && !UsesBogongVisual())
+            {
+                Debug.LogError("LocustSpawner requires a locust prefab unless agentVisual is Bogong.");
+                return;
+            }
+            if (!string.IsNullOrWhiteSpace(trajectoryFile)) { SpawnPlayback(); return; }
+            SpawnLocusts();
         }
     }
+
     private void Cleanup()
     {
         foreach (var entry in originalClipPlanes)
@@ -214,27 +223,40 @@ public class LocustSpawner : MonoBehaviour
         sharedAppearance = null;
         SpawnRevision++;
     }
+
     private void OnDestroy()
     {
         RuntimeStatusOverlay.UnregisterStatusSource(this);
         Cleanup();
     }
+
     private static void Release(Object obj) { if (Application.isPlaying) Destroy(obj); else DestroyImmediate(obj); }
 
-    void SpawnLocusts()
+    private void ApplyAgentWorldScale(GameObject agent)
     {
-        int locustLayer = ResolvedLayer; // Get the layer by name
-        if (locustLayer == -1) // Layer not found
+        if (agent == null || UsesBogongVisual()) return;
+        if (targetSizeMeters.HasValue && targetSizeMeters.Value > 0f)
         {
-            Debugger.Log(
-                "Layer "
-                    + layerName
-                    + " not found. Make sure it's created in Unity. Defaulting to object's layer.",
-                2
-            );
-            locustLayer = gameObject.layer; // Default to the game object's layer
+            ExternalModelLibrary.ApplyTargetSize(agent, targetSizeMeters, agent.transform.localScale, worldUnitsPerMetre);
+            return;
+        }
+        // Built-in stock prefabs (e.g. SimulatedLocust) are authored at 100 units = 1 metre (cm scale).
+        // Scale proportionally when embedded in metre-scale Terrain scenes (worldUnitsPerMetre != 100).
+        bool isGlb = locustPrefab != null && locustPrefab.GetComponent<UnityGLTF.InstantiatedGLTFObject>() != null;
+        if (!isGlb && worldUnitsPerMetre > 0f && !Mathf.Approximately(worldUnitsPerMetre, 100f))
+            agent.transform.localScale *= (worldUnitsPerMetre / 100f);
+    }
+
+    private void SpawnLocusts()
+    {
+        int locustLayer = ResolvedLayer;
+        if (locustLayer == -1)
+        {
+            Debugger.Log("Layer " + layerName + " not found. Defaulting to object's layer.", 2);
+            locustLayer = gameObject.layer;
         }
         bool is3D = Is3D();
+        bool hasTerrain = !is3D && HasActiveSceneTerrain();
         bool grid = spawnType == SwarmSpawnType.Grid;
         var gridSpeedRandom = grid && locustSpeedStdDev > 0 ? new System.Random(0) : null;
         Vector3 center = SpawnOrigin;
@@ -246,6 +268,7 @@ public class LocustSpawner : MonoBehaviour
         bool bogong = UsesBogongVisual();
         Material sourceAppearance = null;
         bool resolvedSharedAppearance = false;
+
         for (int groupIndex = 0; groupIndex < groups; groupIndex++)
         {
             var group = hasAgentGroups ? agentGroups[groupIndex] : null;
@@ -267,10 +290,15 @@ public class LocustSpawner : MonoBehaviour
                     is3D ? Random.Range(-size.y / 2f, size.y / 2f) : 0f,
                     Random.Range(-size.z / 2f, size.z / 2f));
                 Vector3 spawnPosition = groupCenter + spawnRotation * offset;
+                if (hasTerrain)
+                    spawnPosition.y = DesktopQuickStart.GroundPosition(new Vector3(spawnPosition.x, 0f, spawnPosition.z)).y;
+
                 GameObject locust = bogong
                     ? CreateBogongAgent(spawnPosition, globalIndex)
                     : ExternalModelLibrary.InstantiatePrefab(locustPrefab);
                 locust.transform.SetPositionAndRotation(spawnPosition, Quaternion.identity);
+                ApplyAgentWorldScale(locust);
+
                 if (!bogong && locustPrefab.GetComponent<UnityGLTF.InstantiatedGLTFObject>() != null)
                 {
                     ExternalModelLibrary.ConfigureAnimation(locust);
@@ -328,7 +356,6 @@ public class LocustSpawner : MonoBehaviour
         return new Vector3((index + .5f) / count - .5f, (layer + .5f) / layers - .5f, (row + .5f) / rows - .5f);
     }
 
-    // Split agents evenly between rows/layers. The last row still spans the footprint.
     private static int GridGroup(ref int index, ref int count, int groups)
     {
         int shortSize = count / groups;
@@ -354,11 +381,12 @@ public class LocustSpawner : MonoBehaviour
     private GameObject GrowPlaybackPool()
     {
         GameObject agent = UsesBogongVisual() ? CreateBogongAgent(Vector3.zero, spawned.Count) : ExternalModelLibrary.InstantiatePrefab(locustPrefab);
+        ApplyAgentWorldScale(agent);
         if (!UsesBogongVisual() && locustPrefab.GetComponent<UnityGLTF.InstantiatedGLTFObject>() != null) ExternalModelLibrary.ConfigureAnimation(agent);
         if (!UsesBogongVisual()) ModelAppearance.Apply(agent, modelAppearance);
         agent.name = layerName + "_ID_pool"; agent.tag = "SimulatedLocust";
         int layer = ResolvedLayer; if (layer < 0) layer = gameObject.layer;
-        SetLayerRecursively(agent.transform,layer);
+        SetLayerRecursively(agent.transform, layer);
         foreach (LocustMover mover in agent.GetComponentsInChildren<LocustMover>(true)) mover.enabled = false;
         agent.SetActive(false); spawned.Add(agent);
         return agent;
@@ -373,6 +401,7 @@ public class LocustSpawner : MonoBehaviour
         for (int i = 0; i < data.Tracks.Length; i++)
         {
             GameObject agent = UsesBogongVisual() ? CreateBogongAgent(Vector3.zero, i) : ExternalModelLibrary.InstantiatePrefab(locustPrefab);
+            ApplyAgentWorldScale(agent);
             if (!UsesBogongVisual() && locustPrefab.GetComponent<UnityGLTF.InstantiatedGLTFObject>() != null) ExternalModelLibrary.ConfigureAnimation(agent);
             if (!UsesBogongVisual()) ModelAppearance.Apply(agent, modelAppearance);
             agent.name = layerName + "_ID_" + data.Tracks[i].id;
@@ -415,7 +444,6 @@ public class LocustSpawner : MonoBehaviour
             return root;
         }
         GameObject agent = GameObject.CreatePrimitive(PrimitiveType.Quad);
-        // A visual stimulus must not participate in collisions or ground-height raycasts.
         Collider collider = agent.GetComponent<Collider>();
         collider.enabled = false;
         Destroy(collider);
@@ -431,33 +459,17 @@ public class LocustSpawner : MonoBehaviour
     {
         parent.gameObject.layer = layer;
         foreach (Transform child in parent)
-        {
             SetLayerRecursively(child, layer);
-        }
     }
 
-    Quaternion GenerateVanMisesRotation(float mu, float kappa)
+    private Quaternion GenerateVanMisesRotation(float muAngle, float kappaValue)
     {
         if (string.Equals(directionDistribution, "VonMises", System.StringComparison.OrdinalIgnoreCase))
-            return Quaternion.Euler(0, CircularDirectionDistribution.Sample(mu, kappa), 0);
-        // if kappa is 0 or less than 0 , add a small epsilon to prevent div by 0 error
-
-        if (kappa <= 0)
-        {
-            kappa = 0.0001f;
-        }
-        //if kappa >= 10000, fixed angle mu is returned
-        else if (kappa>=10000)
-        {
-
-            return Quaternion.Euler(0,mu,0);
-
-        }
-
-
-        float angle = VanMisesDistribution.Generate(Mathf.Deg2Rad * mu, kappa); // Generate angles by converting from deg to radians for the function to work
-        // Debugger.Log("Generated Angle (in degrees): " + angle * Mathf.Rad2Deg);
-        return Quaternion.Euler(0, angle * Mathf.Rad2Deg, 0); // Convert radians to degrees for the Quaternion rotation
+            return Quaternion.Euler(0, CircularDirectionDistribution.Sample(muAngle, kappaValue), 0);
+        if (kappaValue <= 0) kappaValue = 0.0001f;
+        else if (kappaValue >= 10000) return Quaternion.Euler(0, muAngle, 0);
+        float angle = VanMisesDistribution.Generate(Mathf.Deg2Rad * muAngle, kappaValue);
+        return Quaternion.Euler(0, angle * Mathf.Rad2Deg, 0);
     }
 
     private Quaternion GenerateSwarmRotation()
@@ -487,7 +499,6 @@ public static class VanMisesDistribution
             float z = Mathf.Cos(Mathf.PI * u1);
             float f = (1 + r * z) / (r + z);
             float c = kappa * (r - f);
-
             float u2 = Random.value;
 
             if (u2 < c)
