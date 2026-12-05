@@ -315,7 +315,7 @@ Button.tab-active { background-color: rgb(20, 52, 56); color: rgb(153, 246, 228)
 .section-heading > Label,
 .property-card-title { flex-grow: 1; font-size: 13px; -unity-font-style: bold; color: rgb(226, 236, 245); margin-right: 10px; }
 
-.settings-grid { flex-direction: row; flex-wrap: wrap; align-items: flex-start; }
+.settings-grid { flex-direction: row; flex-wrap: wrap; align-items: stretch; }
 
 .studio-setting {
     width: 312px; min-height: 48px;
@@ -380,7 +380,7 @@ Button.tab-active { background-color: rgb(20, 52, 56); color: rgb(153, 246, 228)
 }
 .container-setting > Foldout { margin: 4px 0 0; }
 .container-setting > Foldout > .unity-foldout__toggle { display: none; }
-.container-setting > Foldout > .unity-foldout__content { flex-direction: row; flex-wrap: wrap; margin-left: 0; padding-top: 8px; }
+.container-setting > Foldout > .unity-foldout__content { flex-direction: row; flex-wrap: wrap; align-items: stretch; margin-left: 0; padding-top: 8px; }
 .container-setting .container-setting { background-color: rgb(22, 31, 41); }
 
 /* ─── Numeric Controls, Sliders & Color Pickers ─── */
@@ -496,7 +496,7 @@ Button.tab-active { background-color: rgb(20, 52, 56); color: rgb(153, 246, 228)
 .sequence-option > .studio-icon { width: 15px; height: 15px; margin-right: 6px; }
 .sequence-flags > .unity-integer-field { width: 184px; margin: 2px 12px 2px 0; }
 .sequence-flags .unity-base-field__label { min-width: 0; width: 108px; font-size: 11px; }
-.sequence-seed { min-height: 32px; flex-wrap: wrap; margin: 2px 0; }
+.sequence-seed { min-height: 34px; flex-wrap: wrap; align-items: center; margin: 6px 0 2px; }
 .sequence-seed > #sequence-seed-mode { width: 216px; min-width: 216px; max-width: 216px; flex-shrink: 0; margin-right: 10px; }
 .sequence-seed > #sequence-random-seed { width: 154px; min-width: 154px; max-width: 154px; flex-shrink: 0; }
 .sequence-seed .unity-base-field__label { min-width: 44px; width: auto; margin-right: 6px; }
@@ -527,12 +527,14 @@ Button.tab-active { background-color: rgb(20, 52, 56); color: rgb(153, 246, 228)
 .block-bottom { min-height: 28px; }
 .block-bottom Button { height: 26px; min-height: 26px; font-size: 11px; }
 .block-reference { flex-grow: 1; flex-basis: 0; color: rgb(136, 158, 180); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.builder-add-row { margin-top: 6px; flex-wrap: wrap; }
+.builder-add-row { flex-shrink: 0; margin-top: 8px; flex-wrap: wrap; }
 .builder-add-row > Label { flex-grow: 1; flex-basis: 0; font-size: 12px; color: rgb(164, 184, 204); margin-left: 12px; white-space: normal; }
 
 /* Laptop / Compact Inline Sequence Block Inspector Drawer (never loses gain/autoTrim!) */
+#sequence-compact-host { flex-shrink: 0; }
 .sequence-compact-inspector {
-    display: none; margin-top: 8px; padding: 10px 14px;
+    display: none; flex-shrink: 0; overflow: hidden;
+    margin-top: 8px; margin-bottom: 4px; padding: 8px 14px;
     background-color: rgb(20, 29, 39); border-width: 1px; border-color: rgb(42, 62, 80); border-radius: 8px;
 }
 .compact-layout .sequence-compact-inspector { display: flex; }
@@ -788,7 +790,9 @@ Button.sky-mode-tile.is-active {
 Button.sky-mode-tile.is-selected > .sky-mode-tile-title,
 Button.sky-mode-tile.is-active > .sky-mode-tile-title { color: rgb(153, 246, 228); }
 .sky-mode-tile-sub { font-size: 10px; color: rgb(148, 174, 198); }
-.night-sky-current-time { align-items: center; margin: 6px 0 8px; }
+.night-sky-toolbar-row { width: 100%; flex-wrap: wrap; align-items: center; margin-bottom: 8px; padding-bottom: 6px; border-bottom-width: 1px; border-bottom-color: rgb(32, 45, 58); }
+.night-sky-toolbar-row > DropdownField { flex-grow: 1; min-width: 240px; max-width: 480px; margin-right: 16px; }
+.night-sky-current-time { align-items: center; margin: 4px 0; }
 .night-sky-current-time > Label { margin-right: 10px; color: rgb(214, 226, 238); font-size: 12px; }
 .sky-main-controls > DropdownField { max-width: 420px; }
 

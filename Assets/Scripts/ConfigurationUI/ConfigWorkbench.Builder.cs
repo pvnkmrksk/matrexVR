@@ -441,7 +441,10 @@ namespace ConfigurationUI
                     };
                     drawer.AddToClassList("sequence-compact-inspector");
                     drawer.RegisterValueChangedCallback(e=>{ if(e.target!=drawer)return; if(e.newValue)expandedSections.Add(compactKey); else expandedSections.Remove(compactKey); });
-                    var grid=Row(); grid.style.flexWrap=Wrap.Wrap; drawer.Add(grid);
+                    var drawerScroll=new ScrollView { horizontalScrollerVisibility=ScrollerVisibility.Hidden };
+                    drawerScroll.style.maxHeight=210;
+                    var grid=Row(); grid.style.flexWrap=Wrap.Wrap; drawerScroll.Add(grid);
+                    drawer.Add(drawerScroll);
                     PopulateSelectedBlockControls(grid,compactStep,activeBlock);
                     sequenceCompactHost.Add(drawer);
                 }

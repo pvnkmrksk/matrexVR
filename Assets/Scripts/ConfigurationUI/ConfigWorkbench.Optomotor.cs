@@ -312,7 +312,10 @@ namespace ConfigurationUI
                     name = "optomotor-waveform-" + slot,
                     tooltip = ConfigParameterHelp.Description("waveform", itemPath.Concat(new[] { "waveform" }).ToArray(), ConfigSchema.Child(itemSchema, "waveform"))
                 };
-                wfDropdown.style.width = 230;
+                wfDropdown.style.width = 276;
+                wfDropdown.style.marginRight = 10;
+                wfDropdown.labelElement.style.minWidth = 72;
+                wfDropdown.labelElement.style.width = 72;
                 wfDropdown.RegisterValueChangedCallback(e => Guard(() =>
                 {
                     RequireApplied();
@@ -452,51 +455,78 @@ namespace ConfigurationUI
             scroll.style.maxHeight = 460;
             dialog.Add(scroll);
 
+            void StyleModalField(VisualElement field, float minWidth = 180f)
+            {
+                field.style.flexDirection = FlexDirection.Column;
+                field.style.alignItems = Align.Stretch;
+                field.style.flexGrow = 1;
+                field.style.flexBasis = minWidth;
+                field.style.minWidth = minWidth;
+                field.style.marginRight = 10;
+                field.style.marginBottom = 8;
+                var lbl = field.Q<Label>(className: "unity-base-field__label");
+                if (lbl != null)
+                {
+                    lbl.style.minWidth = 0;
+                    lbl.style.width = StyleKeyword.Auto;
+                    lbl.style.marginBottom = 4;
+                }
+            }
+
+            var topRow = Row(); topRow.style.flexWrap = Wrap.Wrap;
             var paramLabels = new List<string> { "Spatial cycles (/360°)", "Angular speed (°/s)", "Contrast (0–1)" };
             var paramKeys = new[] { "frequency", "speed", "contrast" };
             var paramField = new DropdownField("Sweep parameter", paramLabels, 0) { name = "sweep-parameter" };
-            scroll.Add(paramField);
-
             var scaleField = new DropdownField("Spacing", new List<string> { "Logarithmic", "Linear" }, 0) { name = "sweep-scale" };
-            scroll.Add(scaleField);
+            StyleModalField(paramField, 240f); StyleModalField(scaleField, 180f);
+            topRow.Add(paramField); topRow.Add(scaleField);
+            scroll.Add(topRow);
 
-            var rangeRow = Row();
-            var startField = new TextField("Start value") { name = "sweep-start", value = "2" }; startField.style.flexGrow = 1;
-            var endField = new TextField("End value") { name = "sweep-end", value = "32" }; endField.style.flexGrow = 1;
-            var stepsField = new IntegerField("Steps (2–32)") { name = "sweep-steps", value = 5 }; stepsField.style.width = 140;
+            var rangeRow = Row(); rangeRow.style.flexWrap = Wrap.Wrap;
+            var startField = new TextField("Start value") { name = "sweep-start", value = "2" };
+            var endField = new TextField("End value") { name = "sweep-end", value = "32" };
+            var stepsField = new IntegerField("Steps (2–32)") { name = "sweep-steps", value = 5 };
+            StyleModalField(startField, 150f); StyleModalField(endField, 150f); StyleModalField(stepsField, 150f);
             rangeRow.Add(startField); rangeRow.Add(endField); rangeRow.Add(stepsField);
             scroll.Add(rangeRow);
 
-            var fixedRow = Row();
-            var fixedCycles = new TextField("Fixed cycles (/360°)") { name = "sweep-fixed-cycles", value = "8" }; fixedCycles.style.flexGrow = 1;
-            var fixedSpeed = new TextField("Fixed speed (°/s)") { name = "sweep-fixed-speed", value = "30" }; fixedSpeed.style.flexGrow = 1;
-            var fixedContrast = new TextField("Fixed contrast (0–1)") { name = "sweep-fixed-contrast", value = "1" }; fixedContrast.style.flexGrow = 1;
+            var fixedRow = Row(); fixedRow.style.flexWrap = Wrap.Wrap;
+            var fixedCycles = new TextField("Fixed cycles (/360°)") { name = "sweep-fixed-cycles", value = "8" };
+            var fixedSpeed = new TextField("Fixed speed (°/s)") { name = "sweep-fixed-speed", value = "30" };
+            var fixedContrast = new TextField("Fixed contrast (0–1)") { name = "sweep-fixed-contrast", value = "1" };
+            StyleModalField(fixedCycles, 160f); StyleModalField(fixedSpeed, 160f); StyleModalField(fixedContrast, 160f);
             fixedRow.Add(fixedCycles); fixedRow.Add(fixedSpeed); fixedRow.Add(fixedContrast);
             scroll.Add(fixedRow);
 
-            var visualRow = Row();
-            var waveformField = new DropdownField("Waveform", OptomotorStudioMath.WaveformChoices.ToList(), 1) { name = "sweep-waveform" }; waveformField.style.flexGrow = 1;
-            var axisField = new DropdownField("Rotation axis", OptomotorStudioMath.AxisChoices.ToList(), 0) { name = "sweep-axis" }; axisField.style.width = 160;
+            var visualRow = Row(); visualRow.style.flexWrap = Wrap.Wrap;
+            var waveformField = new DropdownField("Waveform", OptomotorStudioMath.WaveformChoices.ToList(), 1) { name = "sweep-waveform" };
+            var axisField = new DropdownField("Rotation axis", OptomotorStudioMath.AxisChoices.ToList(), 0) { name = "sweep-axis" };
+            StyleModalField(waveformField, 220f); StyleModalField(axisField, 180f);
             visualRow.Add(waveformField); visualRow.Add(axisField);
             scroll.Add(visualRow);
 
-            var timingRow = Row();
-            var durationField = new TextField("Stimulus duration (s)") { name = "sweep-duration", value = "8" }; durationField.style.flexGrow = 1;
-            var pauseField = new TextField("Inter-trial baseline (s)") { name = "sweep-pause", value = "4" }; pauseField.style.flexGrow = 1;
+            var timingRow = Row(); timingRow.style.flexWrap = Wrap.Wrap;
+            var durationField = new TextField("Stimulus duration (s)") { name = "sweep-duration", value = "8" };
+            var pauseField = new TextField("Inter-trial baseline (s)") { name = "sweep-pause", value = "4" };
             pauseField.tooltip = "Inserts a 0 °/s, 0-contrast uniform pause step between grating presentations (0 disables pauses).";
+            StyleModalField(durationField, 200f); StyleModalField(pauseField, 200f);
             timingRow.Add(durationField); timingRow.Add(pauseField);
             scroll.Add(timingRow);
-
-            var flagsRow = Row();
-            var counterbalance = new Toggle("Counterbalance CW & CCW") { name = "sweep-counterbalance", value = true };
-            var shuffle = new Toggle("Shuffle trial order") { name = "sweep-shuffle", value = false };
-            flagsRow.Add(counterbalance); flagsRow.Add(shuffle);
-            scroll.Add(flagsRow);
 
             var previewLabel = new Label { name = "sweep-preview-summary" };
             previewLabel.AddToClassList("grating-metric-pill");
             previewLabel.style.marginTop = 8;
             previewLabel.style.marginBottom = 8;
+
+            Toggle counterbalance = null, shuffle = null;
+            var flagsRow = Row(); flagsRow.style.flexWrap = Wrap.Wrap; flagsRow.style.marginTop = 4; flagsRow.style.marginBottom = 4;
+            counterbalance = StateSwitch(true, _ => RefreshSweepPreview(), "sweep-counterbalance");
+            counterbalance.text = "Counterbalance CW & CCW";
+            counterbalance.style.marginRight = 18;
+            shuffle = StateSwitch(false, _ => RefreshSweepPreview(), "sweep-shuffle");
+            shuffle.text = "Shuffle trial order";
+            flagsRow.Add(counterbalance); flagsRow.Add(shuffle);
+            scroll.Add(flagsRow);
             scroll.Add(previewLabel);
 
             double ParseDouble(string text, double fallback) =>

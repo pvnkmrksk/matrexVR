@@ -309,6 +309,22 @@ def verify_static_assets() -> int:
         count += 1
     settings_cs = (ROOT / "Assets/Scripts/ConfigurationUI/ConfigWorkbench.Settings.cs").read_text(encoding="utf-8")
     assert '("Motion","Motion","motion","Motion")' not in settings_cs, "Motion tab must have a descriptive non-echo tooltip"
+    assert "PreventDefault()" not in settings_cs, "Settings.cs must not call obsolete EventBase.PreventDefault()"
+    assert "BuildDualPositionControls" in settings_cs, "Settings.cs must render inline dual XYZ/Polar position controls"
+    assert 'key=="kannadiTilePrefab"' in settings_cs and 'key=="type"||key=="material"' in settings_cs, "Settings.cs must disable built-in selectors when external GLB is set"
+    count += 4
+
+    opto_cs = (ROOT / "Assets/Scripts/ConfigurationUI/ConfigWorkbench.Optomotor.cs").read_text(encoding="utf-8")
+    assert "new Toggle(" not in opto_cs, "OptomotorSweepModal must use StateSwitch pill switches rather than raw Toggle"
+    assert "wfDropdown.style.width = 276" in opto_cs, "Optomotor Waveform dropdown must have wide unclipped layout"
+    count += 2
+
+    preview_cs = (ROOT / "Assets/Scripts/ConfigurationUI/ConfigurationPreviewRenderer.cs").read_text(encoding="utf-8")
+    assert "panorama.width!=panorama.height*2" not in preview_cs, "ConfigurationPreviewRenderer must accept non-2:1 horizon strips"
+    count += 1
+
+    workbench_cs = (ROOT / "Assets/Scripts/ConfigurationUI/ConfigWorkbench.cs").read_text(encoding="utf-8")
+    assert "ConnectedOutputErrors()" in workbench_cs, "ConfigWorkbench must expose 0-arg ConnectedOutputErrors() for validation"
     count += 1
 
     rec_uss = (ROOT / "Assets/Resources/ConfigurationUI/recording-library.uss").read_text(encoding="utf-8")

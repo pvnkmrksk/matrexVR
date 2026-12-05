@@ -551,10 +551,11 @@ namespace ConfigurationUI
         {
             var errors=workspace.Validate();bool configured=DesktopApparatusProfile.IsConfigured(workspace.System.Root);
             if(!configured&&!DesktopQuickStart.IsQuickStart(workspace))errors.Add("Finish Configure before using this apparatus, or return to Start to explore the demo.");
-            if(configured){errors.AddRange(DesktopApparatusProfile.Validate(workspace.System.Root,ApparatusDisplayFallback));errors.AddRange(ConnectedOutputErrors(workspace));}
+            if(configured){errors.AddRange(DesktopApparatusProfile.Validate(workspace.System.Root,ApparatusDisplayFallback));errors.AddRange(ConnectedOutputErrorsFor(workspace));}
             return errors;
         }
-        private IEnumerable<string> ConnectedOutputErrors(ConfigWorkspace workspace)
+        private IEnumerable<string> ConnectedOutputErrors() => ConnectedOutputErrorsFor(Workspace);
+        private IEnumerable<string> ConnectedOutputErrorsFor(ConfigWorkspace workspace)
         {
             foreach(var rig in DesktopApparatusProfile.Rigs(workspace.System.Root))
             {

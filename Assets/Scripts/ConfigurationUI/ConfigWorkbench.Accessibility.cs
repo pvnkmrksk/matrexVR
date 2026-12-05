@@ -44,7 +44,7 @@ namespace ConfigurationUI
                 if(action==null)return;
                 // A modal owns keyboard input; navigation must not discard a draft.
                 if(modal!=null && evt.keyCode!=KeyCode.F1)return;
-                evt.PreventDefault();evt.StopPropagation();Guard(action);
+                root.panel?.focusController?.IgnoreEvent(evt);evt.StopPropagation();Guard(action);
             },TrickleDown.TrickleDown);
         }
         // MainController owns Escape at the input-system boundary so the same key

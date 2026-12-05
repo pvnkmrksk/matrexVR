@@ -152,8 +152,8 @@ public static class ConfigurationUIValidation
                 ui.Document.panelSettings.targetTexture=null; Object.Destroy(texture);
                 // Actual form callback edits a value; raw view applies it back to the same document.
                 Call(ui,"Select",ui.Workspace.Sequence);
-                var boolField=ui.Document.rootVisualElement.Q<Button>("sequence-randomise");
-                using(var submit=NavigationSubmitEvent.GetPooled()) { submit.target=boolField; boolField.SendEvent(submit); }
+                var boolField=ui.Document.rootVisualElement.Q<Toggle>("sequence-randomise");
+                boolField.value=!boolField.value;
                 Check(ui.Workspace.Sequence.Dirty,"Actual UI toggle updates JSON DOM"); ui.Workspace.Sequence.Undo();
                 ui.Workspace.Sequence.Edit(doc=>{ doc["sequences"][0]["sceneName"]="Swarm"; doc["sequences"][0]["parameters"]["dimension"]="2D"; doc["sequences"][0]["parameters"]["muElevation"]=12; });
                 var inlinePath=(List<string>)ui.GetType().GetField("path",Flags).GetValue(ui); inlinePath.AddRange(new[]{"sequences","0","parameters"}); Call(ui,"BuildContent");

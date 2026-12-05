@@ -14,9 +14,10 @@
 .recording-library-empty { white-space: normal; color: rgb(156, 178, 198); margin: 20px 0; }
 .recording-library-details {
     border-radius: 8px; flex-grow: 1; flex-basis: 0; min-width: 280px; align-self: stretch;
-    border-width: 1px; border-color: rgb(40, 56, 72); padding: 18px 20px;
+    border-width: 1px; border-color: rgb(40, 56, 72); padding: 4px;
     background-color: rgb(20, 28, 37);
 }
+.recording-library-details .unity-scroll-view__content-container { padding: 14px 16px 20px; }
 .recording-library-detail-title { font-size: 21px; color: rgb(241, 245, 249); margin-bottom: 6px; -unity-font-style: bold; white-space: normal; }
 .recording-library-copy { font-size: 12px; color: rgb(184, 202, 218); white-space: normal; margin: 4px 0 8px; }
 .recording-library-facts { flex-wrap: wrap; margin: 10px 0; padding: 10px 14px; background-color: rgb(16, 23, 31); border-width: 1px; border-color: rgb(36, 50, 64); border-radius: 7px; }

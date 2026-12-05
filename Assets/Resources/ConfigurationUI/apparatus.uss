@@ -45,6 +45,8 @@
 
 .apparatus-native-option { align-items: center; max-width: 1120px; margin: 2px 0 12px; padding: 8px 14px; background-color: rgb(20, 28, 37); border-width: 1px; border-color: rgb(38, 52, 66); border-radius: 7px; }
 .apparatus-native-option .apparatus-copy { margin-bottom: 0; margin-left: 10px; }
+#apparatus-layout-details,
+#apparatus-operator-options { max-width: 1120px; }
 
 .apparatus-map-section {
     max-width: 720px; padding: 16px;
