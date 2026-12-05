@@ -15,6 +15,7 @@ using UnityEngine;
 /// </summary>
 public partial class DynamicSequenceController : MonoBehaviour, IInSceneSequencer
 {
+#pragma warning disable CS0649
     [Serializable]
     private class DesignFile
     {
@@ -29,6 +30,7 @@ public partial class DynamicSequenceController : MonoBehaviour, IInSceneSequence
         public float[] boxSize;
         public AdaptiveDecisionConfig adaptiveDecision;
     }
+#pragma warning restore CS0649
 
     [Serializable]
     private class AdaptiveDecisionConfig
@@ -281,7 +283,7 @@ public partial class DynamicSequenceController : MonoBehaviour, IInSceneSequence
     private void CachePlayers()
     {
         players.Clear();
-        foreach (var dl in FindObjectsOfType<DataLogger>())
+        foreach (var dl in FindObjectsByType<DataLogger>(FindObjectsSortMode.None))
         {
             int index = RuntimeRigRegistry.ParseIndex(dl.name);
             if (index > 0 && dl.gameObject.scene == gameObject.scene && dl.GetComponent<ClosedLoop>() != null)

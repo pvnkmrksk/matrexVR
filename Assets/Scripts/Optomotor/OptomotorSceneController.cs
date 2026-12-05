@@ -14,7 +14,7 @@ using UnityEngine;
 /// </summary>
 public class OptomotorSceneController : MonoBehaviour, IInSceneSequencer
 {
-    [SerializeField] private GameObject drumPrefab;
+    [SerializeField] private GameObject drumPrefab = null;
 
     private GameObject drumObject;
     private DrumRotator drumRotator;

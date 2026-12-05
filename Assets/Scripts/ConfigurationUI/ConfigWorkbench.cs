@@ -40,15 +40,11 @@ namespace ConfigurationUI
         public bool IsPreparing => preparing;
 #if UNITY_EDITOR
         // Native UI tests exercise Start without launching a camera or native app.
-        private Func<SystemConfig,bool,System.Threading.Tasks.Task<CompanionCatalog.Prepared>> prepareCompanionForValidation;
-        private Action<CompanionCatalog.Prepared> launchCompanionForValidation;
-        private Action startExperimentForValidation;
+        private Func<SystemConfig,bool,System.Threading.Tasks.Task<CompanionCatalog.Prepared>> prepareCompanionForValidation = null;
+        private Action<CompanionCatalog.Prepared> launchCompanionForValidation = null;
+        private Action startExperimentForValidation = null;
 #endif
         private Label pageLocation,frameRate,statusBadge;
-        private VisualElement hoverHelp;
-        private Label hoverHelpText;
-        private VisualElement helpTarget;
-        private IVisualElementScheduledItem helpDelay;
         private string filter="";
         private readonly List<string> rows=new List<string>();
         private AnimalData metadata;

@@ -122,6 +122,7 @@ public class ZmqListener : MonoBehaviour
     private int sourceEpoch;
 
     // Keep legacy missing-field defaults (zero) for trackers that only send yaw.
+#pragma warning disable CS0649
     private class ZmqMessage
     {
         public float x;
@@ -131,6 +132,7 @@ public class ZmqListener : MonoBehaviour
         public float pitch;
         public float yaw;
     }
+#pragma warning restore CS0649
 
     void Start()
     {
