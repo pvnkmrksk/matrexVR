@@ -110,7 +110,7 @@ public sealed class StockLocustPlayback : MonoBehaviour
     internal NativeArray<Playhead> RecordingPlayheads => playheads;
     internal int RecordingSampleCount => clip.SampleCount;
 
-    internal static bool TryGet(GameObject agent, out StockLocustPlayback batch, out int index)
+    public static bool TryGet(GameObject agent, out StockLocustPlayback batch, out int index)
     {
         if (bindings.TryGetValue(agent.GetInstanceID(), out var binding))
         {
@@ -123,7 +123,7 @@ public sealed class StockLocustPlayback : MonoBehaviour
         return false;
     }
 
-    internal void ReadState(int index, out float normalizedTime, out float speed)
+    public void ReadState(int index, out float normalizedTime, out float speed)
     {
         var state = playheads[index];
         normalizedTime = clip.SamplePhase(state.sample);

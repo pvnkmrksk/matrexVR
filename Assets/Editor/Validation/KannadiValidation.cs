@@ -1,4 +1,5 @@
 #if UNITY_EDITOR
+#pragma warning disable CS0618
 using System;
 using System.Collections.Generic;
 using System.IO;
