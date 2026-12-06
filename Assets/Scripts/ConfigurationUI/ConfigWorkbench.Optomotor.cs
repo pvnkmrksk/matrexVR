@@ -144,6 +144,26 @@ namespace ConfigurationUI
 
     public sealed partial class ConfigWorkbench
     {
+        private int focusedOptomotorIndex;
+        private int? pendingScrollToOptomotorIndex;
+        private Action refreshOptomotorVisualStage;
+
+        private void FocusOptomotorGrating(int index, bool expandAndScroll = false)
+        {
+            focusedOptomotorIndex = Math.Max(0, index);
+            if (expandAndScroll && selected != null)
+            {
+                expandedSections.Remove(selected.Path + "|card|optomotor-drum:closed");
+                expandedSections.Add(selected.Path + "|card|optomotor-drum");
+                expandedSections.Remove(selected.Path + "|item|optomotor-grating-" + focusedOptomotorIndex + ":closed");
+                expandedSections.Add(selected.Path + "|item|optomotor-grating-" + focusedOptomotorIndex);
+                pendingScrollToOptomotorIndex = focusedOptomotorIndex;
+                BuildContent();
+                return;
+            }
+            refreshOptomotorVisualStage?.Invoke();
+        }
+
         private void BuildOptomotorStudio(VisualElement parent, JObject payload, JObject schema, string[] prefix)
         {
             string[] stimuliPath = prefix.Concat(new[] { "stimuli" }).ToArray();
@@ -171,20 +191,23 @@ namespace ConfigurationUI
                 if (created["dutyCycle"] == null) created["dutyCycle"] = new JRaw("0.5");
                 if (created["color1"] == null) created["color1"] = "#000000";
                 if (created["color2"] == null) created["color2"] = "#FFFFFF";
-                ((JArray)ConfigDocument.At(root, stimuliPath)).Add(created);
+                var arr = (JArray)ConfigDocument.At(root, stimuliPath);
+                arr.Add(created);
+                focusedOptomotorIndex = arr.Count - 1;
             }), "primary");
             addBtn.name = "add-optomotor-grating";
-            addBtn.tooltip = "Append a new visual grating step to stimuli[].";
+            addBtn.tooltip = "Append a new visual grating step.";
             headerActions.Add(addBtn);
 
             var card = PersistentSchemaCard(
                 parent,
                 "optomotor-drum",
-                "Optomotor Drum Protocol",
+                "Optomotor Gratings",
                 "stimuli[]",
                 defaultExpanded: true,
                 icon: "settings",
                 headerActions: headerActions,
+                wide: true,
                 name: "optomotor-studio");
 
             BindViewState(card.Root, () =>
@@ -203,9 +226,9 @@ namespace ConfigurationUI
                     v => StudioEdit(selected, r => AssignAt(r, loopPath, new JValue(v)), false),
                     "flag-optomotor-loop");
                 card.Body.Add(WorkbenchComponents.FormRow(
-                    "Loop drum stimuli",
+                    "Loop gratings",
                     loopSwitch,
-                    "Repeat stimuli[] continuously until the outer sequence step duration ends.",
+                    null,
                     loopPath,
                     loopSchema));
             }
@@ -218,7 +241,7 @@ namespace ConfigurationUI
                     "Phase duration",
                     NumericInput(ConfigSchema.EffectiveValue(payload["durationSeconds"], durSchema) ?? new JRaw("30"), durSchema, "durationSeconds", "s",
                         v => StudioEdit(selected, r => AssignAt(r, durPath, v), false)),
-                    "Total active duration of this phase.",
+                    null,
                     durPath,
                     durSchema));
             }
@@ -226,13 +249,15 @@ namespace ConfigurationUI
             var stimuli = payload["stimuli"] as JArray ?? new JArray();
             if (stimuli.Count == 0)
             {
-                var empty = new Label("No grating stimuli configured yet. Choose + Add Grating or open Sweep Builder to create a protocol.");
+                var empty = new Label("No gratings configured yet. Choose Add Grating or Sweep Builder to create a protocol.");
                 empty.AddToClassList("quiet-hint");
                 card.Body.Add(empty);
                 return;
             }
 
+            focusedOptomotorIndex = Mathf.Clamp(focusedOptomotorIndex, 0, stimuli.Count - 1);
             bool expandAll = stimuli.Count <= 3;
+
             for (int index = 0; index < stimuli.Count; index++)
             {
                 if (!(stimuli[index] is JObject stim)) continue;
@@ -245,30 +270,55 @@ namespace ConfigurationUI
                     slot,
                     $"Grating {(slot + 1):00}",
                     "",
-                    defaultExpanded: expandAll || slot == 0,
-                    onMoveUp: slot > 0 ? (Action)(() => StudioEdit(selected, root =>
+                    defaultExpanded: expandAll || slot == 0 || pendingScrollToOptomotorIndex == slot,
+                    onMoveUp: slot > 0 ? (Action)(() =>
                     {
-                        var arr = Stimuli(root);
-                        if (arr == null || slot <= 0 || slot >= arr.Count) return;
-                        var token = arr[slot]; arr.RemoveAt(slot); arr.Insert(slot - 1, token);
-                    })) : null,
-                    onMoveDown: slot < stimuli.Count - 1 ? (Action)(() => StudioEdit(selected, root =>
+                        focusedOptomotorIndex = slot - 1;
+                        StudioEdit(selected, root =>
+                        {
+                            var arr = Stimuli(root);
+                            if (arr == null || slot <= 0 || slot >= arr.Count) return;
+                            var token = arr[slot]; arr.RemoveAt(slot); arr.Insert(slot - 1, token);
+                        });
+                    }) : null,
+                    onMoveDown: slot < stimuli.Count - 1 ? (Action)(() =>
                     {
-                        var arr = Stimuli(root);
-                        if (arr == null || slot < 0 || slot >= arr.Count - 1) return;
-                        var token = arr[slot]; arr.RemoveAt(slot); arr.Insert(slot + 1, token);
-                    })) : null,
-                    onDuplicate: () => StudioEdit(selected, root =>
+                        focusedOptomotorIndex = slot + 1;
+                        StudioEdit(selected, root =>
+                        {
+                            var arr = Stimuli(root);
+                            if (arr == null || slot < 0 || slot >= arr.Count - 1) return;
+                            var token = arr[slot]; arr.RemoveAt(slot); arr.Insert(slot + 1, token);
+                        });
+                    }) : null,
+                    onDuplicate: () =>
                     {
-                        var arr = Stimuli(root);
-                        arr?.Insert(slot + 1, arr[slot].DeepClone());
-                    }),
-                    onRemove: stimuli.Count > 1 ? (Action)(() => StudioEdit(selected, root =>
+                        focusedOptomotorIndex = slot + 1;
+                        StudioEdit(selected, root =>
+                        {
+                            var arr = Stimuli(root);
+                            arr?.Insert(slot + 1, arr[slot].DeepClone());
+                        });
+                    },
+                    onRemove: stimuli.Count > 1 ? (Action)(() =>
                     {
-                        var arr = Stimuli(root);
-                        if (arr != null && arr.Count > 1) arr.RemoveAt(slot);
-                    })) : null,
+                        focusedOptomotorIndex = Math.Max(0, slot - 1);
+                        StudioEdit(selected, root =>
+                        {
+                            var arr = Stimuli(root);
+                            if (arr != null && arr.Count > 1) arr.RemoveAt(slot);
+                        });
+                    }) : null,
                     name: "optomotor-grating-" + slot);
+
+                itemHandle.Root.RegisterCallback<PointerDownEvent>(_ =>
+                {
+                    if (focusedOptomotorIndex != slot)
+                    {
+                        focusedOptomotorIndex = slot;
+                        refreshOptomotorVisualStage?.Invoke();
+                    }
+                }, TrickleDown.TrickleDown);
 
                 var metricsRow = Row("grating-metrics");
                 itemHandle.Body.Add(metricsRow);
@@ -277,7 +327,7 @@ namespace ConfigurationUI
                 var cpdPill = new Label(); cpdPill.AddToClassList("grating-metric-pill");
                 cpdPill.tooltip = "Spatial frequency = spatial cycles ÷ 360° (cycles per degree of visual angle).";
                 var tfPill = new Label(); tfPill.AddToClassList("grating-metric-pill");
-                tfPill.tooltip = "Temporal contrast frequency = |speed (°/s)| × spatial cycles ÷ 360° (cycles per second / Hz).";
+                tfPill.tooltip = "Temporal contrast frequency = |speed (°/s)| × spatial cycles ÷ 360° (Hz).";
                 metricsRow.Add(wavelengthPill);
                 metricsRow.Add(cpdPill);
                 metricsRow.Add(tfPill);
@@ -293,7 +343,7 @@ namespace ConfigurationUI
                     string ax = (string)current["rotationAxis"] ?? "Yaw";
                     string wf = OptomotorStudioMath.SelectedWaveformOption(current);
                     string wfShort = wf == OptomotorStudioMath.WaveformChoices[0]
-                        ? (ExperimentBlocks.Number(current["contrast"], 1) >= 0.99 ? "Square" : "Sine")
+                        ? (string.Equals((string)current["contrastCurve"], "legacy", StringComparison.OrdinalIgnoreCase) && ExperimentBlocks.Number(current["contrast"], 1) >= 0.99 ? "Square" : "Sine")
                         : wf;
                     double wl = OptomotorStudioMath.SpatialWavelengthDeg(cyc);
                     double tf = OptomotorStudioMath.TemporalFrequencyHz(spd, cyc);
@@ -306,10 +356,7 @@ namespace ConfigurationUI
                 }
                 BindViewState(itemHandle.Root, RefreshGratingSummary);
 
-                // Row 1: Waveform + Rotation Axis + Direction
-                var modeControls = Row();
-                modeControls.style.flexWrap = Wrap.Wrap;
-
+                // Row 1: Waveform
                 var wfChoices = OptomotorStudioMath.WaveformChoices.ToList();
                 string initialWf = OptomotorStudioMath.SelectedWaveformOption(stim);
                 if (!wfChoices.Contains(initialWf)) wfChoices.Add(initialWf);
@@ -318,12 +365,12 @@ namespace ConfigurationUI
                     name = "optomotor-waveform-" + slot,
                     tooltip = ConfigParameterHelp.Description("waveform", itemPath.Concat(new[] { "waveform" }).ToArray(), ConfigSchema.Child(itemSchema, "waveform"))
                 };
-                wfDropdown.style.width = 276;
-                wfDropdown.style.marginRight = 8;
+                wfDropdown.style.width = 220;
                 wfDropdown.labelElement.style.display = DisplayStyle.None;
                 wfDropdown.RegisterValueChangedCallback(e => Guard(() =>
                 {
                     RequireApplied();
+                    focusedOptomotorIndex = slot;
                     StudioEdit(selected, root =>
                     {
                         var target = ConfigDocument.At(root, itemPath) as JObject;
@@ -332,81 +379,98 @@ namespace ConfigurationUI
                         else target["waveform"] = e.newValue;
                     }, false);
                 }));
-                modeControls.Add(wfDropdown);
+                itemHandle.Body.Add(AllowControlWrap(WorkbenchComponents.FormRow(
+                    "Waveform",
+                    wfDropdown,
+                    null,
+                    itemPath.Concat(new[] { "waveform" }).ToArray(),
+                    ConfigSchema.Child(itemSchema, "waveform"))));
+
+                // Row 2: Rotation Axis & Direction
+                var axisDirRow = Row();
+                axisDirRow.style.flexWrap = Wrap.Wrap;
 
                 var axisBar = Row("segmented-bar");
                 axisBar.style.marginRight = 8;
                 foreach (string axisName in OptomotorStudioMath.AxisChoices)
                 {
                     string chosenAxis = axisName;
-                    var btn = Button(chosenAxis, () => StudioEdit(selected, root =>
-                        AssignAt(root, itemPath.Concat(new[] { "rotationAxis" }).ToArray(), new JValue(chosenAxis)), false), "segment-button");
+                    var btn = Button(chosenAxis, () =>
+                    {
+                        focusedOptomotorIndex = slot;
+                        StudioEdit(selected, root =>
+                            AssignAt(root, itemPath.Concat(new[] { "rotationAxis" }).ToArray(), new JValue(chosenAxis)), false);
+                    }, "segment-button");
                     btn.name = $"optomotor-axis-{slot}-{chosenAxis}";
                     btn.tooltip = $"Rotate grating around the {chosenAxis} axis.";
                     BindViewState(btn, () => btn.EnableInClassList("is-selected",
                         string.Equals((string)ConfigDocument.At(selected.Root, itemPath)?["rotationAxis"] ?? "Yaw", chosenAxis, StringComparison.OrdinalIgnoreCase)));
                     axisBar.Add(btn);
                 }
-                modeControls.Add(axisBar);
+                axisDirRow.Add(axisBar);
 
                 var dirBar = Row("segmented-bar");
                 foreach (bool dirCw in new[] { true, false })
                 {
                     bool isCw = dirCw;
-                    var btn = Button(isCw ? "CW (+)" : "CCW (−)", () => StudioEdit(selected, root =>
-                        AssignAt(root, itemPath.Concat(new[] { "clockwise" }).ToArray(), new JValue(isCw)), false), "segment-button");
+                    var btn = Button(isCw ? "CW (+)" : "CCW (−)", () =>
+                    {
+                        focusedOptomotorIndex = slot;
+                        StudioEdit(selected, root =>
+                            AssignAt(root, itemPath.Concat(new[] { "clockwise" }).ToArray(), new JValue(isCw)), false);
+                    }, "segment-button");
                     btn.name = $"optomotor-dir-{slot}-{(isCw ? "cw" : "ccw")}";
                     btn.tooltip = isCw ? "Clockwise rotation (+ around axis)." : "Counter-clockwise rotation (− around axis).";
                     BindViewState(btn, () => btn.EnableInClassList("is-selected",
                         ExperimentBlocks.Flag(ConfigDocument.At(selected.Root, itemPath)?["clockwise"], true) == isCw));
                     dirBar.Add(btn);
                 }
-                modeControls.Add(dirBar);
+                axisDirRow.Add(dirBar);
 
-                itemHandle.Body.Add(WorkbenchComponents.FormRow(
-                    "Waveform, axis & direction",
-                    modeControls,
-                    "Spatial profile, drum rotation axis, and turning direction.",
-                    itemPath.Concat(new[] { "waveform" }).ToArray(),
-                    ConfigSchema.Child(itemSchema, "waveform")));
+                itemHandle.Body.Add(AllowControlWrap(WorkbenchComponents.FormRow(
+                    "Axis & direction",
+                    axisDirRow,
+                    "CW (+) / CCW (−) around drum axis",
+                    itemPath.Concat(new[] { "rotationAxis" }).ToArray(),
+                    ConfigSchema.Child(itemSchema, "rotationAxis"))));
 
-                // Row 2: Paired Duration & Angular Speed
+                // Row 3: Paired Duration & Angular Speed
                 var durSchema = ConfigSchema.Child(itemSchema, "duration");
                 var spdSchema = ConfigSchema.Child(itemSchema, "speed");
                 var durCtrl = NumericInput(ConfigSchema.EffectiveValue(stim["duration"], durSchema) ?? new JRaw("10"), durSchema, "duration", "s",
-                    v => StudioEdit(selected, r => AssignAt(r, itemPath.Concat(new[] { "duration" }).ToArray(), v), false), 78f);
+                    v => { focusedOptomotorIndex = slot; StudioEdit(selected, r => AssignAt(r, itemPath.Concat(new[] { "duration" }).ToArray(), v), false); }, 76f);
                 var spdCtrl = NumericInput(ConfigSchema.EffectiveValue(stim["speed"], spdSchema) ?? new JRaw("30"), spdSchema, "speed", "°/s",
-                    v => StudioEdit(selected, r => AssignAt(r, itemPath.Concat(new[] { "speed" }).ToArray(), v), false), 78f);
+                    v => { focusedOptomotorIndex = slot; StudioEdit(selected, r => AssignAt(r, itemPath.Concat(new[] { "speed" }).ToArray(), v), false); }, 76f);
                 itemHandle.Body.Add(WorkbenchComponents.FormPairRow("Duration", durCtrl, "Angular speed", spdCtrl));
 
-                // Row 3: Spatial Cycles (/ 360°)
+                // Row 4: Spatial Cycles (/ 360°)
                 string[] freqPath = itemPath.Concat(new[] { "frequency" }).ToArray();
                 var freqSchema = ConfigSchema.Child(itemSchema, "frequency");
                 var freqCtrl = NumericInput(ConfigSchema.EffectiveValue(stim["frequency"], freqSchema) ?? new JRaw("8"), freqSchema, "frequency", "cycles / 360°",
-                    v => StudioEdit(selected, r => AssignAt(r, freqPath, v), false), 84f);
+                    v => { focusedOptomotorIndex = slot; StudioEdit(selected, r => AssignAt(r, freqPath, v), false); }, 82f);
                 itemHandle.Body.Add(WorkbenchComponents.FormRow(
                     "Spatial cycles",
                     freqCtrl,
-                    "Number of full grating periods around the 360° drum (λ = 360° ÷ cycles).",
+                    "Full periods around 360° (λ = 360° ÷ cycles)",
                     freqPath,
                     freqSchema));
 
-                // Row 4: Paired Contrast & Duty Cycle
+                // Row 5: Paired Contrast & Duty Cycle
                 var conSchema = ConfigSchema.Child(itemSchema, "contrast");
                 var dutySchema = ConfigSchema.Child(itemSchema, "dutyCycle");
                 var conCtrl = SliderNumericInput(ConfigSchema.EffectiveValue(stim["contrast"], conSchema) ?? new JRaw("1"), conSchema, "contrast", 0, 1, 0.01, "",
-                    v => StudioEdit(selected, r => AssignAt(r, itemPath.Concat(new[] { "contrast" }).ToArray(), v), false), 68f);
+                    v => { focusedOptomotorIndex = slot; StudioEdit(selected, r => AssignAt(r, itemPath.Concat(new[] { "contrast" }).ToArray(), v), false); }, 66f);
                 var dutyCtrl = SliderNumericInput(ConfigSchema.EffectiveValue(stim["dutyCycle"], dutySchema) ?? new JRaw("0.5"), dutySchema, "dutyCycle", 0.05, 0.95, 0.05, "",
-                    v => StudioEdit(selected, r => AssignAt(r, itemPath.Concat(new[] { "dutyCycle" }).ToArray(), v), false), 68f);
-                itemHandle.Body.Add(WorkbenchComponents.FormPairRow("Contrast", conCtrl, "Bar duty cycle", dutyCtrl));
+                    v => { focusedOptomotorIndex = slot; StudioEdit(selected, r => AssignAt(r, itemPath.Concat(new[] { "dutyCycle" }).ToArray(), v), false); }, 66f);
+                itemHandle.Body.Add(WorkbenchComponents.FormPairRow("Contrast", conCtrl, "Duty cycle", dutyCtrl));
 
-                // Row 5: Paired Color 1 & Color 2 on a single clean row
-                var c1Ctrl = BuildInlineHexSwatchControl(selected, itemPath.Concat(new[] { "color1" }).ToArray(), "color1");
-                var c2Ctrl = BuildInlineHexSwatchControl(selected, itemPath.Concat(new[] { "color2" }).ToArray(), "color2");
+                // Row 6: Paired Color 1 & Color 2
+                var c1Ctrl = BuildInlineHexSwatchControl(selected, itemPath.Concat(new[] { "color1" }).ToArray(), "color1", () => focusedOptomotorIndex = slot);
+                var c2Ctrl = BuildInlineHexSwatchControl(selected, itemPath.Concat(new[] { "color2" }).ToArray(), "color2", () => focusedOptomotorIndex = slot);
                 itemHandle.Body.Add(WorkbenchComponents.FormPairRow("Color 1", c1Ctrl, "Color 2", c2Ctrl));
 
                 // Progressive Disclosure: Step closed-loop & phase reset
-                var extras = WorkbenchComponents.AdvancedDisclosure("Step closed-loop & phase reset", false, name: "optomotor-extras-" + slot);
+                var extras = WorkbenchComponents.AdvancedDisclosure("Closed-loop & phase reset", false, name: "optomotor-extras-" + slot);
                 foreach (string clKey in new[] { "closedLoopOrientation", "closedLoopPosition" })
                 {
                     extras.Add(BuildCleanSchemaPropertyRow(selected, itemPath.Concat(new[] { clKey }).ToArray(),
@@ -421,24 +485,529 @@ namespace ConfigurationUI
                     else target.Remove("resetPhase");
                 }, false), $"optomotor-reset-phase-{slot}");
                 extras.Add(WorkbenchComponents.FormRow(
-                    "Reset drum phase on step start",
+                    "Reset phase on start",
                     resetSwitch,
-                    "Re-align drum azimuth to 0° when this grating step begins.",
+                    null,
                     itemPath.Concat(new[] { "resetPhase" }).ToArray(),
                     ConfigSchema.Child(itemSchema, "resetPhase"),
                     isLast: true));
                 itemHandle.Body.Add(extras);
+
+                if (pendingScrollToOptomotorIndex == slot)
+                {
+                    pendingScrollToOptomotorIndex = null;
+                    itemHandle.Root.schedule.Execute(() => itemHandle.Root.GetFirstAncestorOfType<ScrollView>()?.ScrollTo(itemHandle.Root)).StartingIn(30);
+                }
             }
         }
 
-        private VisualElement BuildInlineHexSwatchControl(ConfigDocument doc, string[] parts, string key)
+        internal void BuildOptomotorVisualStage(VisualElement stageParent, JObject payload, string[] prefix)
+        {
+            string[] stimuliPath = prefix.Concat(new[] { "stimuli" }).ToArray();
+            JArray CurrentStimuli() => ConfigDocument.At(selected.Root, stimuliPath) as JArray ?? new JArray();
+            JObject CurrentPayload() => prefix.Length == 0
+                ? ExperimentBlocks.Payload((JObject)selected.Root)
+                : ConfigDocument.At(selected.Root, prefix) as JObject ?? payload;
+
+            var stageCard = new VisualElement { name = "optomotor-visual-stage-card" };
+            stageCard.AddToClassList("visual-stage-card");
+            stageParent.Add(stageCard);
+
+            var header = Row();
+            header.style.justifyContent = Justify.SpaceBetween;
+            header.style.marginBottom = 10;
+            var titleLbl = new Label("360° Drum & Grating");
+            titleLbl.AddToClassList("ui-card-title");
+            header.Add(titleLbl);
+
+            var activeBadge = Pill("Grating 01", "accent");
+            activeBadge.name = "optomotor-stage-active-pill";
+            header.Add(activeBadge);
+            stageCard.Add(header);
+
+            // Live Painter2D Canvas (224px tall)
+            var canvas = new VisualElement { name = "optomotor-drum-canvas" };
+            canvas.AddToClassList("visual-stage-canvas");
+            canvas.style.width = Length.Percent(100);
+            canvas.style.height = 224;
+            canvas.style.minHeight = 224;
+            canvas.style.position = UnityEngine.UIElements.Position.Relative;
+            canvas.tooltip = "Unwrapped 360° panoramic grating pattern (top) and top-down spherical drum velocity vector (bottom).";
+            stageCard.Add(canvas);
+
+            // Azimuth markers along bottom of unwrapped strip
+            Label MakeAzimuthTag(string text, float leftPct, TextAnchor align)
+            {
+                var l = new Label(text) { pickingMode = PickingMode.Ignore };
+                l.style.position = UnityEngine.UIElements.Position.Absolute;
+                l.style.top = 98;
+                l.style.fontSize = 10;
+                l.style.color = new Color(0.61f, 0.68f, 0.76f);
+                l.style.unityTextAlign = align;
+                if (leftPct <= 0.01f) l.style.left = 10;
+                else if (leftPct >= 0.99f) l.style.right = 10;
+                else { l.style.left = Length.Percent(leftPct * 100f); l.style.translate = new Translate(Length.Percent(-50), 0); }
+                return l;
+            }
+            canvas.Add(MakeAzimuthTag("−180°", 0f, TextAnchor.MiddleLeft));
+            canvas.Add(MakeAzimuthTag("−90° W", 0.27f, TextAnchor.MiddleCenter));
+            canvas.Add(MakeAzimuthTag("0° N", 0.50f, TextAnchor.MiddleCenter));
+            canvas.Add(MakeAzimuthTag("+90° E", 0.73f, TextAnchor.MiddleCenter));
+            canvas.Add(MakeAzimuthTag("+180°", 1f, TextAnchor.MiddleRight));
+
+            // Right-side drum readout overlay in bottom half of canvas
+            var readoutBox = new VisualElement { pickingMode = PickingMode.Ignore };
+            readoutBox.style.position = UnityEngine.UIElements.Position.Absolute;
+            readoutBox.style.left = 128;
+            readoutBox.style.right = 12;
+            readoutBox.style.top = 126;
+            var readoutPrimary = new Label { pickingMode = PickingMode.Ignore };
+            readoutPrimary.style.fontSize = 13;
+            readoutPrimary.style.unityFontStyleAndWeight = FontStyle.Bold;
+            readoutPrimary.style.color = new Color(0.95f, 0.96f, 0.98f);
+            readoutPrimary.style.marginBottom = 3;
+            readoutBox.Add(readoutPrimary);
+
+            var readoutSecondary = new Label { pickingMode = PickingMode.Ignore };
+            readoutSecondary.style.fontSize = 11;
+            readoutSecondary.style.color = new Color(0.61f, 0.68f, 0.76f);
+            readoutSecondary.style.whiteSpace = WhiteSpace.Normal;
+            readoutSecondary.style.marginBottom = 4;
+            readoutBox.Add(readoutSecondary);
+
+            var readoutTertiary = new Label { pickingMode = PickingMode.Ignore };
+            readoutTertiary.style.fontSize = 11;
+            readoutTertiary.style.color = new Color(0.60f, 0.96f, 0.89f);
+            readoutBox.Add(readoutTertiary);
+            canvas.Add(readoutBox);
+
+            static Color ParseStimColor(JToken tok, Color fallback)
+            {
+                string raw = tok?.ToString()?.Trim();
+                if (string.IsNullOrEmpty(raw)) return fallback;
+                if (!raw.StartsWith("#", StringComparison.Ordinal)) raw = "#" + raw;
+                return ColorUtility.TryParseHtmlString(raw, out var c) ? c : fallback;
+            }
+
+            canvas.generateVisualContent += ctx =>
+            {
+                float w = canvas.contentRect.width;
+                float h = canvas.contentRect.height;
+                if (w <= 20f || h <= 20f) return;
+
+                var painter = ctx.painter2D;
+                var arr = CurrentStimuli();
+                int idx = arr.Count > 0 ? Mathf.Clamp(focusedOptomotorIndex, 0, arr.Count - 1) : -1;
+                var stim = idx >= 0 ? arr[idx] as JObject : null;
+
+                float freq = stim != null ? Mathf.Max(0f, (float)ExperimentBlocks.Number(stim["frequency"], 8)) : 8f;
+                float contrast = stim != null ? Mathf.Clamp01((float)ExperimentBlocks.Number(stim["contrast"], 1)) : 0f;
+                float duty = stim != null ? Mathf.Clamp01((float)ExperimentBlocks.Number(stim["dutyCycle"], 0.5)) : 0.5f;
+                float speed = stim != null ? (float)ExperimentBlocks.Number(stim["speed"], 30) : 0f;
+                bool cw = stim == null || ExperimentBlocks.Flag(stim["clockwise"], true);
+                string axis = stim != null ? ((string)stim["rotationAxis"] ?? "Yaw") : "Yaw";
+                string wf = SinusoidalGrating.NormalizeWaveform((string)stim?["waveform"]);
+                string curve = SinusoidalGrating.NormalizeContrastCurve((string)stim?["contrastCurve"]);
+                Color c1 = ParseStimColor(stim?["color1"], Color.black);
+                Color c2 = ParseStimColor(stim?["color2"], Color.white);
+                c1.a = 1f; c2.a = 1f;
+
+                // 1. Panoramic unwrapped 360° grating strip (top half)
+                float padX = 10f, stripTop = 10f, stripH = 84f;
+                float stripW = Mathf.Max(40f, w - padX * 2f);
+                float displayFreq = Mathf.Min(freq, 36f); // prevent sub-pixel moire at extreme cpr while showing dense grating
+
+                if (wf == "Checkerboard")
+                {
+                    int cols = Mathf.Clamp(Mathf.RoundToInt(displayFreq * 2f), 8, 96);
+                    int rows = Mathf.Clamp(Mathf.RoundToInt(Mathf.Max(2f, displayFreq * 0.5f)), 2, 8);
+                    float cwPx = stripW / cols;
+                    float rhPx = stripH / rows;
+                    for (int r = 0; r < rows; r++)
+                    {
+                        float v = (r + 0.5f) / rows;
+                        for (int c = 0; c < cols; c++)
+                        {
+                            float u = (c + 0.5f) / cols;
+                            float s = SinusoidalGrating.EvaluateGratingSample(u, v, displayFreq, contrast, duty, wf, curve);
+                            painter.fillColor = Color.Lerp(c1, c2, s);
+                            painter.BeginPath();
+                            painter.MoveTo(new Vector2(padX + c * cwPx, stripTop + r * rhPx));
+                            painter.LineTo(new Vector2(padX + (c + 1) * cwPx + 0.4f, stripTop + r * rhPx));
+                            painter.LineTo(new Vector2(padX + (c + 1) * cwPx + 0.4f, stripTop + (r + 1) * rhPx + 0.4f));
+                            painter.LineTo(new Vector2(padX + c * cwPx, stripTop + (r + 1) * rhPx + 0.4f));
+                            painter.ClosePath();
+                            painter.Fill();
+                        }
+                    }
+                }
+                else if (wf == "RandomDots")
+                {
+                    Color meanBg = Color.Lerp(c1, c2, 0.5f - 0.5f * contrast);
+                    painter.fillColor = meanBg;
+                    painter.BeginPath();
+                    painter.MoveTo(new Vector2(padX, stripTop));
+                    painter.LineTo(new Vector2(padX + stripW, stripTop));
+                    painter.LineTo(new Vector2(padX + stripW, stripTop + stripH));
+                    painter.LineTo(new Vector2(padX, stripTop + stripH));
+                    painter.ClosePath();
+                    painter.Fill();
+
+                    int dotCols = Mathf.Clamp(Mathf.RoundToInt(Mathf.Max(4f, displayFreq) * 2.2f), 10, 44);
+                    int dotRows = 5;
+                    Color dotCol = Color.Lerp(c1, c2, 0.5f + 0.5f * contrast);
+                    float cellW = stripW / dotCols;
+                    float cellH = stripH / dotRows;
+                    float dotR = Mathf.Clamp(Mathf.Min(cellW, cellH) * Mathf.Lerp(0.14f, 0.42f, duty), 1.4f, 6.5f);
+                    painter.fillColor = dotCol;
+                    for (int r = 0; r < dotRows; r++)
+                    {
+                        for (int c = 0; c < dotCols; c++)
+                        {
+                            float hx = Mathf.Repeat(Mathf.Sin(c * 12.9898f + r * 78.233f) * 43758.5453f, 1f);
+                            float hy = Mathf.Repeat(Mathf.Sin(c * 39.3468f + r * 11.135f) * 24634.6345f, 1f);
+                            Vector2 pt = new Vector2(
+                                padX + (c + 0.2f + 0.6f * hx) * cellW,
+                                stripTop + (r + 0.2f + 0.6f * hy) * cellH);
+                            painter.BeginPath();
+                            painter.Arc(pt, dotR, 0f, 360f);
+                            painter.Fill();
+                        }
+                    }
+                }
+                else
+                {
+                    int samples = Mathf.Clamp(Mathf.RoundToInt(stripW * 0.65f), 96, 220);
+                    float colW = stripW / samples;
+                    for (int i = 0; i < samples; i++)
+                    {
+                        float u = (i + 0.5f) / samples;
+                        float s = SinusoidalGrating.EvaluateGratingSample(u, 0.5f, displayFreq, contrast, duty, wf, curve);
+                        painter.fillColor = Color.Lerp(c1, c2, s);
+                        painter.BeginPath();
+                        painter.MoveTo(new Vector2(padX + i * colW, stripTop));
+                        painter.LineTo(new Vector2(padX + (i + 1) * colW + 0.5f, stripTop));
+                        painter.LineTo(new Vector2(padX + (i + 1) * colW + 0.5f, stripTop + stripH));
+                        painter.LineTo(new Vector2(padX + i * colW, stripTop + stripH));
+                        painter.ClosePath();
+                        painter.Fill();
+                    }
+                }
+
+                // Subtle frame + 0° North center hairline on panoramic strip
+                painter.strokeColor = new Color(0.24f, 0.34f, 0.45f, 0.9f);
+                painter.lineWidth = 1f;
+                painter.BeginPath();
+                painter.MoveTo(new Vector2(padX, stripTop));
+                painter.LineTo(new Vector2(padX + stripW, stripTop));
+                painter.LineTo(new Vector2(padX + stripW, stripTop + stripH));
+                painter.LineTo(new Vector2(padX, stripTop + stripH));
+                painter.ClosePath();
+                painter.Stroke();
+
+                float midX = padX + stripW * 0.5f;
+                painter.strokeColor = new Color(0.18f, 0.83f, 0.75f, 0.75f);
+                painter.BeginPath();
+                painter.MoveTo(new Vector2(midX, stripTop));
+                painter.LineTo(new Vector2(midX, stripTop + stripH));
+                painter.Stroke();
+
+                // Divider line between panoramic strip and drum ring section
+                painter.strokeColor = new Color(0.18f, 0.25f, 0.33f, 0.75f);
+                painter.BeginPath();
+                painter.MoveTo(new Vector2(padX, 115f));
+                painter.LineTo(new Vector2(w - padX, 115f));
+                painter.Stroke();
+
+                // 2. Top-down 360° Drum Ring & Animal Heading + Velocity Arrow (bottom-left)
+                Vector2 drumCenter = new Vector2(64f, 169f);
+                float drumR = 40f;
+                int segs = 48;
+                painter.lineWidth = 6.5f;
+                float ringCycles = Mathf.Clamp(displayFreq, 1f, 20f);
+                for (int s = 0; s < segs; s++)
+                {
+                    float a0 = s * 360f / segs;
+                    float a1 = (s + 1) * 360f / segs + 0.6f;
+                    float sample = SinusoidalGrating.EvaluateGratingSample((s + 0.5f) / segs, 0.5f, ringCycles, contrast, duty, wf == "RandomDots" ? "Square" : wf, curve);
+                    painter.strokeColor = Color.Lerp(c1, c2, sample);
+                    painter.BeginPath();
+                    painter.Arc(drumCenter, drumR, a0, a1);
+                    painter.Stroke();
+                }
+
+                // Drum ring outline
+                painter.lineWidth = 1f;
+                painter.strokeColor = new Color(0.32f, 0.45f, 0.58f, 0.9f);
+                painter.BeginPath();
+                painter.Arc(drumCenter, drumR + 3.5f, 0f, 360f);
+                painter.Stroke();
+
+                // Animal heading indicator at origin (pointing +Z North = up)
+                painter.strokeColor = new Color(0.18f, 0.83f, 0.75f, 0.95f);
+                painter.lineWidth = 2f;
+                painter.BeginPath();
+                painter.MoveTo(drumCenter + new Vector2(0f, 6f));
+                painter.LineTo(drumCenter + new Vector2(0f, -15f));
+                painter.MoveTo(drumCenter + new Vector2(-4f, -10f));
+                painter.LineTo(drumCenter + new Vector2(0f, -15f));
+                painter.LineTo(drumCenter + new Vector2(4f, -10f));
+                painter.Stroke();
+
+                painter.fillColor = new Color(0.95f, 0.97f, 1f, 1f);
+                painter.BeginPath();
+                painter.Arc(drumCenter, 3.2f, 0f, 360f);
+                painter.Fill();
+
+                // Rotation velocity arc inside drum
+                if (Mathf.Abs(speed) > 0.01f)
+                {
+                    float arcR = drumR - 11f;
+                    painter.strokeColor = new Color(0.37f, 0.92f, 0.83f, 0.95f);
+                    painter.lineWidth = 2f;
+                    // UI Toolkit Painter2D Arc angles: 0° = +X right, +90° = +Y down (clockwise on screen!)
+                    float startDeg = -135f;
+                    float endDeg = -45f;
+                    painter.BeginPath();
+                    painter.Arc(drumCenter, arcR, startDeg, endDeg);
+                    painter.Stroke();
+
+                    float tipDeg = cw ? endDeg : startDeg;
+                    float tipRad = tipDeg * Mathf.Deg2Rad;
+                    Vector2 tip = drumCenter + new Vector2(Mathf.Cos(tipRad), Mathf.Sin(tipRad)) * arcR;
+                    Vector2 tangent = cw
+                        ? new Vector2(-Mathf.Sin(tipRad), Mathf.Cos(tipRad))
+                        : new Vector2(Mathf.Sin(tipRad), -Mathf.Cos(tipRad));
+                    Vector2 normal = new Vector2(-tangent.y, tangent.x);
+                    painter.BeginPath();
+                    painter.MoveTo(tip - tangent * 6f + normal * 3.5f);
+                    painter.LineTo(tip);
+                    painter.LineTo(tip - tangent * 6f - normal * 3.5f);
+                    painter.Stroke();
+                }
+            };
+
+            // 4 Metric Tiles below canvas
+            var metricsGrid = new VisualElement();
+            metricsGrid.style.flexDirection = FlexDirection.Row;
+            metricsGrid.style.flexWrap = Wrap.Wrap;
+            metricsGrid.style.marginTop = 10;
+            stageCard.Add(metricsGrid);
+
+            (VisualElement cell, Label valueLbl) MakeMetricTile(string caption, bool lastInRow = false)
+            {
+                var box = new VisualElement();
+                box.style.flexGrow = 1;
+                box.style.flexBasis = 92;
+                box.style.minWidth = 82;
+                box.style.paddingTop = 7;
+                box.style.paddingBottom = 7;
+                box.style.paddingLeft = 9;
+                box.style.paddingRight = 9;
+                box.style.marginRight = lastInRow ? 0 : 6;
+                box.style.marginBottom = 6;
+                box.style.backgroundColor = new Color(0.055f, 0.078f, 0.11f, 1f);
+                box.style.borderTopWidth = 1; box.style.borderBottomWidth = 1;
+                box.style.borderLeftWidth = 1; box.style.borderRightWidth = 1;
+                box.style.borderTopColor = new Color(0.15f, 0.21f, 0.28f, 1f);
+                box.style.borderBottomColor = new Color(0.15f, 0.21f, 0.28f, 1f);
+                box.style.borderLeftColor = new Color(0.15f, 0.21f, 0.28f, 1f);
+                box.style.borderRightColor = new Color(0.15f, 0.21f, 0.28f, 1f);
+                box.style.borderTopLeftRadius = 7; box.style.borderTopRightRadius = 7;
+                box.style.borderBottomLeftRadius = 7; box.style.borderBottomRightRadius = 7;
+
+                var capLbl = new Label(caption);
+                capLbl.style.fontSize = 10;
+                capLbl.style.unityFontStyleAndWeight = FontStyle.Bold;
+                capLbl.style.color = new Color(0.61f, 0.68f, 0.76f);
+                capLbl.style.marginBottom = 2;
+                box.Add(capLbl);
+
+                var valLbl = new Label("—");
+                valLbl.style.fontSize = 13;
+                valLbl.style.unityFontStyleAndWeight = FontStyle.Bold;
+                valLbl.style.color = new Color(0.95f, 0.96f, 0.98f);
+                box.Add(valLbl);
+                return (box, valLbl);
+            }
+
+            var tileWl = MakeMetricTile("WAVELENGTH λ");
+            var tileSf = MakeMetricTile("SPATIAL FREQ");
+            var tileTf = MakeMetricTile("TEMPORAL FREQ");
+            var tileTotal = MakeMetricTile("PROTOCOL", lastInRow: true);
+            metricsGrid.Add(tileWl.cell);
+            metricsGrid.Add(tileSf.cell);
+            metricsGrid.Add(tileTf.cell);
+            metricsGrid.Add(tileTotal.cell);
+
+            // Interactive Timeline Strip of all gratings in stimuli[]
+            var timelineHeader = Row();
+            timelineHeader.style.justifyContent = Justify.SpaceBetween;
+            timelineHeader.style.marginTop = 6;
+            timelineHeader.style.marginBottom = 4;
+            var timelineEyebrow = WorkbenchComponents.GroupEyebrow("Stimulus Timeline");
+            timelineEyebrow.style.marginTop = 0;
+            timelineEyebrow.style.marginBottom = 0;
+            timelineHeader.Add(timelineEyebrow);
+
+            var loopBadge = Pill("Single pass", "muted-pill");
+            timelineHeader.Add(loopBadge);
+            stageCard.Add(timelineHeader);
+
+            var timelineStrip = new VisualElement { name = "optomotor-timeline-strip" };
+            timelineStrip.style.flexDirection = FlexDirection.Row;
+            timelineStrip.style.alignItems = Align.Stretch;
+            timelineStrip.style.height = 30;
+            timelineStrip.style.width = Length.Percent(100);
+            stageCard.Add(timelineStrip);
+
+            void RefreshVisualStage()
+            {
+                var arr = CurrentStimuli();
+                var curP = CurrentPayload();
+                bool loops = ExperimentBlocks.Flag(curP?["loop"]);
+                loopBadge.text = loops ? "Loops" : "Single pass";
+
+                if (arr.Count == 0)
+                {
+                    activeBadge.text = "0 gratings";
+                    readoutPrimary.text = "No grating configured";
+                    readoutSecondary.text = "Add a grating or generate a parameter sweep.";
+                    readoutTertiary.text = "";
+                    tileWl.valueLbl.text = "—";
+                    tileSf.valueLbl.text = "—";
+                    tileTf.valueLbl.text = "—";
+                    tileTotal.valueLbl.text = "0 steps";
+                    timelineStrip.Clear();
+                    canvas.MarkDirtyRepaint();
+                    return;
+                }
+
+                int idx = Mathf.Clamp(focusedOptomotorIndex, 0, arr.Count - 1);
+                focusedOptomotorIndex = idx;
+                var stim = arr[idx] as JObject ?? new JObject();
+
+                double spd = ExperimentBlocks.Number(stim["speed"], 20);
+                double cyc = ExperimentBlocks.Number(stim["frequency"], 8);
+                double dur = ExperimentBlocks.Number(stim["duration"], 5);
+                double con = ExperimentBlocks.Number(stim["contrast"], 1);
+                double duty = ExperimentBlocks.Number(stim["dutyCycle"], 0.5);
+                bool cw = ExperimentBlocks.Flag(stim["clockwise"], true);
+                string axis = (string)stim["rotationAxis"] ?? "Yaw";
+                string wf = SinusoidalGrating.NormalizeWaveform((string)stim["waveform"]);
+                double wl = OptomotorStudioMath.SpatialWavelengthDeg(cyc);
+                double sf = OptomotorStudioMath.SpatialFrequencyCpd(cyc);
+                double tf = OptomotorStudioMath.TemporalFrequencyHz(spd, cyc);
+                double totalSec = arr.OfType<JObject>().Sum(s => Math.Max(0.1, ExperimentBlocks.Number(s["duration"], 5)));
+
+                activeBadge.text = $"Grating {(idx + 1):00} / {arr.Count:00}";
+                bool isPause = Math.Abs(spd) < 1e-4 && con < 1e-4;
+                readoutPrimary.text = isPause
+                    ? $"Baseline Pause · {dur:0.##} s"
+                    : $"{wf} · {axis} {(cw ? "CW" : "CCW")} ({(cw ? "+" : "−")}{Math.Abs(spd):0.##} °/s)";
+                readoutSecondary.text = $"{cyc:0.##} cycles/360° · Contrast {con * 100:0}% · Duty {duty * 100:0}%";
+
+                bool clYaw = ExperimentBlocks.Flag(stim["closedLoopOrientation"]);
+                bool clPos = ExperimentBlocks.Flag(stim["closedLoopPosition"]);
+                string c1Hex = ((string)stim["color1"] ?? "#000000").ToUpperInvariant();
+                string c2Hex = ((string)stim["color2"] ?? "#FFFFFF").ToUpperInvariant();
+                readoutTertiary.text = $"{c1Hex} / {c2Hex} · {(clYaw || clPos ? "Closed-loop" : "Open-loop drum")}";
+
+                tileWl.valueLbl.text = $"{wl:0.#}°";
+                tileSf.valueLbl.text = $"{sf:0.000} cpd";
+                tileTf.valueLbl.text = $"{tf:0.##} Hz";
+                tileTotal.valueLbl.text = $"{arr.Count} · {ExperimentBlocks.Time(totalSec)}";
+
+                timelineStrip.Clear();
+                int segLimit = Math.Min(arr.Count, 24);
+                for (int i = 0; i < segLimit; i++)
+                {
+                    if (!(arr[i] is JObject sObj)) continue;
+                    int segIdx = i;
+                    double sDur = Math.Max(0.2, ExperimentBlocks.Number(sObj["duration"], 5));
+                    double sSpd = ExperimentBlocks.Number(sObj["speed"], 20);
+                    double sCon = ExperimentBlocks.Number(sObj["contrast"], 1);
+                    bool sCw = ExperimentBlocks.Flag(sObj["clockwise"], true);
+                    bool sPause = Math.Abs(sSpd) < 1e-4 && sCon < 1e-4;
+                    bool isSel = segIdx == idx;
+
+                    var segBtn = new Button(() => FocusOptomotorGrating(segIdx, expandAndScroll: true))
+                    {
+                        name = "optomotor-timeline-seg-" + segIdx,
+                        text = arr.Count <= 10 ? (sPause ? "·" : (segIdx + 1).ToString("00", CultureInfo.InvariantCulture)) : "",
+                        tooltip = $"Grating {(segIdx + 1):00}: {(sPause ? "Pause" : $"{SinusoidalGrating.NormalizeWaveform((string)sObj["waveform"])} {(sCw ? "CW" : "CCW")} {sSpd:0.#} °/s")} ({sDur:0.#} s) — click to inspect"
+                    };
+                    segBtn.style.flexGrow = Mathf.Clamp((float)(sDur / Math.Max(0.2, totalSec)) * segLimit, 0.45f, 4f);
+                    segBtn.style.flexBasis = 0;
+                    segBtn.style.minWidth = 10;
+                    segBtn.style.height = 28;
+                    segBtn.style.minHeight = 28;
+                    segBtn.style.marginLeft = i == 0 ? 0 : 2;
+                    segBtn.style.marginRight = 0;
+                    segBtn.style.marginTop = 0;
+                    segBtn.style.marginBottom = 0;
+                    segBtn.style.paddingLeft = 2;
+                    segBtn.style.paddingRight = 2;
+                    segBtn.style.paddingTop = 0;
+                    segBtn.style.paddingBottom = 0;
+                    segBtn.style.fontSize = 10;
+                    segBtn.style.borderTopLeftRadius = 5; segBtn.style.borderTopRightRadius = 5;
+                    segBtn.style.borderBottomLeftRadius = 5; segBtn.style.borderBottomRightRadius = 5;
+
+                    if (isSel)
+                    {
+                        segBtn.style.backgroundColor = new Color(0.06f, 0.46f, 0.43f, 1f);
+                        segBtn.style.borderTopColor = new Color(0.18f, 0.83f, 0.75f, 1f);
+                        segBtn.style.borderBottomColor = new Color(0.18f, 0.83f, 0.75f, 1f);
+                        segBtn.style.borderLeftColor = new Color(0.18f, 0.83f, 0.75f, 1f);
+                        segBtn.style.borderRightColor = new Color(0.18f, 0.83f, 0.75f, 1f);
+                        segBtn.style.borderTopWidth = 2; segBtn.style.borderBottomWidth = 2;
+                        segBtn.style.borderLeftWidth = 2; segBtn.style.borderRightWidth = 2;
+                    }
+                    else if (sPause)
+                    {
+                        segBtn.style.backgroundColor = new Color(0.09f, 0.12f, 0.16f, 1f);
+                        segBtn.style.borderTopColor = new Color(0.18f, 0.24f, 0.31f, 1f);
+                        segBtn.style.borderBottomColor = new Color(0.18f, 0.24f, 0.31f, 1f);
+                        segBtn.style.borderLeftColor = new Color(0.18f, 0.24f, 0.31f, 1f);
+                        segBtn.style.borderRightColor = new Color(0.18f, 0.24f, 0.31f, 1f);
+                    }
+                    else
+                    {
+                        segBtn.style.backgroundColor = sCw ? new Color(0.11f, 0.20f, 0.27f, 1f) : new Color(0.14f, 0.18f, 0.29f, 1f);
+                        segBtn.style.borderTopColor = new Color(0.22f, 0.34f, 0.45f, 1f);
+                        segBtn.style.borderBottomColor = new Color(0.22f, 0.34f, 0.45f, 1f);
+                        segBtn.style.borderLeftColor = new Color(0.22f, 0.34f, 0.45f, 1f);
+                        segBtn.style.borderRightColor = new Color(0.22f, 0.34f, 0.45f, 1f);
+                    }
+                    timelineStrip.Add(segBtn);
+                }
+
+                canvas.MarkDirtyRepaint();
+            }
+
+            refreshOptomotorVisualStage = RefreshVisualStage;
+            stageCard.RegisterCallback<DetachFromPanelEvent>(_ =>
+            {
+                if (refreshOptomotorVisualStage == RefreshVisualStage)
+                    refreshOptomotorVisualStage = null;
+            });
+            BindViewState(stageCard, RefreshVisualStage);
+            RefreshVisualStage();
+        }
+
+        private VisualElement BuildInlineHexSwatchControl(ConfigDocument doc, string[] parts, string key, Action onTouch = null)
         {
             string CurrentHex() => ConfigDocument.At(doc.Root, parts)?.ToString() ?? (key == "color1" ? "#000000" : "#FFFFFF");
             Color CurrentColor() => ColorUtility.TryParseHtmlString(CurrentHex(), out var parsed) ? parsed : (key == "color1" ? Color.black : Color.white);
 
             var row = Row("color-control");
-            var swatch = new Button(() => ShowRuntimeColorDialog(CurrentColor(), false, chosen =>
-                StudioEdit(doc, r => AssignAt(r, parts, new JValue("#" + ColorUtility.ToHtmlStringRGB(chosen))), false)))
+            var swatch = new Button(() =>
+            {
+                onTouch?.Invoke();
+                ShowRuntimeColorDialog(CurrentColor(), false, chosen =>
+                    StudioEdit(doc, r => AssignAt(r, parts, new JValue("#" + ColorUtility.ToHtmlStringRGB(chosen))), false));
+            })
             {
                 name = "hex-swatch-" + string.Join("-", parts),
                 tooltip = ConfigParameterHelp.Description(key, parts, null)
@@ -453,6 +1022,7 @@ namespace ConfigurationUI
             hexField.style.marginLeft = 6;
             BindDelayedText(hexField, entered =>
             {
+                onTouch?.Invoke();
                 string trimmed = (entered ?? "").Trim();
                 if (!trimmed.StartsWith("#", StringComparison.Ordinal)) trimmed = "#" + trimmed;
                 if (!ColorUtility.TryParseHtmlString(trimmed, out _))
@@ -474,8 +1044,8 @@ namespace ConfigurationUI
         private void ShowOptomotorSweepModal(string[] prefix)
         {
             RequireApplied();
-            var dialog = OpenModal("Optomotor Parameter Sweep Builder",
-                "Generate logarithmic or linear grating sweeps with optional CW/CCW counterbalancing and inter-trial baseline pauses.");
+            var dialog = OpenModal("Optomotor Sweep Builder",
+                "Generate logarithmic or linear grating sweeps with optional CW/CCW counterbalancing and baseline pauses.");
             dialog.name = "optomotor-sweep-dialog";
 
             var scroll = new ScrollView { horizontalScrollerVisibility = ScrollerVisibility.Hidden };
@@ -560,7 +1130,7 @@ namespace ConfigurationUI
                 var activeTrials = generated.OfType<JObject>().Where(s => ExperimentBlocks.Number(s["contrast"], 1) > 0 || ExperimentBlocks.Number(s["speed"]) > 0).ToList();
                 double minTf = activeTrials.Count > 0 ? activeTrials.Min(s => OptomotorStudioMath.TemporalFrequencyHz(ExperimentBlocks.Number(s["speed"]), ExperimentBlocks.Number(s["frequency"], 1))) : 0;
                 double maxTf = activeTrials.Count > 0 ? activeTrials.Max(s => OptomotorStudioMath.TemporalFrequencyHz(ExperimentBlocks.Number(s["speed"]), ExperimentBlocks.Number(s["frequency"], 1))) : 0;
-                previewLabel.text = $"Generates {generated.Count} drum steps · Total duration: {ExperimentBlocks.Time(totalSeconds)} · Temporal freq: {minTf:0.##}–{maxTf:0.##} Hz";
+                previewLabel.text = $"Generates {generated.Count} gratings · {ExperimentBlocks.Time(totalSeconds)} · TF {minTf:0.##}–{maxTf:0.##} Hz";
             }
 
             paramField.RegisterValueChangedCallback(_ =>
@@ -590,6 +1160,7 @@ namespace ConfigurationUI
                 var generated = BuildDraft();
                 double totalSeconds = generated.OfType<JObject>().Sum(s => ExperimentBlocks.Number(s["duration"]));
                 string[] stimuliPath = prefix.Concat(new[] { "stimuli" }).ToArray();
+                focusedOptomotorIndex = 0;
                 StudioEdit(selected, root =>
                 {
                     AssignAt(root, stimuliPath, generated);
