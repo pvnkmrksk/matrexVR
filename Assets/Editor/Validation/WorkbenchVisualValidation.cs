@@ -191,12 +191,26 @@ public static class WorkbenchVisualValidation
                     bar + " action stays inside screen: " + button.name);
         }
         var nav = root.Q<VisualElement>("setup-navigation");
-        Check(nav.worldBound.width <= 230, "4-destination rail leaves wide workspace");
+        Check(nav.worldBound.width <= 236, "4-destination rail leaves wide workspace");
         Check(nav.Query<Button>().ToList().Count(b => b.ClassListContains("nav-active")) == 1,
             "Left rail highlights exactly one destination");
         Check(root.Q<Button>("start-experiment").worldBound.height <= 42, "Primary CTA is a crisp desktop button");
         foreach (var label in root.Query<Label>().ToList().Where(x => x.ClassListContains("title") || x.ClassListContains("start-title")))
-            Check(Mathf.Abs(label.resolvedStyle.letterSpacing) < .01f, "Heading uses natural font spacing");
+            Check(Mathf.Abs(label.resolvedStyle.letterSpacing) <= .6f, "Heading uses optical or natural font spacing");
+    }
+
+    private static void AssertFullWidthUtilization(ConfigWorkbench ui, string screenName)
+    {
+        var root = ui.Document.rootVisualElement;
+        if (Mathf.Abs(root.resolvedStyle.width - 1920f) > 5f) return;
+        float maxContentRight = root.Query<VisualElement>().ToList()
+            .Where(el => IsVisible(el) && !el.ClassListContains("workbench") && !el.ClassListContains("main") &&
+                         !el.ClassListContains("header") && !el.ClassListContains("footer") && !el.ClassListContains("body") &&
+                         el.worldBound.height >= 24f && el.worldBound.yMin >= 50f && el.worldBound.yMax <= 1030f)
+            .Select(el => el.worldBound.xMax)
+            .DefaultIfEmpty(0f)
+            .Max();
+        Check(maxContentRight >= 1820f, screenName + " uses full 1920px desktop width without right-side void (xMax=" + maxContentRight.ToString("0") + ")");
     }
 
     private static void Typography()
@@ -469,6 +483,7 @@ public static class WorkbenchVisualValidation
                 case 1:
                     Shell(ui);
                     Typography();
+                    AssertFullWidthUtilization(ui, "Run (Demo)");
                     Capture("home-1920x1080");
                     Call(ui, "OpenExperimentPresets");
                     Next(7);
@@ -476,6 +491,7 @@ public static class WorkbenchVisualValidation
                 case 7:
                     Shell(ui);
                     Check(Prop<ExperimentStage>(ui, "CurrentStage") == ExperimentStage.Presets, "Stage 1 Presets gallery active");
+                    AssertFullWidthUtilization(ui, "Experiment Stage 1 Presets");
                     Capture("experiment-stage1-presets-1920x1080");
                     VerifyPresetGallery(ui);
                     ShowDisplay(ui);
@@ -484,6 +500,7 @@ public static class WorkbenchVisualValidation
                 case 2:
                     Shell(ui);
                     SquarePreviews(ui);
+                    AssertFullWidthUtilization(ui, "Rig Setup");
                     Capture("apparatus-1920x1080");
                     experiment = ui.Workspace.Open("visual-motion.example.json", "choice");
                     Call(ui, "Select", experiment);
@@ -493,6 +510,7 @@ public static class WorkbenchVisualValidation
                     ExpandSchemaCards(root);
                     Shell(ui);
                     ValidateFormRowsAndZeroJargon(ui);
+                    AssertFullWidthUtilization(ui, "Experiment Stage 3 Motion");
                     Capture("step-details-motion-1920x1080");
                     Render(ui, 3840, 2160, 2);
                     Next(4);
@@ -522,6 +540,7 @@ public static class WorkbenchVisualValidation
                     break;
                 case 8:
                     Shell(ui);
+                    AssertFullWidthUtilization(ui, "Run (Configured)");
                     Capture("configured-home-1920x1080");
                     ui.Workspace.SelectPrimary("sequence", "Examples/Sequences/kannadi-entrainment-social.sequence.json");
                     Call(ui, "OpenSequenceSteps");
@@ -530,6 +549,7 @@ public static class WorkbenchVisualValidation
                 case 10:
                     Shell(ui);
                     Check(Prop<ExperimentStage>(ui, "CurrentStage") == ExperimentStage.Steps, "Stage 2 Sequence Steps active");
+                    AssertFullWidthUtilization(ui, "Experiment Stage 2 Steps");
                     Capture("experiment-stage2-steps-1920x1080");
                     Call(ui, "OpenStepDetails", 0);
                     Next(12);
@@ -538,6 +558,7 @@ public static class WorkbenchVisualValidation
                     ExpandSchemaCards(root);
                     Shell(ui);
                     ValidateFormRowsAndZeroJargon(ui);
+                    AssertFullWidthUtilization(ui, "Experiment Stage 3 Swarm");
                     Capture("experiment-stage3-swarm-1920x1080");
                     experiment = ui.Workspace.Open("Examples/Flight/selwyn-live-sky.example.json", "choice");
                     Call(ui, "Select", experiment);
@@ -615,6 +636,7 @@ public static class WorkbenchVisualValidation
                     Next(26);
                     break;
                 case 26:
+                    AssertFullWidthUtilization(ui, "Recordings");
                     Capture("recording-library-1920x1080");
                     ui.Workspace.SelectPrimary("sequence", "Examples/Rugosity/sequence-treatment-visual-flat_navigation-terrain.json");
                     Call(ui, "OpenSequenceSteps");

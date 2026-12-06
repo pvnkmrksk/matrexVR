@@ -427,7 +427,7 @@ Button.hierarchy-step.is-selected .hierarchy-step-title { color: rgb(241, 245, 2
 
 /* Numeric + Unit Suffix & Horizontal Slider+Numeric */
 .ui-numeric { flex-direction: row; align-items: center; flex-shrink: 0; min-height: 30px; }
-.ui-numeric .exact-number { width: 84px; margin: 0; }
+.ui-numeric .exact-number { width: 92px; margin: 0; }
 .ui-unit-suffix {
     font-size: 11px; color: rgb(156, 173, 193);
     margin-left: 6px; min-width: 20px; -unity-text-align: middle-left;
@@ -628,7 +628,7 @@ Button.mini { height: 26px; min-height: 26px; padding: 2px 8px; font-size: 11px;
 .workbench Button.primary:disabled:hover .studio-icon { color: rgb(176, 192, 208); }
 
 .pill {
-    font-size: 11px; border-radius: 6px; padding: 2px 9px; margin-right: 6px;
+    font-size: 11px; border-radius: 6px; padding: 2px 9px; margin-right: 6px; flex-shrink: 0;
     white-space: nowrap; background-color: rgb(26, 36, 48); color: rgb(186, 202, 218);
     border-width: 1px; border-color: rgb(42, 56, 72);
 }
@@ -1065,7 +1065,7 @@ Button.world-card.is-selected { border-color: rgb(45, 212, 191); border-width: 2
 .subject-card > .session-field { margin: 0 0 6px; height: 58px; max-width: 100%; }
 .subject-card > .session-comments { height: 74px; margin-bottom: 0; max-width: 100%; }
 .subject-card .ui-form-row { min-height: 36px; padding: 5px 0; max-width: 100%; }
-.subject-card .ui-form-label { flex-basis: 86px; min-width: 80px; margin-right: 10px; }
+.subject-card .ui-form-label { flex-grow: 0; flex-basis: 96px; min-width: 88px; margin-right: 10px; }
 .subject-card .ui-form-label-title { font-size: 12px; }
 .subject-card .ui-form-control { flex-grow: 1; flex-shrink: 1; min-width: 0; }
 .subject-card .ui-form-control > TextField,
@@ -1129,9 +1129,10 @@ Button#initialize-tracking:hover { background-color: rgb(26, 50, 68); border-col
 .asset-picker-control > DropdownField { flex-grow: 1; flex-shrink: 1; width: 224px; margin: 0; }
 .asset-picker-control > Button { flex-shrink: 0; }
 
-.external-model-control { flex-direction: row; flex-wrap: wrap; align-items: center; height: auto; min-height: 30px; }
-.external-model-control > TextField { flex-grow: 1; flex-shrink: 1; width: 220px; min-width: 140px; margin: 0 4px 4px 0; }
-.external-model-control > .model-file-menu { width: 184px; min-width: 100px; max-width: 240px; height: 30px; margin: 0 4px 4px 0; flex-shrink: 0; }
+.external-model-control { flex-direction: column; align-items: stretch; width: 420px; max-width: 100%; height: auto; min-height: 30px; }
+.external-model-top-row { flex-direction: row; flex-wrap: nowrap; align-items: center; width: 100%; margin-bottom: 6px; }
+.external-model-top-row > .model-file-menu { flex-grow: 1; flex-shrink: 1; width: auto; min-width: 140px; max-width: none; height: 30px; margin: 0 6px 0 0; }
+.external-model-control > TextField { width: 100%; min-width: 160px; margin: 0; }
 .model-file-menu .unity-base-popup-field__text { display: flex; }
 
 .object-preview-slot { width: 280px; min-width: 0; max-width: 100%; flex-shrink: 0; }
@@ -1383,8 +1384,8 @@ Button.desktop-back-button { background-color: rgba(13, 148, 136, 0.22); color: 
 .step-context-nav { flex-direction: row; align-items: center; margin-right: 12px; flex-shrink: 0; }
 .step-switcher-dropdown { width: 320px; min-width: 220px; max-width: 420px; margin: 0 6px; }
 .step-switcher-dropdown .unity-base-field__label { display: none; }
-.step-context-identity { flex-direction: row; align-items: center; flex-grow: 1; flex-basis: 180px; min-width: 140px; margin-right: 10px; }
-.step-context-identity > #config-title { min-width: 120px; max-width: 460px; flex-grow: 1; margin: 0 6px 0 0; }
+.step-context-identity { flex-direction: row; align-items: center; flex-grow: 1; flex-shrink: 1; flex-basis: 180px; min-width: 140px; margin-right: 10px; }
+.step-context-identity > #config-title { flex-basis: 0; flex-shrink: 1; min-width: 120px; max-width: 420px; flex-grow: 1; margin: 0 6px 0 0; }
 .step-context-identity > #config-title > .unity-base-field__input {
     font-size: 14px; -unity-font-style: bold; letter-spacing: -0.1px; height: 30px; min-height: 30px;
     background-color: rgb(13, 18, 25); border-color: rgb(42, 58, 74); padding: 2px 9px; border-radius: 6px;
@@ -1524,4 +1525,5 @@ Button.cue-preset-tile.is-selected > .cue-preset-title { color: rgb(153, 246, 22
 .narrow-layout .sky-card-split { flex-direction: column; flex-wrap: nowrap; align-items: stretch; }
 .narrow-layout .object-card-form,
 .narrow-layout .sky-card-form { flex-grow: 0; flex-basis: auto; min-width: 0; margin-right: 0; }
+.narrow-layout .external-model-control { width: 280px; }
 .narrow-layout .step-switcher-dropdown { width: 196px; min-width: 160px; }

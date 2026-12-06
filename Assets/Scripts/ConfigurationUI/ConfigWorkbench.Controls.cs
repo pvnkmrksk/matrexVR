@@ -13,7 +13,7 @@ namespace ConfigurationUI
         {
             bool wasCompact=root.ClassListContains("compact-layout");
             bool nowCompact=width>0 && width<1440;
-            root.EnableInClassList("compact-layout",nowCompact);root.EnableInClassList("narrow-layout",width>0 && width<1020);
+            root.EnableInClassList("compact-layout",nowCompact);root.EnableInClassList("narrow-layout",width>0 && width<1160);
             if(inspector!=null) inspector.style.display=homeMode || experimentIndexMode || replayLibraryMode || selected!=Workspace.Sequence || nowCompact?DisplayStyle.None:DisplayStyle.Flex;
             if(wasCompact!=nowCompact && selected==Workspace.Sequence && !homeMode && !experimentIndexMode && !replayLibraryMode && !advancedMode && !jsonMode && !metadataMode && path.Count==0)
                 BuildStudioOverview();

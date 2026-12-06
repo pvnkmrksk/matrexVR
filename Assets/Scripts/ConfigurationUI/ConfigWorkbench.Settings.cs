@@ -259,8 +259,8 @@ namespace ConfigurationUI
                     tooltip = "Switch directly to another step in this sequence."
                 };
                 stepSwitcher.AddToClassList("step-switcher-dropdown");
-                stepSwitcher.style.width = 336;
-                stepSwitcher.style.maxWidth = 420;
+                stepSwitcher.style.width = 360;
+                stepSwitcher.style.maxWidth = 440;
                 stepSwitcher.style.flexShrink = 1;
                 stepSwitcher.RegisterValueChangedCallback(evt => Guard(() =>
                 {
@@ -313,6 +313,7 @@ namespace ConfigurationUI
 
             string relPath = Path.GetRelativePath(RuntimePaths.ConfigRoot, selected.Path).Replace('\\', '/');
             var scenePill = Pill(ExperimentBlocks.HumanSceneName(linkedScene), "accent");
+            scenePill.style.marginRight = 8;
             scenePill.tooltip = $"Unity scene: {linkedScene}\nConfig file: {relPath}";
             identity.Add(scenePill);
 
@@ -964,7 +965,8 @@ namespace ConfigurationUI
             if (presetPicker != null)
             {
                 presetPicker.label = "";
-                presetPicker.style.width = 276;
+                presetPicker.style.width = 436;
+                presetPicker.style.maxWidth = Length.Percent(100);
                 container.Add(AllowControlWrap(WorkbenchComponents.FormRow(
                     "Field station",
                     presetPicker,
@@ -978,9 +980,9 @@ namespace ConfigurationUI
             var latSchema = ConfigSchema.Child(skySchema, "latitude");
             var lonSchema = ConfigSchema.Child(skySchema, "longitude");
             var latCtrl = NumericInput(ConfigSchema.EffectiveValue(skyObj["latitude"], latSchema) ?? new JRaw("47.6896"), latSchema, "latitude", "°N",
-                v => StudioEdit(selected, r => AssignAt(r, latParts, v), false), 84f);
+                v => StudioEdit(selected, r => AssignAt(r, latParts, v), false), 98f);
             var lonCtrl = NumericInput(ConfigSchema.EffectiveValue(skyObj["longitude"], lonSchema) ?? new JRaw("9.1881"), lonSchema, "longitude", "°E",
-                v => StudioEdit(selected, r => AssignAt(r, lonParts, v), false), 84f);
+                v => StudioEdit(selected, r => AssignAt(r, lonParts, v), false), 98f);
             container.Add(WorkbenchComponents.FormPairRow("Latitude", latCtrl, "Longitude", lonCtrl));
 
             // Row 3: Observation time mode [Live System Clock | Fixed Date & Time]

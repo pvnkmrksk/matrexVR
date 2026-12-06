@@ -342,6 +342,9 @@ namespace ConfigurationUI
                 wide: true,
                 name: "apparatus-presentation");
             topologyCard.style.maxWidth = StyleKeyword.None;
+            topologyCard.style.paddingTop = 12;
+            topologyCard.style.paddingBottom = 10;
+            topologyCard.style.marginBottom = 10;
 
             var vrCountField = ApparatusInteger(
                 "",
@@ -936,7 +939,7 @@ namespace ConfigurationUI
                 var map = new VisualElement { name = "apparatus-display-map-" + display };
                 map.AddToClassList("apparatus-display-map");
                 float aspect = (float)width / height;
-                map.style.width = 210f * aspect;
+                map.style.width = 148f * aspect;
                 map.style.marginRight = 20;
                 map.style.marginBottom = 6;
                 displaySplit.Add(map);

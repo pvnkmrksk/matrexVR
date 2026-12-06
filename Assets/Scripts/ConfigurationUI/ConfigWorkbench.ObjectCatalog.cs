@@ -54,8 +54,14 @@ namespace ConfigurationUI
                     name = "external-model-" + string.Join("-", parts),
                     tooltip = "Choose a .glb model from your Config library."
                 };
+                modelPicker.formatSelectedValueCallback = lbl =>
+                    string.IsNullOrEmpty(lbl) ? "Library…"
+                    : lbl.Contains('/') ? "Model · " + Path.GetFileNameWithoutExtension(lbl)
+                    : lbl;
                 var modelRow = new VisualElement();
                 modelRow.AddToClassList("external-model-control");
+                var topRow = new VisualElement();
+                topRow.AddToClassList("external-model-top-row");
                 modelPicker.AddToClassList("model-file-menu");
 
                 var modelInput = new TextField
@@ -66,8 +72,7 @@ namespace ConfigurationUI
                     tooltip = "Model path relative to Config, or an existing absolute .glb path. Archived automatically with recordings."
                 };
                 modelInput.textEdition.placeholder = "Select or browse .glb model…";
-                modelRow.Add(modelPicker);
-                modelRow.Add(modelInput);
+                topRow.Add(modelPicker);
 
                 void UseModel(string chosenPath)
                 {
@@ -84,18 +89,21 @@ namespace ConfigurationUI
 
                 var browse = IconButton("file", "Browse for a .glb file", () => BrowseFile("Open GLB model", "glb", UseModel));
                 browse.name = "browse-external-model-" + string.Join("-", parts);
-                modelRow.Add(browse);
+                topRow.Add(browse);
 
                 var import = StudioButton("Blender…", "file", () => ShowBlenderImport(UseModel), "quiet");
                 import.name = "open-blender-import-" + string.Join("-", parts);
                 import.tooltip = "Convert and import a .blend file directly into Config/Models/Imported.";
                 import.style.flexShrink = 0;
-                modelRow.Add(import);
+                topRow.Add(import);
 
                 var saveModel = IconButton("save", "Save model into Config library…", () => ShowSaveModel(modelInput.value, UseModel));
                 saveModel.name = "save-model-library-" + string.Join("-", parts);
                 saveModel.style.flexShrink = 0;
-                modelRow.Add(saveModel);
+                topRow.Add(saveModel);
+
+                modelRow.Add(topRow);
+                modelRow.Add(modelInput);
 
                 BindViewState(saveModel, () => saveModel.SetEnabled(!string.IsNullOrWhiteSpace(ConfigDocument.At(selected.Root, parts)?.ToString())));
                 BindViewState(modelInput, () => RefreshBoundText(modelInput, ConfigDocument.At(selected.Root, parts)?.ToString() ?? ""));

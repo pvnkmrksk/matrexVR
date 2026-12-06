@@ -872,7 +872,7 @@ namespace ConfigurationUI
                 {
                     row.style.flexDirection = FlexDirection.Column;
                     row.style.alignItems = Align.Stretch;
-                    if (lhs != null) { lhs.style.minWidth = 0; lhs.style.width = Length.Percent(100); lhs.style.marginRight = 0; lhs.style.marginBottom = 4; }
+                    if (lhs != null) { lhs.style.flexGrow = 0; lhs.style.flexBasis = StyleKeyword.Auto; lhs.style.minWidth = 0; lhs.style.width = Length.Percent(100); lhs.style.marginRight = 0; lhs.style.marginBottom = 4; }
                     if (rhs != null) { rhs.style.width = Length.Percent(100); rhs.style.justifyContent = Justify.FlexStart; }
                 }
                 else

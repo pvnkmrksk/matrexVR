@@ -405,6 +405,8 @@ def verify_static_assets() -> int:
 
     for selector in [
         ".hierarchy-stepper", ".hierarchy-step",
+        ".workspace-split", ".workspace-main", ".workspace-visual-stage",
+        ".visual-stage-card", ".visual-stage-canvas", ".preset-card-visual",
         ".schema-card", ".schema-card-header", ".schema-card-body", ".schema-item-card",
         ".ui-card", ".ui-form-row", ".ui-numeric", ".ui-segmented", ".ui-optional-field",
         ".preset-gallery-grid", ".preset-gallery-card",
@@ -437,6 +439,7 @@ def verify_static_assets() -> int:
         "(①)",
         "(②)",
         "(③)",
+        "+ +",
     ]
     for cs_path in sorted((ROOT / "Assets/Scripts/ConfigurationUI").glob("*.cs")):
         code = strip_cs_comments(cs_path.read_text(encoding="utf-8"))

@@ -174,7 +174,7 @@ public partial class ReplayController
         {
             GUI.Label(new Rect(x + 8 * scale, y, labelWidth, height),
                 selectedView >= 0 ? rigOrder[selectedView] + " · First person" :
-                UseReplayGrid ? cameraViewOrder.Count + " first-person feeds  ·  God’s-eye" : "God’s-eye overview", replayContext);
+                UseReplayGrid ? cameraViewOrder.Count + (cameraViewOrder.Count == 1 ? " first-person feed  ·  God’s-eye" : " first-person feeds  ·  God’s-eye") : "God’s-eye overview", replayContext);
         }
 
         if (layout.Grid.width > 0)

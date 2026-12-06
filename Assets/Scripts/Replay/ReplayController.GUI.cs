@@ -24,9 +24,28 @@ public partial class ReplayController
         return new Rect(12 * scale, height - barHeight - 12 * scale, width - 24 * scale, barHeight);
     }
 
-    // Slimmed 48px single-row header staying clear of the top-right ReplayMediaPanel card
+    // Slimmed 48px single-row header aligned with workspace bar and clear of top-right ReplayMediaPanel card
     private static Rect ReplayHeaderRect(float width, float height, float scale) =>
-        new Rect(12 * scale, 10 * scale, Mathf.Min(680 * scale, Mathf.Max(280 * scale, width - 420 * scale)), 48 * scale);
+        new Rect(12 * scale, 10 * scale, Mathf.Max(280 * scale, width - 384 * scale), 48 * scale);
+
+    private Rect CurrentReplayHeaderRect(float scale)
+    {
+        var rect = ReplayHeaderRect(Screen.width, Screen.height, scale);
+        if (mediaPanel != null)
+        {
+            var mediaRect = mediaPanel.ScreenRect;
+            if (mediaRect.width > 0)
+            {
+                float rightLimit = Mathf.Max(rect.x + 280 * scale, mediaRect.x - 10 * scale);
+                rect.width = Mathf.Max(280 * scale, rightLimit - rect.x);
+            }
+        }
+        else
+        {
+            rect.width = Mathf.Max(280 * scale, Screen.width - 24 * scale);
+        }
+        return rect;
+    }
 
     private static bool UsesModernMousePosition(EventType type, PointerType pointerType, bool mouseAvailable)
     {
@@ -140,7 +159,7 @@ public partial class ReplayController
         float scale = ReplayUiScale(DesktopDisplay.UiScale, Screen.width);
         var p = ReplayMousePosition(bottomLeft, Screen.height);
         if (ReplayToolbarRect(Screen.width, Screen.height, scale).Contains(p) ||
-            ReplayHeaderRect(Screen.width, Screen.height, scale).Contains(p) ||
+            CurrentReplayHeaderRect(scale).Contains(p) ||
             mediaPanel?.ContainsPointer(bottomLeft) == true) return true;
         if (archive != null && !loading)
         {
@@ -153,13 +172,13 @@ public partial class ReplayController
 
     private Rect ReplayRunPickerRect(float scale)
     {
-        var h = ReplayHeaderRect(Screen.width, Screen.height, scale);
-        return new Rect(h.x, h.yMax + 8 * scale, h.width, 132 * scale);
+        var h = CurrentReplayHeaderRect(scale);
+        return new Rect(h.x, h.yMax + 8 * scale, Mathf.Min(680 * scale, h.width), 132 * scale);
     }
 
     private Rect ReplayInfoRect(float scale)
     {
-        var h = ReplayHeaderRect(Screen.width, Screen.height, scale);
+        var h = CurrentReplayHeaderRect(scale);
         var toolbar = ReplayToolbarRect(Screen.width, Screen.height, scale);
         return new Rect(
             h.x,
@@ -285,7 +304,7 @@ public partial class ReplayController
 
     private void DrawReplayHeader(float scale, GUISkin previousSkin, Matrix4x4 previousMatrix)
     {
-        Rect area = ReplayHeaderRect(Screen.width, Screen.height, scale);
+        Rect area = CurrentReplayHeaderRect(scale);
         GUI.Box(area, GUIContent.none);
         float x = area.x + 12 * scale;
         float buttonsWidth = 216 * scale;
