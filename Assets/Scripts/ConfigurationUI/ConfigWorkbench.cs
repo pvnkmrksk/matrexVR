@@ -266,7 +266,7 @@ namespace ConfigurationUI
             body.EnableInClassList("session-body",homeMode || experimentIndexMode || replayLibraryMode);
             side.style.display=DisplayStyle.Flex;
             inspector.style.display=homeMode || experimentIndexMode || replayLibraryMode || selected!=Workspace.Sequence || root.resolvedStyle.width<1440?DisplayStyle.None:DisplayStyle.Flex;
-            pageLocation.text=replayLibraryMode?"Recordings":homeMode?"Run":experimentIndexMode?"Experiment · ① Presets":selected==Workspace.System?"Rig Setup":selected==Workspace.Sequence?"Experiment · ② Sequence Steps":"Experiment · ③ Step Details · "+ExperimentBlocks.CleanTitle(selected.Path,selected.Root as JObject);
+            pageLocation.text=replayLibraryMode?"Recordings":homeMode?"Run":experimentIndexMode?"Experiment · Presets":selected==Workspace.System?"Rig Setup":selected==Workspace.Sequence?"Experiment · Steps":"Experiment · Step Details · "+ExperimentBlocks.CleanTitle(selected.Path,selected.Root as JObject);
             save.style.display=replayLibraryMode?DisplayStyle.None:DisplayStyle.Flex;
             undo.style.display=redo.style.display=homeMode||replayLibraryMode?DisplayStyle.None:DisplayStyle.Flex;
             RefreshStartCaption();
@@ -465,7 +465,7 @@ namespace ConfigurationUI
             }
             UpdateHeaderBadge(errors,warnings);
             if(summary!=null) summary.text=errors.Count==0?(ApparatusDraft?"Review apparatus configuration\n\nChoose Use configuration to save this setup and return to the experiment workspace. This does not start an experiment.\n\n":"✓  Configuration ready\n\n")+Workspace.Documents.Count+" files loaded\n"+(Workspace.System.Root["configs"] as JArray)?.Count+" VR entries\n"+(Workspace.Sequence.Root["sequences"] as JArray)?.Count+" sequence steps":string.Join("\n\n",errors.Take(12));
-            status.text=message??(errors.Count>0?string.Join(" · ",errors.Take(2)):ApparatusDraft?"Review hardware settings, then choose Use configuration to save and continue.":warnings.Count>0?warnings[0]:HasUnsavedChanges?"Unsaved changes · saved on Start":"Ready");
+            status.text=message??(errors.Count>0?string.Join(" · ",errors.Take(2)):ApparatusDraft?"Review hardware settings, then choose Save Rig Setup to continue.":warnings.Count>0?warnings[0]:HasUnsavedChanges?"Modified · auto-saves on Start":"Ready");
             status.EnableInClassList("error",errors.Count>0);
             status.EnableInClassList("warning",errors.Count==0 && warnings.Count>0);
             RefreshFooterRunTarget(errors.Count);
@@ -500,8 +500,8 @@ namespace ConfigurationUI
                 statusBadge.text="●  CHECK TIMING";statusBadge.AddToClassList("badge-warn");
                 statusBadge.tooltip=string.Join("\n",warnings.Take(4));return;
             }
-            statusBadge.text=HasUnsavedChanges?"●  DRAFT · READY":"●  READY";
-            statusBadge.tooltip=HasUnsavedChanges?"Configuration is valid with unsaved edits. Changes are saved automatically when starting.":"All hardware, sequence and stimulus checks passed.";
+            statusBadge.text=HasUnsavedChanges?"●  MODIFIED":"●  READY";
+            statusBadge.tooltip=HasUnsavedChanges?"Configuration is valid with unsaved edits. Changes auto-save when starting.":"All hardware, sequence and stimulus checks passed.";
         }
         private void JumpToValidationIssue()
         {

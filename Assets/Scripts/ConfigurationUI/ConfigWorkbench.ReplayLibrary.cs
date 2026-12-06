@@ -184,11 +184,14 @@ namespace ConfigurationUI
             var sheet = Resources.Load<StyleSheet>("ConfigurationUI/recording-library");
             if (sheet != null && !root.styleSheets.Contains(sheet))
                 root.styleSheets.Add(sheet);
+            WorkbenchTypography.Apply(body);
 
             body.Add(SessionLabel("Recordings & Dataset Replay", "title"));
-            body.Add(SessionLabel("Inspect finalized runs, read self-documenting dataset guides (README.md), and launch read-only Same-Build Replay.", "studio-subtitle"));
+            body.Add(SessionLabel("Inspect finalized runs, read self-documenting dataset guides, and launch read-only Same-Build Replay.", "studio-subtitle"));
 
             var tools = Row("recording-library-tools");
+            tools.style.maxWidth = StyleKeyword.None;
+            tools.style.width = Length.Percent(100);
             body.Add(tools);
             librarySearch = new TextField
             {
@@ -213,6 +216,8 @@ namespace ConfigurationUI
 
             var split = Row("recording-library-split");
             split.style.alignItems = Align.Stretch;
+            split.style.maxWidth = StyleKeyword.None;
+            split.style.width = Length.Percent(100);
             body.Add(split);
 
             var local = new VisualElement();
@@ -232,7 +237,7 @@ namespace ConfigurationUI
                 local.Add(previous);
             }
 
-            libraryEmpty = SessionLabel("No recordings found yet. Start an experiment, or Browse to a saved run folder.", "recording-library-empty");
+            libraryEmpty = SessionLabel("No recordings found yet. Run an experiment or browse to a saved recording folder.", "recording-library-empty");
             local.Add(libraryEmpty);
 
             libraryList = new ListView(libraryVisible, 88, () => new VisualElement(), BindLibraryRow)
@@ -262,6 +267,7 @@ namespace ConfigurationUI
             split.Add(libraryDetails);
 
             var external = WorkbenchComponents.AdvancedDisclosure("Open recording by folder path", false, name: "recording-library-external-path");
+            external.style.maxWidth = StyleKeyword.None;
             var input = Row();
             external.Add(input);
             var folder = new TextField { name = "recording-library-folder-path", tooltip = "Paste a saved run or recording root directory path." };
@@ -436,7 +442,7 @@ namespace ConfigurationUI
         {
             if(libraryEmpty==null||libraryList==null)return;
             bool empty=libraryVisible.Count==0;
-            libraryEmpty.text=libraryRunning?"Reading saved recordings…":!string.IsNullOrWhiteSpace(librarySearch?.value)?"No recordings match your search.":"No recordings found yet. Start an experiment, or Browse to a saved run folder.";
+            libraryEmpty.text=libraryRunning?"Reading saved recordings…":!string.IsNullOrWhiteSpace(librarySearch?.value)?"No recordings match your search.":"No recordings found yet. Run an experiment or browse to a saved recording folder.";
             libraryEmpty.style.display=empty?DisplayStyle.Flex:DisplayStyle.None;
             // Hide ListView's built-in 'List is empty' placeholder during indexing.
             libraryList.style.display=empty?DisplayStyle.None:DisplayStyle.Flex;
@@ -627,8 +633,8 @@ namespace ConfigurationUI
             tabBar.AddToClassList("recording-detail-tabs");
             var tabDefs = new (int idx, string label, string icon)[]
             {
-                (0, "Summary & Animals", "person"),
-                (1, string.IsNullOrEmpty(readmeText) ? "Dataset Guide (Unavailable)" : "Dataset Guide (README.md)", "file"),
+                (0, "Summary", "person"),
+                (1, string.IsNullOrEmpty(readmeText) ? "Dataset Guide" : "Dataset Guide (README)", "file"),
                 (2, "Files & Manifest", "code")
             };
             foreach (var td in tabDefs)
@@ -666,6 +672,7 @@ namespace ConfigurationUI
             libraryDetails.Add(SessionLabel(LibraryFinalizationCaption(entry), "recording-library-copy"));
 
             var contextCard = WorkbenchComponents.SectionCard("Executed Protocol & Scenes", null, "sequence", wide: true);
+            contextCard.style.maxWidth = StyleKeyword.None;
             string paradigm = (string)summary?["metadata"]?["sequenceConfigTitle"];
             if (!string.IsNullOrWhiteSpace(paradigm))
                 contextCard.Add(WorkbenchComponents.FormRow("Protocol", new Label(paradigm), compact: true));
@@ -675,6 +682,7 @@ namespace ConfigurationUI
             libraryDetails.Add(contextCard);
 
             var animalCard = WorkbenchComponents.SectionCard("Animals & Tracking Inputs", null, "person", wide: true);
+            animalCard.style.maxWidth = StyleKeyword.None;
             var animals = summary?["metadata"]?["configuredAnimals"] as JArray ?? new JArray();
             for (int i = 0; i < animals.Count; i++)
             {
@@ -699,6 +707,7 @@ namespace ConfigurationUI
             if (warnings.Count > 0)
             {
                 var warnCard = WorkbenchComponents.SectionCard($"Diagnostics & Notes ({warnings.Count})", null, "settings", wide: true);
+                warnCard.style.maxWidth = StyleKeyword.None;
                 foreach (var w in warnings)
                     warnCard.Add(SessionLabel("• " + w, "recording-library-warning"));
                 libraryDetails.Add(warnCard);
@@ -785,6 +794,7 @@ namespace ConfigurationUI
             VisualElement EnsureCard(string heading, string sub = null)
             {
                 activeCard = WorkbenchComponents.SectionCard(heading, sub, null, wide: true);
+                activeCard.style.maxWidth = StyleKeyword.None;
                 host.Add(activeCard);
                 return activeCard;
             }
@@ -904,7 +914,8 @@ namespace ConfigurationUI
                             if (colCount == 2)
                             {
                                 var valLbl = RichMarkdownLabel(rowCells[1]);
-                                valLbl.style.maxWidth = 520;
+                                valLbl.style.maxWidth = StyleKeyword.None;
+                                valLbl.style.flexShrink = 1;
                                 valLbl.style.unityTextAlign = TextAnchor.MiddleRight;
                                 var fRow = WorkbenchComponents.FormRow(
                                     CleanMarkdownInline(rowCells[0]),
@@ -976,6 +987,7 @@ namespace ConfigurationUI
         private void BuildRecordingFilesTab(RecordingLibrary.Entry entry, JToken summary)
         {
             var filesCard = WorkbenchComponents.SectionCard("Archived Files & Row Integrity", entry.DirectoryPath, "code", wide: true, name: "recording-library-files");
+            filesCard.style.maxWidth = StyleKeyword.None;
             var fileList = (summary?["files"] as JArray ?? new JArray()).OfType<JObject>().ToList();
             for (int i = 0; i < fileList.Count; i++)
             {
@@ -997,6 +1009,7 @@ namespace ConfigurationUI
             libraryDetails.Add(filesCard);
 
             var provCard = WorkbenchComponents.SectionCard("Timing & Provenance Notes", null, "settings", wide: true, name: "recording-library-evidence");
+            provCard.style.maxWidth = StyleKeyword.None;
             provCard.Add(SessionLabel("Span is elapsed wall-clock time including acquisition gaps. Sequence cycles count distinct recorded CurrentTrial indices.", "recording-library-copy"));
             provCard.Add(SessionLabel("Planned scenes: " + JoinLibraryValues(summary?["metadata"]?["plannedSceneNames"]), "recording-library-copy"));
             libraryDetails.Add(provCard);

@@ -204,6 +204,7 @@ namespace ConfigurationUI
         {
             var card = Button("", onClick, "rig-mode-card");
             card.name = name;
+            card.style.maxWidth = StyleKeyword.None;
             card.EnableInClassList("is-selected", isSelected);
             var titleLbl = new Label(title) { pickingMode = PickingMode.Ignore };
             titleLbl.AddToClassList("rig-mode-title");
@@ -229,6 +230,8 @@ namespace ConfigurationUI
             scroll.Add(WorkbenchComponents.GroupEyebrow("1 · CHOOSE HARDWARE MODE"));
             var modeGrid = new VisualElement { name = "rig-mode-grid" };
             modeGrid.AddToClassList("rig-mode-grid");
+            modeGrid.style.maxWidth = StyleKeyword.None;
+            modeGrid.style.width = Length.Percent(100);
             modeGrid.Add(BuildRigModeCard(
                 demo ? "Desktop Demo (No Hardware)" : "Desktop / Single-Screen",
                 demo
@@ -282,6 +285,7 @@ namespace ConfigurationUI
                     headerActions: introActions,
                     wide: true,
                     name: "apparatus-demo-card");
+                demoActiveCard.style.maxWidth = StyleKeyword.None;
 
                 int moveIdx = CurrentMovement == "walking" ? 1 : 0;
                 var demoMoveSeg = WorkbenchComponents.SegmentedControl(
@@ -332,11 +336,12 @@ namespace ConfigurationUI
 
             var topologyCard = WorkbenchComponents.SectionCard(
                 "Apparatus Topology & Fleet Controls",
-                "Global station count, display count & automatic native tracker launch (system_config.json)",
+                "Station count, display count & automatic native tracker launch",
                 "system",
                 headerActions: fleetActions,
                 wide: true,
                 name: "apparatus-presentation");
+            topologyCard.style.maxWidth = StyleKeyword.None;
 
             var vrCountField = ApparatusInteger(
                 "",
@@ -375,9 +380,10 @@ namespace ConfigurationUI
             topologyCard.Add(WorkbenchComponents.FormRow(
                 "Launch installed trackers with Start",
                 nativeSwitch,
-                "Automatically launch local Rekkefly / HejjéTrac instances with each rig's calibration file",
+                null,
                 isLast: true,
-                compact: true));
+                compact: true,
+                tooltipOverride: "Automatically launch local Rekkefly / HejjéTrac instances with each rig's calibration file."));
 
             scroll.Add(topologyCard);
 
@@ -397,6 +403,7 @@ namespace ConfigurationUI
             scroll.Add(WorkbenchComponents.GroupEyebrow($"2 · CONFIGURE STATION ({rigs.Count} {(rigs.Count == 1 ? "RIG" : "RIGS")})"));
             var tabBar = new VisualElement { name = "apparatus-rig-tabs" };
             tabBar.AddToClassList("rig-tab-bar");
+            tabBar.style.maxWidth = StyleKeyword.None;
             for (int i = 0; i < rigs.Count; i++)
             {
                 int rigIdx = i;
@@ -409,7 +416,7 @@ namespace ConfigurationUI
             }
             if (rigs.Count < DesktopApparatusProfile.MaximumRigCount)
             {
-                var addRigBtn = StudioButton("+ Add Rig", "plus", () =>
+                var addRigBtn = StudioButton("Add Rig", "plus", () =>
                 {
                     int nextCount = rigs.Count + 1;
                     selectedApparatusRigIndex = nextCount - 1;
@@ -462,6 +469,7 @@ namespace ConfigurationUI
             var cardShell = new VisualElement();
             cardShell.AddToClassList("ui-card");
             cardShell.AddToClassList("ui-card-wide");
+            cardShell.style.maxWidth = StyleKeyword.None;
 
             var fold = new Foldout
             {
@@ -471,6 +479,7 @@ namespace ConfigurationUI
                 viewDataKey = "apparatus-operator-options"
             };
             fold.AddToClassList("apparatus-rig");
+            fold.style.maxWidth = StyleKeyword.None;
             fold.RegisterValueChangedCallback(e =>
             {
                 if (!ReferenceEquals(e.target, fold)) return;
@@ -516,20 +525,30 @@ namespace ConfigurationUI
 
             var columns = new VisualElement { name = "apparatus-rig-" + id };
             columns.AddToClassList("rig-two-col");
+            columns.style.maxWidth = StyleKeyword.None;
+            columns.style.width = Length.Percent(100);
+            columns.style.flexDirection = FlexDirection.Row;
+            columns.style.flexWrap = Wrap.Wrap;
+            columns.style.alignItems = Align.FlexStart;
             columns.viewDataKey = "apparatus-rig-slot-" + index;
             parent.Add(columns);
 
             // Left Column: Input, Routing & Native Tracker
             var leftCol = new VisualElement();
             leftCol.AddToClassList("rig-col");
+            leftCol.style.flexGrow = 1f;
+            leftCol.style.flexBasis = 440;
+            leftCol.style.minWidth = 320;
+            leftCol.style.marginRight = 20;
             columns.Add(leftCol);
 
             var inputCard = WorkbenchComponents.SectionCard(
                 $"{id} · Input & Native Tracker",
                 $"{RigMode(rig)} · {(rig["zmqAddress"] ?? "localhost")}:{(rig["zmqPort"] ?? 9871)}",
                 "motion",
-                wide: false,
+                wide: true,
                 name: "apparatus-connections-" + id);
+            inputCard.style.maxWidth = StyleKeyword.None;
 
             var idField = ApparatusText("VR ID", "apparatus-id-" + id, id, value =>
             {
@@ -557,15 +576,15 @@ namespace ConfigurationUI
                 name = "apparatus-mode-" + id,
                 tooltip = "Closed-loop tracking contract for this station. Legacy values remain untouched until changed."
             };
-            movement.style.width = 220;
+            movement.style.width = 240;
             movement.RegisterValueChangedCallback(e => set("closedLoopMode", values[labels.IndexOf(e.newValue)], true));
             inputCard.Add(WorkbenchComponents.FormRow("Movement & input", movement, compact: true));
 
             var speciesField = ApparatusText("", "apparatus-species-" + id, (string)rig["speciesName"],
                 value => set("speciesName", value, false),
                 "Species name stored in system JSON and copied into recording metadata.");
-            speciesField.textEdition.placeholder = "e.g. Bogong moth, Desert locust";
-            speciesField.style.width = 220;
+            speciesField.textEdition.placeholder = "e.g. Bogong moth";
+            speciesField.style.width = 240;
             speciesField.style.marginRight = 0;
             inputCard.Add(WorkbenchComponents.FormRow("Species", speciesField, compact: true));
 
@@ -613,6 +632,9 @@ namespace ConfigurationUI
             // Right Column: Active-Mode-Only Display Geometry (Zero dead disabled foldouts!)
             var rightCol = new VisualElement();
             rightCol.AddToClassList("rig-col");
+            rightCol.style.flexGrow = 1f;
+            rightCol.style.flexBasis = 440;
+            rightCol.style.minWidth = 320;
             rightCol.style.marginRight = 0;
             columns.Add(rightCol);
 
@@ -622,8 +644,9 @@ namespace ConfigurationUI
                     $"{id} · LED Panel Geometry & Face Order",
                     "Exact pixel dimensions, display offset, and camera face strip (D/R/B/L/F/U)",
                     "led-panels",
-                    wide: false,
+                    wide: true,
                     name: "apparatus-led-controls-" + id);
+                ledCard.style.maxWidth = StyleKeyword.None;
 
                 var sizeRow = Row();
                 var wField = ApparatusInteger("", "apparatus-width-" + id, DesktopApparatusProfile.Integer(rig["ledPanelWidth"], 128),
@@ -704,8 +727,9 @@ namespace ConfigurationUI
                     $"{id} · Single Full-Screen Front View",
                     $"Renders {id}'s forward perspective full-screen on Display #{ApparatusOutputDisplay(rig) + 1}.",
                     "monitor-array",
-                    wide: false,
+                    wide: true,
                     name: "apparatus-single-view-" + id);
+                singleCard.style.maxWidth = StyleKeyword.None;
                 singleCard.Add(SessionLabel(
                     "Saved LED strip and multi-monitor calibration settings remain preserved in system.json so you can switch back without re-entering geometry.",
                     "apparatus-copy"));
@@ -843,6 +867,7 @@ namespace ConfigurationUI
 
             var strip = new VisualElement();
             strip.AddToClassList("apparatus-strip-preview");
+            strip.style.maxWidth = StyleKeyword.None;
             previews.Add(strip);
             strip.Add(SessionLabel("OUTPUT STRIP ORDER", "apparatus-eyebrow"));
             var tiles = Row("apparatus-strip-tiles");
@@ -868,11 +893,22 @@ namespace ConfigurationUI
         {
             var section = new VisualElement { name = "apparatus-layout-details" };
             section.AddToClassList("apparatus-map-section");
-            section.style.maxWidth = 1120;
+            section.style.maxWidth = StyleKeyword.None;
+            section.style.width = Length.Percent(100);
             parent.Add(section);
-            section.Add(SessionHeading("Interactive Display Pixel Map", "led-panels", "Exact stimulus pixels (click a rig strip to select and edit that station)."));
+            section.Add(SessionHeading("Display Output & Strip Routing", "led-panels", "Exact stimulus pixels — click any rig strip or station row to inspect it."));
 
             var rigs = DesktopApparatusProfile.Rigs(system).ToList();
+            var palette = new[]
+            {
+                new Color(.16f, .45f, .43f),
+                new Color(.20f, .38f, .57f),
+                new Color(.46f, .35f, .19f),
+                new Color(.37f, .28f, .48f),
+                new Color(.47f, .26f, .28f),
+                new Color(.20f, .42f, .49f)
+            };
+
             foreach (int display in rigs.Select(r => ApparatusOutputDisplay(r)).Distinct().OrderBy(n => n))
             {
                 bool attached = display >= 0 && display < Display.displays.Length;
@@ -889,11 +925,22 @@ namespace ConfigurationUI
                     (attached ? "" : " · not connected") + (estimated ? " · preview extent" : ""),
                     "apparatus-map-label"));
 
+                var displaySplit = new VisualElement();
+                displaySplit.style.flexDirection = FlexDirection.Row;
+                displaySplit.style.flexWrap = Wrap.Wrap;
+                displaySplit.style.alignItems = Align.FlexStart;
+                displaySplit.style.width = Length.Percent(100);
+                displaySplit.style.marginBottom = 8;
+                section.Add(displaySplit);
+
                 var map = new VisualElement { name = "apparatus-display-map-" + display };
                 map.AddToClassList("apparatus-display-map");
-                section.Add(map);
                 float aspect = (float)width / height;
                 map.style.width = 210f * aspect;
+                map.style.marginRight = 20;
+                map.style.marginBottom = 6;
+                displaySplit.Add(map);
+
                 map.RegisterCallback<GeometryChangedEvent>(e =>
                 {
                     float drawnWidth = Mathf.Min(e.newRect.width, e.newRect.height * aspect);
@@ -913,9 +960,18 @@ namespace ConfigurationUI
                     }
                 });
 
-                var legends = new ScrollView { name = "apparatus-map-legends-" + display, horizontalScrollerVisibility = ScrollerVisibility.Hidden };
+                var legends = new VisualElement { name = "apparatus-map-legends-" + display };
                 legends.AddToClassList("apparatus-map-legends");
-                section.Add(legends);
+                legends.style.height = StyleKeyword.Auto;
+                legends.style.minHeight = 0;
+                legends.style.maxHeight = StyleKeyword.None;
+                legends.style.overflow = Overflow.Visible;
+                legends.style.flexGrow = 1;
+                legends.style.flexBasis = 320;
+                legends.style.minWidth = 240;
+                legends.style.marginTop = 0;
+                legends.Add(SessionLabel("MAPPED STATIONS", "apparatus-eyebrow"));
+                displaySplit.Add(legends);
 
                 var warnings = new List<string>();
                 foreach (var rig in rigs.Where(r => ApparatusOutputDisplay(r) == display))
@@ -928,6 +984,7 @@ namespace ConfigurationUI
                     int pw = Math.Max(1, DesktopApparatusProfile.Integer(rig["ledPanelWidth"], 128));
                     int ph = Math.Max(1, DesktopApparatusProfile.Integer(rig["ledPanelHeight"], 128));
                     bool desktop = DesktopApparatusProfile.Flag(rig["desktopPreview"]);
+                    Color rigColor = palette[rigIndex % palette.Length];
 
                     for (int slot = 0; slot < order.Length; slot++)
                     {
@@ -937,16 +994,7 @@ namespace ConfigurationUI
 
                         var cell = new Label(order[slot].ToString()) { name = "apparatus-pixel-" + id + "-" + slot };
                         cell.AddToClassList("apparatus-pixel-cell");
-                        var colors = new[]
-                        {
-                            new Color(.16f, .45f, .43f),
-                            new Color(.20f, .38f, .57f),
-                            new Color(.46f, .35f, .19f),
-                            new Color(.37f, .28f, .48f),
-                            new Color(.47f, .26f, .28f),
-                            new Color(.20f, .42f, .49f)
-                        };
-                        cell.style.backgroundColor = colors[rigIndex % colors.Length];
+                        cell.style.backgroundColor = rigColor;
                         if (isSelectedRig)
                         {
                             cell.style.borderTopColor = cell.style.borderBottomColor =
@@ -963,9 +1011,45 @@ namespace ConfigurationUI
                             warnings.Add($"{id} {order[slot]} exceeds Display {display + 1} bounds ({width} × {height} px).");
                     }
 
-                    legends.Add(SessionLabel(
-                        id + " · " + order + " · " + (desktop ? "full display" : pw + " × " + ph + " px / face · row " + rig["startRow"] + ", col " + rig["startCol"]),
-                        "apparatus-map-legend"));
+                    var legendRow = Row();
+                    legendRow.style.minHeight = 28;
+                    legendRow.style.paddingTop = legendRow.style.paddingBottom = 4;
+                    legendRow.style.paddingLeft = legendRow.style.paddingRight = 10;
+                    legendRow.style.marginBottom = 4;
+                    legendRow.style.borderTopLeftRadius = legendRow.style.borderTopRightRadius =
+                        legendRow.style.borderBottomLeftRadius = legendRow.style.borderBottomRightRadius = 6;
+                    legendRow.style.borderTopWidth = legendRow.style.borderBottomWidth =
+                        legendRow.style.borderLeftWidth = legendRow.style.borderRightWidth = 1;
+                    legendRow.style.backgroundColor = isSelectedRig ? new Color(0.08f, 0.19f, 0.22f, 0.9f) : new Color(0.06f, 0.09f, 0.13f, 0.8f);
+                    Color rowBorder = isSelectedRig ? new Color(0.18f, 0.83f, 0.75f, 0.9f) : new Color(0.16f, 0.22f, 0.29f, 0.8f);
+                    legendRow.style.borderTopColor = legendRow.style.borderBottomColor =
+                        legendRow.style.borderLeftColor = legendRow.style.borderRightColor = rowBorder;
+
+                    var swatch = new VisualElement { pickingMode = PickingMode.Ignore };
+                    swatch.style.width = 10;
+                    swatch.style.height = 10;
+                    swatch.style.borderTopLeftRadius = swatch.style.borderTopRightRadius =
+                        swatch.style.borderBottomLeftRadius = swatch.style.borderBottomRightRadius = 3;
+                    swatch.style.backgroundColor = rigColor;
+                    swatch.style.marginRight = 8;
+                    swatch.style.flexShrink = 0;
+                    legendRow.Add(swatch);
+
+                    string legendText = $"{id} · {order} · " +
+                        (desktop ? "full display" : $"{pw} × {ph} px / face · row {rig["startRow"] ?? 0}, col {rig["startCol"] ?? 0}");
+                    var legendLbl = SessionLabel(legendText, "apparatus-map-legend");
+                    legendLbl.style.height = StyleKeyword.Auto;
+                    legendLbl.style.minHeight = 0;
+                    legendLbl.style.maxHeight = StyleKeyword.None;
+                    legendLbl.style.overflow = Overflow.Visible;
+                    legendLbl.style.marginTop = 0;
+                    legendLbl.style.flexGrow = 1;
+                    legendLbl.style.color = isSelectedRig ? new Color(0.94f, 0.98f, 1f) : new Color(0.76f, 0.83f, 0.91f);
+                    legendRow.Add(legendLbl);
+
+                    int selectRigIdx = rigIndex;
+                    legendRow.RegisterCallback<ClickEvent>(_ => Guard(() => SelectApparatusRig(selectRigIdx)));
+                    legends.Add(legendRow);
                 }
 
                 var validationRow = Row();
@@ -975,6 +1059,9 @@ namespace ConfigurationUI
                         ? "✓ All panel rectangles fit cleanly inside this display."
                         : warnings[0] + (warnings.Count > 1 ? $" ({warnings.Count} bounds issues)" : ""),
                     "apparatus-map-validation");
+                validation.style.height = StyleKeyword.Auto;
+                validation.style.minHeight = 22;
+                validation.style.maxHeight = StyleKeyword.None;
                 validation.EnableInClassList("has-warning", warnings.Count > 0);
                 validation.tooltip = string.Join("\n", warnings);
                 validation.style.flexGrow = 1;
