@@ -1,42 +1,42 @@
-/* Rig Setup (Apparatus) Styles — Universal Refined Dark Design System v2 */
+/* Rig Setup (Apparatus) Styles — Universal Refined Dark Design System v3 */
 
 .apparatus-scroll { flex-grow: 1; min-height: 0; }
 .apparatus-copy { color: rgb(164, 180, 198); font-size: 12px; white-space: normal; margin: 4px 0 8px; }
-.apparatus-note { color: rgb(148, 163, 184); font-size: 12px; white-space: normal; margin: 6px 0; }
-.apparatus-eyebrow { color: rgb(94, 234, 212); font-size: 11px; -unity-font-style: bold; letter-spacing: 0.3px; margin: 0 0 4px; }
+.apparatus-note { color: rgb(156, 173, 193); font-size: 12px; white-space: normal; margin: 6px 0; }
+.apparatus-eyebrow { color: rgb(94, 234, 212); font-size: 11px; -unity-font-style: bold; letter-spacing: 0.7px; margin: 0 0 6px; }
 
 .apparatus-intro {
-    max-width: 960px; padding: 20px 22px;
-    background-color: rgb(21, 29, 39); border-width: 1px; border-color: rgb(36, 49, 64); border-radius: 10px;
+    width: 100%; padding: 20px 22px;
+    background-color: rgb(21, 29, 39); border-width: 1px; border-color: rgb(36, 49, 64); border-radius: 12px;
 }
 .apparatus-intro .session-section-heading { margin-top: 0; }
 .apparatus-type-choices { flex-wrap: wrap; margin: 12px 0; }
 .apparatus-type-choices > Button { margin-left: 0; margin-right: 10px; }
 
-/* 3-Mode Progressive Hardware Cards */
-.rig-mode-grid { flex-direction: row; flex-wrap: wrap; align-items: stretch; margin: 8px 0 14px; max-width: 1120px; }
+/* 3-Mode Progressive Hardware Cards — Full-Width Fluid 3-Column Row */
+.rig-mode-grid { flex-direction: row; flex-wrap: wrap; align-items: stretch; width: 100%; margin: 8px 0 16px; }
 Button.rig-mode-card {
-    flex-grow: 1; flex-basis: 260px; min-width: 220px; max-width: 360px; min-height: 92px; height: auto;
+    flex-grow: 1; flex-basis: 300px; min-width: 240px; max-width: none; min-height: 96px; height: auto;
     flex-direction: column; align-items: flex-start; justify-content: center;
-    padding: 12px 16px; margin: 0 12px 10px 0;
-    background-color: rgb(21, 29, 39); border-width: 1px; border-color: rgb(36, 49, 64); border-radius: 10px;
+    padding: 14px 18px; margin: 0 14px 12px 0;
+    background-color: rgb(21, 29, 39); border-width: 1px; border-color: rgb(36, 49, 64); border-radius: 12px;
 }
 Button.rig-mode-card:hover { background-color: rgb(26, 36, 48); border-color: rgb(62, 90, 114); }
 Button.rig-mode-card.is-selected {
-    background-color: rgb(18, 36, 42); border-color: rgb(45, 212, 191); border-width: 2px; padding: 11px 15px;
+    background-color: rgb(18, 36, 42); border-color: rgb(45, 212, 191); border-width: 2px; padding: 13px 17px;
 }
-.rig-mode-title { font-size: 14px; -unity-font-style: bold; color: rgb(241, 245, 249); margin-bottom: 4px; }
-.rig-mode-sub { font-size: 12px; color: rgb(148, 163, 184); white-space: normal; -unity-text-align: upper-left; }
+.rig-mode-title { font-size: 15px; -unity-font-style: bold; letter-spacing: -0.15px; color: rgb(241, 245, 249); margin-bottom: 4px; }
+.rig-mode-sub { font-size: 12px; color: rgb(156, 173, 193); white-space: normal; -unity-text-align: upper-left; }
 
-.rig-two-col { flex-direction: row; flex-wrap: wrap; align-items: flex-start; max-width: 1120px; }
-.rig-col { flex-grow: 1; flex-basis: 420px; min-width: 300px; margin-right: 16px; }
+.rig-two-col { flex-direction: row; flex-wrap: wrap; align-items: flex-start; width: 100%; max-width: none; }
+.rig-col { flex-grow: 1; flex-basis: 440px; min-width: 320px; margin-right: 18px; }
 
 .apparatus-overview-controls {
-    max-width: 1120px; flex-wrap: wrap; align-items: flex-start;
-    padding: 14px 18px; margin: 8px 0 10px;
-    background-color: rgb(21, 29, 39); border-width: 1px; border-color: rgb(36, 49, 64); border-radius: 10px;
+    width: 100%; flex-wrap: wrap; align-items: flex-start;
+    padding: 16px 20px; margin: 8px 0 12px;
+    background-color: rgb(21, 29, 39); border-width: 1px; border-color: rgb(36, 49, 64); border-radius: 12px;
 }
-.apparatus-output-choices { flex-grow: 1; min-width: 280px; max-width: 440px; margin: 4px 0 6px; }
+.apparatus-output-choices { flex-grow: 1; min-width: 280px; max-width: 480px; margin: 4px 0 6px; }
 .apparatus-output-choices > .apparatus-copy { margin: 0 0 6px; -unity-font-style: bold; }
 .apparatus-output-buttons { flex-wrap: wrap; }
 .apparatus-output-choice {
@@ -52,36 +52,36 @@ Button.rig-mode-card.is-selected {
 .apparatus-output-choice.is-on > Label { color: rgb(240, 253, 250); -unity-font-style: bold; }
 .apparatus-output-choice.is-on > .studio-icon { color: rgb(94, 234, 212); }
 
-.apparatus-input { flex-grow: 1; flex-basis: 0; min-width: 140px; max-width: 280px; margin: 4px 12px 6px 0; flex-direction: column; align-items: stretch; }
+.apparatus-input { flex-grow: 1; flex-basis: 0; min-width: 140px; max-width: 300px; margin: 4px 12px 6px 0; flex-direction: column; align-items: stretch; }
 .workbench .apparatus-input.unity-integer-field { flex-grow: 0; flex-basis: auto; width: 136px; min-width: 104px; max-width: 100%; align-self: flex-start; }
 .apparatus-input.unity-integer-field > .unity-base-field__input { -unity-text-align: middle-right; }
 .apparatus-input > .unity-base-field__label { min-width: 0; margin-bottom: 4px; font-size: 12px; color: rgb(168, 185, 204); white-space: normal; }
 .apparatus-input > .unity-base-field__input { height: 30px; min-height: 30px; max-height: 30px; flex-grow: 0; flex-shrink: 0; }
-.apparatus-overview-controls > .unity-popup-field { flex-grow: 1; flex-basis: 0; min-width: 180px; max-width: 300px; flex-direction: column; margin: 4px 0 6px; }
+.apparatus-overview-controls > .unity-popup-field { flex-grow: 1; flex-basis: 0; min-width: 180px; max-width: 320px; flex-direction: column; margin: 4px 0 6px; }
 .apparatus-overview-controls > .unity-popup-field > .unity-base-field__label { min-width: 0; margin-bottom: 4px; font-size: 12px; color: rgb(168, 185, 204); }
 
-.apparatus-native-option { align-items: center; max-width: 1120px; margin: 2px 0 12px; padding: 8px 16px; background-color: rgb(21, 29, 39); border-width: 1px; border-color: rgb(36, 49, 64); border-radius: 8px; }
+.apparatus-native-option { align-items: center; width: 100%; margin: 2px 0 12px; padding: 10px 18px; background-color: rgb(21, 29, 39); border-width: 1px; border-color: rgb(36, 49, 64); border-radius: 10px; }
 .apparatus-native-option .apparatus-copy { margin-bottom: 0; margin-left: 10px; }
 #apparatus-layout-details,
-#apparatus-operator-options { max-width: 1120px; }
+#apparatus-operator-options { max-width: none; width: 100%; }
 
 .apparatus-map-section {
-    max-width: 760px; padding: 16px 18px;
+    width: 100%; max-width: none; padding: 18px 22px;
     border-width: 1px; border-color: rgb(36, 49, 64); background-color: rgb(21, 29, 39);
-    border-radius: 10px; margin-bottom: 14px;
+    border-radius: 12px; margin-bottom: 16px;
 }
 .apparatus-map-section .session-section-heading { margin-top: 0; margin-bottom: 8px; }
 .apparatus-map-label { color: rgb(168, 185, 204); font-size: 12px; margin: 8px 0 6px; }
-.apparatus-display-map { height: 200px; min-height: 0; max-width: 100%; padding: 0; border-width: 1px; border-color: rgb(36, 49, 64); border-radius: 7px; flex-shrink: 0; position: relative; background-color: rgb(11, 15, 20); overflow: hidden; }
+.apparatus-display-map { height: 200px; min-height: 0; max-width: 100%; padding: 0; border-width: 1px; border-color: rgb(36, 49, 64); border-radius: 8px; flex-shrink: 0; position: relative; background-color: rgb(11, 15, 20); overflow: hidden; }
 .apparatus-pixel-cell { position: absolute; background-color: rgb(34, 86, 88); border-width: 1px; border-color: rgb(64, 142, 138); color: rgb(240, 250, 250); font-size: 11px; -unity-text-align: middle-center; overflow: hidden; }
-.apparatus-map-legends { height: 66px; min-height: 66px; max-height: 66px; flex-shrink: 0; margin: 4px 0 0; }
-.apparatus-map-legend { height: 30px; min-height: 30px; max-height: 30px; overflow: hidden; text-overflow: ellipsis; color: rgb(148, 163, 184); font-size: 11px; white-space: normal; margin-top: 4px; }
-.apparatus-map-validation { height: 34px; min-height: 34px; max-height: 34px; overflow: hidden; white-space: normal; font-size: 11px; color: rgb(153, 246, 228); }
+.apparatus-map-legends { height: auto; min-height: 28px; max-height: 180px; flex-shrink: 0; margin: 8px 0 4px; }
+.apparatus-map-legend { height: auto; min-height: 22px; padding: 2px 0; color: rgb(164, 180, 198); font-size: 12px; white-space: normal; margin-top: 2px; }
+.apparatus-map-validation { height: auto; min-height: 24px; padding: 4px 0; white-space: normal; font-size: 12px; color: rgb(153, 246, 228); }
 .apparatus-map-validation.has-warning { color: rgb(252, 211, 130); }
 
 .apparatus-rig {
-    max-width: 1120px; border-width: 1px; border-color: rgb(36, 49, 64); border-radius: 10px;
-    background-color: rgb(21, 29, 39); margin: 0 0 10px; padding: 12px 16px;
+    width: 100%; max-width: none; border-width: 1px; border-color: rgb(36, 49, 64); border-radius: 12px;
+    background-color: rgb(21, 29, 39); margin: 0 0 12px; padding: 14px 18px;
 }
 .apparatus-rig > .unity-foldout__toggle { font-size: 13px; color: rgb(241, 245, 249); padding: 6px 0; -unity-font-style: bold; min-height: 32px; margin: 2px 0; }
 .apparatus-rig > .unity-foldout__content { margin-left: 0; padding-top: 8px; }
@@ -94,18 +94,18 @@ Button.rig-mode-card.is-selected {
 .apparatus-order-row > .apparatus-input { flex-grow: 0; flex-basis: 126px; min-width: 0; max-width: 126px; }
 .apparatus-order-row Button { margin-bottom: 7px; }
 
-.apparatus-face-previews { flex-wrap: wrap; align-items: flex-start; margin: 6px 0 12px; min-height: 220px; }
+.apparatus-face-previews { flex-wrap: wrap; align-items: flex-start; margin: 8px 0 12px; min-height: 220px; }
 .apparatus-face-net { margin-right: 24px; flex-shrink: 0; }
 .apparatus-net-row { min-height: 0; }
 .apparatus-net-blank, Button.apparatus-face { width: 62px; min-width: 62px; height: 62px; flex-shrink: 0; margin: 2px; }
-Button.apparatus-face { flex-direction: column; padding: 4px; background-color: rgb(16, 22, 30); border-color: rgb(44, 62, 80); border-radius: 6px; }
+Button.apparatus-face { flex-direction: column; padding: 4px; background-color: rgb(16, 22, 30); border-color: rgb(44, 62, 80); border-radius: 7px; }
 Button.apparatus-face > Label { flex-grow: 0; font-size: 17px; color: rgb(168, 185, 204); }
 Button.apparatus-face.is-enabled { background-color: rgba(13, 148, 136, 0.18); border-color: rgb(45, 212, 191); }
 Button.apparatus-face.is-enabled > Label { color: rgb(153, 246, 228); -unity-font-style: bold; }
 Button.apparatus-face > .apparatus-face-name { font-size: 11px; color: rgb(168, 185, 204); }
-Button.apparatus-face > .apparatus-face-slot { font-size: 9px; color: rgb(148, 163, 184); }
+Button.apparatus-face > .apparatus-face-slot { font-size: 9px; color: rgb(156, 173, 193); }
 
-.apparatus-strip-preview { flex-grow: 1; min-width: 310px; max-width: 400px; margin-top: 4px; }
+.apparatus-strip-preview { flex-grow: 1; min-width: 310px; max-width: none; margin-top: 4px; }
 .apparatus-strip-tiles { min-height: 64px; flex-wrap: nowrap; }
 .apparatus-strip-tile {
     width: 48px; height: 48px; flex-shrink: 0; align-items: center; justify-content: center;
@@ -113,22 +113,22 @@ Button.apparatus-face > .apparatus-face-slot { font-size: 9px; color: rgb(148, 1
     background-color: rgb(16, 28, 32);
 }
 .apparatus-strip-tile > Label { font-size: 16px; color: rgb(153, 246, 228); }
-.apparatus-strip-tile > .apparatus-face-slot { font-size: 9px; color: rgb(148, 163, 184); }
+.apparatus-strip-tile > .apparatus-face-slot { font-size: 9px; color: rgb(156, 173, 193); }
 .apparatus-strip-tile.inactive-tile { background-color: rgb(14, 20, 26); border-color: rgb(32, 46, 58); }
-.apparatus-strip-tile.inactive-tile > Label { color: rgb(142, 160, 180); }
+.apparatus-strip-tile.inactive-tile > Label { color: rgb(144, 162, 182); }
 
 .apparatus-note.inactive-note { display: none; }
 
-.apparatus-advanced { margin: 10px 0; max-width: 1120px; padding: 8px 14px; background-color: rgb(16, 22, 30); border-width: 1px; border-color: rgb(36, 49, 64); border-radius: 8px; }
-.apparatus-advanced > .unity-foldout__toggle { align-self: flex-start; color: rgb(203, 213, 225); font-size: 12px; -unity-font-style: bold; }
+.apparatus-advanced { margin: 10px 0; width: 100%; padding: 8px 16px; background-color: rgb(16, 22, 30); border-width: 1px; border-color: rgb(36, 49, 64); border-radius: 10px; }
+.apparatus-advanced > .unity-foldout__toggle { align-self: flex-start; color: rgb(214, 224, 236); font-size: 12px; -unity-font-style: bold; }
 .apparatus-validation { white-space: normal; color: rgb(252, 211, 130); font-size: 12px; margin: 6px 0 10px; }
 #apparatus-complete { align-self: flex-start; min-width: 200px; margin-left: 0; margin-top: 10px; }
 
-.demo-worlds { max-width: 830px; margin-bottom: 12px; }
+.demo-worlds { width: 100%; margin-bottom: 12px; }
 .demo-worlds .world-previews { flex-grow: 1; }
-.demo-configure { max-width: 960px; padding: 12px 16px; background-color: rgb(21, 29, 39); border-width: 1px; border-color: rgb(36, 49, 64); border-radius: 8px; margin-bottom: 16px; }
+.demo-configure { width: 100%; padding: 12px 18px; background-color: rgb(21, 29, 39); border-width: 1px; border-color: rgb(36, 49, 64); border-radius: 10px; margin-bottom: 16px; }
 .demo-configure .apparatus-copy { margin-bottom: 0; }
-#demo-options { max-width: 960px; margin-top: 12px; }
+#demo-options { width: 100%; margin-top: 12px; }
 #demo-options > .unity-foldout__toggle { min-height: 32px; padding: 4px 0; font-size: 13px; }
 #demo-options > .unity-foldout__content { margin-left: 0; padding-top: 10px; }
 
@@ -138,10 +138,11 @@ Button.apparatus-face > .apparatus-face-slot { font-size: 9px; color: rgb(148, 1
 .compact .apparatus-grid > .apparatus-input { min-width: 135px; }
 .compact .apparatus-face-previews { flex-direction: column; }
 .compact .apparatus-strip-preview { margin-top: 16px; }
+.narrow-layout .rig-col { margin-right: 0; flex-basis: 100%; min-width: 0; }
 
 .monitor-face-card {
-    margin-top: 8px; margin-bottom: 8px; padding: 12px 16px;
-    border-width: 1px; border-color: rgb(38, 52, 68); border-radius: 8px; background-color: rgb(16, 22, 30);
+    margin-top: 8px; margin-bottom: 8px; padding: 14px 18px;
+    border-width: 1px; border-color: rgb(38, 52, 68); border-radius: 10px; background-color: rgb(16, 22, 30);
 }
 .monitor-plan { height: 210px; min-height: 210px; max-height: 210px; margin: 8px 0; background-color: rgb(11, 15, 20); border-width: 1px; border-color: rgb(36, 49, 64); border-radius: 8px; }
 .monitor-plan-label { position: absolute; width: 24%; height: 40px; font-size: 12px; -unity-text-align: middle-center; white-space: normal; color: rgb(241, 245, 249); background-color: rgb(26, 36, 48); border-width: 1px; border-color: rgb(48, 66, 86); border-radius: 6px; }
