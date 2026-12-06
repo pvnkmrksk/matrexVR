@@ -68,7 +68,7 @@ namespace ConfigurationUI
                 new JObject { ["x"] = new JRaw("2"), ["y"] = new JRaw("20"), ["z"] = new JRaw("2") },
                 new JObject { ["radius"] = new JRaw("20"), ["angle"] = new JRaw("0"), ["height"] = new JRaw("0"), ["x"] = JValue.CreateNull(), ["y"] = JValue.CreateNull(), ["z"] = JValue.CreateNull() }),
                 "quiet");
-            addBar.tooltip = "Add a vertical bar / cylinder target ahead of the animal (0° North).";
+            addBar.tooltip = "Add a vertical bar target ahead of the animal (0° North).";
             headerActions.Add(addBar);
 
             var addDot = StudioButton("Sphere", "plus", () => AppendObjectPreset(
@@ -81,14 +81,14 @@ namespace ConfigurationUI
 
             var add = StudioButton("Add Object", "plus", () => AppendObjectPreset("Cube"), "primary");
             add.name = "add-scene-object";
-            add.tooltip = "Append a configurable 3D object or custom .glb model to objects[].";
+            add.tooltip = "Append a 3D shape, scene prefab, or custom .glb model.";
             headerActions.Add(add);
 
             var objects = payload["objects"] as JArray ?? new JArray();
             var card = PersistentSchemaCard(
                 target,
                 "scene-objects",
-                "Scene Objects & 3D Models",
+                "Scene Objects",
                 "objects[]",
                 defaultExpanded: objects.Count > 0 || selected.SchemaId == "choice",
                 icon: "object",
@@ -99,12 +99,12 @@ namespace ConfigurationUI
             BindViewState(card.Root, () =>
             {
                 int count = (ConfigDocument.At(selected.Root, collectionPath) as JArray)?.Count ?? 0;
-                card.SetSummary(count == 0 ? "0 objects (environment only)" : $"{count} {(count == 1 ? "object" : "objects")}");
+                card.SetSummary(count == 0 ? "0 objects" : $"{count} {(count == 1 ? "object" : "objects")}");
             });
 
             if (objects.Count == 0)
             {
-                var empty = new Label("No discrete objects in this phase. Choose + Bar, + Sphere, or + Add Object to place built-in shapes, scene prefabs, or custom .glb models.");
+                var empty = new Label("No discrete objects in this phase. Choose Bar, Sphere, or Add Object to place built-in shapes or custom .glb models.");
                 empty.AddToClassList("quiet-hint");
                 card.Body.Add(empty);
                 return;
@@ -172,7 +172,7 @@ namespace ConfigurationUI
                         ? Path.GetFileNameWithoutExtension((string)curObj["modelPath"]) + " (.glb)"
                         : ((string)curObj["type"] ?? "Object");
                     itemHandle.TitleLabel.text = srcName + (en ? "" : " · Off");
-                    itemHandle.SummaryLabel.text = $"θ = {ca:+0.#;-0.#;0}° · r = {cr:0.##} · h = {cy:0.##} · w ≈ {cw:0.##}";
+                    itemHandle.SummaryLabel.text = $"θ {ca:+0.#;-0.#;0}° · r {cr:0.##} · h {cy:0.##} · w ≈ {cw:0.##}";
                 }
                 BindViewState(itemHandle.Root, RefreshObjectHeader);
                 BindViewState(itemHandle.Body, () =>
@@ -189,13 +189,13 @@ namespace ConfigurationUI
                 buildingObjectCard = true;
                 try
                 {
-                    // 1. Unified Object Source Switcher [Built-in Shape | Custom 3D Model (.glb)]
+                    // 1. Unified Object Source Switcher [Built-in Shape | Custom 3D (.glb)]
                     string sourceStateKey = selected.Path + "|src|" + string.Join("/", objectPath);
                     bool hasGlbPath = !string.IsNullOrWhiteSpace((string)owner["modelPath"]);
                     bool useGlbTab = hasGlbPath || customGlbSourceSelections.Contains(sourceStateKey);
 
                     var sourceSeg = WorkbenchComponents.SegmentedControl(
-                        new[] { "Built-in Shape / Prefab", "Custom 3D Model (.glb)" },
+                        new[] { "Built-in Shape", "Custom 3D (.glb)" },
                         useGlbTab ? 1 : 0,
                         choice =>
                         {
@@ -219,11 +219,11 @@ namespace ConfigurationUI
                             }
                         },
                         $"object-source-{item}");
-                    formCol.Add(WorkbenchComponents.FormRow(
+                    formCol.Add(AllowControlWrap(WorkbenchComponents.FormRow(
                         "Object source",
                         sourceSeg,
-                        "Choose a registered scene shape/prefab or import a custom .glb 3D model.",
-                        objectPath));
+                        null,
+                        objectPath)));
 
                     if (!useGlbTab)
                     {
@@ -236,12 +236,12 @@ namespace ConfigurationUI
                             BindDelayedText(tf, entered => StudioEdit(selected, r => AssignAt(r, typeParts, new JValue(entered)), false));
                             typeCtrl = tf;
                         }
-                        formCol.Add(WorkbenchComponents.FormRow(
-                            "Built-in shape / prefab",
+                        formCol.Add(AllowControlWrap(WorkbenchComponents.FormRow(
+                            "Built-in shape",
                             typeCtrl,
-                            "Registered geometry or scene prefab name.",
+                            null,
                             typeParts,
-                            typeSchema));
+                            typeSchema)));
                     }
                     else
                     {
@@ -249,16 +249,16 @@ namespace ConfigurationUI
                         var modelSchema = ConfigSchema.Child(itemSchema, "modelPath");
                         if (TryChoiceCatalogControl(modelParts, owner["modelPath"], v => StudioEdit(selected, r => AssignAt(r, modelParts, v), false), out var glbCtrl))
                         {
-                            formCol.Add(WorkbenchComponents.FormRow(
-                                "Custom .glb file",
+                            formCol.Add(AllowControlWrap(WorkbenchComponents.FormRow(
+                                "Custom .glb model",
                                 glbCtrl,
-                                "Relative to Config/StreamingAssets or imported from Blender (archived with run).",
+                                null,
                                 modelParts,
-                                modelSchema));
+                                modelSchema)));
                         }
                     }
 
-                    // 2. Unified Position Row [Polar (r, θ°, h) | XYZ] (zero duplicate modal button!)
+                    // 2. Unified Position Row [Polar (r, θ°, h) | XYZ]
                     BuildObjectPositionRow(formCol, owner, itemSchema, objectPath);
 
                     // 3. Unified Sizing Mode Row [Scale (X, Y, Z) | Physical (m) | Visual Angle (°)]
@@ -297,7 +297,7 @@ namespace ConfigurationUI
                 {
                     style = { unityFontStyleAndWeight = FontStyle.Bold }
                 });
-                var sub = new Label("First 2 objects are shown above. All scenery items remain 100% intact in JSON.");
+                var sub = new Label("First 2 objects shown above; all items remain intact in JSON.");
                 sub.AddToClassList("quiet-hint");
                 info.Add(sub);
                 summaryCard.Add(info);
@@ -320,16 +320,17 @@ namespace ConfigurationUI
 
             var holder = Row();
             holder.style.flexWrap = Wrap.Wrap;
+            holder.style.justifyContent = Justify.FlexEnd;
             var modeSlot = Row();
             holder.Add(modeSlot);
             BuildDualPositionControls(holder, modeSlot, selected, posParts, posSchema, shownPos);
 
-            container.Add(WorkbenchComponents.FormRow(
+            container.Add(AllowControlWrap(WorkbenchComponents.FormRow(
                 "Arena position",
                 holder,
-                "Polar (r = distance, θ° = clockwise from +Z North, h = height) or Cartesian XYZ.",
+                "0° = +Z North, +clockwise",
                 posParts,
-                posSchema));
+                posSchema)));
         }
 
         private void BuildObjectSizingRows(VisualElement container, JObject owner, JObject itemSchema, string[] objectPath, int slot)
@@ -344,7 +345,7 @@ namespace ConfigurationUI
             if (supportsMeters || supportsAngle)
             {
                 var sizeSeg = WorkbenchComponents.SegmentedControl(
-                    new[] { "Scale (X, Y, Z)", "Physical Size (m)", "Visual Angle (°)" },
+                    new[] { "Scale (X, Y, Z)", "Physical (m)", "Visual Angle (°)" },
                     sizeMode,
                     next => StudioEdit(selected, r =>
                     {
@@ -371,11 +372,11 @@ namespace ConfigurationUI
                         }
                     }, true),
                     $"object-sizing-mode-{slot}");
-                container.Add(WorkbenchComponents.FormRow(
+                container.Add(AllowControlWrap(WorkbenchComponents.FormRow(
                     "Sizing mode",
                     sizeSeg,
-                    "Scale local axes directly, normalize bounding-box metres, or subtend a target visual angle.",
-                    objectPath));
+                    null,
+                    objectPath)));
             }
 
             if (sizeMode == 1)
@@ -383,10 +384,10 @@ namespace ConfigurationUI
                 string[] mParts = objectPath.Concat(new[] { "targetSizeMeters" }).ToArray();
                 var mSchema = ConfigSchema.Child(itemSchema, "targetSizeMeters");
                 container.Add(WorkbenchComponents.FormRow(
-                    "Target physical size",
+                    "Physical size",
                     NumericInput(owner["targetSizeMeters"] ?? new JRaw("1"), mSchema, "targetSizeMeters", "m",
                         v => StudioEdit(selected, r => AssignAt(r, mParts, v), false)),
-                    "Uniformly scales largest bounding-box dimension to this size in metres.",
+                    "Largest bounding-box dimension",
                     mParts,
                     mSchema));
             }
@@ -395,10 +396,10 @@ namespace ConfigurationUI
                 string[] aParts = objectPath.Concat(new[] { "visualAngleDegrees" }).ToArray();
                 var aSchema = ConfigSchema.Child(itemSchema, "visualAngleDegrees");
                 container.Add(WorkbenchComponents.FormRow(
-                    "Subtended visual angle",
+                    "Visual angle",
                     NumericInput(owner["visualAngleDegrees"] ?? new JRaw("10"), aSchema, "visualAngleDegrees", "°",
                         v => StudioEdit(selected, r => AssignAt(r, aParts, v), false)),
-                    "Apparent angular width from the arena origin.",
+                    "Subtended width from origin",
                     aParts,
                     aSchema));
             }
@@ -422,13 +423,13 @@ namespace ConfigurationUI
                         }
                         curS[axes[idx]] = val;
                     }, false),
-                    68f);
-                container.Add(WorkbenchComponents.FormRow(
-                    "Object scale",
+                    64f);
+                container.Add(AllowControlWrap(WorkbenchComponents.FormRow(
+                    "Scale",
                     vec,
-                    "Dimensions / scale factors along X (width), Y (height), and Z (depth).",
+                    null,
                     sParts,
-                    sSchema));
+                    sSchema)));
             }
         }
 
@@ -464,8 +465,8 @@ namespace ConfigurationUI
                         if (curR["z"] == null || curR["z"].Type == JTokenType.Null) curR["z"] = new JRaw("0");
                         curR[axes[idx]] = val;
                     }, false),
-                    66f);
-                disc.Add(WorkbenchComponents.FormRow("Orientation (Euler °)", rotVec, null, rParts, rSchema));
+                    62f);
+                disc.Add(AllowControlWrap(WorkbenchComponents.FormRow("Orientation (°)", rotVec, null, rParts, rSchema)));
             }
             else if (itemSchema["properties"]?["mu"] != null || owner["mu"] != null)
             {
@@ -480,7 +481,6 @@ namespace ConfigurationUI
                         ConfigSchema.Child(itemSchema, flagKey), owner, itemSchema));
             }
 
-            // Animation clip with clean "Default clip" placeholder
             if (itemSchema["properties"]?["animationClip"] != null || owner["animationClip"] != null)
             {
                 string[] clipParts = objectPath.Concat(new[] { "animationClip" }).ToArray();
@@ -504,7 +504,7 @@ namespace ConfigurationUI
                 disc.Add(WorkbenchComponents.FormRow(
                     "Animation clip",
                     clipCtrl,
-                    "Leave empty to play the model's first embedded clip.",
+                    null,
                     clipParts,
                     clipSchema));
             }
@@ -517,12 +517,11 @@ namespace ConfigurationUI
                     "Animation speed",
                     NumericInput(ConfigSchema.EffectiveValue(owner["animationSpeed"], spdSchema) ?? new JRaw("1"), spdSchema, "animationSpeed", "×",
                         v => StudioEdit(selected, r => AssignAt(r, spdParts, v), false)),
-                    "Playback rate multiplier (1× = authored speed, 0× = static pose).",
+                    null,
                     spdParts,
                     spdSchema));
             }
 
-            // Any extra/legacy object keys (e.g. material, numberOfInstances, speed for locust bands)
             var handled = new HashSet<string>
             {
                 "enabled", "type", "modelPath", "appearance", "position", "polar",
@@ -543,7 +542,7 @@ namespace ConfigurationUI
         private void BuildPopulationAppearance(VisualElement target, JObject payload, JObject schema, string[] prefix)
         {
             bool mirror = (selected.SchemaId == "kannadi" && !string.Equals((string)payload["populationMode"], "Swarm", StringComparison.OrdinalIgnoreCase))
-                || (selected.SchemaId=="swarm"&&string.Equals((string)payload["populationMode"],"Mirror",StringComparison.OrdinalIgnoreCase));
+                || (selected.SchemaId == "swarm" && string.Equals((string)payload["populationMode"], "Mirror", StringComparison.OrdinalIgnoreCase));
             if (!mirror && payload["swarm"] is JObject nested)
             {
                 payload = nested;
@@ -557,7 +556,7 @@ namespace ConfigurationUI
             var card = PersistentSchemaCard(
                 target,
                 mirror ? "mirror-visuals" : "swarm-visuals",
-                mirror ? "Tracked Animal Visuals" : "Agent Visuals & 3D Model",
+                mirror ? "Tracked Animal Visuals" : "Agent Visuals",
                 mirror ? "kannadiTilePrefab · kannadiModelPath" : "agentVisual · modelPath",
                 defaultExpanded: true,
                 icon: "object",
@@ -583,7 +582,7 @@ namespace ConfigurationUI
                 {
                     bool useGlb = hasCustomGlb || customGlbSourceSelections.Contains(stateKey);
                     var seg = WorkbenchComponents.SegmentedControl(
-                        new[] { "Built-in Animal Model", "Custom 3D Model (.glb)" },
+                        new[] { "Built-in Animal", "Custom 3D (.glb)" },
                         useGlb ? 1 : 0,
                         idx =>
                         {
@@ -601,18 +600,18 @@ namespace ConfigurationUI
                             }
                         },
                         "mirror-visual-source");
-                    controls.Add(WorkbenchComponents.FormRow("Model source", seg, "Choose a bundled animal prefab or an imported .glb model.", prefix));
+                    controls.Add(AllowControlWrap(WorkbenchComponents.FormRow("Model source", seg, null, prefix)));
 
                     if (!useGlb)
                     {
                         string[] bParts = prefix.Concat(new[] { builtin }).ToArray();
-                        controls.Add(BuildCleanSchemaPropertyRow(selected, bParts, ConfigSchema.Child(schema, builtin), payload, schema, labelOverride: "Built-in animal prefab"));
+                        controls.Add(AllowControlWrap(BuildCleanSchemaPropertyRow(selected, bParts, ConfigSchema.Child(schema, builtin), payload, schema, labelOverride: "Built-in animal")));
                     }
                     else
                     {
                         string[] fParts = prefix.Concat(new[] { file }).ToArray();
                         if (TryChoiceCatalogControl(fParts, payload[file], v => StudioEdit(selected, r => AssignAt(r, fParts, v), false), out var glbCtrl))
-                            controls.Add(WorkbenchComponents.FormRow("Custom .glb model", glbCtrl, "Archived with the recording.", fParts, ConfigSchema.Child(schema, file)));
+                            controls.Add(AllowControlWrap(WorkbenchComponents.FormRow("Custom .glb model", glbCtrl, null, fParts, ConfigSchema.Child(schema, file))));
                     }
 
                     if (schema["properties"]?["modelAppearance"] != null)
@@ -620,7 +619,6 @@ namespace ConfigurationUI
                 }
                 else
                 {
-                    // Swarm visual mode: [Built-in Prefab | Procedural Bogong | Custom .glb]
                     bool useGlb = !isBogong && (hasCustomGlb || customGlbSourceSelections.Contains(stateKey));
                     int modeIdx = isBogong ? 1 : useGlb ? 2 : 0;
                     var seg = WorkbenchComponents.SegmentedControl(
@@ -650,9 +648,8 @@ namespace ConfigurationUI
                             }
                         },
                         "swarm-visual-source");
-                    controls.Add(WorkbenchComponents.FormRow("Agent visual mode", seg,
-                        "Built-in locust/scene mesh, GPU-flapping Bogong moth/dot, or custom .glb asset.",
-                        prefix.Concat(new[] { "agentVisual" }).ToArray(), ConfigSchema.Child(schema, "agentVisual")));
+                    controls.Add(AllowControlWrap(WorkbenchComponents.FormRow("Agent visual", seg, null,
+                        prefix.Concat(new[] { "agentVisual" }).ToArray(), ConfigSchema.Child(schema, "agentVisual"))));
 
                     if (modeIdx == 1 && schema["properties"]?["bogongVisual"] != null)
                     {
@@ -662,7 +659,7 @@ namespace ConfigurationUI
                     {
                         string[] fParts = prefix.Concat(new[] { file }).ToArray();
                         if (TryChoiceCatalogControl(fParts, payload[file], v => StudioEdit(selected, r => AssignAt(r, fParts, v), false), out var glbCtrl))
-                            controls.Add(WorkbenchComponents.FormRow("Custom .glb model", glbCtrl, "Archived with the recording.", fParts, ConfigSchema.Child(schema, file)));
+                            controls.Add(AllowControlWrap(WorkbenchComponents.FormRow("Custom .glb model", glbCtrl, null, fParts, ConfigSchema.Child(schema, file))));
                         if (schema["properties"]?["modelAppearance"] != null)
                             BuildSurfaceControls(controls, ConfigSchema.Child(schema, "modelAppearance"), prefix.Concat(new[] { "modelAppearance" }).ToArray());
                     }
@@ -686,7 +683,7 @@ namespace ConfigurationUI
                 var cur = ConfigDocument.At(selected.Root, prefix) as JObject ?? payload;
                 string glb = (string)cur[file];
                 if (!mirror && string.Equals((string)cur["agentVisual"], "Bogong", StringComparison.OrdinalIgnoreCase))
-                    card.SetSummary("Procedural Bogong (" + ((string)cur["bogongVisual"]?["shape"] ?? "Moth") + ")");
+                    card.SetSummary("Bogong (" + ((string)cur["bogongVisual"]?["shape"] ?? "Moth") + ")");
                 else if (!string.IsNullOrWhiteSpace(glb))
                     card.SetSummary(Path.GetFileName(glb));
                 else
@@ -705,8 +702,8 @@ namespace ConfigurationUI
                 isMoth ? 0 : 1,
                 idx => StudioEdit(selected, r => AssignAt(r, bogongPath.Concat(new[] { "shape" }).ToArray(), new JValue(idx == 0 ? "Moth" : "Dot")), true),
                 "bogong-shape-segment");
-            container.Add(WorkbenchComponents.FormRow("Bogong shape", shapeSeg, "GPU-flapping moth silhouette or circular dot patch.",
-                bogongPath.Concat(new[] { "shape" }).ToArray(), ConfigSchema.Child(bogongSchema, "shape")));
+            container.Add(AllowControlWrap(WorkbenchComponents.FormRow("Bogong shape", shapeSeg, null,
+                bogongPath.Concat(new[] { "shape" }).ToArray(), ConfigSchema.Child(bogongSchema, "shape"))));
 
             string[] primaryKeys = isMoth
                 ? new[] { "sizeMode", "color", "bodyLengthMetres", "bodyDiameterMetres", "wingSpanMetres", "flapFrequencyHz", "wingOpacity", "angularSizeDegrees" }
@@ -766,13 +763,13 @@ namespace ConfigurationUI
             colorControls.Add(color);
 
             target.Add(WorkbenchComponents.FormRow(
-                "Surface color override",
+                "Surface color",
                 colorControls,
-                "Tint or replace the model's albedo color.",
+                null,
                 appearancePath,
                 schema));
 
-            var detail = WorkbenchComponents.AdvancedDisclosure("Surface metallic, smoothness & base texture", false,
+            var detail = WorkbenchComponents.AdvancedDisclosure("Metallic, smoothness & base texture", false,
                 name: "surface-details-" + string.Join("-", appearancePath));
             var detailRows = new VisualElement();
             string[] surfKeys = { "keepTexture", "metallic", "smoothness" };
@@ -792,7 +789,7 @@ namespace ConfigurationUI
             var row = Row("texture-variant-picker");
             var available = new List<string>();
             string Caption(string value) => string.IsNullOrEmpty(value)
-                ? "Original model texture"
+                ? "Original texture"
                 : available.Contains(value, StringComparer.OrdinalIgnoreCase) ? value : value + " · unavailable";
 
             var picker = new DropdownField("", new List<string> { "" }, 0)
@@ -832,11 +829,11 @@ namespace ConfigurationUI
                 picker.SetEnabled(values.Count > 1);
             });
 
-            target.Add(WorkbenchComponents.FormRow(
+            target.Add(AllowControlWrap(WorkbenchComponents.FormRow(
                 "Texture variant",
                 row,
-                "Swap named UV albedo textures on this model.",
-                appearancePath.Concat(new[] { "selectedTextureVariant" }).ToArray()));
+                null,
+                appearancePath.Concat(new[] { "selectedTextureVariant" }).ToArray())));
         }
 
         private void ShowTextureVariants(ConfigDocument document, string[] appearancePath)
@@ -848,7 +845,7 @@ namespace ConfigurationUI
             var selectedEntry = string.IsNullOrEmpty(selectedName) ? null : variants.OfType<JObject>().FirstOrDefault(entry =>
                 entry["name"]?.Type == JTokenType.String && string.Equals((string)entry["name"], selectedName, StringComparison.OrdinalIgnoreCase));
             string originalEntryName = (string)selectedEntry?["name"];
-            var dialog = OpenModal("Texture variants", "Name each PNG or JPEG. Use a path relative to the configuration directory, or browse to a file.");
+            var dialog = OpenModal("Texture Variants", "Name each PNG or JPEG relative to the configuration folder, or browse to a file.");
             dialog.name = "texture-variants-dialog";
             var list = new ScrollView { horizontalScrollerVisibility = ScrollerVisibility.Hidden };
             list.AddToClassList("texture-variant-list");
@@ -887,7 +884,7 @@ namespace ConfigurationUI
                 }
             }
 
-            var add = StudioButton("Add variant", "plus", () =>
+            var add = StudioButton("Add Variant", "plus", () =>
             {
                 variants.Add(new JObject { ["name"] = "", ["texturePath"] = "" });
                 RenderRows();
@@ -896,7 +893,7 @@ namespace ConfigurationUI
             add.name = "add-texture-variant";
             actions.Add(add);
 
-            var apply = StudioButton("Apply variants", "next", () =>
+            var apply = StudioButton("Apply Variants", "next", () =>
             {
                 var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 foreach (JObject entry in variants)

@@ -16,6 +16,17 @@ namespace ConfigurationUI
         private bool schemaBrowserShowOmitted;
         private int selectedSkyMode;
 
+        internal static VisualElement AllowControlWrap(VisualElement row)
+        {
+            var rhs = row?.Q(className: "ui-form-control");
+            if (rhs != null)
+            {
+                rhs.style.flexShrink = 1;
+                rhs.style.minWidth = 0;
+            }
+            return row;
+        }
+
         private JObject EditingPayload()
         {
             return ExperimentBlocks.Phased((JObject)selected.Root)
@@ -25,7 +36,7 @@ namespace ConfigurationUI
 
         private void BuildExperimentEditor()
         {
-            // Consolidate into a single Step Context Bar below the 3-level hierarchy stepper.
+            // Consolidate into a single full-width Step Context Bar below the 3-level hierarchy stepper.
             body.Q(className: "studio-title-row")?.RemoveFromHierarchy();
 
             string linkedScene = ChoiceCatalogScene();
@@ -54,10 +65,11 @@ namespace ConfigurationUI
             {
                 var emptyCard = WorkbenchComponents.SectionCard(
                     Pretty(activePhase) + " phase is not configured",
-                    "Viewing an unconfigured optional phase leaves the JSON file untouched until you enable it.",
+                    "Viewing an unconfigured optional phase leaves JSON untouched until enabled.",
                     "sequence",
+                    wide: true,
                     name: "unconfigured-phase-card");
-                var addPhaseBtn = StudioButton("Enable " + Pretty(activePhase) + " phase", "plus", () => StudioEdit(selected, r =>
+                var addPhaseBtn = StudioButton("Enable " + Pretty(activePhase) + " Phase", "plus", () => StudioEdit(selected, r =>
                 {
                     r[activePhase] = ConfigSchema.NewValue(ConfigSchema.Child(Workspace.Schemas.Get(selected.SchemaId), activePhase));
                     r[activePhase]["enabled"] = true;
@@ -86,73 +98,121 @@ namespace ConfigurationUI
 
             AddTimingWarnings(scroll, selected);
 
+            // Full-Width 2-Column Master-Visual Studio Split
+            var studioSplit = new VisualElement { name = "step-workspace-split" };
+            studioSplit.AddToClassList("workspace-split");
+            scroll.Add(studioSplit);
+
+            var mainCol = new VisualElement { name = "step-workspace-main" };
+            mainCol.AddToClassList("workspace-main");
+            studioSplit.Add(mainCol);
+
+            var visualStage = new VisualElement { name = "step-visual-stage" };
+            visualStage.AddToClassList("workspace-visual-stage");
+            studioSplit.Add(visualStage);
+
             bool terrainUnits = ExperimentBlocks.Number(payload["worldUnitsPerMetre"]) > 0 && ExperimentBlocks.Number(payload["worldUnitsPerMetre"]) < 50
                 || ExperimentBlocks.Number(payload["worldUnitsPerMetre"]) <= 0 && (linkedScene == "Choice_Selwyn" || linkedScene.StartsWith("Terrain", StringComparison.OrdinalIgnoreCase));
             string unitShort = terrainUnits ? "m" : "cm";
+            bool supportsSky = selected.SchemaId != "optomotor" && selected.SchemaId != "dynamic-choice" &&
+                (schema["properties"]?["nightSky"] != null || schema["properties"]?["skyboxPath"] != null || schema["properties"]?["uniformSkyColor"] != null);
 
-            // 1. Modality-Specific Primary Stimulus Schema Cards
+            // 1. Left Column (.workspace-main): Progressive Schema Section Cards
             if (selected.SchemaId == "optomotor")
             {
-                BuildOptomotorStudio(scroll, payload, schema, prefix);
+                BuildOptomotorStudio(mainCol, payload, schema, prefix);
             }
             else if (selected.SchemaId == "dynamic-choice")
             {
-                BuildDynamicChoiceStudio(scroll, (JObject)selected.Root, schema);
+                BuildDynamicChoiceStudio(mainCol, (JObject)selected.Root, schema);
             }
             else if (selected.SchemaId == "choice" || selected.SchemaId == "rugosity")
             {
-                BuildStepTimingCardIfApplicable(scroll, payload, schema, prefix, phased, activeLinked?.idx);
+                BuildStepTimingCardIfApplicable(mainCol, payload, schema, prefix, phased, activeLinked?.idx);
                 if (selected.SchemaId == "rugosity" || ForestFloorTreatment.LayoutIndex(linkedScene) >= 0)
                 {
-                    BuildTerrainCueCard(scroll, payload, schema, prefix, linkedScene, activeLinked?.idx);
-                    BuildChoiceArenaMap(scroll, payload, prefix, unitShort, idx => JumpToObjectCard(idx));
+                    BuildTerrainCueCard(mainCol, payload, schema, prefix, linkedScene, activeLinked?.idx);
                     if (schema["properties"]?["objects"] != null || payload["objects"] is JArray)
-                        BuildObjectCollection(scroll, payload, schema, prefix);
+                        BuildObjectCollection(mainCol, payload, schema, prefix);
                 }
                 else
                 {
-                    BuildChoiceArenaMap(scroll, payload, prefix, unitShort, idx => JumpToObjectCard(idx));
                     if (schema["properties"]?["objects"] != null || payload["objects"] is JArray)
-                        BuildObjectCollection(scroll, payload, schema, prefix);
+                        BuildObjectCollection(mainCol, payload, schema, prefix);
                     if (payload["rugosity"] != null || schema["properties"]?["rugosity"] != null && ForestFloorTreatment.LayoutIndex(linkedScene) >= 0)
-                        BuildTerrainCueCard(scroll, payload, schema, prefix, linkedScene, activeLinked?.idx);
+                        BuildTerrainCueCard(mainCol, payload, schema, prefix, linkedScene, activeLinked?.idx);
                 }
 
                 if (schema["properties"]?[LocustGroundConfig.Field] is JObject groundSchema)
-                    BuildGroundControls(scroll, selected, payload, prefix, groundSchema);
+                    BuildGroundControls(mainCol, selected, payload, prefix, groundSchema);
             }
             else
             {
-                BuildStepTimingCardIfApplicable(scroll, payload, schema, prefix, phased, activeLinked?.idx);
-                BuildPopulationAndSwarmCards(scroll, payload, schema, prefix);
+                BuildStepTimingCardIfApplicable(mainCol, payload, schema, prefix, phased, activeLinked?.idx);
+                BuildPopulationAndSwarmCards(mainCol, payload, schema, prefix);
                 if (schema["properties"]?["objects"] != null || payload["objects"] is JArray)
-                    BuildObjectCollection(scroll, payload, schema, prefix);
+                    BuildObjectCollection(mainCol, payload, schema, prefix);
                 if (schema["properties"]?[LocustGroundConfig.Field] is JObject groundSchema)
-                    BuildGroundControls(scroll, selected, payload, prefix, groundSchema);
+                    BuildGroundControls(mainCol, selected, payload, prefix, groundSchema);
             }
 
-            // 2. Sky & Celestial + Directional Sun (when supported by schema)
-            if (selected.SchemaId != "optomotor" && selected.SchemaId != "dynamic-choice" &&
-                (schema["properties"]?["nightSky"] != null || schema["properties"]?["skyboxPath"] != null || schema["properties"]?["uniformSkyColor"] != null))
+            if (supportsSky)
             {
-                BuildSkyAndCelestialCard(scroll, payload, schema, prefix);
+                BuildSkyAndCelestialCard(mainCol, payload, schema, prefix);
                 if (schema["properties"]?["sun"] != null || payload["sun"] != null)
-                    BuildSunCard(scroll, payload, schema, prefix);
+                    BuildSunCard(mainCol, payload, schema, prefix);
             }
 
-            // 3. Closed-Loop Motion & Heading Assessment
             if (selected.SchemaId != "dynamic-choice")
-                BuildMotionAndHeadingCard(scroll, payload, schema, prefix, activeLinked?.idx, unitShort);
+                BuildMotionAndHeadingCard(mainCol, payload, schema, prefix, activeLinked?.idx, unitShort);
 
-            // 4. Peer Visibility Matrix (visibilityMatrix) & Per-Rig Overrides (vrConfigs[])
             if (schema["properties"]?[ExperimentVisibility.Field] != null || payload[ExperimentVisibility.Field] != null)
-                BuildVisibilityMatrixCard(scroll, payload, schema, prefix);
+                BuildVisibilityMatrixCard(mainCol, payload, schema, prefix);
 
             if (schema["properties"]?["vrConfigs"] != null || payload["vrConfigs"] is JArray)
-                BuildPerRigOverridesCard(scroll, payload, schema, prefix);
+                BuildPerRigOverridesCard(mainCol, payload, schema, prefix);
 
-            // 5. Full Schema Inspector & Custom Extensions Browser
-            BuildFullSchemaInspectorCard(scroll, payload, schema, prefix);
+            BuildFullSchemaInspectorCard(mainCol, payload, schema, prefix);
+
+            // 2. Right Column (.workspace-visual-stage): Live Modality Visualisers & Previews
+            if (selected.SchemaId == "optomotor")
+            {
+                BuildOptomotorVisualStage(visualStage, payload, prefix);
+                BuildHeadingAndMotionStageCard(visualStage, payload, schema, prefix, linkedScene, activeLinked?.idx, unitShort);
+            }
+            else if (selected.SchemaId == "dynamic-choice")
+            {
+                BuildDynamicChoiceVisualStage(visualStage, (JObject)selected.Root);
+            }
+            else if (selected.SchemaId == "choice" || selected.SchemaId == "rugosity")
+            {
+                bool hasObjects = (payload["objects"] as JArray)?.Count > 0;
+                bool isTerrainCue = selected.SchemaId == "rugosity" || ForestFloorTreatment.LayoutIndex(linkedScene) >= 0;
+                if (hasObjects || isTerrainCue)
+                {
+                    BuildChoiceArenaMap(visualStage, payload, prefix, unitShort, idx => JumpToObjectCard(idx));
+                    if (supportsSky)
+                        BuildSkyVisualStageCard(visualStage, payload, prefix, prominent: false);
+                    BuildHeadingAndMotionStageCard(visualStage, payload, schema, prefix, linkedScene, activeLinked?.idx, unitShort);
+                }
+                else
+                {
+                    if (supportsSky)
+                        BuildSkyVisualStageCard(visualStage, payload, prefix, prominent: true);
+                    BuildHeadingAndMotionStageCard(visualStage, payload, schema, prefix, linkedScene, activeLinked?.idx, unitShort);
+                    BuildChoiceArenaMap(visualStage, payload, prefix, unitShort, idx => JumpToObjectCard(idx), compactWhenEmpty: true);
+                }
+            }
+            else
+            {
+                BuildSwarmVisualStageCard(visualStage, payload, schema, prefix, activeLinked?.idx);
+                if (supportsSky)
+                    BuildSkyVisualStageCard(visualStage, payload, prefix, prominent: false);
+                if ((payload["objects"] as JArray)?.Count > 0)
+                    BuildChoiceArenaMap(visualStage, payload, prefix, unitShort, idx => JumpToObjectCard(idx));
+                else
+                    BuildHeadingAndMotionStageCard(visualStage, payload, schema, prefix, linkedScene, activeLinked?.idx, unitShort);
+            }
 
             if (phased)
             {
@@ -171,9 +231,9 @@ namespace ConfigurationUI
             nav.AddToClassList("step-context-nav");
             bar.Add(nav);
 
-            var backBtn = StudioButton("← Steps ②", null, OpenSequenceSteps, "quiet");
+            var backBtn = StudioButton("← All Steps", null, OpenSequenceSteps, "quiet");
             backBtn.name = "step-back-to-sequence";
-            backBtn.tooltip = "Return to Experiment Level ② (Sequence Steps).";
+            backBtn.tooltip = "Return to Sequence Steps.";
             nav.Add(backBtn);
 
             int totalSteps = BuilderSteps.Count;
@@ -191,14 +251,17 @@ namespace ConfigurationUI
                 {
                     var s = Block(i);
                     string cap = s != null ? BlockCaption(s) : ("Step " + (i + 1));
-                    stepLabels.Add($"Step {(i + 1):00} of {totalSteps:00}: {cap}");
+                    stepLabels.Add($"{(i + 1):00} / {totalSteps:00} · {cap}");
                 }
                 var stepSwitcher = new DropdownField(stepLabels, Mathf.Clamp(curIdx, 0, totalSteps - 1))
                 {
                     name = "step-details-switcher",
-                    tooltip = "Switch directly to another step in this sequence without leaving Stage ③."
+                    tooltip = "Switch directly to another step in this sequence."
                 };
                 stepSwitcher.AddToClassList("step-switcher-dropdown");
+                stepSwitcher.style.width = 336;
+                stepSwitcher.style.maxWidth = 420;
+                stepSwitcher.style.flexShrink = 1;
                 stepSwitcher.RegisterValueChangedCallback(evt => Guard(() =>
                 {
                     int nextIdx = stepLabels.IndexOf(evt.newValue);
@@ -249,7 +312,7 @@ namespace ConfigurationUI
             identity.Add(notesBtn);
 
             string relPath = Path.GetRelativePath(RuntimePaths.ConfigRoot, selected.Path).Replace('\\', '/');
-            var scenePill = Pill("Scene: " + ExperimentBlocks.HumanSceneName(linkedScene), "accent");
+            var scenePill = Pill(ExperimentBlocks.HumanSceneName(linkedScene), "accent");
             scenePill.tooltip = $"Unity scene: {linkedScene}\nConfig file: {relPath}";
             identity.Add(scenePill);
 
@@ -259,13 +322,13 @@ namespace ConfigurationUI
 
             if (uses > 1)
             {
-                var sharedPill = Pill($"Shared by {uses} steps", "warm-pill");
-                sharedPill.tooltip = "Edits to this stimulus file update every step that references it. Click Make Independent to fork a dedicated copy for this step.";
+                var sharedPill = Pill($"Shared · {uses} steps", "warm-pill");
+                sharedPill.tooltip = "Edits update every step referencing this file. Click Make Independent to fork a copy.";
                 actions.Add(sharedPill);
 
                 var forkBtn = StudioButton("Make Independent", "copy", () => ShowVariation(linkedStepIndex ?? ActiveStepIndex), "quiet");
                 forkBtn.name = "make-step-independent";
-                forkBtn.tooltip = "Create a dedicated copy of this stimulus JSON for the current step so edits leave other steps unchanged.";
+                forkBtn.tooltip = "Create a dedicated copy of this stimulus JSON for the current step.";
                 actions.Add(forkBtn);
             }
 
@@ -283,9 +346,16 @@ namespace ConfigurationUI
                 actions.Add(previews);
             }
 
-            actions.Add(EditorPresetButton(selected));
+            var presetBtn = EditorPresetButton(selected);
+            var presetLbl = presetBtn?.Q<Label>();
+            if (presetLbl != null)
+            {
+                if (presetBtn.name == "add-experiment-preset") presetLbl.text = "Save Preset";
+                else if (presetBtn.name == "remove-experiment-preset") presetLbl.text = "Saved";
+            }
+            actions.Add(presetBtn);
 
-            var jsonBtn = StudioButton("{ } Step JSON", "code", () => { RequireApplied(); jsonMode = true; BuildContent(); }, "quiet");
+            var jsonBtn = StudioButton("Step JSON", "code", () => { RequireApplied(); jsonMode = true; BuildContent(); }, "quiet");
             jsonBtn.name = "open-json-editor";
             jsonBtn.tooltip = $"Inspect or edit lossless JSON directly ({relPath}).";
             actions.Add(jsonBtn);
@@ -298,7 +368,7 @@ namespace ConfigurationUI
             parent.Add(banner);
 
             string cleanName = ExperimentBlocks.CleanTitle(selected.Path, selected.Root as JObject);
-            var msg = new Label($"'{cleanName}' is open as an external file and is not yet linked into your active sequence.");
+            var msg = new Label($"'{cleanName}' is open as an external file and is not yet in your active sequence.");
             msg.AddToClassList("unlinked-step-banner-text");
             banner.Add(msg);
 
@@ -356,8 +426,8 @@ namespace ConfigurationUI
 
             if (!phased)
             {
-                bar.Add(Pill("Single-Phase Stimulus", "muted-pill"));
-                var hint = new Label("Add Pre-Stimulus and Post-Stimulus phases if you need baseline acclimation or post-trial recovery inside this step.");
+                bar.Add(Pill("Single-Phase", "muted-pill"));
+                var hint = new Label("Optional pre- and post-stimulus baseline or recovery phases.");
                 hint.AddToClassList("quiet-hint");
                 hint.style.marginTop = 0;
                 hint.style.marginBottom = 0;
@@ -365,7 +435,7 @@ namespace ConfigurationUI
                 hint.style.flexGrow = 1;
                 bar.Add(hint);
 
-                var addPhases = StudioButton("Enable Phases", "plus", () =>
+                var addPhases = StudioButton("Add Phases", "plus", () =>
                 {
                     double seconds = BuilderSteps.OfType<JObject>()
                         .Where(s => BlockReference(s) != null && Path.GetFullPath(ExperimentConfigFiles.Resolve(BlockReference(s))) == selected.Path)
@@ -385,7 +455,7 @@ namespace ConfigurationUI
             {
                 if (i > 0)
                 {
-                    var arrow = new Label("──▶") { pickingMode = PickingMode.Ignore };
+                    var arrow = new Label("→") { pickingMode = PickingMode.Ignore };
                     arrow.AddToClassList("phase-arrow");
                     bar.Add(arrow);
                 }
@@ -403,7 +473,7 @@ namespace ConfigurationUI
                 btn.name = "phase-tab-" + key;
                 btn.EnableInClassList("is-selected", activePhase == key);
                 btn.EnableInClassList("is-off", !isOn);
-                btn.tooltip = $"Inspect {key} phase settings in this configuration.";
+                btn.tooltip = $"Inspect {humanName} phase settings.";
                 bar.Add(btn);
 
                 BindViewState(btn, () =>
@@ -449,7 +519,7 @@ namespace ConfigurationUI
                         }
                 }, false), "phase-keep-pose");
                 keepPose.text = "Keep pose across phases";
-                keepPose.tooltip = "ON carries animal position and heading seamlessly into stimulus and post-stimulus. OFF resets to each phase's initial pose.";
+                keepPose.tooltip = "Carry animal position and heading seamlessly into stimulus and post-stimulus.";
                 bar.Add(keepPose);
             }
         }
@@ -466,6 +536,7 @@ namespace ConfigurationUI
                 phased ? activePhase + ".durationSeconds" : "durationSeconds",
                 defaultExpanded: true,
                 icon: "sequence",
+                wide: true,
                 name: "schema-card-timing");
 
             if (hasPayloadDuration)
@@ -478,7 +549,7 @@ namespace ConfigurationUI
                 card.Body.Add(WorkbenchComponents.FormRow(
                     phased ? "Phase duration" : "Stimulus duration",
                     durCtrl,
-                    phased ? "Active duration of this phase in seconds." : "Duration written directly in this stimulus configuration.",
+                    null,
                     durPath,
                     durSchema,
                     isLast: !linkedStepIdx.HasValue || phased));
@@ -494,11 +565,9 @@ namespace ConfigurationUI
                 var seqDurCtrl = NumericInput(curSeqDur, durSchema, "sequence-duration", "s",
                     v => StudioEdit(Workspace.Sequence, r => AssignAt(r, seqDurPath, v), false), 88f);
                 card.Body.Add(WorkbenchComponents.FormRow(
-                    $"Sequence step {(idx + 1):00} duration",
+                    $"Step {(idx + 1):00} duration",
                     seqDurCtrl,
-                    hasPayloadDuration
-                        ? "Outer fallback duration on sequence.json -> sequences[]."
-                        : "Presentation duration for this step in sequence.json -> sequences[].",
+                    hasPayloadDuration ? "Fallback when stimulus omits duration" : null,
                     seqDurPath,
                     durSchema,
                     isLast: true));
@@ -540,29 +609,30 @@ namespace ConfigurationUI
             var popCard = PersistentSchemaCard(
                 parent,
                 "population-spawn",
-                isMirror ? "Social Mirror & Replicas" : isMixed ? "Shared Swarm & Tracked Locusts" : "Conspecific Swarm & Spawn",
+                isMirror ? "Social Mirror & Replicas" : isMixed ? "Swarm & Tracked Peers" : "Swarm & Population",
                 nestedSwarm ? "swarm" : isKannadiSchema ? "populationMode" : "swarm",
                 defaultExpanded: true,
                 icon: "swarm",
                 isEnabled: swarmEnabledFlag,
                 onToggleEnabled: toggleSwarmEnabled,
+                wide: true,
                 name: "schema-card-population");
 
             if (isKannadiSchema)
             {
                 string[] modeValues = { "Mirror", "Swarm", "Mixed" };
-                string[] modeLabels = { "Mirror (Kannadi)", "Generated Swarm", "Mixed (Swarm + Mirror)" };
+                string[] modeLabels = { "Mirror (Kannadi)", "Generated Swarm", "Mixed" };
                 int curModeIdx = Math.Max(0, Array.FindIndex(modeValues, m => string.Equals(m, popMode, StringComparison.OrdinalIgnoreCase)));
                 string[] modePath = prefix.Concat(new[] { "populationMode" }).ToArray();
                 var seg = WorkbenchComponents.SegmentedControl(modeLabels, curModeIdx, idx =>
                     StudioEdit(selected, r => AssignAt(r, modePath, new JValue(modeValues[idx])), true),
                     "population-mode-segment");
-                popCard.Body.Add(WorkbenchComponents.FormRow(
-                    "Population paradigm",
+                popCard.Body.Add(AllowControlWrap(WorkbenchComponents.FormRow(
+                    "Population mode",
                     seg,
-                    "Mirror renders live tracked individuals/replicas; Swarm generates virtual conspecifics; Mixed combines both.",
+                    null,
                     modePath,
-                    ConfigSchema.Child(schema, "populationMode")));
+                    ConfigSchema.Child(schema, "populationMode"))));
             }
 
             if (isMirror || isMixed)
@@ -612,10 +682,11 @@ namespace ConfigurationUI
                 var boundCard = PersistentSchemaCard(
                     parent,
                     "arena-boundaries",
-                    "Arena Boundaries & Clipping",
+                    "Arena Boundaries",
                     "periodicBoundary",
                     defaultExpanded: false,
                     icon: "navigation",
+                    wide: true,
                     name: "schema-card-boundaries");
 
                 for (int i = 0; i < availableBoundKeys.Count; i++)
@@ -647,11 +718,11 @@ namespace ConfigurationUI
                 {
                     AssignAt(r, mirrorPath, on ? ConfigSchema.NewValue(mirrorSchema) : JValue.CreateNull());
                 }, true), "flag-mirrorSpawn-active");
-                layoutSwitch.text = hasMirrorLayout ? "Grid / Random start area" : "Authored per-rig poses";
+                layoutSwitch.text = hasMirrorLayout ? "Grid / Random area" : "Authored poses";
                 container.Add(WorkbenchComponents.FormRow(
                     "Tracked start layout",
                     layoutSwitch,
-                    "Enable a shared Grid or Random spawn area for tracked animals, or keep explicit authored poses.",
+                    null,
                     mirrorPath,
                     mirrorSchema));
 
@@ -687,9 +758,9 @@ namespace ConfigurationUI
                 string[] dimPath = populationPath.Concat(new[] { "dimension" }).ToArray();
                 var dimSeg = WorkbenchComponents.SegmentedControl(new[] { "2D Planar", "3D Volume" }, dimIdx, idx =>
                     StudioEdit(selected, r => AssignAt(r, dimPath, new JValue(dimOpts[idx])), true), "swarm-dimension-segment");
-                container.Add(WorkbenchComponents.FormRow("Swarm dimension", dimSeg,
-                    "2D Planar keeps agents on X/Z; 3D Volume adds vertical elevation and optional Y wrapping.",
-                    dimPath, ConfigSchema.Child(populationSchema, "dimension")));
+                container.Add(AllowControlWrap(WorkbenchComponents.FormRow("Swarm dimension", dimSeg,
+                    null,
+                    dimPath, ConfigSchema.Child(populationSchema, "dimension"))));
             }
 
             bool hasGroups = population["agentGroups"] is JArray gr && gr.Count > 0;
@@ -731,12 +802,12 @@ namespace ConfigurationUI
                 var groupsWrap = new VisualElement();
                 BuildSwarmGroups(groupsWrap, selected, populationPath.Concat(new[] { "agentGroups" }).ToArray(),
                     ConfigSchema.Child(populationSchema, "agentGroups"));
-                container.Add(WorkbenchComponents.FormRow(
+                container.Add(AllowControlWrap(WorkbenchComponents.FormRow(
                     "Sub-population groups",
                     groupsWrap,
-                    "Optional distinct sub-groups with independent counts, appearances, and spawn offsets.",
+                    null,
                     populationPath.Concat(new[] { "agentGroups" }).ToArray(),
-                    ConfigSchema.Child(populationSchema, "agentGroups")));
+                    ConfigSchema.Child(populationSchema, "agentGroups"))));
             }
 
             // Optional Recorded Trajectory CSV Playback
@@ -788,22 +859,14 @@ namespace ConfigurationUI
                 wide: true,
                 name: "appearance-sky");
 
-            var split = new VisualElement();
-            split.AddToClassList("sky-card-split");
-            card.Body.Add(split);
-
-            var leftForm = new VisualElement();
-            leftForm.AddToClassList("sky-card-form");
-            split.Add(leftForm);
-
-            BuildSkyChoices(leftForm, payload, schema, prefix);
+            BuildSkyChoices(card.Body, payload, schema, prefix);
 
             var modeBody = new VisualElement { name = "sky-active-mode-rows" };
-            leftForm.Add(modeBody);
+            card.Body.Add(modeBody);
 
             if (selectedSkyMode == 0)
             {
-                var note = new Label("Using the Unity scene's authored skybox and ambient horizon.");
+                var note = new Label("Using the Unity scene's authored skybox and horizon.");
                 note.AddToClassList("quiet-hint");
                 modeBody.Add(note);
             }
@@ -812,9 +875,9 @@ namespace ConfigurationUI
                 string[] colPath = prefix.Concat(new[] { "uniformSkyColor" }).ToArray();
                 var colObj = payload["uniformSkyColor"] as JObject ?? new JObject { ["r"] = 0.12, ["g"] = 0.12, ["b"] = 0.12, ["a"] = 1 };
                 modeBody.Add(WorkbenchComponents.FormRow(
-                    "Uniform sky color",
+                    "Sky color",
                     ColorControl(selected, colPath, colObj),
-                    "Normalized RGB background clearing color across all stimulus cameras.",
+                    null,
                     colPath,
                     ConfigSchema.Child(schema, "uniformSkyColor"),
                     isLast: true));
@@ -823,6 +886,7 @@ namespace ConfigurationUI
             {
                 string[] pathParts = prefix.Concat(new[] { "skyboxPath" }).ToArray();
                 var panoRow = Row();
+                panoRow.style.flexWrap = Wrap.Wrap;
                 var pathInput = new TextField
                 {
                     name = "skybox-panorama-input",
@@ -835,21 +899,21 @@ namespace ConfigurationUI
                 panoRow.Add(pathInput);
                 panoRow.Add(StudioButton("Browse…", "file", () => OpenPanoramaPickerModal(prefix), "quiet"));
 
-                modeBody.Add(WorkbenchComponents.FormRow(
-                    "360° Panorama image",
+                modeBody.Add(AllowControlWrap(WorkbenchComponents.FormRow(
+                    "360° Panorama",
                     panoRow,
-                    "Equirectangular PNG or JPEG sky image archived with the recording.",
+                    null,
                     pathParts,
-                    ConfigSchema.Child(schema, "skyboxPath")));
+                    ConfigSchema.Child(schema, "skyboxPath"))));
 
                 string[] rotParts = prefix.Concat(new[] { "panoramaRotationDegrees" }).ToArray();
                 var rotSchema = ConfigSchema.Child(schema, "panoramaRotationDegrees");
                 JToken rotShown = ConfigSchema.EffectiveValue(payload["panoramaRotationDegrees"], rotSchema) ?? new JRaw("0");
                 modeBody.Add(WorkbenchComponents.FormRow(
-                    "North azimuth rotation",
+                    "North azimuth",
                     NumericInput(rotShown, rotSchema, "panoramaRotationDegrees", "°",
                         v => StudioEdit(selected, r => AssignAt(r, rotParts, v), false)),
-                    "Horizontal azimuth offset applied to the panorama.",
+                    "0° = +Z North, +clockwise",
                     rotParts,
                     rotSchema,
                     isLast: true));
@@ -857,14 +921,6 @@ namespace ConfigurationUI
             else if (selectedSkyMode == 3)
             {
                 BuildMilkyWayFormRows(modeBody, payload, schema, prefix);
-            }
-
-            if (appearancePreviews)
-            {
-                var slot = new VisualElement();
-                slot.AddToClassList("sky-preview-compact");
-                split.Add(slot);
-                AddSkyPreview(slot, selected, prefix);
             }
 
             BindViewState(card.Root, () =>
@@ -908,12 +964,12 @@ namespace ConfigurationUI
             if (presetPicker != null)
             {
                 presetPicker.label = "";
-                presetPicker.style.width = 290;
-                container.Add(WorkbenchComponents.FormRow(
-                    "Field station preset",
+                presetPicker.style.width = 276;
+                container.Add(AllowControlWrap(WorkbenchComponents.FormRow(
+                    "Field station",
                     presetPicker,
-                    "Quick-fill latitude, longitude, and UTC offset for research field sites.",
-                    skyParts));
+                    null,
+                    skyParts)));
             }
 
             // Row 2: Paired Latitude & Longitude
@@ -938,12 +994,12 @@ namespace ConfigurationUI
                     AssignAt(r, skyParts.Concat(new[] { "localTime" }).ToArray(), new JValue(idx == 0 ? "now" : "22:00:00"));
                 }, true),
                 "night-sky-time-mode");
-            container.Add(WorkbenchComponents.FormRow(
+            container.Add(AllowControlWrap(WorkbenchComponents.FormRow(
                 "Observation time",
                 timeModeSeg,
-                "Sample the real UTC clock at experiment start, or lock an exact astronomical date and local time.",
+                null,
                 skyParts.Concat(new[] { "localTime" }).ToArray(),
-                ConfigSchema.Child(skySchema, "localTime")));
+                ConfigSchema.Child(skySchema, "localTime"))));
 
             if (!isLiveClock)
             {
@@ -1109,12 +1165,12 @@ namespace ConfigurationUI
                     dropdown.SetValueWithoutNotify(labels[idx]);
             });
 
-            return WorkbenchComponents.FormRow(
+            return AllowControlWrap(WorkbenchComponents.FormRow(
                 "Time zone",
                 dropdown,
-                "Named zone or fixed UTC offset east of Greenwich.",
+                null,
                 skyParts.Concat(new[] { "utcOffsetHours" }).ToArray(),
-                ConfigSchema.Child(skySchema, "utcOffsetHours"));
+                ConfigSchema.Child(skySchema, "utcOffsetHours")));
         }
 
         private void BuildSkyChoices(VisualElement target, JObject payload, JObject schema, string[] prefix)
@@ -1242,6 +1298,7 @@ namespace ConfigurationUI
                     }
                     s["enabled"] = next;
                 }, true),
+                wide: true,
                 name: "schema-card-sun",
                 tooltip: ConfigParameterHelp.Description("sun", sunParts, sunSchema));
 
@@ -1251,19 +1308,19 @@ namespace ConfigurationUI
                 var intSchema = ConfigSchema.Child(sunSchema, "intensity");
                 double intStep = (double?)intSchema["x-ui"]?["slider"]?["step"] ?? 0.1;
                 card.Body.Add(WorkbenchComponents.FormRow(
-                    "Sunlight intensity",
+                    "Intensity",
                     SliderNumericInput(ConfigSchema.EffectiveValue(sunObj["intensity"], intSchema) ?? new JRaw("1"), intSchema, "intensity", 0, 4, intStep, "×",
                         v => StudioEdit(selected, r => AssignAt(r, intParts, v), false)),
-                    "Directional light multiplier (0 disables direct sun illumination).",
+                    null,
                     intParts,
                     intSchema));
 
                 string[] colParts = sunParts.Concat(new[] { "color" }).ToArray();
                 var colVal = sunObj["color"] as JObject ?? new JObject { ["r"] = 1, ["g"] = 0.97, ["b"] = 0.9, ["a"] = 1 };
                 card.Body.Add(WorkbenchComponents.FormRow(
-                    "Sunlight color",
+                    "Color",
                     ColorControl(selected, colParts, colVal),
-                    "RGB tint of the directional sun.",
+                    null,
                     colParts,
                     ConfigSchema.Child(sunSchema, "color")));
 
@@ -1285,14 +1342,14 @@ namespace ConfigurationUI
                         }
                         curRot[axes[axisIdx]] = val;
                     }, false),
-                    68f);
-                card.Body.Add(WorkbenchComponents.FormRow(
+                    64f);
+                card.Body.Add(AllowControlWrap(WorkbenchComponents.FormRow(
                     "Sun direction",
                     vec,
-                    "Euler angles in degrees (Pitch = solar elevation downward, Yaw = azimuth).",
+                    "Pitch = elevation down, Yaw = azimuth",
                     rotParts,
                     rotSchema,
-                    isLast: true));
+                    isLast: true)));
             }
 
             BindViewState(card.Root, () =>
@@ -1332,6 +1389,7 @@ namespace ConfigurationUI
                     }
                     rg["enabled"] = next;
                 }, true)) : null,
+                wide: true,
                 name: "inline-terrain-cue-card",
                 tooltip: ConfigParameterHelp.Description("rugosity", rugParts, rugSchema));
 
@@ -1351,11 +1409,11 @@ namespace ConfigurationUI
                             ForestFloorTreatment.Apply((JObject)r["sequences"][blkIdx], selected.Root as JObject, nextLayout, applyMode));
                     },
                     "rugosity-layout-segment");
-                card.Body.Add(WorkbenchComponents.FormRow(
-                    "Runway surface layout",
+                card.Body.Add(AllowControlWrap(WorkbenchComponents.FormRow(
+                    "Runway layout",
                     layoutSeg,
-                    "Left and right terrain strips as seen from the starting runway.",
-                    new[] { "sequences", blkIdx.ToString(CultureInfo.InvariantCulture), "sceneName" }));
+                    "Left / right strips from start",
+                    new[] { "sequences", blkIdx.ToString(CultureInfo.InvariantCulture), "sceneName" })));
 
                 card.Body.Add(WorkbenchComponents.GroupEyebrow("Sensory Cue Isolation Preset"));
                 var tileGrid = new VisualElement();
@@ -1427,14 +1485,15 @@ namespace ConfigurationUI
 
         private void BuildMotionAndHeadingCard(VisualElement parent, JObject payload, JObject schema, string[] prefix, int? linkedStepIdx, string unitShort)
         {
-            bool expandByDefault = selected.SchemaId == "optomotor" ? false : false;
+            bool expandByDefault = false;
             var card = PersistentSchemaCard(
                 parent,
                 "motion-heading",
-                "Closed-Loop Motion & Heading",
+                "Motion & Heading",
                 "closedLoop · headingReference",
                 defaultExpanded: expandByDefault,
                 icon: "motion",
+                wide: true,
                 name: "schema-card-motion");
 
             // 1. Sequence-level Yaw Gain & Auto-Trim when linked to a sequence step
@@ -1457,9 +1516,9 @@ namespace ConfigurationUI
                     "×",
                     v => StudioEdit(Workspace.Sequence, r => AssignAt(r, gainPath, v), false));
                 card.Body.Add(WorkbenchComponents.FormRow(
-                    "Sequence yaw gain (sequences[].gain)",
+                    "Closed-loop yaw gain",
                     gainCtrl,
-                    "Signed closed-loop yaw multiplier on this sequence step (1 = normal, 0 = open-loop, −1 = inverted).",
+                    "1 = normal, 0 = open-loop, −1 = inverted",
                     gainPath,
                     gainSchema));
 
@@ -1468,9 +1527,9 @@ namespace ConfigurationUI
                     v => StudioEdit(Workspace.Sequence, r => AssignAt(r, trimPath, new JValue(v)), false),
                     "flag-sequence-autotrim");
                 card.Body.Add(WorkbenchComponents.FormRow(
-                    "Flight auto-trim (sequences[].autoTrim)",
+                    "Flight auto-trim",
                     trimSwitch,
-                    "Per-rig automatic median/mean yaw-bias centering during closed-loop flight.",
+                    null,
                     trimPath,
                     trimSchema));
             }
@@ -1494,7 +1553,7 @@ namespace ConfigurationUI
                 card.Body.Add(WorkbenchComponents.FormRow(
                     "Forward autopilot",
                     apSwitch,
-                    "Translate forward continuously while the animal steers yaw.",
+                    null,
                     apFlagPath,
                     apFlagSchema));
 
@@ -1515,7 +1574,7 @@ namespace ConfigurationUI
                     card.Body.Add(WorkbenchComponents.FormRow(
                         "Autopilot speed",
                         apSpdCtrl,
-                        $"Forward thrust speed in {unitShort}/s.",
+                        null,
                         apSpdPath,
                         apSpdSchema));
                 }
@@ -1603,9 +1662,9 @@ namespace ConfigurationUI
                     h["enabled"] = next;
                 }, true), "flag-headingReference-enabled");
                 container.Add(WorkbenchComponents.FormRow(
-                    "Measure mean animal heading",
+                    "Measure mean heading",
                     hrSwitch,
-                    "Observe circular mean virtual yaw over a time window and optionally save it for later steps.",
+                    null,
                     hrParts,
                     hrSchema));
 
@@ -1631,9 +1690,9 @@ namespace ConfigurationUI
                 bool alignOn = ExperimentBlocks.Flag(alignOwner["useHeadingReference"]);
                 var alignSwitch = StateSwitch(alignOn, v => StudioEdit(selected, r => AssignAt(r, useParts, new JValue(v)), true), "flag-useHeadingReference");
                 container.Add(WorkbenchComponents.FormRow(
-                    "Align stimulus to measured heading",
+                    "Align to measured heading",
                     alignSwitch,
-                    "Rotate stimulus / swarm mean heading relative to the animal's observed heading reference.",
+                    null,
                     useParts,
                     ConfigSchema.Child(alignSchema, "useHeadingReference")));
 
@@ -1652,7 +1711,7 @@ namespace ConfigurationUI
                     container.Add(WorkbenchComponents.FormRow(
                         "Saved heading ID",
                         idCtrl,
-                        "Select a headingReference.saveAs ID captured by an earlier step in this sequence.",
+                        null,
                         idParts,
                         ConfigSchema.Child(alignSchema, "headingReferenceId")));
                 }
@@ -1695,7 +1754,7 @@ namespace ConfigurationUI
             var card = PersistentSchemaCard(
                 parent,
                 "visibility-matrix",
-                "Peer Visibility Matrix",
+                "Peer Visibility",
                 ExperimentVisibility.Field,
                 defaultExpanded: visEnabled,
                 icon: "visibility",
@@ -1709,6 +1768,7 @@ namespace ConfigurationUI
                     }
                     m["enabled"] = next;
                 }, true),
+                wide: true,
                 name: "advanced-visibility",
                 tooltip: ConfigParameterHelp.Description(ExperimentVisibility.Field, visParts, visSchema));
 
@@ -1758,11 +1818,12 @@ namespace ConfigurationUI
                 defaultExpanded: vrArray.Count > 0,
                 icon: "system",
                 headerActions: headerActions,
+                wide: true,
                 name: "schema-card-vrconfigs");
 
             if (vrArray.Count == 0)
             {
-                var empty = new Label("No per-rig overrides configured. All active VR rigs share the stimulus pose and closed-loop settings above.");
+                var empty = new Label("All active VR rigs share the stimulus pose and closed-loop settings above.");
                 empty.AddToClassList("quiet-hint");
                 card.Body.Add(empty);
             }
@@ -1812,10 +1873,11 @@ namespace ConfigurationUI
             var card = PersistentSchemaCard(
                 parent,
                 "all-schema-fields",
-                "All Schema Fields & Custom Extensions",
+                "All Parameters & Extensions",
                 "schemas.json",
                 defaultExpanded: false,
                 icon: "code",
+                wide: true,
                 name: "advanced-all-parameters");
 
             var toolbar = new VisualElement();
@@ -2432,7 +2494,7 @@ namespace ConfigurationUI
                         if (curObj["y"] == null || curObj["y"].Type == JTokenType.Null) curObj["y"] = new JRaw("0");
                         if (curObj["z"] == null || curObj["z"].Type == JTokenType.Null) curObj["z"] = new JRaw("0");
                         curObj[axis] = v;
-                    }, false), false, 72);
+                    }, false), false, 64);
                     field.tooltip = ConfigParameterHelp.Description(axis, parts.Concat(new[] { axis }).ToArray(), axisSchema);
                     component.Add(new Label(axis.ToUpperInvariant()));
                     component.Add(field);
@@ -2455,7 +2517,7 @@ namespace ConfigurationUI
                         curObj["x"] = JValue.CreateNull();
                         curObj["y"] = JValue.CreateNull();
                         curObj["z"] = JValue.CreateNull();
-                    }, false), false, 72);
+                    }, false), false, 64);
                     field.tooltip = ConfigParameterHelp.Description(propName, parts.Concat(new[] { propName }).ToArray(), propSchema);
                     component.Add(new Label(shortCaption));
                     component.Add(field);
@@ -2592,10 +2654,11 @@ namespace ConfigurationUI
             var card = PersistentSchemaCard(
                 parent,
                 "ground-appearance",
-                "Ground Surface Texture",
+                "Ground Surface",
                 LocustGroundConfig.Field,
                 defaultExpanded: ground.HasValues,
                 icon: "palette",
+                wide: true,
                 name: "appearance-ground");
 
             var textures = new List<string> { "Scene default (dry grass)", "Sand", "Grass", "Custom image…" };
@@ -2666,12 +2729,12 @@ namespace ConfigurationUI
                 }
             }));
 
-            card.Body.Add(WorkbenchComponents.FormRow(
-                "Ground surface preset",
+            card.Body.Add(AllowControlWrap(WorkbenchComponents.FormRow(
+                "Ground surface",
                 picker,
-                "Stock ground material or custom tiled PNG/JPEG.",
+                null,
                 groundPath,
-                schema));
+                schema)));
 
             var txSchema = ConfigSchema.Child(schema, "tilingX");
             var tySchema = ConfigSchema.Child(schema, "tilingY");
