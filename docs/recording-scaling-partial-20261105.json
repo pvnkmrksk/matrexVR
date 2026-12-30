@@ -1,0 +1,519 @@
+{
+  "analysisVersion": 1,
+  "completedPoints": 3,
+  "excludedStages": [
+    {
+      "stageIndex": 3,
+      "requestedASeconds": 1800.0,
+      "reason": "Stage has no affirmative passed flag after A/B data audits"
+    }
+  ],
+  "points": [
+    {
+      "stageIndex": 1,
+      "inputPosition": 0,
+      "requestedASeconds": 60.0,
+      "actualAcquisitionSeconds": 60.100863,
+      "directory": "/Users/pavan/src/ledpanelVR/.local/recording-scaling-series-20261105/RunData/20261105_011924",
+      "jobId": "20261105_011924",
+      "folderBytes": 185734732,
+      "sourceGiB": 0.1729789488017559,
+      "zipBytes": 70224406,
+      "frames": null,
+      "logicalPopulationRows": 3645440,
+      "worldRows": 3560,
+      "poseRows": {
+        "stored": 56960,
+        "playable": 56960,
+        "rejected": 0,
+        "excluded": {
+          "setupReplay": 0,
+          "handoffIdle": 0
+        }
+      },
+      "fullSaveWall": {
+        "lowerSeconds": 32.612718833,
+        "upperSeconds": 32.926599959,
+        "bracketWidthSeconds": 0.3138811259999983
+      },
+      "nonpausedServiceWall": {
+        "lowerSeconds": 16.599607000000006,
+        "upperSeconds": 17.928653959000002,
+        "guaranteedPauseSeconds": 14.997945999999999,
+        "maximumPossiblePauseSeconds": 16.013111832999996,
+        "basis": "Nonpaused service wall, not worker CPU; subtract bounded B acquisition/preparation/handoff pause from full-save wall"
+      },
+      "postBHandoffRemainingWall": {
+        "lowerSeconds": 16.265813167000005,
+        "upperSeconds": 16.892936583999997,
+        "bracketWidthSeconds": 0.6271234169999929
+      },
+      "handoffControlObservation": {
+        "lowerSeconds": 0.0,
+        "upperSeconds": 0.3941966670000028,
+        "bracketWidthSeconds": 0.3941966670000028
+      },
+      "secondsPerGiB": 103.64644994777542,
+      "secondsPerMillionLogicalPopulationRows": 4.9181042505157135,
+      "preArchiveReceipt": {
+        "observedLowerMonotonic": 95.8643335,
+        "observedUpperMonotonic": 96.119999625,
+        "finalizedUtc": "2026-11-05T00:20:53.766765+00:00",
+        "pendingSecondsAtReceiptWrite": 29.038490699999997
+      },
+      "BDirectory": "/Users/pavan/src/ledpanelVR/.local/recording-scaling-series-20261105/RunData/20261105_012025",
+      "requestedBSeconds": 15.0,
+      "BActualAcquisitionSeconds": 15.042982,
+      "reportedHandoffToBHeadStartUpperSeconds": 1.0119787920000078,
+      "conservativePreBServiceOpportunityUpperSeconds": 1.0357173750000044,
+      "reportedFullSaveAfterBStopSeconds": 16.892936583999997,
+      "acquisitionPerformanceConfounded": false,
+      "priorPendingWitnessObservations": {
+        "witnessStartObservedPendingHostMonotonic": 68.030593833,
+        "lastKnownUnsavedHostMonotonic": 83.051805333
+      },
+      "externalAuditSeconds": 15.014886625000003
+    },
+    {
+      "stageIndex": 2,
+      "inputPosition": 1,
+      "requestedASeconds": 300.0,
+      "actualAcquisitionSeconds": 300.19081,
+      "directory": "/Users/pavan/src/ledpanelVR/.local/recording-scaling-series-20261105/RunData/20261105_012118",
+      "jobId": "20261105_012118",
+      "folderBytes": 916001722,
+      "sourceGiB": 0.8530930820852518,
+      "zipBytes": 340528045,
+      "frames": null,
+      "logicalPopulationRows": 18121728,
+      "worldRows": 17697,
+      "poseRows": {
+        "stored": 283152,
+        "playable": 283152,
+        "rejected": 0,
+        "excluded": {
+          "setupReplay": 0,
+          "handoffIdle": 0
+        }
+      },
+      "fullSaveWall": {
+        "lowerSeconds": 105.34675612500001,
+        "upperSeconds": 105.66001995900001,
+        "bracketWidthSeconds": 0.31326383399999713
+      },
+      "nonpausedServiceWall": {
+        "lowerSeconds": 89.25976379100001,
+        "upperSeconds": 90.88614875100001,
+        "guaranteedPauseSeconds": 14.773871208000003,
+        "maximumPossiblePauseSeconds": 16.086992334,
+        "basis": "Nonpaused service wall, not worker CPU; subtract bounded B acquisition/preparation/handoff pause from full-save wall"
+      },
+      "postBHandoffRemainingWall": {
+        "lowerSeconds": 88.926199,
+        "upperSeconds": 89.60483429200002,
+        "bracketWidthSeconds": 0.678635292000024
+      },
+      "handoffControlObservation": {
+        "lowerSeconds": 0.0,
+        "upperSeconds": 0.3921787090000066,
+        "bracketWidthSeconds": 0.3921787090000066
+      },
+      "secondsPerGiB": 106.53720052311655,
+      "secondsPerMillionLogicalPopulationRows": 5.015313592114395,
+      "preArchiveReceipt": {
+        "observedLowerMonotonic": 506.167479166,
+        "observedUpperMonotonic": 506.421749958,
+        "finalizedUtc": "2026-11-05T00:27:43.830943+00:00",
+        "pendingSecondsAtReceiptWrite": 84.7531924
+      },
+      "BDirectory": "/Users/pavan/src/ledpanelVR/.local/recording-scaling-series-20261105/RunData/20261105_012619",
+      "requestedBSeconds": 15.0,
+      "BActualAcquisitionSeconds": 15.054394,
+      "reportedHandoffToBHeadStartUpperSeconds": 1.0288588340000047,
+      "conservativePreBServiceOpportunityUpperSeconds": 1.2813144589999865,
+      "reportedFullSaveAfterBStopSeconds": 89.60483429200002,
+      "acquisitionPerformanceConfounded": false,
+      "priorPendingWitnessObservations": {
+        "witnessStartObservedPendingHostMonotonic": 422.402090375,
+        "lastKnownUnsavedHostMonotonic": 437.427319333
+      },
+      "externalAuditSeconds": 55.043612707999955
+    },
+    {
+      "stageIndex": 3,
+      "inputPosition": 2,
+      "requestedASeconds": 900.0,
+      "actualAcquisitionSeconds": 900.15063,
+      "directory": "/Users/pavan/src/ledpanelVR/.local/recording-scaling-series-20261105/RunData/20261105_012905",
+      "jobId": "20261105_012905",
+      "folderBytes": 2272328183,
+      "sourceGiB": 2.116270533762872,
+      "zipBytes": 840628364,
+      "frames": null,
+      "logicalPopulationRows": 45102080,
+      "worldRows": 44045,
+      "poseRows": {
+        "stored": 704720,
+        "playable": 704720,
+        "rejected": 0,
+        "excluded": {
+          "setupReplay": 0,
+          "handoffIdle": 0
+        }
+      },
+      "fullSaveWall": {
+        "lowerSeconds": 219.895906041,
+        "upperSeconds": 220.18330712499983,
+        "bracketWidthSeconds": 0.2874010839998391
+      },
+      "nonpausedServiceWall": {
+        "lowerSeconds": 203.46131341600017,
+        "upperSeconds": 205.20217062499978,
+        "guaranteedPauseSeconds": 14.981136500000048,
+        "maximumPossiblePauseSeconds": 16.434592624999823,
+        "basis": "Nonpaused service wall, not worker CPU; subtract bounded B acquisition/preparation/handoff pause from full-save wall"
+      },
+      "postBHandoffRemainingWall": {
+        "lowerSeconds": 203.04900558300005,
+        "upperSeconds": 203.80338266699982,
+        "bracketWidthSeconds": 0.7543770839997705
+      },
+      "handoffControlObservation": {
+        "lowerSeconds": 0.0,
+        "upperSeconds": 0.44412308300002223,
+        "bracketWidthSeconds": 0.44412308300002223
+      },
+      "secondsPerGiB": 96.96405414677132,
+      "secondsPerMillionLogicalPopulationRows": 4.5497274321938095,
+      "preArchiveReceipt": {
+        "observedLowerMonotonic": 1665.057282,
+        "observedUpperMonotonic": 1665.310795708,
+        "finalizedUtc": "2026-11-05T00:47:02.860266+00:00",
+        "pendingSecondsAtReceiptWrite": 176.6480052
+      },
+      "BDirectory": "/Users/pavan/src/ledpanelVR/.local/recording-scaling-series-20261105/RunData/20261105_014406",
+      "requestedBSeconds": 15.0,
+      "BActualAcquisitionSeconds": 15.253052,
+      "reportedHandoffToBHeadStartUpperSeconds": 1.145469999999932,
+      "conservativePreBServiceOpportunityUpperSeconds": 1.3987879579999571,
+      "reportedFullSaveAfterBStopSeconds": 203.80338266699982,
+      "acquisitionPerformanceConfounded": false,
+      "priorPendingWitnessObservations": {
+        "witnessStartObservedPendingHostMonotonic": 1489.666444333,
+        "lastKnownUnsavedHostMonotonic": 1504.900408916
+      },
+      "externalAuditSeconds": 125.09462487500014
+    }
+  ],
+  "primaryServicePoints": 3,
+  "fitComparisons": {
+    "observedFullSaveWall": {
+      "stageIndices": [
+        1,
+        2,
+        3
+      ],
+      "affine": {
+        "samples": 3,
+        "sse": 33.52730001074545,
+        "rmseSeconds": 3.3430175994523994,
+        "rSquared": 0.9981189380959705,
+        "predictionsSeconds": [
+          35.95462733604618,
+          101.00165615347868,
+          221.81364355347498
+        ],
+        "residualsSeconds": [
+          -3.028027377046179,
+          4.658363805521333,
+          -1.6303364284751467
+        ],
+        "available": true,
+        "model": "T_seconds = fixedSeconds + secondsPerGiB * sourceGiB",
+        "fixedSeconds": 19.41068843391656,
+        "secondsPerGiB": 95.64134258377273,
+        "secondsPerByte": 8.907294141480022e-08,
+        "optimum": "interior",
+        "fixedShareAtSmallest": 0.5398662111693325
+      },
+      "logLog": {
+        "samples": 3,
+        "sse": 26.334185000217506,
+        "rmseSeconds": 2.962779382056512,
+        "rSquared": 0.9985225105462803,
+        "predictionsSeconds": [
+          32.58003233319525,
+          108.78701441892217,
+          216.12917571018633
+        ],
+        "residualsSeconds": [
+          0.3465676258047523,
+          -3.126994459922159,
+          4.054131414813497
+        ],
+        "available": true,
+        "model": "T_seconds = coefficient * sourceGiB ** empiricalExponent",
+        "coefficient": 122.66351390615709,
+        "empiricalExponent": 0.7555889673555681,
+        "logDomainRSquared": 0.9992877636246904
+      }
+    },
+    "nonpausedServiceWall": {
+      "stageIndices": [
+        1,
+        2,
+        3
+      ],
+      "affine": {
+        "samples": 3,
+        "sse": 35.590947317430086,
+        "rmseSeconds": 3.4443648334359165,
+        "rSquared": 0.9980028393071315,
+        "predictionsSeconds": [
+          21.04847929700823,
+          86.08656155297969,
+          206.8819324850119
+        ],
+        "residualsSeconds": [
+          -3.11982533800823,
+          4.799587198020319,
+          -1.6797618600121211
+        ],
+        "available": true,
+        "model": "T_seconds = fixedSeconds + secondsPerGiB * sourceGiB",
+        "fixedSeconds": 4.506815846484727,
+        "secondsPerGiB": 95.62818808363339,
+        "secondsPerByte": 8.906069033186267e-08,
+        "optimum": "interior",
+        "fixedShareAtSmallest": 0.21411598352976088
+      },
+      "logLog": {
+        "samples": 3,
+        "sse": 52.88852577452654,
+        "rmseSeconds": 4.198750837035802,
+        "rSquared": 0.997032197995783,
+        "predictionsSeconds": [
+          18.22711824444366,
+          86.84282091128081,
+          211.23963241166086
+        ],
+        "residualsSeconds": [
+          -0.2984642854436572,
+          4.043327839719197,
+          -6.037461786661083
+        ],
+        "available": true,
+        "model": "T_seconds = coefficient * sourceGiB ** empiricalExponent",
+        "coefficient": 101.44839811311282,
+        "empiricalExponent": 0.9783734676200564,
+        "logDomainRSquared": 0.9989660920893905
+      }
+    },
+    "postBHandoffRemainingWall": {
+      "stageIndices": [
+        1,
+        2,
+        3
+      ],
+      "affine": {
+        "samples": 3,
+        "sse": 34.46225559904573,
+        "rmseSeconds": 3.389309447810165,
+        "rSquared": 0.9980589690820695,
+        "predictionsSeconds": [
+          19.96289403768842,
+          84.88196461282855,
+          205.4562948924829
+        ],
+        "residualsSeconds": [
+          -3.069957453688424,
+          4.722869679171467,
+          -1.6529122254830781
+        ],
+        "available": true,
+        "model": "T_seconds = fixedSeconds + secondsPerGiB * sourceGiB",
+        "fixedSeconds": 3.451499794108088,
+        "secondsPerGiB": 95.45320027642998,
+        "secondsPerByte": 8.889772023673168e-08,
+        "optimum": "interior",
+        "fixedShareAtSmallest": 0.17289576288848296
+      },
+      "logLog": {
+        "samples": 3,
+        "sse": 70.90266529824946,
+        "rmseSeconds": 4.861504064184577,
+        "rSquared": 0.9960065218275673,
+        "predictionsSeconds": [
+          17.221831690951102,
+          84.9668308857887,
+          210.82359760037937
+        ],
+        "residualsSeconds": [
+          -0.328895106951105,
+          4.638003406211325,
+          -7.020214933379549
+        ],
+        "available": true,
+        "model": "T_seconds = coefficient * sourceGiB ** empiricalExponent",
+        "coefficient": 99.6023579263578,
+        "empiricalExponent": 1.0002408545311612,
+        "logDomainRSquared": 0.9986511837675249
+      }
+    }
+  },
+  "timeBasis": "PRIMARY: nonpaused service wall upper bound = full-save wall upper minus guaranteed B pause. Full wall and post-B-handoff remaining wall are separate comparisons. Not worker CPU.",
+  "affineFit": {
+    "samples": 3,
+    "sse": 35.590947317430086,
+    "rmseSeconds": 3.4443648334359165,
+    "rSquared": 0.9980028393071315,
+    "predictionsSeconds": [
+      21.04847929700823,
+      86.08656155297969,
+      206.8819324850119
+    ],
+    "residualsSeconds": [
+      -3.11982533800823,
+      4.799587198020319,
+      -1.6797618600121211
+    ],
+    "available": true,
+    "model": "T_seconds = fixedSeconds + secondsPerGiB * sourceGiB",
+    "fixedSeconds": 4.506815846484727,
+    "secondsPerGiB": 95.62818808363339,
+    "secondsPerByte": 8.906069033186267e-08,
+    "optimum": "interior",
+    "fixedShareAtSmallest": 0.21411598352976088
+  },
+  "logLogFit": {
+    "samples": 3,
+    "sse": 52.88852577452654,
+    "rmseSeconds": 4.198750837035802,
+    "rSquared": 0.997032197995783,
+    "predictionsSeconds": [
+      18.22711824444366,
+      86.84282091128081,
+      211.23963241166086
+    ],
+    "residualsSeconds": [
+      -0.2984642854436572,
+      4.043327839719197,
+      -6.037461786661083
+    ],
+    "available": true,
+    "model": "T_seconds = coefficient * sourceGiB ** empiricalExponent",
+    "coefficient": 101.44839811311282,
+    "empiricalExponent": 0.9783734676200564,
+    "logDomainRSquared": 0.9989660920893905
+  },
+  "lowerBoundAffineSensitivity": {
+    "samples": 3,
+    "sse": 34.135427742052755,
+    "rmseSeconds": 3.3731996552261156,
+    "rSquared": 0.9980764723633572,
+    "predictionsSeconds": [
+      19.65497257927201,
+      84.55934247545675,
+      205.10636915227147
+    ],
+    "residualsSeconds": [
+      -3.055365579272003,
+      4.700421315543267,
+      -1.6450557362713027
+    ],
+    "available": true,
+    "model": "T_seconds = fixedSeconds + secondsPerGiB * sourceGiB",
+    "fixedSeconds": 3.1473172787130466,
+    "secondsPerGiB": 95.43158525883813,
+    "secondsPerByte": 8.887758968289767e-08,
+    "optimum": "interior",
+    "fixedShareAtSmallest": 0.1601282965936154
+  },
+  "adjacentScaling": [
+    {
+      "fromStage": 1,
+      "toStage": 2,
+      "sourceBytesRatio": 4.931773999060122,
+      "observedFullSaveWallRatio": 3.208956287335079,
+      "nonpausedServiceWallRatio": 5.069323606715946,
+      "logicalPopulationRowsRatio": 4.971067415730337,
+      "empiricalAdjacentServiceExponent": 1.0172392418966547,
+      "secondsPerGiBRatio": 1.02789049288999
+    },
+    {
+      "fromStage": 2,
+      "toStage": 3,
+      "sourceBytesRatio": 2.480702959857536,
+      "observedFullSaveWallRatio": 2.0838847769519546,
+      "nonpausedServiceWallRatio": 2.257793662125462,
+      "logicalPopulationRowsRatio": 2.488839916370006,
+      "empiricalAdjacentServiceExponent": 0.8963681439333279,
+      "secondsPerGiBRatio": 0.9101426888510362
+    }
+  ],
+  "limits": [
+    "This is a provisional three-point analysis of the first three accepted stages out of six requested. Stage 4 was still under independent audit; later stages are excluded. Three points do not support a final scaling, thermal or causal conclusion.",
+    "Full observed wall includes the fixed B witness. Primary service bounds subtract guaranteed pause [first live B telemetry observation,B stop request] and maximum pause [B start request,B handoff upper]. They are nonpaused wall, not worker CPU; source drain/control/other scheduling costs are not individually removed.",
+    "Post-B-handoff remaining wall is also reported; pre-B work can already have processed part of A. The conservative pre-B opportunity upper includes all time from A stop request to first live B observation, not a measured work duration.",
+    "Pause subtraction assumes the accepted driver stage proved A remained pending while B was live and paused heavy background work. The driver witness observations are retained; no concurrent worker-throughput measurement is inferred.",
+    "Handoff is an externally bracketed control observation. Nominal 50 ms polling is not a hard latency guarantee; actual recorded bracket width is reported.",
+    "preArchiveReceipt.pendingSecondsAtReceiptWrite ends before complete archive verification and is not substituted for full-save time.",
+    "Source-folder bytes are stored bytes, potentially compressed. They are not decoded bytes traversed by CSV validation.",
+    "Per-million-row normalization means logical population rows only; world and pose rows remain separate. No seed-only reconstruction or compact/full equivalence is inferred.",
+    "A full source validation/archive pass has an \u03a9(bytes) lower bound. A finite-range log-log exponent below one does not establish asymptotically sublinear work; a fixed cost can cause the appearance.",
+    "Single sequential stages provide no repeat-based confidence interval or causal thermal/GC attribution. Lower/upper sensitivity is measurement-bracket sensitivity only.",
+    "Ordinary telemetry FPS values are rolling 0.5-second windows. No true per-frame p99, writer queue high-water mark, GC pause duration or physical presentation timing is derived here.",
+    "Acquisition, handoff, full finalization, optional replay checks and external auditing are distinct timings. Each fit names its wall-time basis; external auditing is never included."
+  ],
+  "source": "/Users/pavan/src/ledpanelVR/.local/recording-scaling-series-20261105/results.json",
+  "sourceSha256": "d64309e552bcd1b133196e852a45f37b53585e2783a39db4f45cae434e5cf574",
+  "metadata": {
+    "schemaVersion": 1,
+    "scope": "Progressive ordinary standalone recording/save scaling; immutable player, bounded external observers.",
+    "creatingApp": "/Users/pavan/src/ledpanelVR/.local/Audit-v026-20261104.app",
+    "executableSha256": "47e1fbb6ecc7f946672dfa845dfd405e624ef83ebecca217614010b31c41fef2",
+    "playerIdentity": {
+      "schemaVersion": 1,
+      "sourceRevision": "8c7faa6ae2f0fac170c86c97fb7baadf7b863e62",
+      "sourceState": "working-tree-snapshot",
+      "sourceTreeDirty": true,
+      "runtimeSourceFingerprintSha256": "7b16455319acede1f68132ef315fdb3c0dd182d7104f2aad9313c6203d5ad9aa",
+      "runtimeSourceFileCount": 298,
+      "fingerprintScope": "Prepared non-Editor C# files under Assets, sorted path-to-SHA256 compact JSON; packages, scenes and settings are outside this fingerprint.",
+      "dirtyPathsAtPreparation": [
+        "Frozen0.5.26 background finalization jobs, short safe handoff, paused serial heavy work during acquisition, durable queue recovery, successful media buffer retirement and standalone two-run proof"
+      ],
+      "applicationVersion": "0.5.26-dev",
+      "unityVersion": "6000.3.16f1",
+      "buildTarget": "StandaloneOSX"
+    },
+    "host": {
+      "machine": {
+        "machine_name": "MacBook Pro",
+        "machine_model": "Mac14,9",
+        "chip_type": "Apple M2 Pro",
+        "number_processors": "proc 12:0:8:4",
+        "physical_memory": "32 GB"
+      },
+      "graphics": [
+        {
+          "sppci_model": "Apple M2 Pro",
+          "sppci_cores": "19",
+          "spdisplays_metal": null
+        }
+      ],
+      "powerSource": "Now drawing from 'AC Power'",
+      "lowPowerMode": 0
+    },
+    "observationScope": "Ordinary built-in0.5s FPS windows from existing20Hz telemetry, deduplicated externally; window distributions are not per-frame percentiles. Host power/focus/RSS/CPU/disk sampled every10s; no RuntimePerformanceProbe.",
+    "startedUtc": "2026-11-05T00:19:17.979501+00:00"
+  },
+  "plots": [],
+  "analysisStatus": "Partial: 3 of 6 requested stages accepted; no final scaling conclusion",
+  "completedRequestedStages": 3,
+  "expectedRequestedStages": 6,
+  "analysisProgram": {
+    "path": "tools/analyze_recording_scaling.py",
+    "sha256": "0fdd972a60a5448dfb438d4020f2b1a5e919f47f57092cf27fbaa3733a0460bc"
+  }
+}

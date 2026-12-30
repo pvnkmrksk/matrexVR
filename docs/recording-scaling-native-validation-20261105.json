@@ -1,0 +1,327 @@
+{
+  "passed": true,
+  "creatingApp": "/Users/pavan/src/ledpanelVR/.local/Audit-v026-20261104.app",
+  "buildGuid": "3b1bd13aa941479ba8f7bd68f204efb0",
+  "runtimeSourceFingerprintSha256": "7b16455319acede1f68132ef315fdb3c0dd182d7104f2aad9313c6203d5ad9aa",
+  "executableSha256": "47e1fbb6ecc7f946672dfa845dfd405e624ef83ebecca217614010b31c41fef2",
+  "allOwnedProcessesReaped": true,
+  "rawResults": "/Users/pavan/src/ledpanelVR/.local/recording-scaling-series-20261105/results.json",
+  "rawResultsSha256": "e38d84ab453e7c25f121089f2f98ebe8c794b383846de9e8361684b84123aeff",
+  "scope": {
+    "rigs": 16,
+    "locustsPerRig": 64,
+    "totalLocusts": 1024,
+    "faceCameras": 64,
+    "configuredFacePixels": [
+      128,
+      128
+    ],
+    "faces": "RBLF",
+    "requestedWindowPixels": [
+      1920,
+      1080
+    ],
+    "actualNativeFullscreenPixels": [
+      3024,
+      1898
+    ],
+    "uiBackingScale": 2,
+    "displayEvidence": "/Users/pavan/src/ledpanelVR/.local/recording-scaling-series-20261105/player.log:111",
+    "tracking": "Synthetic independent orbit input, 120Hz x16 supported NetMQ subscribers; publisher included in workload",
+    "physicalVideo": false,
+    "recording": "Full pose, population, world/camera evidence; telemetry, networking and HUD enabled",
+    "framePacing": "Ordinary Deadline target60, generated native skin batching enabled; no experimental GC flags",
+    "performanceProbe": false,
+    "measurement": "Existing bounded0.5-second built-in FPS windows plus10-second external RSS/CPU/power/focus observations; no per-frame percentile probe",
+    "replayIndexingMeasured": false
+  },
+  "stages": [
+    {
+      "index": 1,
+      "requestedMinutes": 1.0,
+      "actualAcquisitionSeconds": 60.100863,
+      "worldFrames": 3560,
+      "logicalPopulationRows": 3645440,
+      "poseRows": {
+        "stored": 56960,
+        "playable": 56960,
+        "rejected": 0,
+        "excluded": {
+          "setupReplay": 0,
+          "handoffIdle": 0
+        }
+      },
+      "handoffObservedUpperSeconds": 0.3941966670000028,
+      "fullSaveObservedUpperSeconds": 32.926599959,
+      "preArchiveReceipt": {
+        "observedLowerMonotonic": 95.8643335,
+        "observedUpperMonotonic": 96.119999625,
+        "finalizedUtc": "2026-11-05T00:20:53.766765+00:00",
+        "pendingSecondsAtReceiptWrite": 29.038490699999997
+      },
+      "sourceBytes": 185734732,
+      "zipBytes": 70224406,
+      "A": "/Users/pavan/src/ledpanelVR/.local/recording-scaling-series-20261105/RunData/20261105_011924",
+      "B": "/Users/pavan/src/ledpanelVR/.local/recording-scaling-series-20261105/RunData/20261105_012025",
+      "BStillPendingDuringWitness": true,
+      "passed": true,
+      "audit": "/Users/pavan/src/ledpanelVR/.local/recording-scaling-series-20261105/stages/01-60s/audit.json",
+      "auditSha256": "17e82c4cf8cdee6bdff5cd4c8e65ca5c57031fbcb6dded69cae3313e97d71e02",
+      "independentAuditSeconds": 15.014886625000003,
+      "performance": {
+        "nativeFramesPerSecond": 59.23375842373512,
+        "windows": 116,
+        "minimumWindowFps": 50.77042464466675,
+        "maximumWindowFramePeakMs": 29.429790249437815,
+        "frameWeightedCpuMainMs": 16.856802306902456,
+        "frameWeightedCpuRenderMs": 3.5373170025670277,
+        "frameWeightedGpuMs": 5.218963241095708,
+        "frameWeightedProcessCpuMsPerFrame": 68.79845804335427,
+        "perFrameP95": null,
+        "perFrameP99": null
+      }
+    },
+    {
+      "index": 2,
+      "requestedMinutes": 5.0,
+      "actualAcquisitionSeconds": 300.19081,
+      "worldFrames": 17697,
+      "logicalPopulationRows": 18121728,
+      "poseRows": {
+        "stored": 283152,
+        "playable": 283152,
+        "rejected": 0,
+        "excluded": {
+          "setupReplay": 0,
+          "handoffIdle": 0
+        }
+      },
+      "handoffObservedUpperSeconds": 0.3921787090000066,
+      "fullSaveObservedUpperSeconds": 105.66001995900001,
+      "preArchiveReceipt": {
+        "observedLowerMonotonic": 506.167479166,
+        "observedUpperMonotonic": 506.421749958,
+        "finalizedUtc": "2026-11-05T00:27:43.830943+00:00",
+        "pendingSecondsAtReceiptWrite": 84.7531924
+      },
+      "sourceBytes": 916001722,
+      "zipBytes": 340528045,
+      "A": "/Users/pavan/src/ledpanelVR/.local/recording-scaling-series-20261105/RunData/20261105_012118",
+      "B": "/Users/pavan/src/ledpanelVR/.local/recording-scaling-series-20261105/RunData/20261105_012619",
+      "BStillPendingDuringWitness": true,
+      "passed": true,
+      "audit": "/Users/pavan/src/ledpanelVR/.local/recording-scaling-series-20261105/stages/02-300s/audit.json",
+      "auditSha256": "bced3808054e0ac9457ef9c52c9dfaac94558b091883f79cb1e64b102536e3c9",
+      "independentAuditSeconds": 55.043612707999955,
+      "performance": {
+        "nativeFramesPerSecond": 58.952504242218474,
+        "windows": 589,
+        "minimumWindowFps": 53.61346485036832,
+        "maximumWindowFramePeakMs": 27.993877551011792,
+        "frameWeightedCpuMainMs": 16.95974705757026,
+        "frameWeightedCpuRenderMs": 3.5584042258612882,
+        "frameWeightedGpuMs": 5.44639888139269,
+        "frameWeightedProcessCpuMsPerFrame": 70.25471402425202,
+        "perFrameP95": null,
+        "perFrameP99": null
+      }
+    },
+    {
+      "index": 3,
+      "requestedMinutes": 15.0,
+      "actualAcquisitionSeconds": 900.15063,
+      "worldFrames": 44045,
+      "logicalPopulationRows": 45102080,
+      "poseRows": {
+        "stored": 704720,
+        "playable": 704720,
+        "rejected": 0,
+        "excluded": {
+          "setupReplay": 0,
+          "handoffIdle": 0
+        }
+      },
+      "handoffObservedUpperSeconds": 0.44412308300002223,
+      "fullSaveObservedUpperSeconds": 220.18330712499983,
+      "preArchiveReceipt": {
+        "observedLowerMonotonic": 1665.057282,
+        "observedUpperMonotonic": 1665.310795708,
+        "finalizedUtc": "2026-11-05T00:47:02.860266+00:00",
+        "pendingSecondsAtReceiptWrite": 176.6480052
+      },
+      "sourceBytes": 2272328183,
+      "zipBytes": 840628364,
+      "A": "/Users/pavan/src/ledpanelVR/.local/recording-scaling-series-20261105/RunData/20261105_012905",
+      "B": "/Users/pavan/src/ledpanelVR/.local/recording-scaling-series-20261105/RunData/20261105_014406",
+      "BStillPendingDuringWitness": true,
+      "passed": true,
+      "audit": "/Users/pavan/src/ledpanelVR/.local/recording-scaling-series-20261105/stages/03-900s/audit.json",
+      "auditSha256": "1d5a4f7bbfe6915162f43400439905ea64a06c5c065d54239c539976c2657418",
+      "independentAuditSeconds": 125.09462487500014,
+      "performance": {
+        "nativeFramesPerSecond": 48.930699520812425,
+        "windows": 1763,
+        "minimumWindowFps": 25.60053549907779,
+        "maximumWindowFramePeakMs": 190.76491638327298,
+        "frameWeightedCpuMainMs": 20.433451804461903,
+        "frameWeightedCpuRenderMs": 4.200596231796812,
+        "frameWeightedGpuMs": 6.2181791970614,
+        "frameWeightedProcessCpuMsPerFrame": 74.62413001794769,
+        "perFrameP95": null,
+        "perFrameP99": null
+      }
+    },
+    {
+      "index": 4,
+      "requestedMinutes": 30.0,
+      "actualAcquisitionSeconds": 1800.18984,
+      "worldFrames": 85481,
+      "logicalPopulationRows": 87532544,
+      "poseRows": {
+        "stored": 1367696,
+        "playable": 1367696,
+        "rejected": 0,
+        "excluded": {
+          "setupReplay": 0,
+          "handoffIdle": 0
+        }
+      },
+      "handoffObservedUpperSeconds": 0.4424140000000989,
+      "fullSaveObservedUpperSeconds": 394.3297037090001,
+      "preArchiveReceipt": {
+        "observedLowerMonotonic": 3950.424257083,
+        "observedUpperMonotonic": 3950.678875708,
+        "finalizedUtc": "2026-11-05T01:25:08.131717+00:00",
+        "pendingSecondsAtReceiptWrite": 310.9340841
+      },
+      "sourceBytes": 4392153079,
+      "zipBytes": 1610531320,
+      "A": "/Users/pavan/src/ledpanelVR/.local/recording-scaling-series-20261105/RunData/20261105_014956",
+      "B": "/Users/pavan/src/ledpanelVR/.local/recording-scaling-series-20261105/RunData/20261105_021957",
+      "BStillPendingDuringWitness": true,
+      "passed": true,
+      "audit": "/Users/pavan/src/ledpanelVR/.local/recording-scaling-series-20261105/stages/04-1800s/audit.json",
+      "auditSha256": "d85c2893f3cf647712492c5f2d9bc2ad0452096d886e0fab43b6dcf10833ad76",
+      "independentAuditSeconds": 230.1689935839995,
+      "performance": {
+        "nativeFramesPerSecond": 47.48443641921676,
+        "windows": 3512,
+        "minimumWindowFps": 1.1819069641728586,
+        "maximumWindowFramePeakMs": 846.0902848642036,
+        "frameWeightedCpuMainMs": 21.056306748800488,
+        "frameWeightedCpuRenderMs": 4.281383217565821,
+        "frameWeightedGpuMs": 6.246967790983486,
+        "frameWeightedProcessCpuMsPerFrame": 74.81613648917505,
+        "perFrameP95": null,
+        "perFrameP99": null
+      }
+    },
+    {
+      "index": 5,
+      "requestedMinutes": 60.0,
+      "actualAcquisitionSeconds": 3600.345071,
+      "worldFrames": 179173,
+      "logicalPopulationRows": 183473152,
+      "poseRows": {
+        "stored": 2866768,
+        "playable": 2866768,
+        "rejected": 0,
+        "excluded": {
+          "setupReplay": 0,
+          "handoffIdle": 0
+        }
+      },
+      "handoffObservedUpperSeconds": 0.4536280419997638,
+      "fullSaveObservedUpperSeconds": 811.6668648750001,
+      "preArchiveReceipt": {
+        "observedLowerMonotonic": 8506.653506958,
+        "observedUpperMonotonic": 8506.909353083,
+        "finalizedUtc": "2026-11-05T02:41:04.600219+00:00",
+        "pendingSecondsAtReceiptWrite": 637.3878042
+      },
+      "sourceBytes": 9194734723,
+      "zipBytes": 3359355861,
+      "A": "/Users/pavan/src/ledpanelVR/.local/recording-scaling-series-20261105/RunData/20261105_023026",
+      "B": "/Users/pavan/src/ledpanelVR/.local/recording-scaling-series-20261105/RunData/20261105_033027",
+      "BStillPendingDuringWitness": true,
+      "passed": true,
+      "audit": "/Users/pavan/src/ledpanelVR/.local/recording-scaling-series-20261105/stages/05-3600s/audit.json",
+      "auditSha256": "9800ecd6d9ec0142ba36241938e0325c7ac8d20ace5bb1410a951fb0ac5c8c82",
+      "independentAuditSeconds": 480.34186837500056,
+      "performance": {
+        "nativeFramesPerSecond": 49.76550760181287,
+        "windows": 7055,
+        "minimumWindowFps": 21.15972443176133,
+        "maximumWindowFramePeakMs": 140.0692885490571,
+        "frameWeightedCpuMainMs": 20.091279873868114,
+        "frameWeightedCpuRenderMs": 4.145354474330357,
+        "frameWeightedGpuMs": 6.184497882119986,
+        "frameWeightedProcessCpuMsPerFrame": 74.09827390270338,
+        "perFrameP95": null,
+        "perFrameP99": null
+      }
+    },
+    {
+      "index": 6,
+      "requestedMinutes": 120.0,
+      "actualAcquisitionSeconds": 7200.053647,
+      "worldFrames": 362237,
+      "logicalPopulationRows": 370930688,
+      "poseRows": {
+        "stored": 5795792,
+        "playable": 5795792,
+        "rejected": 0,
+        "excluded": {
+          "setupReplay": 0,
+          "handoffIdle": 0
+        }
+      },
+      "handoffObservedUpperSeconds": 0.4319544580012007,
+      "fullSaveObservedUpperSeconds": 1659.5949974159994,
+      "preArchiveReceipt": {
+        "observedLowerMonotonic": 17676.356525208,
+        "observedUpperMonotonic": 17676.610339625,
+        "finalizedUtc": "2026-11-05T05:13:54.101287+00:00",
+        "pendingSecondsAtReceiptWrite": 1309.7978107
+      },
+      "sourceBytes": 18535097794,
+      "zipBytes": 6725061373,
+      "A": "/Users/pavan/src/ledpanelVR/.local/recording-scaling-series-20261105/RunData/20261105_035203",
+      "B": "/Users/pavan/src/ledpanelVR/.local/recording-scaling-series-20261105/RunData/20261105_055204",
+      "BStillPendingDuringWitness": true,
+      "passed": true,
+      "audit": "/Users/pavan/src/ledpanelVR/.local/recording-scaling-series-20261105/stages/06-7200s/audit.json",
+      "auditSha256": "494bbe2fbfd29d957b310f92b3d0392bd5b83692dd16d2936c4264c43ab0694e",
+      "independentAuditSeconds": 965.7149082920005,
+      "performance": {
+        "nativeFramesPerSecond": 50.31031958365074,
+        "windows": 14121,
+        "minimumWindowFps": 37.02876631684391,
+        "maximumWindowFramePeakMs": 185.51733276763116,
+        "frameWeightedCpuMainMs": 19.87369595639804,
+        "frameWeightedCpuRenderMs": 4.142053010226786,
+        "frameWeightedGpuMs": 6.260354141739259,
+        "frameWeightedProcessCpuMsPerFrame": 73.71248798462621,
+        "perFrameP95": null,
+        "perFrameP99": null
+      }
+    }
+  ],
+  "hostObservations": {
+    "samples": 1688,
+    "allObservedPowerAC": true,
+    "allAcquisitionObservationsFocused": true,
+    "minimumRssBytes": 246808576,
+    "maximumRssBytes": 889651200,
+    "minimumFreeBytes": 230942212096
+  },
+  "limits": [
+    "One ordered series on one Mac, without physical video; descriptive scaling, not a universal complexity proof.",
+    "Long-run acquisition FPS is reported from actual validated frame count/time; stable60 was not achieved across this series.",
+    "Full observed save includes the15-second B acquisition pause; separate analysis removes its bounded interval.",
+    "External audit and optional replay indexing are separate from native finalization; no long-session replay indexing was run."
+  ],
+  "creatingExecutableSha256After": "47e1fbb6ecc7f946672dfa845dfd405e624ef83ebecca217614010b31c41fef2",
+  "creatingExecutableUnchanged": true,
+  "observerSourcesUnchanged": true
+}

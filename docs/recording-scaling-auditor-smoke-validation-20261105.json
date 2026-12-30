@@ -1,0 +1,45 @@
+{
+  "passed": true,
+  "scope": "Independent streaming data audit of ordinary immutable26 A20s/B5s smoke; not native FPS or rendered replay validation.",
+  "rawReport": "/Users/pavan/src/ledpanelVR/.local/recording-scaling-smoke2-20261105/stages/01-20s/audit.json",
+  "rawReportSha256": "9191e9368de4d6bc3bdcee501e12d7db06256dfd55ce2d1b0081e46910e72089",
+  "auditorSourceSha256": "ae9f833a80e0c91bfd7ae8f7e9cb34de40a572b165e20efda2f5521c9746a2c6",
+  "auditSeconds": 4.061724209,
+  "sourceRuntimeEdited": false,
+  "runs": [
+    {
+      "recording": "/Users/pavan/src/ledpanelVR/.local/recording-scaling-smoke2-20261105/RunData/20261105_010943",
+      "rigs": 16,
+      "agentsPerRig": 64,
+      "camerasPerFrame": 64,
+      "worldFrames": 1178,
+      "firstFrame": 4,
+      "lastFrame": 1181,
+      "totalAgentRows": 1206272,
+      "flatUnityTimeTransitions": 1,
+      "maximumEqualUnityTimeRun": 2,
+      "sourceFilesAndZip": 75,
+      "sourceAndZipBytesMetadataUnchanged": true
+    },
+    {
+      "recording": "/Users/pavan/src/ledpanelVR/.local/recording-scaling-smoke2-20261105/RunData/20261105_011004",
+      "rigs": 16,
+      "agentsPerRig": 64,
+      "camerasPerFrame": 64,
+      "worldFrames": 279,
+      "firstFrame": 1186,
+      "lastFrame": 1464,
+      "totalAgentRows": 285696,
+      "flatUnityTimeTransitions": 1,
+      "maximumEqualUnityTimeRun": 2,
+      "sourceFilesAndZip": 75,
+      "sourceAndZipBytesMetadataUnchanged": true
+    }
+  ],
+  "boundedMemoryPolicy": [
+    "No all-frame IDs, all-row lists or speed sorting.",
+    "One bounded CSV record and JSONL row; reusable64KiB source/ZIP buffers; per-frame membership and per-file inventory.",
+    "Animation JSON is CSV-grammar/size checked and raw bytes fully SHA/ZIP compared; no full rendering claim."
+  ],
+  "clockContractCorrection": "Time.timeAsDouble is scaled and may repeat between distinct Unity frames. Finite nondecreasing world time is checked and flat runs reported; Unity IDs remain contiguous and pose monotonicTime strictly increasing."
+}

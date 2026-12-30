@@ -1,0 +1,121 @@
+{
+  "passed": true,
+  "checks": 19,
+  "cases": [
+    {
+      "name": "valid",
+      "expectedPass": true,
+      "actualPass": true,
+      "error": null
+    },
+    {
+      "name": "valid-pose-rig-suffix",
+      "expectedPass": true,
+      "actualPass": true,
+      "error": null
+    },
+    {
+      "name": "valid-flat-scaled-clock",
+      "expectedPass": true,
+      "actualPass": true,
+      "error": null
+    },
+    {
+      "name": "world-clock-regression",
+      "expectedPass": false,
+      "actualPass": false,
+      "error": "System.IO.InvalidDataException: World scaled clock is nonfinite or regressed\n   at Audit.Require(Boolean yes, String why) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 18\n   at Audit.World(String path, String presentation, Int32 rigs) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 187\n   at Audit.Run(String root, Int32 rigs, Int32 agents) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 216\n   at Audit.<>c__DisplayClass26_0.<Main>b__0(String root) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 227\n   at System.Linq.Enumerable.SelectListPartitionIterator`2.ToArray()\n   at Audit.Main(String[] args) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 227"
+    },
+    {
+      "name": "duplicate-agent",
+      "expectedPass": false,
+      "actualPass": false,
+      "error": "System.IO.InvalidDataException: Duplicate first-frame agent name\n   at Audit.Require(Boolean yes, String why) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 18\n   at Audit.Membership.Add(ReadOnlySpan`1 name) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 114\n   at Audit.Population(String path, Int32 rigs, Int32 agents) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 133\n   at Audit.Run(String root, Int32 rigs, Int32 agents) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 219\n   at Audit.<>c__DisplayClass26_0.<Main>b__0(String root) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 227\n   at System.Linq.Enumerable.SelectListPartitionIterator`2.ToArray()\n   at Audit.Main(String[] args) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 227"
+    },
+    {
+      "name": "partial-population",
+      "expectedPass": false,
+      "actualPass": false,
+      "error": "System.IO.InvalidDataException: Partial population frame\n   at Audit.Require(Boolean yes, String why) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 18\n   at Audit.Membership.End() in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 118\n   at Audit.Population(String path, Int32 rigs, Int32 agents) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 135\n   at Audit.Run(String root, Int32 rigs, Int32 agents) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 219\n   at Audit.<>c__DisplayClass26_0.<Main>b__0(String root) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 227\n   at System.Linq.Enumerable.SelectListPartitionIterator`2.ToArray()\n   at Audit.Main(String[] args) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 227"
+    },
+    {
+      "name": "population-gap",
+      "expectedPass": false,
+      "actualPass": false,
+      "error": "System.IO.InvalidDataException: Skipped, duplicate or out-of-order Unity frame\n   at Audit.Require(Boolean yes, String why) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 18\n   at Audit.Range.Add(Int64 frame, Int64 ticks) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 41\n   at Audit.Population(String path, Int32 rigs, Int32 agents) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 135\n   at Audit.Run(String root, Int32 rigs, Int32 agents) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 219\n   at Audit.<>c__DisplayClass26_0.<Main>b__0(String root) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 227\n   at System.Linq.Enumerable.SelectListPartitionIterator`2.ToArray()\n   at Audit.Main(String[] args) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 227"
+    },
+    {
+      "name": "pose-gap",
+      "expectedPass": false,
+      "actualPass": false,
+      "error": "System.IO.InvalidDataException: Skipped, duplicate or out-of-order Unity frame\n   at Audit.Require(Boolean yes, String why) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 18\n   at Audit.Range.Add(Int64 frame, Int64 ticks) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 41\n   at Audit.Pose(String path, String presentation, Int32 rigs) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 147\n   at Audit.Run(String root, Int32 rigs, Int32 agents) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 221\n   at Audit.<>c__DisplayClass26_0.<Main>b__0(String root) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 227\n   at System.Linq.Enumerable.SelectListPartitionIterator`2.ToArray()\n   at Audit.Main(String[] args) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 227"
+    },
+    {
+      "name": "pose-duplicate",
+      "expectedPass": false,
+      "actualPass": false,
+      "error": "System.IO.InvalidDataException: Skipped, duplicate or out-of-order Unity frame\n   at Audit.Require(Boolean yes, String why) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 18\n   at Audit.Range.Add(Int64 frame, Int64 ticks) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 41\n   at Audit.Pose(String path, String presentation, Int32 rigs) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 147\n   at Audit.Run(String root, Int32 rigs, Int32 agents) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 221\n   at Audit.<>c__DisplayClass26_0.<Main>b__0(String root) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 227\n   at System.Linq.Enumerable.SelectListPartitionIterator`2.ToArray()\n   at Audit.Main(String[] args) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 227"
+    },
+    {
+      "name": "pose-clock",
+      "expectedPass": false,
+      "actualPass": false,
+      "error": "System.IO.InvalidDataException: Pose monotonic clock did not increase\n   at Audit.Require(Boolean yes, String why) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 18\n   at Audit.Pose(String path, String presentation, Int32 rigs) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 144\n   at Audit.Run(String root, Int32 rigs, Int32 agents) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 221\n   at Audit.<>c__DisplayClass26_0.<Main>b__0(String root) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 227\n   at System.Linq.Enumerable.SelectListPartitionIterator`2.ToArray()\n   at Audit.Main(String[] args) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 227"
+    },
+    {
+      "name": "bad-timestamp",
+      "expectedPass": false,
+      "actualPass": false,
+      "error": "System.IO.InvalidDataException: Invalid captured timestamp\n   at Audit.Require(Boolean yes, String why) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 18\n   at Audit.Stamp.Read(ReadOnlySpan`1 value) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 100\n   at Audit.Population(String path, Int32 rigs, Int32 agents) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 129\n   at Audit.Run(String root, Int32 rigs, Int32 agents) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 219\n   at Audit.<>c__DisplayClass26_0.<Main>b__0(String root) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 227\n   at System.Linq.Enumerable.SelectListPartitionIterator`2.ToArray()\n   at Audit.Main(String[] args) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 227"
+    },
+    {
+      "name": "bad-quaternion",
+      "expectedPass": false,
+      "actualPass": false,
+      "error": "System.IO.InvalidDataException: Population quaternion is not unit\n   at Audit.Require(Boolean yes, String why) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 18\n   at Audit.Population(String path, Int32 rigs, Int32 agents) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 133\n   at Audit.Run(String root, Int32 rigs, Int32 agents) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 219\n   at Audit.<>c__DisplayClass26_0.<Main>b__0(String root) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 227\n   at System.Linq.Enumerable.SelectListPartitionIterator`2.ToArray()\n   at Audit.Main(String[] args) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 227"
+    },
+    {
+      "name": "camera-missing",
+      "expectedPass": false,
+      "actualPass": false,
+      "error": "System.IO.InvalidDataException: Full camera evidence count differs\n   at Audit.Require(Boolean yes, String why) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 18\n   at Audit.Cameras(Utf8JsonReader& reader, Int32 rigs, Boolean[] seen) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 175\n   at Audit.World(String path, String presentation, Int32 rigs) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 191\n   at Audit.Run(String root, Int32 rigs, Int32 agents) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 216\n   at Audit.<>c__DisplayClass26_0.<Main>b__0(String root) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 227\n   at System.Linq.Enumerable.SelectListPartitionIterator`2.ToArray()\n   at Audit.Main(String[] args) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 227"
+    },
+    {
+      "name": "world-gap",
+      "expectedPass": false,
+      "actualPass": false,
+      "error": "System.IO.InvalidDataException: Skipped, duplicate or out-of-order Unity frame\n   at Audit.Require(Boolean yes, String why) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 18\n   at Audit.Range.Add(Int64 frame, Int64 ticks) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 41\n   at Audit.World(String path, String presentation, Int32 rigs) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 195\n   at Audit.Run(String root, Int32 rigs, Int32 agents) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 216\n   at Audit.<>c__DisplayClass26_0.<Main>b__0(String root) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 227\n   at System.Linq.Enumerable.SelectListPartitionIterator`2.ToArray()\n   at Audit.Main(String[] args) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 227"
+    },
+    {
+      "name": "zip-byte-mismatch",
+      "expectedPass": false,
+      "actualPass": false,
+      "error": "System.IO.InvalidDataException: ZIP entry bytes differ\n   at Audit.Require(Boolean yes, String why) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 18\n   at Audit.VerifyZip(String root, Dictionary`2 snapshot) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 205\n   at Audit.Run(String root, Int32 rigs, Int32 agents) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 222\n   at Audit.<>c__DisplayClass26_0.<Main>b__0(String root) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 227\n   at System.Linq.Enumerable.SelectListPartitionIterator`2.ToArray()\n   at Audit.Main(String[] args) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 227"
+    },
+    {
+      "name": "accepted-written",
+      "expectedPass": false,
+      "actualPass": false,
+      "error": "System.IO.InvalidDataException: Accepted/written receipt mismatch\n   at Audit.Require(Boolean yes, String why) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 18\n   at Audit.Run(String root, Int32 rigs, Int32 agents) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 215\n   at Audit.<>c__DisplayClass26_0.<Main>b__0(String root) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 227\n   at System.Linq.Enumerable.SelectListPartitionIterator`2.ToArray()\n   at Audit.Main(String[] args) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 227"
+    },
+    {
+      "name": "writer-failure",
+      "expectedPass": false,
+      "actualPass": false,
+      "error": "System.IO.InvalidDataException: Writer loss/failure\n   at Audit.Require(Boolean yes, String why) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 18\n   at Audit.Run(String root, Int32 rigs, Int32 agents) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 215\n   at Audit.<>c__DisplayClass26_0.<Main>b__0(String root) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 227\n   at System.Linq.Enumerable.SelectListPartitionIterator`2.ToArray()\n   at Audit.Main(String[] args) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 227"
+    },
+    {
+      "name": "source-sha",
+      "expectedPass": false,
+      "actualPass": false,
+      "error": "System.IO.InvalidDataException: CSV inventory/hash/validation differs\n   at Audit.Require(Boolean yes, String why) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 18\n   at Audit.Run(String root, Int32 rigs, Int32 agents) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 214\n   at Audit.<>c__DisplayClass26_0.<Main>b__0(String root) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 227\n   at System.Linq.Enumerable.SelectListPartitionIterator`2.ToArray()\n   at Audit.Main(String[] args) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 227"
+    },
+    {
+      "name": "gzip-trailer",
+      "expectedPass": false,
+      "actualPass": false,
+      "error": "System.IO.InvalidDataException: Gzip footer/uncompressed size differs\n   at Audit.Require(Boolean yes, String why) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 18\n   at Audit.Csv.CheckEnd() in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 62\n   at Audit.Csv.Peek() in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 57\n   at Audit.Csv.Get() in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 64\n   at Audit.Csv.Read() in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 78\n   at Audit.Population(String path, Int32 rigs, Int32 agents) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 127\n   at Audit.Run(String root, Int32 rigs, Int32 agents) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 219\n   at Audit.<>c__DisplayClass26_0.<Main>b__0(String root) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 227\n   at System.Linq.Enumerable.SelectListPartitionIterator`2.ToArray()\n   at Audit.Main(String[] args) in /Users/pavan/src/ledpanelVR/tools/recording_scaling/Audit.cs:line 227"
+    }
+  ],
+  "auditorSourceSha256": "ae9f833a80e0c91bfd7ae8f7e9cb34de40a572b165e20efda2f5521c9746a2c6"
+}

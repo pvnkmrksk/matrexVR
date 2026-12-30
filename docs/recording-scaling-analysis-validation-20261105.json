@@ -1,0 +1,37 @@
+{
+  "passed": true,
+  "createdUtc": "2026-11-05T00:15:37.494084+00:00",
+  "scope": "Pure Python analysis math and small-stage schema only; no scientific scaling fit, plot, native player, Editor or dataset mutation.",
+  "selfTest": {
+    "command": "python3 -B tools/analyze_recording_scaling.py --self-test",
+    "checks": 41,
+    "exitCode": 0,
+    "coverage": [
+      "Nonnegative affine boundaries/interior",
+      "Finite-range power exponent",
+      "Conservative stop/save interval brackets",
+      "Bounded B pause subtraction",
+      "Three fit bases without unadjusted primary fallback",
+      "Save completed before B handoff gives zero remaining time",
+      "Logical-row normalization",
+      "Incomplete stages excluded",
+      "Inputs unchanged"
+    ]
+  },
+  "schemaCheck": {
+    "path": ".local/recording-scaling-smoke2-20261105/stages/01-20s/stage.json",
+    "sha256": "647e6c40c590a370e6dd99b84b2fdf51cddaa35653be81982d73b6ab65db38ff",
+    "originalPassed": false,
+    "excludedFromReport": true,
+    "compatibilityCopyOnly": true,
+    "serviceAndRemainingBoundsPresent": true
+  },
+  "source": {
+    "path": "tools/analyze_recording_scaling.py",
+    "sha256": "0fdd972a60a5448dfb438d4020f2b1a5e919f47f57092cf27fbaa3733a0460bc"
+  },
+  "limits": [
+    "Smoke dataset was not accepted at this check and is not scientific evidence.",
+    "Actual final fits and standalone plots remain pending accepted stages and explicit capture closure."
+  ]
+}
